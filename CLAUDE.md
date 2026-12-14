@@ -9,7 +9,7 @@ Fugl.jl is a functional (immediate-mode style) GUI library for Julia built direc
 ## Commands
 
 ```bash
-# Run the full test suite (immutability test + doctests)
+# Run the full test suite (CI=true runs only the structural tests + doctests)
 julia --project -e 'using Pkg; Pkg.test()'
 
 # Run a single test file
@@ -27,7 +27,7 @@ julia --project test/demo_file.jl
 
 CI runs tests headlessly with `xvfb-run` on Julia 1.12 (the minimum in `Project.toml`) and the latest release. Doctests are part of both the test suite and the docs build, so docstring examples in `src/` and code blocks in `docs/src/*.md` must actually run and match their output.
 
-The `test/` directory doubles as a collection of runnable demo scripts (`*_demo.jl`, `*_test.jl`); only `test_view_immutability.jl` and `doctest.jl` are wired into `runtests.jl`.
+The `test/` directory doubles as a collection of runnable demo scripts (`*_demo.jl`, `*_test.jl`). `runtests.jl` runs the `test_*.jl` files it lists locally; under CI (`CI=true`) only the structural rules (`test_view_immutability.jl`, `test_callback_wrappers.jl`) and the doctests run, unless `FUGL_FULL_TESTS=true`.
 
 ## Architecture
 
