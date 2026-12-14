@@ -15,10 +15,11 @@ the Julia spinner — the Julia logo at twelve turns (U+E850–U+E85B, in JuliaM
 """
 function spinner_frame(symbols::AbstractVector{Char}=DEFAULT_SPINNER_SYMBOLS; interval_seconds::Real=0.1)::Char
     now = time()
-    step = floor(Int, now / interval_seconds)
+    # Kept a float: the step count since the epoch (~1.8e10 at 0.1 s) overflows a 32-bit Int.
+    step = floor(now / interval_seconds)
     # The window draws only when asked, so a spinner asks for the frame its next glyph shows in.
     request_redraw_after!((step + 1) * interval_seconds - now)
-    return symbols[mod(step, length(symbols))+1]
+    return symbols[Int(mod(step, length(symbols)))+1]
 end
 
 struct SpinnerView <: AbstractView
