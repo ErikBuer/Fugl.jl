@@ -126,8 +126,8 @@ function FileExplorerDemo()
         VerticalScrollArea(
             FileExplorer(
                 fe_state[];
-                dir_icon='',
-                file_icon='',
+                dir_icon=(''),
+                file_icon=(''),
                 extension_icons=Dict{String,Char}(
                     ".jl" => '',
                     ".md" => '',
@@ -161,7 +161,7 @@ function FileExplorerDemo()
         IntrinsicColumn(
             breadcrumb,
             explorer,
-            IntrinsicHeight(
+            IntrinsicHeight(Padding(
                 Row(
                     FixedHeight(
                         TextButton("Open";
@@ -203,8 +203,9 @@ function FileExplorerDemo()
                         ),
                         32.0f0
                     ),
-                    padding=4.0f0, spacing=10.0f0),
-            ),
+                    spacing=10.0f0),
+                4.0f0,
+            )),
         );
         style=modal_content_style
     )

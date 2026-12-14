@@ -8,156 +8,6 @@ Both CodeEditor and TextBox inherit from this type.
 abstract type AbstractTextEditorView <: AbstractView end
 
 """
-Tokenize a Julia line and return tokens with color data.
-Returns (tokens, token_data) where token_data is [(position, text, color), ...]
-"""
-function tokenize_julia_line(line::String)
-    # Performance guards
-    MAX_LINE_LENGTH = 1000  # Skip tokenization for very long lines
-    MAX_PROCESSING_TIME = 0.005  # 5ms timeout - very conservative
-
-    # Default neutral color
-    default_color = Vec4{Float32}(0.9f0, 0.9f0, 0.9f0, 1.0f0)  # Default white
-
-    # Skip tokenization for very long lines to prevent freezing
-    if length(line) > MAX_LINE_LENGTH
-        return ([], [(1, line, default_color)])
-    end
-
-    # Skip tokenization for empty lines
-    if isempty(strip(line))
-        return ([], [(1, line, default_color)])
-    end
-
-    # Define colors for different token types
-    colors = Dict{Tokenize.Tokens.Kind,Vec4{Float32}}(
-        Tokenize.Tokens.FUNCTION => Vec4{Float32}(0.8f0, 0.4f0, 0.8f0, 1.0f0),    # Purple for keywords
-        Tokenize.Tokens.STRUCT => Vec4{Float32}(0.8f0, 0.4f0, 0.8f0, 1.0f0),      # Purple for struct keyword
-        Tokenize.Tokens.MUTABLE => Vec4{Float32}(0.8f0, 0.4f0, 0.8f0, 1.0f0),     # Purple for mutable keyword
-        Tokenize.Tokens.END => Vec4{Float32}(0.8f0, 0.4f0, 0.8f0, 1.0f0),        # Purple for keywords
-        Tokenize.Tokens.RETURN => Vec4{Float32}(0.8f0, 0.4f0, 0.8f0, 1.0f0),     # Purple for keywords
-        Tokenize.Tokens.IF => Vec4{Float32}(0.8f0, 0.4f0, 0.8f0, 1.0f0),         # Purple for keywords
-        Tokenize.Tokens.ELSE => Vec4{Float32}(0.8f0, 0.4f0, 0.8f0, 1.0f0),       # Purple for keywords
-        Tokenize.Tokens.ELSEIF => Vec4{Float32}(0.8f0, 0.4f0, 0.8f0, 1.0f0),     # Purple for keywords
-        Tokenize.Tokens.FOR => Vec4{Float32}(0.8f0, 0.4f0, 0.8f0, 1.0f0),        # Purple for keywords
-        Tokenize.Tokens.WHILE => Vec4{Float32}(0.8f0, 0.4f0, 0.8f0, 1.0f0),      # Purple for keywords
-        Tokenize.Tokens.STRING => Vec4{Float32}(0.4f0, 0.8f0, 0.4f0, 1.0f0),     # Green for strings
-        Tokenize.Tokens.COMMENT => Vec4{Float32}(0.6f0, 0.6f0, 0.6f0, 1.0f0),    # Gray for comments
-        Tokenize.Tokens.INTEGER => Vec4{Float32}(0.4f0, 0.6f0, 1.0f0, 1.0f0),    # Blue for numbers
-        Tokenize.Tokens.FLOAT => Vec4{Float32}(0.4f0, 0.6f0, 1.0f0, 1.0f0),      # Blue for numbers
-        Tokenize.Tokens.IDENTIFIER => Vec4{Float32}(0.9f0, 0.9f0, 0.9f0, 1.0f0), # White for identifiers
-        Tokenize.Tokens.PLUS => Vec4{Float32}(1.0f0, 0.8f0, 0.4f0, 1.0f0),       # Orange for operators
-        Tokenize.Tokens.MINUS => Vec4{Float32}(1.0f0, 0.8f0, 0.4f0, 1.0f0),      # Orange for operators
-        Tokenize.Tokens.STAR => Vec4{Float32}(1.0f0, 0.8f0, 0.4f0, 1.0f0),       # Orange for operators
-        Tokenize.Tokens.EQ => Vec4{Float32}(1.0f0, 0.8f0, 0.4f0, 1.0f0),         # Orange for operators
-    )
-
-    # Color for function calls
-    function_call_color = Vec4{Float32}(0.86f0, 0.86f0, 0.43f0, 1.0f0)  # Yellow for function calls
-
-    # Color for struct names
-    struct_name_color = Vec4{Float32}(0.3f0, 0.8f0, 0.8f0, 1.0f0)  # Cyan for struct names
-
-    try
-        # Start timing for timeout protection
-        start_time = time()
-
-        # Tokenize the line with timeout protection
-        tokens = collect(tokenize(line))
-
-        # Check if we're taking too long - if so, use neutral color
-        if time() - start_time > MAX_PROCESSING_TIME
-            return ([], [(1, line, default_color)])
-        end
-
-        # Process tokens quickly and simply
-        token_data = []
-        char_pos = 1
-
-        # Track context for special highlighting
-        prev_token_kind = nothing
-        is_after_struct = false
-
-        for (i, token) in enumerate(tokens)
-            # Check timeout periodically
-            if time() - start_time > MAX_PROCESSING_TIME
-                return ([], [(1, line, default_color)])
-            end
-
-            if token.startbyte >= 0 && token.endbyte >= token.startbyte
-                try
-                    # Simple token text extraction - if it fails, skip
-                    token_text = String(line[max(1, token.startbyte + 1):min(length(line), token.endbyte + 1)])
-
-                    # Determine color based on context
-                    color = default_color
-
-                    # Check if this is a struct name (identifier after struct/mutable keyword)
-                    if token.kind == Tokenize.Tokens.IDENTIFIER && is_after_struct
-                        color = struct_name_color
-                        is_after_struct = false
-                        # Check if this is a function call (identifier followed by opening paren)
-                    elseif token.kind == Tokenize.Tokens.IDENTIFIER && i < length(tokens)
-                        # Look ahead to see if next non-whitespace token is LPAREN
-                        next_token = nothing
-                        for j in (i+1):length(tokens)
-                            if tokens[j].kind != Tokenize.Tokens.WHITESPACE
-                                next_token = tokens[j]
-                                break
-                            end
-                        end
-                        if next_token !== nothing && next_token.kind == Tokenize.Tokens.LPAREN
-                            color = function_call_color
-                        else
-                            color = get(colors, token.kind, default_color)
-                        end
-                    else
-                        color = get(colors, token.kind, default_color)
-                    end
-
-                    # Track if we just saw struct or mutable keyword
-                    if token.kind == Tokenize.Tokens.STRUCT
-                        is_after_struct = true
-                    elseif token.kind == Tokenize.Tokens.MUTABLE
-                        # Check if next is STRUCT
-                        for j in (i+1):length(tokens)
-                            if tokens[j].kind == Tokenize.Tokens.STRUCT
-                                is_after_struct = true
-                                break
-                            elseif tokens[j].kind != Tokenize.Tokens.WHITESPACE
-                                break
-                            end
-                        end
-                    elseif token.kind != Tokenize.Tokens.WHITESPACE && token.kind != Tokenize.Tokens.IDENTIFIER
-                        is_after_struct = false
-                    end
-
-                    push!(token_data, (char_pos, token_text, color))
-                    char_pos += length(collect(token_text))
-                    prev_token_kind = token.kind
-                catch
-                    # If any error occurs, just skip this token
-                    continue
-                end
-            end
-        end
-
-        return (tokens, token_data)
-    catch e
-        # If tokenization fails completely, just use neutral color
-        return ([], [(1, line, default_color)])
-    end
-end
-
-"""
-Tokenize a line of code and return tokens with color data.
-Returns (tokens, token_data) where token_data is [(position, text, color), ...]
-"""
-function tokenize_line_with_colors(line::String)
-    return tokenize_julia_line(line)
-end
-
-"""
 Render a line using cached tokenization data with optimized batched rendering.
 """
 function render_line_from_cache(
@@ -165,16 +15,16 @@ function render_line_from_cache(
     font,
     x::Float32,
     y::Float32,
-    size_points::Int,
+    size_points::Real,
     projection_matrix;
     visible_width::Union{Float32,Nothing}=nothing,
     start_x::Union{Float32,Nothing}=nothing,
     clip_bounds_points::Union{Rectangle,Nothing}=nothing
 )
     current_x = x
-    current_pos = 1
+    current_pos = 1  # a byte offset, as the token positions are
     line = line_data.line_text
-    default_color = Vec4{Float32}(0.9f0, 0.9f0, 0.9f0, 1.0f0)
+    default_color = SYNTAX_COLORS.text
 
     # Calculate culling boundaries if provided
     cull_enabled = visible_width !== nothing && start_x !== nothing
@@ -182,14 +32,14 @@ function render_line_from_cache(
     max_x = cull_enabled ? start_x + visible_width : Inf32
 
     # Sort token data by position
-    sorted_tokens = sort(line_data.token_data, by=x -> x[1])
+    sorted_tokens = sort(line_data.runs, by=run -> run.position)
 
-    for (pos, text, color) in sorted_tokens
+    for (; position, text, color) in sorted_tokens
         # Fill any gap with default color
-        if pos > current_pos
-            gap = line[current_pos:pos-1]
+        if position > current_pos
+            gap = line[current_pos:prevind(line, position)]
             if !isempty(gap)
-                gap_width = measure_word_width(font, gap, size_points)
+                gap_width = measure_word_width_cached(font, gap, size_points)
                 # Only draw if within visible bounds
                 if !cull_enabled || (current_x < max_x && current_x + gap_width > min_x)
                     draw_text(font, gap, current_x, y, size_points, projection_matrix, default_color; clip_bounds_points=clip_bounds_points)
@@ -200,7 +50,7 @@ function render_line_from_cache(
 
         # Draw the token
         if !isempty(text)
-            text_width = measure_word_width(font, text, size_points)
+            text_width = measure_word_width_cached(font, text, size_points)
             # Only draw if within visible bounds
             if !cull_enabled || (current_x < max_x && current_x + text_width > min_x)
                 draw_text(font, text, current_x, y, size_points, projection_matrix, color; clip_bounds_points=clip_bounds_points)
@@ -208,14 +58,14 @@ function render_line_from_cache(
             current_x += text_width
         end
 
-        current_pos = pos + length(text)
+        current_pos = position + ncodeunits(text)
     end
 
     # Handle any remaining text
-    if current_pos <= length(line)
+    if current_pos <= ncodeunits(line)
         remaining = line[current_pos:end]
         if !isempty(remaining)
-            remaining_width = measure_word_width(font, remaining, size_points)
+            remaining_width = measure_word_width_cached(font, remaining, size_points)
             # Only draw if within visible bounds
             if !cull_enabled || (current_x < max_x && current_x + remaining_width > min_x)
                 draw_text(font, remaining, current_x, y, size_points, projection_matrix, default_color; clip_bounds_points=clip_bounds_points)
@@ -504,6 +354,7 @@ function key_event_to_action(key_event::KeyEvent)
     shift_held = (mods & GLFW.MOD_SHIFT) != 0
     ctrl_held = (mods & GLFW.MOD_CONTROL) != 0
     cmd_held = (mods & GLFW.MOD_SUPER) != 0  # Command key on Mac
+    alt_held = (mods & GLFW.MOD_ALT) != 0  # Option key on Mac
 
     # On Linux/Windows, use Ctrl for command operations; on Mac use Cmd
     # For now, accept either Ctrl or Cmd for clipboard operations
@@ -513,16 +364,16 @@ function key_event_to_action(key_event::KeyEvent)
     if key == Int(GLFW.KEY_LEFT)
         if cmd_held
             return MoveCursor(:home, shift_held)  # Command+Left = Home
-        elseif ctrl_held
-            return MoveCursor(:word_left, shift_held)  # Ctrl+Left = Word left
+        elseif ctrl_held || alt_held
+            return MoveCursor(:word_left, shift_held)  # Ctrl/Option+Left = Word left
         else
             return MoveCursor(:left, shift_held)  # Simple left
         end
     elseif key == Int(GLFW.KEY_RIGHT)
         if cmd_held
             return MoveCursor(:end, shift_held)  # Command+Right = End
-        elseif ctrl_held
-            return MoveCursor(:word_right, shift_held)  # Ctrl+Right = Word right
+        elseif ctrl_held || alt_held
+            return MoveCursor(:word_right, shift_held)  # Ctrl/Option+Right = Word right
         else
             return MoveCursor(:right, shift_held)  # Simple right
         end
@@ -545,16 +396,16 @@ function key_event_to_action(key_event::KeyEvent)
 
         # Delete actions
     elseif key == Int(GLFW.KEY_BACKSPACE)
-        if ctrl_held
-            return DeleteText(:word_backspace)  # Ctrl+Backspace = Delete word backward
+        if ctrl_held || alt_held
+            return DeleteText(:word_backspace)  # Ctrl/Option+Backspace = Delete word backward
         elseif cmd_held
             return DeleteText(:line_start)  # Cmd+Backspace = Delete to line start
         else
             return DeleteText(:backspace)  # Simple backspace
         end
     elseif key == Int(GLFW.KEY_DELETE)
-        if ctrl_held
-            return DeleteText(:word_delete)  # Ctrl+Delete = Delete word forward
+        if ctrl_held || alt_held
+            return DeleteText(:word_delete)  # Ctrl/Option+Delete = Delete word forward
         elseif cmd_held
             return DeleteText(:line_end)  # Cmd+Delete = Delete to line end
         else
@@ -576,6 +427,10 @@ function key_event_to_action(key_event::KeyEvent)
         return ClipboardAction(:paste)
     elseif key == Int(GLFW.KEY_A) && command_key
         return SelectAll()
+    elseif key == Int(GLFW.KEY_Z) && command_key
+        return shift_held ? Redo() : Undo()
+    elseif key == Int(GLFW.KEY_Y) && command_key
+        return Redo()
     end
 
     return nothing  # Unknown key event
@@ -643,14 +498,15 @@ This is a generic function that works for both CodeEditor and TextBox.
 function mouse_to_cursor_position(
     editor_state::EditorState,
     font,
-    size_points::Int,
+    size_points::Real,
     padding::Float32,
     mouse_x::Float32,
     mouse_y::Float32,
     x::Float32,
     y::Float32,
     width::Float32,
-    height::Float32
+    height::Float32;
+    text_inset_x::Float32=0.0f0  # what sits left of the text inside the padding: a line-number gutter
 )::CursorPosition
     # Calculate which line the mouse is on
     text_start_y = y + size_points + padding
@@ -683,7 +539,7 @@ function mouse_to_cursor_position(
     end
 
     # Calculate which character position the mouse is on
-    text_start_x = x + padding
+    text_start_x = x + padding + text_inset_x
     # Account for horizontal scroll offset - when scrolled right, we need to add the offset
     relative_x = Float32(mouse_x) - text_start_x + editor_state.scroll_offset_x
 
@@ -701,7 +557,7 @@ function mouse_to_cursor_position(
 
     for (i, char) in enumerate(chars)
         # Measure width of this character
-        char_width = measure_word_width(font, string(char), size_points)
+        char_width = measure_word_width_cached(font, string(char), size_points)
 
         # If we're past the halfway point of this character, cursor goes after it
         if relative_x <= current_x + char_width / 2
@@ -924,7 +780,7 @@ function delete_selected_text(state::EditorState)::EditorState
         state.is_focused,
         nothing,  # Clear selection
         nothing,  # Clear selection
-        Dict{Int,LineTokenData}(),  # Clear cache since text changed
+        state.cached_lines,  # Keyed by content, so it outlives the edit
         hash(new_text),
         state.cache_id,
         state.scroll_offset_y,
@@ -948,7 +804,7 @@ Returns a new EditorState with adjusted scroll offsets if the cursor was out of 
 function ensure_cursor_visible(
     state::EditorState,
     font,
-    size_points::Int,
+    size_points::Real,
     visible_width::Float32,
     visible_height::Float32,
     padding::Float32
@@ -989,11 +845,11 @@ function ensure_cursor_visible(
         cursor_x = 0.0f0
         if cursor.column > 1
             text_before_cursor = join(chars[1:min(cursor.column - 1, length(chars))])
-            cursor_x = measure_word_width(font, text_before_cursor, size_points)
+            cursor_x = measure_word_width_cached(font, text_before_cursor, size_points)
         end
 
         # Add some margin (e.g., half a character width) for better UX
-        char_width = measure_word_width(font, "W", size_points)  # Use 'W' as average char width
+        char_width = measure_word_width_cached(font, "W", size_points)  # Use 'W' as average char width
         margin = char_width * 0.5f0
 
         # If cursor is to the left of visible area, scroll left

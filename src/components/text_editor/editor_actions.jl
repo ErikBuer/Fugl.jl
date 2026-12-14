@@ -1,6 +1,3 @@
-# This file contains the action application logic that was previously in editor_state.jl
-# It's separated to resolve circular dependencies between editor_state.jl and editor_action.jl
-
 using InteractiveUtils
 
 """
@@ -8,6 +5,14 @@ Apply an editor action to the editor state.
 Returns a new EditorState with the action applied.
 """
 function apply_editor_action(state::EditorState, action::EditorAction)
+    action isa Undo && return apply_undo(state)
+    action isa Redo && return apply_redo(state)
+    new_state = apply_unrecorded_action(state, action)
+    return EditorState(new_state; history=recorded_history(state, new_state, action))
+end
+
+"""The state `action` makes, before its history is recorded (`recorded_history`)."""
+function apply_unrecorded_action(state::EditorState, action::EditorAction)
     if action isa InsertText
         return apply_insert_text(state, action)
     elseif action isa MoveCursor
@@ -63,7 +68,7 @@ function apply_insert_text(state::EditorState, action::InsertText)
         after_cursor = if cursor_pos >= line_length
             ""
         else
-            join(chars[cursor_pos+1:end])
+            join(chars[(cursor_pos+1):end])
         end
 
         # Create new line with inserted text
@@ -98,7 +103,7 @@ function apply_insert_text(state::EditorState, action::InsertText)
             state.is_focused,
             nothing,  # Clear selection when text changes
             nothing,
-            Dict{Int,LineTokenData}(),  # Clear cache
+            state.cached_lines,  # Keyed by content, so it outlives the edit
             hash(new_text),
             state.cache_id,
             state.scroll_offset_y,
@@ -114,7 +119,7 @@ function apply_insert_text(state::EditorState, action::InsertText)
         state.is_focused,
         nothing,  # Clear selection when text changes
         nothing,
-        Dict{Int,LineTokenData}(),  # Clear cache
+        state.cached_lines,  # Keyed by content, so it outlives the edit
         hash(new_text),
         state.cache_id,
         state.scroll_offset_y,
@@ -178,7 +183,7 @@ function apply_move_cursor(state::EditorState, action::MoveCursor)
             end
         end
     elseif action.direction == :home
-        CursorPosition(cursor.line, 1)
+        line_home(lines, cursor)
     elseif action.direction == :end
         if cursor.line <= length(lines)
             current_line = lines[cursor.line]
@@ -186,8 +191,25 @@ function apply_move_cursor(state::EditorState, action::MoveCursor)
         else
             cursor
         end
+    elseif action.direction == :word_left
+        word_left(lines, cursor)
+    elseif action.direction == :word_right
+        word_right(lines, cursor)
+    elseif action.direction == :document_start
+        CursorPosition(1, 1)
+    elseif action.direction == :document_end
+        isempty(lines) ? CursorPosition(1, 1) : CursorPosition(length(lines), length(collect(lines[end])) + 1)
     else
         cursor  # Unknown direction
+    end
+
+    # A plain left or right with a selection lands on the selection's edge, as in VS Code;
+    # every other move goes from the cursor, which is the selection's moving end.
+    if !action.select && has_selection(state) && action.direction in (:left, :right)
+        range_start, range_end = get_selection_range(state)
+        if range_start != range_end
+            new_cursor = action.direction == :left ? range_start : range_end
+        end
     end
 
     # Handle text selection
@@ -195,14 +217,13 @@ function apply_move_cursor(state::EditorState, action::MoveCursor)
     new_selection_end = state.selection_end
 
     if action.select
-        # Extend or create selection
-        if state.selection_start === nothing
-            # Start new selection from original cursor position
-            new_selection_start = cursor
-            new_selection_end = new_cursor
-        else
-            # Extend existing selection - keep selection_start, update selection_end
-            new_selection_end = new_cursor
+        # Extend or create selection; selection_start is the anchor
+        new_selection_start = something(state.selection_start, cursor)
+        new_selection_end = new_cursor
+        if new_selection_start == new_selection_end
+            # Moved back onto the anchor: nothing is selected
+            new_selection_start = nothing
+            new_selection_end = nothing
         end
     else
         # Clear selection
@@ -245,7 +266,7 @@ function apply_delete_text(state::EditorState, action::DeleteText)
             chars = collect(current_line)
             char_pos = cursor.column - 1
             if char_pos > 0 && char_pos <= length(chars)
-                new_chars = [chars[1:char_pos-1]; chars[char_pos+1:end]]
+                new_chars = [chars[1:(char_pos-1)]; chars[(char_pos+1):end]]
                 lines[cursor.line] = join(new_chars)
                 new_cursor = CursorPosition(cursor.line, cursor.column - 1)
             end
@@ -278,7 +299,7 @@ function apply_delete_text(state::EditorState, action::DeleteText)
                 end
 
                 # Delete from word_start to cursor
-                new_chars = [chars[1:word_start]; chars[char_pos+1:end]]
+                new_chars = [chars[1:word_start]; chars[(char_pos+1):end]]
                 lines[cursor.line] = join(new_chars)
                 new_cursor = CursorPosition(cursor.line, word_start + 1)
             end
@@ -315,7 +336,7 @@ function apply_delete_text(state::EditorState, action::DeleteText)
             char_pos = cursor.column - 1
 
             if char_pos > 0
-                new_chars = chars[char_pos+1:end]
+                new_chars = chars[(char_pos+1):end]
                 lines[cursor.line] = join(new_chars)
                 new_cursor = CursorPosition(cursor.line, 1)
             end
@@ -339,7 +360,7 @@ function apply_delete_text(state::EditorState, action::DeleteText)
             char_pos = cursor.column - 1
             if char_pos >= 0 && char_pos < length(chars)
                 # Delete character at cursor
-                new_chars = [chars[1:char_pos]; chars[char_pos+2:end]]
+                new_chars = [chars[1:char_pos]; chars[(char_pos+2):end]]
                 lines[cursor.line] = join(new_chars)
             elseif cursor.line < length(lines)
                 # Delete newline - merge with next line
@@ -358,7 +379,7 @@ function apply_delete_text(state::EditorState, action::DeleteText)
         state.is_focused,
         nothing,  # Clear selection when text changes
         nothing,
-        Dict{Int,LineTokenData}(),  # Clear cache since text changed
+        state.cached_lines,  # Keyed by content, so it outlives the edit
         hash(new_text),
         state.cache_id,
         state.scroll_offset_y,
@@ -399,7 +420,7 @@ function apply_clipboard_action(state::EditorState, action::ClipboardAction)
                     state.is_focused,
                     nothing,
                     nothing,
-                    Dict{Int,LineTokenData}(),  # Clear cache since text changed
+                    state.cached_lines,  # Keyed by content, so it outlives the edit
                     hash(new_text),
                     state.cache_id,
                     state.scroll_offset_y,
@@ -413,7 +434,7 @@ function apply_clipboard_action(state::EditorState, action::ClipboardAction)
                     state.is_focused,
                     nothing,
                     nothing,
-                    Dict{Int,LineTokenData}(),
+                    state.cached_lines,
                     hash(""),
                     state.cache_id,
                     0,
@@ -536,6 +557,76 @@ function apply_select_word(state::EditorState, action::SelectWord)
         state.scroll_offset_y,
         state.scroll_offset_x
     )
+end
+
+"""
+Where Home goes on `cursor`'s line: its first non-blank character, or the start of the line when
+the cursor is already there (VS Code's smart home).
+"""
+function line_home(lines::Vector{<:AbstractString}, cursor::CursorPosition)
+    cursor.line > length(lines) && return CursorPosition(cursor.line, 1)
+    chars = collect(lines[cursor.line])
+    first_text = something(findfirst(!isspace, chars), length(chars) + 1)
+    return CursorPosition(cursor.line, cursor.column == first_text ? 1 : first_text)
+end
+
+"""
+The class a character belongs to for word-wise movement: a word moves over one run of word
+characters, or one run of punctuation, with any blanks before it. A single punctuation character
+next to a word (`foo.bar`, `(x`) is crossed together with that word, as VS Code does.
+"""
+word_class(c::Char) = isspace(c) ? :space : is_word_char(c) ? :word : :punctuation
+
+"""
+Where a word-left move from `cursor` lands: the start of the word before it, skipping blanks. At
+the start of a line it goes to the end of the previous one.
+"""
+function word_left(lines::Vector{<:AbstractString}, cursor::CursorPosition)
+    cursor.line > length(lines) && return cursor
+    if cursor.column <= 1
+        cursor.line == 1 && return cursor
+        return CursorPosition(cursor.line - 1, length(collect(lines[cursor.line-1])) + 1)
+    end
+    chars = collect(lines[cursor.line])
+    pos = min(cursor.column - 1, length(chars))  # the character left of the cursor
+    while pos > 0 && isspace(chars[pos])
+        pos -= 1
+    end
+    pos == 0 && return CursorPosition(cursor.line, 1)
+    if word_class(chars[pos]) == :punctuation && pos > 1 && word_class(chars[pos-1]) == :word
+        pos -= 1
+    end
+    class = word_class(chars[pos])
+    while pos > 0 && word_class(chars[pos]) == class
+        pos -= 1
+    end
+    return CursorPosition(cursor.line, pos + 1)
+end
+
+"""
+Where a word-right move from `cursor` lands: the end of the word after it, skipping blanks. At the
+end of a line it goes to the start of the next one.
+"""
+function word_right(lines::Vector{<:AbstractString}, cursor::CursorPosition)
+    cursor.line > length(lines) && return cursor
+    chars = collect(lines[cursor.line])
+    if cursor.column > length(chars)
+        cursor.line == length(lines) && return CursorPosition(cursor.line, length(chars) + 1)
+        return CursorPosition(cursor.line + 1, 1)
+    end
+    pos = max(cursor.column, 1)  # the character right of the cursor
+    while pos <= length(chars) && isspace(chars[pos])
+        pos += 1
+    end
+    pos > length(chars) && return CursorPosition(cursor.line, pos)
+    if word_class(chars[pos]) == :punctuation && pos < length(chars) && word_class(chars[pos+1]) == :word
+        pos += 1
+    end
+    class = word_class(chars[pos])
+    while pos <= length(chars) && word_class(chars[pos]) == class
+        pos += 1
+    end
+    return CursorPosition(cursor.line, pos)
 end
 
 """

@@ -1,4 +1,4 @@
-const image_plot_vertex_shader = GLA.vert"""
+const image_plot_vertex_shader = GL.vert"""
 #version 330 core
 layout(location = 0) in vec2 position; // Position in pixels
 layout(location = 1) in vec4 color;
@@ -18,7 +18,7 @@ void main() {
 }
 """
 
-const image_plot_fragment_shader = GLA.frag"""
+const image_plot_fragment_shader = GL.frag"""
 #version 330 core
 in vec4 v_color;
 in vec2 v_texcoord;
@@ -32,6 +32,9 @@ uniform vec4 nan_color;        // Color for NaN/invalid values
 uniform vec4 background_color; // Background color
 uniform int colormap_type;     // 0=grayscale, 1=viridis, 2=plasma, 3=hot
 
+// The stops below are duplicated in `COLORMAP_STOPS` (elements/heatmap.jl), which is what the
+// CPU-side `colormap_color` interpolates for vector export. GLSL cannot read that table, so the
+// two must be edited together.
 // Viridis colormap implementation
 vec3 viridis(float t) {
     t = clamp(t, 0.0, 1.0);
@@ -147,4 +150,4 @@ void main() {
 }
 """
 
-const plot_image_prog = Ref{GLA.Program}()
+const plot_image_prog = Ref{GL.Program}()

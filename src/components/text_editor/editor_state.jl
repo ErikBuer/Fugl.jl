@@ -9,19 +9,70 @@ struct CursorPosition
     column::Int
 end
 
-"""
-Cached tokenization data for a line of code.
+"""The text, cursor and selection as they were before a step — what an undo puts back."""
+struct TextSnapshot
+    text::String
+    cursor::CursorPosition
+    selection_start::Union{CursorPosition,Nothing}
+    selection_end::Union{CursorPosition,Nothing}
+end
 
-- `line_number`: The line number this data belongs to
-- `line_text`: The original line text
-- `tokens`: Vector of tokens for this line
-- `token_data`: Processed token data with positions and colors
+TextSnapshot(state) = TextSnapshot(state.text, state.cursor, state.selection_start, state.selection_end)
+
+"""
+The steps behind (`undo`, oldest first) and ahead (`redo`, most recently undone last), and the kind
+of edit the latest step is gathering (`run`: `:none` when it is closed). Never mutated.
+"""
+struct TextHistory
+    undo::Vector{TextSnapshot}
+    redo::Vector{TextSnapshot}
+    run::Symbol
+end
+
+TextHistory() = TextHistory(TextSnapshot[], TextSnapshot[], :none)
+
+"""
+The menu's part of an `EditorState`: the entry chosen (1-based, clamped to what is offered), whether
+Escape put the menu away, and where the pointer was when it last chose an entry — a pointer resting
+on the menu then leaves the keys' choice alone, and only one that moves chooses again. Every action
+(`apply_editor_action`) starts it afresh, so a menu put away comes back with the next character typed.
+"""
+struct CompletionChoice
+    selected::Int
+    dismissed::Bool
+    pointer::Union{Nothing,Point2f}
+end
+
+CompletionChoice() = CompletionChoice(1, false, nothing)
+
+"""
+A stretch of a line drawn in one colour: its first byte (`position`), its `text` and its `color`.
+"""
+struct SyntaxRun
+    position::Int
+    text::String
+    color::Vec4{Float32}
+end
+
+"""
+A line of code coloured for drawing.
+
+- `line_text`: The line it colours
+- `language`: The language it was read as (`code_language`)
+- `entry_state`: Where the line starts lexically — `:code`, or inside a construct an earlier line
+  opened (`:block_comment`, `:string`)
+- `exit_state`: Where the next line starts
+- `runs`: the coloured runs, each a `SyntaxRun`; what lies between them is plain text
+
+What it holds depends on the text, the language and the entry state and on nothing else, which is
+what lets it be cached by content (`token_cache_key`) rather than by line number.
 """
 struct LineTokenData
-    line_number::Int
     line_text::String
-    tokens::Vector{Any}  # Tokenize tokens
-    token_data::Vector{Tuple{Int,String,Any}}  # (position, text, color)
+    language::Symbol
+    entry_state::Symbol
+    exit_state::Symbol
+    runs::Vector{SyntaxRun}
 end
 
 """
@@ -32,8 +83,12 @@ State for the code editor containing text, cursor position, and cached tokenizat
 - `is_focused`: Whether the editor is focused
 - `selection_start`: Start position of text selection (if any)
 - `selection_end`: End position of text selection (if any)
-- `cached_lines`: Cache of tokenized line data
+- `cached_lines`: Tokenized lines, keyed by content (`token_cache_key`)
 - `text_hash`: Hash of the text to detect changes
+- `history`: The steps undo and redo move through (`text_history.jl`); a state made from text alone
+  starts with none
+- `completion`: The entry chosen in the completion menu, if one is open (`completion.jl`); every
+  action starts it afresh
 """
 struct EditorState
     text::String
@@ -41,12 +96,25 @@ struct EditorState
     is_focused::Bool
     selection_start::Union{CursorPosition,Nothing}
     selection_end::Union{CursorPosition,Nothing}
-    cached_lines::Dict{Int,LineTokenData}
-    text_hash::UInt64
+    cached_lines::Dict{UInt,LineTokenData}
+    text_hash::UInt
     cache_id::UInt64  # Unique cache ID for render caching
     scroll_offset_y::Int  # Vertical scroll offset in lines (0 = top)
     scroll_offset_x::Float32  # Horizontal scroll offset in pixels (0.0 = left)
+    history::TextHistory
+    completion::CompletionChoice
 end
+
+"""
+A state without a history: what the actions build their results with. `apply_editor_action` gives
+the result the history it should have, so only code that builds a state outside the actions needs
+to carry the history over itself — by the keyword constructor, which does.
+"""
+EditorState(text::String, cursor::CursorPosition, is_focused::Bool, selection_start, selection_end,
+    cached_lines::Dict{UInt,LineTokenData}, text_hash::UInt, cache_id::UInt64, scroll_offset_y::Int,
+    scroll_offset_x::Float32) =
+    EditorState(text, cursor, is_focused, selection_start, selection_end, cached_lines, text_hash, cache_id,
+        scroll_offset_y, scroll_offset_x, TextHistory(), CompletionChoice())
 
 """
 Create a new EditorState with old 5-parameter signature (for backward compatibility).
@@ -55,8 +123,8 @@ function EditorState(
     text::String,
     cursor::CursorPosition,
     is_focused::Bool,
-    cached_lines::Dict{Int,LineTokenData},
-    text_hash::UInt64
+    cached_lines::Dict{UInt,LineTokenData},
+    text_hash::UInt
 )
     return EditorState(text, cursor, is_focused, nothing, nothing, cached_lines, text_hash, generate_cache_id(), 0, 0.0f0)
 end
@@ -65,7 +133,7 @@ end
 Create a new EditorState with the given text and cursor at the beginning.
 """
 function EditorState(text::String)
-    return EditorState(text, CursorPosition(1, 1), false, nothing, nothing, Dict{Int,LineTokenData}(), hash(text), generate_cache_id(), 0, 0.0f0)
+    return EditorState(text, CursorPosition(1, 1), false, nothing, nothing, Dict{UInt,LineTokenData}(), hash(text), generate_cache_id(), 0, 0.0f0)
 end
 
 """
@@ -80,8 +148,10 @@ function EditorState(state::EditorState;
     cached_lines=state.cached_lines,
     text_hash=state.text_hash,
     scroll_offset_y=state.scroll_offset_y,
-    scroll_offset_x=state.scroll_offset_x)
-    return EditorState(text, cursor, is_focused, selection_start, selection_end, cached_lines, text_hash, state.cache_id, scroll_offset_y, scroll_offset_x)
+    scroll_offset_x=state.scroll_offset_x,
+    history=state.history,
+    completion=state.completion)
+    return EditorState(text, cursor, is_focused, selection_start, selection_end, cached_lines, text_hash, state.cache_id, scroll_offset_y, scroll_offset_x, history, completion)
 end
 
 """
@@ -139,44 +209,47 @@ function clamp_cursor(state::EditorState, cursor::CursorPosition)
     return CursorPosition(line, column)
 end
 
+"""The key a line's tokenization is cached under: everything it depends on."""
+token_cache_key(line_text::AbstractString, language::Symbol, entry_state::Symbol)::UInt =
+    hash(line_text, hash(language, hash(entry_state)))
+
 """
-Check if a line needs to be re-tokenized based on text changes.
+    get_tokenized_line(state, line_text, language, entry_state) -> LineTokenData
+
+The tokenization of one line, from `state.cached_lines` when that line has been read before in the
+same language from the same entry state. The `EditorState` is immutable but its `Dict` is not, and
+it is shared by every state derived from this one — edits included, since an entry is keyed by
+content and so cannot go stale — which is what lets a keystroke re-read only the line it changed.
 """
-function needs_retokenization(state::EditorState, line_number::Int)
-    if !haskey(state.cached_lines, line_number)
-        return true
-    end
-
-    lines = get_lines(state)
-    if line_number > length(lines)
-        return false  # Line doesn't exist
-    end
-
-    cached_line = state.cached_lines[line_number]
-    current_line_text = lines[line_number]
-
-    return cached_line.line_text != current_line_text
+function get_tokenized_line(state::EditorState, line_text::AbstractString, language::Symbol, entry_state::Symbol)
+    key = token_cache_key(line_text, language, entry_state)
+    cached = get(state.cached_lines, key, nothing)
+    cached !== nothing && cached.line_text == line_text && cached.language === language &&
+        cached.entry_state === entry_state && return cached
+    data = tokenize_line(String(line_text), language, entry_state)
+    state.cached_lines[key] = data
+    return data
 end
 
 """
-Get or create tokenized line data for a specific line.
+    tokenized_lines(state, lines, line_range, language) -> Vector{LineTokenData}
+
+The tokenization of `lines[line_range]`, each line read from the state the one before it left —
+so a comment or string opened above the range colours the lines inside it. That means walking
+from the first line, but every line the walk passes is a cache hit after the first time.
+
+The cache is emptied when it has grown well past the text, which edits make it do (each version
+of an edited line is an entry).
 """
-function get_tokenized_line(state::EditorState, line_number::Int)
-    # Check if we have cached data and it's still valid
-    if haskey(state.cached_lines, line_number) && !needs_retokenization(state, line_number)
-        return state.cached_lines[line_number]
+function tokenized_lines(state::EditorState, lines::AbstractVector{<:AbstractString},
+    line_range::UnitRange{Int}, language::Symbol)::Vector{LineTokenData}
+    length(state.cached_lines) > 4 * length(lines) + 256 && empty!(state.cached_lines)
+    result = LineTokenData[]
+    entry_state = :code
+    for line_number in 1:min(last(line_range), length(lines))
+        data = get_tokenized_line(state, lines[line_number], language, entry_state)
+        line_number >= first(line_range) && push!(result, data)
+        entry_state = data.exit_state
     end
-
-    # Get the line text
-    lines = get_lines(state)
-    if line_number > length(lines) || line_number < 1
-        # Return empty tokenization for invalid line numbers
-        return LineTokenData(line_number, "", [], [])
-    end
-
-    line_text = lines[line_number]
-
-    # Tokenize the line (but don't cache it in the immutable state)
-    tokens, token_data = tokenize_line_with_colors(string(line_text))
-    return LineTokenData(line_number, string(line_text), tokens, token_data)
+    return result
 end

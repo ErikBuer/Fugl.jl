@@ -17,6 +17,7 @@ function Fugl.interpret_view(view::LineDrawContainer, x::Float32, y::Float32, av
         Point2f(x, y + available_height)            # Top-left
     ]
     Fugl.draw_rounded_rectangle(
+        current_backend(),
         vertices,
         available_width,
         available_height,

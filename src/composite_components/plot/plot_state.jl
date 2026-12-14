@@ -17,7 +17,14 @@ Fields:
 - `initial_bounds`: User-defined initial view bounds (preserved during drag operations). Can be Rectangle, PartialBounds, or Nothing.
 - `current_bounds`: Current view bounds (after zoom/pan). If nothing, falls back to initial_bounds or auto-scale.
 - `auto_scale`: Bool, whether to automatically scale axes to fit data when no bounds are specified.
-- `cache_id`: Unique identifier for plot cache. Not user managed.
+- `cache_id`: Identifier for this plot's render cache. Defaults to a fresh id, which is only
+  correct for a `PlotState` that is itself stored across frames. A `PlotState` *constructed
+  every frame* for what is logically the same on-screen plot must be given a stable id
+  (derive it from that element's own persistent id), or every frame looks up an unknown
+  cache entry, allocates a new framebuffer + texture for it, re-renders the whole plot into
+  it, and leaves the previous one in `_render_caches` — the content-hash cache can never
+  hit, and GPU memory grows for as long as the plot is on screen. See `Rotate`'s `cache_id`
+  for the same hazard.
 - `drag_cursor_position`: Plot coordinate where drag started. Not user managed.
 - `is_dragging`: Whether plot is being dragged. Not user managed.
 """
@@ -58,8 +65,8 @@ end
 """
 Create PlotState with explicit bounds
 """
-function PlotState(bounds::Rectangle; auto_scale::Bool=false)
-    return PlotState(bounds, nothing, auto_scale, generate_cache_id(), nothing, false)
+function PlotState(bounds::Rectangle; auto_scale::Bool=false, cache_id::UInt64=generate_cache_id())
+    return PlotState(bounds, nothing, auto_scale, cache_id, nothing, false)
 end
 
 """
@@ -70,7 +77,8 @@ function PlotState(;
     x_min::Union{Float32,Nothing}=nothing,
     x_max::Union{Float32,Nothing}=nothing,
     y_min::Union{Float32,Nothing}=nothing,
-    y_max::Union{Float32,Nothing}=nothing
+    y_max::Union{Float32,Nothing}=nothing,
+    cache_id::UInt64=generate_cache_id()
 )
     initial_bounds::Union{Rectangle,PartialBounds,Nothing} = nothing
 
@@ -90,7 +98,25 @@ function PlotState(;
         end
     end
 
-    return PlotState(initial_bounds, nothing, auto_scale, generate_cache_id(), nothing, false)
+    return PlotState(initial_bounds, nothing, auto_scale, cache_id, nothing, false)
+end
+
+"""
+    fitted_axis_range(lo, hi) -> (lo, hi)
+
+One axis of a fitted view: the data's own range, unless it has none to speak of. Constant data — a
+range below a millionth of the values' size, which also catches a range lost to `Float32` rounding —
+is widened to ±10 % of the value around it, or to ±0.5 around zero.
+
+Relative rather than absolute, because a fixed minimum range (once 1.0) widened every axis whose data
+spans less than one unit: 16 ms of audio at ±0.2 was drawn as a sliver in the middle of −0.5…0.5.
+"""
+function fitted_axis_range(lo::Float32, hi::Float32)::Tuple{Float32,Float32}
+    scale = max(abs(lo), abs(hi))
+    hi - lo > scale * 1.0f-6 && return (lo, hi)
+    centre = (lo + hi) / 2
+    half = scale > 0 ? 0.1f0 * scale : 0.5f0
+    return (centre - half, centre + half)
 end
 
 """
@@ -116,25 +142,9 @@ function calculate_bounds_from_elements(elements::Vector{AbstractPlotElement})::
         min_x, max_x = extrema(all_x)
         min_y, max_y = extrema(all_y)
 
-        # Calculate ranges
-        x_range = max_x - min_x
-        y_range = max_y - min_y
-
-        # Handle constant data by providing minimum range
-        min_range = 1.0f0
-        if x_range < min_range
-            x_range = min_range
-            x_center = (max_x + min_x) / 2
-            min_x = x_center - x_range / 2
-            max_x = x_center + x_range / 2
-        end
-
-        if y_range < min_range
-            y_range = min_range
-            y_center = (max_y + min_y) / 2
-            min_y = y_center - y_range / 2
-            max_y = y_center + y_range / 2
-        end
+        # Fitted to the data, however small its range — only constant data is widened.
+        min_x, max_x = fitted_axis_range(min_x, max_x)
+        min_y, max_y = fitted_axis_range(min_y, max_y)
 
         return Rectangle(
             min_x,
@@ -193,10 +203,54 @@ function get_effective_bounds(state::PlotState, elements::Vector{AbstractPlotEle
 end
 
 """
+    marker_overhang(element) -> Float32
+
+How far an element draws past its outermost data point, in points: a marker's radius plus its
+border. Zero for anything without markers — a line ends at its last point. Marker elements answer
+beside their definitions.
+"""
+marker_overhang(::AbstractPlotElement)::Float32 = 0.0f0
+
+"""
+    vertical_overhang(element) -> Float32
+
+How far an element draws above its highest and below its lowest data point, in points. A marker's
+overhang by default; a line answers half its width, so a trace along the top of a fitted plot is
+drawn whole. Only the vertical counts for a line: it is meant to run to the left and right edges.
+"""
+vertical_overhang(element::AbstractPlotElement)::Float32 = marker_overhang(element)
+
+"""
+    displayed_bounds(state, elements, plot_width, plot_height) -> Rectangle
+
+The data range a plot area of `plot_width × plot_height` points shows: `get_effective_bounds`, grown
+on every side by the largest marker's overhang (`marker_overhang`), and above and below by the
+largest `vertical_overhang`, when the view is fitted rather than zoomed — so a marker or a line on the
+highest or lowest value is drawn whole instead of cut in half by the plot's edge. A
+zoomed or panned view (`current_bounds`, or `auto_scale` switched off) is shown exactly as asked.
+
+Everything that maps between data and the plot area — drawing, hover, zoom, pan — goes through this,
+so the view does not jump by a marker's width when a zoom starts from it.
+"""
+function displayed_bounds(state::PlotState, elements::Vector{AbstractPlotElement},
+    plot_width::Float32, plot_height::Float32)::Rectangle
+    bounds = get_effective_bounds(state, elements)
+    (isnothing(state.current_bounds) && state.auto_scale) || return bounds
+    isempty(elements) && return bounds
+    x_overhang = maximum(marker_overhang, elements)
+    y_overhang = maximum(vertical_overhang, elements)
+    dx = plot_width > 4 * x_overhang ? x_overhang * bounds.width / (plot_width - 2 * x_overhang) : 0.0f0
+    dy = plot_height > 4 * y_overhang ? y_overhang * bounds.height / (plot_height - 2 * y_overhang) : 0.0f0
+    return Rectangle(bounds.x - dx, bounds.y - dy, bounds.width + 2 * dx, bounds.height + 2 * dy)
+end
+
+"""
     reset_plot_view_bounds(state::PlotState)
 
-Returns a copy of the PlotState with current_bounds reset to nothing, falling back to initial_bounds.
+Returns a copy of the PlotState with the user's zoom and pan dropped — current_bounds reset to
+nothing, falling back to initial_bounds (or to fitting the data, if there are none) — and any pan
+in progress forgotten. What a double-click on a plot does.
 """
 function reset_plot_view_bounds(state::PlotState)
-    return PlotState(state; current_bounds=nothing)
+    return PlotState(state; current_bounds=nothing, auto_scale=true, drag_cursor_position=nothing, is_dragging=false)
 end

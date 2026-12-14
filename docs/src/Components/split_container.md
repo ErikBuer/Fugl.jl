@@ -9,6 +9,7 @@ The `SplitContainerStyle` struct encapsulates visual appearance settings like ha
 ``` @example SplitContainerExample
 using Fugl
 using Fugl: Text, SplitContainerState, SplitContainerStyle
+using Main.DocsPalette
 
 function MyApp()
     # Create state refs for split containers
@@ -17,32 +18,32 @@ function MyApp()
 
     # Create some simple content for the splits
     left_content = Container(
-        Text("Click and drag the gray bar to resize!")
+        Text("Click and drag the bar to resize!", style=demo_text()), style=demo_page()
     )
 
     right_content = Container(
-        Text("This side can be resized by dragging the splitter handle.")
+        Text("This side can be resized by dragging the splitter handle.", style=demo_text()), style=demo_page()
     )
 
     # Create horizontal split container - recreated each frame with current state
     horizontal_split = HorizontalSplitContainer(
         left_content,
         right_content,
-        style=SplitContainerStyle(),
+        style=demo_split(),
         state=horizontal_split_state[],
         on_state_change=(new_state) -> horizontal_split_state[] = new_state
     )
 
     # Create some content for vertical split
     top_content = Container(
-        Text("This demonstrates vertical splitting")
+        Text("This demonstrates vertical splitting", style=demo_text()), style=demo_page()
     )
 
     # Create main vertical split with horizontal split in bottom - recreated each frame with current state
     main_split = VerticalSplitContainer(
         top_content,
         horizontal_split,
-        style=SplitContainerStyle(),
+        style=demo_split(),
         state=vertical_split_state[],
         on_state_change=(new_state) -> vertical_split_state[] = new_state
     )
@@ -50,8 +51,8 @@ function MyApp()
     return main_split
 end
 
-screenshot(MyApp, "split_containers.png", 812, 600);
+screenshot(MyApp, "split_containers.svg", 812, 600);
 nothing #hide
 ```
 
-![Split container example](split_containers.png)
+![Split container example](split_containers.svg)

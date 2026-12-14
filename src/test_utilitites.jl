@@ -26,15 +26,62 @@ function create_offscreen_framebuffer(width::Int, height::Int)
     return framebuffer[], texture[]
 end
 
+"""
+    screenshot(ui_function, output_file, width, height)
+    screenshot(Backend, ui_function, output_file, width, height)
+
+Render one frame of `ui_function` at `width` × `height` points and write it to `output_file`.
+
+**Which backend draws it is decided by the file's extension** — `.svg` through `SVGBackend`,
+`.pdf` through `PDFBackend`, anything else rasterized through `GLBackend` — and each is a method
+on the backend *type*, so a new format is a new method and this dispatcher is untouched. Pass the
+type explicitly to override the extension.
+
+Prefer a vector extension wherever the picture is a component rather than a photograph: the GL
+path opens an offscreen GLFW window, compiles every shader and drops every cache afterwards, which
+a page full of examples pays once per example. The vector backends need no context at all, so the
+same page's images cost a layout pass each — the reason the documentation's examples are `.svg`.
+"""
 function screenshot(ui_function::Function, output_file::String, width::Int, height::Int)
+    return screenshot(screenshot_backend(output_file), ui_function, output_file, width, height)
+end
+
+"""
+The backend type an output path names: `.svg`, `.pdf`, or a raster through OpenGL. The one place
+an extension becomes a backend — see `screenshot`.
+"""
+function screenshot_backend(output_file::AbstractString)::Type{<:RenderBackend}
+    extension = lowercase(splitext(output_file)[2])
+    extension == ".svg" && return SVGBackend
+    extension == ".pdf" && return PDFBackend
+    return GLBackend
+end
+
+"""
+Vector screenshots: the same frame `render_svg`/`render_pdf` renders, written to `output_file`.
+No OpenGL context is created, so these run anywhere and cost a layout pass.
+"""
+screenshot(::Type{SVGBackend}, ui_function::Function, output_file::String, width::Int, height::Int) =
+    save_svg(output_file, ui_function; width=Float32(width), height=Float32(height))
+
+screenshot(::Type{PDFBackend}, ui_function::Function, output_file::String, width::Int, height::Int) =
+    save_pdf(output_file, ui_function; width=Float32(width), height=Float32(height))
+
+"""
+The raster screenshot: an offscreen GLFW window and framebuffer, read back and saved through
+`FileIO`. Everything it builds — shaders, fonts, glyph atlas, render caches — is dropped again
+before it returns, so one screenshot cannot leave state behind for the next.
+"""
+function screenshot(::Type{GLBackend}, ui_function::Function, output_file::String, width::Int, height::Int)
+
+    CURRENT_BACKEND[] = GLBackend()
 
     # Initialize GLFW window (offscreen context)
     gl_window = GLFW.Window(name="Offscreen", resolution=(width, height), visible=false)
-    GLA.set_context!(gl_window)
+    GL.begin_context!()
     GLFW.MakeContextCurrent(gl_window)
 
-    ModernGL.glEnable(ModernGL.GL_BLEND)
-    ModernGL.glBlendFunc(ModernGL.GL_SRC_ALPHA, ModernGL.GL_ONE_MINUS_SRC_ALPHA)
+    enable_alpha_blending!()
 
     initialize_shaders()
     initialize_plot_shaders()
@@ -79,6 +126,11 @@ function screenshot(ui_function::Function, output_file::String, width::Int, heig
     pop_framebuffer!()
     ModernGL.glDeleteFramebuffers(1, Ref(framebuffer))
     ModernGL.glDeleteTextures(1, Ref(texture))
+    # GPU-resident geometry belongs to this context, which is about to go. Freed while it is still
+    # current; left in the cache, its handles would be bound in the next screenshot's context,
+    # where they name nothing.
+    clear_polyline_buffers!()
+    free_quad_streams!()
     GLFW.DestroyWindow(gl_window)
 
     clear_texture_cache!()
@@ -171,7 +223,7 @@ function render_fps_overlay(frame_count::Int, fps::Float64, screen_width::Float3
 
     try
         # Draw semi-transparent background rectangle
-        draw_rectangle(bg_vertices, Vec4f(0.0, 0.0, 0.0, 0.7), projection_matrix)
+        #draw_rectangle(bg_vertices, Vec4f(0.0, 0.0, 0.0, 0.7), projection_matrix)
 
         # Draw the debug text on top
         draw_text(debug_font, debug_text, x, y, debug_style.size_points, projection_matrix, debug_style.color)

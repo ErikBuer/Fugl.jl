@@ -51,7 +51,7 @@ polar_state = Ref(PolarState(
 ))
 
 function MyApp()
-    Column(
+    Padding(Column([
         Card(
             "Unified Polar Plot Test - Three Element Types:",
             PolarPlot(
@@ -92,24 +92,11 @@ function MyApp()
                 corner_radius=6.0f0
             )
         ),
-        Card(
-            Fugl.Text("✓ PolarLine → LinePlotElement"),
-            style=ContainerStyle(padding=5.0f0)
-        ),
-        Card(
-            Fugl.Text("✓ PolarScatter → ScatterPlotElement"),
-            style=ContainerStyle(padding=5.0f0)
-        ),
-        Card(
-            Fugl.Text("✓ PolarStem → StemPlotElement"),
-            style=ContainerStyle(padding=5.0f0)
-        ),
-        Card(
-            Fugl.Text("✓ All elements support labels (legend-ready)"),
-            style=ContainerStyle(padding=5.0f0)
-        ),
-        padding=10.0f0
-    )
+        IntrinsicHeight(Container(Fugl.Text("✓ PolarLine → LinePlotElement"), style=ContainerStyle(padding=5.0f0))),
+        IntrinsicHeight(Container(Fugl.Text("✓ PolarScatter → ScatterPlotElement"), style=ContainerStyle(padding=5.0f0))),
+        IntrinsicHeight(Container(Fugl.Text("✓ PolarStem → StemPlotElement"), style=ContainerStyle(padding=5.0f0))),
+        IntrinsicHeight(Container(Fugl.Text("✓ All elements support labels (legend-ready)"), style=ContainerStyle(padding=5.0f0))),
+    ]), 10.0f0)
 end
 
 Fugl.run(MyApp,

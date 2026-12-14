@@ -12,11 +12,10 @@ External packages can register shader initialization functions that will be call
 
 ```julia
 using Fugl
-using GLAbstraction
-const GLA = GLAbstraction
+using Fugl: GL
 
 # Define your shaders
-const my_vertex_shader = GLA.vert"""
+const my_vertex_shader = GL.vert"""
 #version 330 core
 layout(location = 0) in vec2 position;
 layout(location = 1) in vec4 color;
@@ -30,7 +29,7 @@ void main() {
 }
 """
 
-const my_fragment_shader = GLA.frag"""
+const my_fragment_shader = GL.frag"""
 #version 330 core
 in vec4 v_color;
 out vec4 FragColor;
@@ -41,11 +40,11 @@ void main() {
 """
 
 # Global references to store compiled programs
-const my_program = Ref{GLA.Program}()
+const my_program = Ref{GL.Program}()
 
 # Initialization function
 function initialize_my_shaders()
-    my_program[] = GLA.Program(my_vertex_shader, my_fragment_shader)
+    my_program[] = GL.Program(my_vertex_shader, my_fragment_shader)
     @info "My custom shaders initialized successfully"
 end
 ```
@@ -65,7 +64,7 @@ end
 ```julia
 function my_custom_render_function()
     # Your shaders are now available
-    GLA.bind(my_program[])
+    GL.bind(my_program[])
     # ... render your custom content
 end
 ```

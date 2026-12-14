@@ -345,7 +345,7 @@ function interpret_view(container::HorizontalSplitContainerView, x_offset::Float
         Point2f(x_offset + split_pixel + container.style.handle_thickness, y_offset + height),
         Point2f(x_offset + split_pixel + container.style.handle_thickness, y_offset),
     ]
-    draw_rectangle(handle_vertices, color, projection_matrix)
+    draw_rectangle(current_backend(), handle_vertices, color, projection_matrix)
 end
 
 function interpret_view(container::VerticalSplitContainerView, x_offset::Float32, y_offset::Float32, width::Float32, height::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)
@@ -376,5 +376,5 @@ function interpret_view(container::VerticalSplitContainerView, x_offset::Float32
         Point2f(x_offset + width, y_offset + split_pixel + container.style.handle_thickness),
         Point2f(x_offset + width, y_offset + split_pixel),
     ]
-    draw_rectangle(handle_vertices, color, projection_matrix)
+    draw_rectangle(current_backend(), handle_vertices, color, projection_matrix)
 end

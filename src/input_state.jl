@@ -103,9 +103,11 @@ mutable struct InputState
     # Double-click tracking
     double_click_threshold::Float64              # Max time between clicks for double-click (seconds)
     was_double_clicked::Dict{MouseButton,Bool}   # Tracks if the button was double-clicked
-    # Scroll wheel tracking
+    # Scroll wheel tracking: every scroll event of the frame summed, since a trackpad sends several
     scroll_x::Float32                            # Horizontal scroll delta
     scroll_y::Float32                            # Vertical scroll delta
+    scroll_precise::Bool                         # The deltas came from a trackpad (macOS), not a notched wheel
+    magnification::Float32                       # Pinch this frame, summed: > 0 spreads the fingers (macOS)
     # Modifier keys tracking
     modifier_keys::ModifierKeys                  # Current modifier keys state
     # File drop tracking
@@ -131,6 +133,8 @@ function InputState()
         Dict(LeftButton => false, RightButton => false, MiddleButton => false),  # No double-clicks initially
         0.0f0,        # No horizontal scroll initially
         0.0f0,        # No vertical scroll initially
+        false,        # A wheel until a trackpad says otherwise
+        0.0f0,        # No pinch initially
         ModifierKeys(),  # No modifier keys initially
         String[]         # No dropped files initially
     )
@@ -233,11 +237,13 @@ function file_drop_callback(gl_window, paths::Vector{String}, mouse_state::Input
 end
 
 """
-Mouse scroll callback to track scroll wheel input
+Mouse scroll callback to track scroll wheel input. A trackpad sends several events a frame, so they
+are summed rather than the last one kept.
 """
 function scroll_callback(gl_window, xoffset, yoffset, mouse_state::InputState)
-    mouse_state.scroll_x = xoffset
-    mouse_state.scroll_y = yoffset
+    mouse_state.scroll_x += Float32(xoffset)
+    mouse_state.scroll_y += Float32(yoffset)
+    mouse_state.scroll_precise = current_scroll_is_precise()
 end
 
 function key_callback(gl_window, key::GLFW.Key, scancode::Int32, action::GLFW.Action, mods::Int32, mouse_state::InputState)
@@ -318,6 +324,8 @@ function collect_state!(mouse_state::InputState)::InputState
         deepcopy(mouse_state.was_double_clicked),
         mouse_state.scroll_x,
         mouse_state.scroll_y,
+        mouse_state.scroll_precise,
+        mouse_state.magnification,
         mouse_state.modifier_keys,
         deepcopy(mouse_state.dropped_files)
     )
@@ -337,6 +345,8 @@ function collect_state!(mouse_state::InputState)::InputState
     # Reset scroll values
     mouse_state.scroll_x = 0.0f0
     mouse_state.scroll_y = 0.0f0
+    mouse_state.scroll_precise = false
+    mouse_state.magnification = 0.0f0
 
     # Reset dropped files
     empty!(mouse_state.dropped_files)

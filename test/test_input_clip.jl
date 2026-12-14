@@ -94,4 +94,32 @@ end
         @test v3
         @test !i3
     end
+
+    @testset "ScrollArea: the thumb is dragged" begin
+        # 400 of content in a 100-high viewport: a 25-long thumb travelling 75 for 300 of scroll.
+        state = Ref(VerticalScrollState(content_height=400.0f0, viewport_height=100.0f0))
+        probe = _ClipProbe(Ref(false), Ref(false), 400.0f0)
+        function frame!(ms)
+            scroll = VerticalScrollArea(probe; scroll_state=state[], on_scroll_change=s -> (state[] = s))
+            reset_input_clip!()
+            result = detect_click(scroll, ms, 0.0f0, 0.0f0, 200.0f0, 100.0f0, Int32(0))
+            result === nothing || result.action()
+            ms.mouse_down[Fugl.LeftButton] = false
+        end
+        ms = InputState()
+        ms.x, ms.y = 194.0f0, 10.0f0  # On the thumb, 10 below its top
+        ms.button_state[Fugl.LeftButton] = Fugl.IsPressed
+        ms.mouse_down[Fugl.LeftButton] = true
+        frame!(ms)
+        @test state[].scroll_offset == 0.0f0  # Grabbing it does not move it
+        ms.x, ms.y = 20.0f0, 60.0f0  # Off the scrollbar: the drag goes on
+        frame!(ms)
+        @test state[].scroll_offset ≈ 200.0f0  # Thumb top at 50 of 75
+        ms.button_state[Fugl.LeftButton] = Fugl.IsReleased
+        frame!(ms)
+        @test isnan(state[].drag_grab)
+        ms.y = 90.0f0
+        frame!(ms)
+        @test state[].scroll_offset ≈ 200.0f0  # Released, the pointer no longer moves it
+    end
 end

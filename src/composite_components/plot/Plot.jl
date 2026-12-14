@@ -1,5 +1,6 @@
 abstract type AbstractPlotElement end
 
+include("tick_format.jl")
 include("utilities.jl")
 include("plot_style.jl")
 include("plot_state.jl")
@@ -7,20 +8,32 @@ include("plot_state.jl")
 include("shaders/marker.jl")
 include("shaders/line.jl")
 include("shaders/texture.jl")
+include("shaders/polyline.jl")
+include("shaders/cached_fill.jl")
+include("shaders/instanced_marker.jl")
 
 """
 Initialize the plot shader programs (must be called after OpenGL context is created)
 """
 function initialize_plot_shaders()
-    plot_line_prog[] = GLA.Program(plot_line_vertex_shader, plot_line_fragment_shader)
-    marker_prog[] = GLA.Program(marker_vertex_shader, marker_fragment_shader)
-    plot_image_prog[] = GLA.Program(image_plot_vertex_shader, image_plot_fragment_shader)
+    plot_line_prog[] = GL.Program(plot_line_vertex_shader, plot_line_fragment_shader)
+    polyline_prog[] = GL.Program(polyline_vertex_shader, polyline_fragment_shader)
+    cached_fill_prog[] = GL.Program(cached_fill_vertex_shader, cached_fill_fragment_shader)
+    instanced_marker_prog[] = GL.Program(instanced_marker_vertex_shader, instanced_marker_fragment_shader)
+    marker_prog[] = GL.Program(marker_vertex_shader, marker_fragment_shader)
+    plot_image_prog[] = GL.Program(image_plot_vertex_shader, image_plot_fragment_shader)
+    # A 3D plot's textured globe (`surface_plot/globe_texture_draw.jl`).
+    initialize_globe_shader()
 end
 
 
 include("draw/line_draw.jl")
 include("draw/marker_draw.jl")
 include("draw/texture_draw.jl")
+include("draw/polyline_draw.jl")
+include("draw/fill_buffer.jl")
+include("draw/instanced_marker_draw.jl")
+include("draw/mesh_draw.jl")
 
 include("elements/line_plot.jl")
 include("elements/scatter_plot.jl")
@@ -28,6 +41,9 @@ include("elements/stem_plot.jl")
 include("elements/heatmap.jl")
 include("elements/colorbar.jl")
 include("elements/area.jl")
+include("elements/text_annotation.jl")
+include("elements/bus_plot.jl")
+include("elements/rectangles.jl")
 
 # Polar coordinate constructors
 include("elements/line_plot_polar.jl")
@@ -75,16 +91,24 @@ function apply_layout(view::PlotView, x::Float32, y::Float32, width::Float32, he
 end
 
 function interpret_view(view::PlotView, x_points::Float32, y_points::Float32, width_points::Float32, height_points::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)
+    # A vector backend has no texture to cache or blit, and content rendered into the cache's
+    # framebuffer would land at that framebuffer's origin. Draw straight to the destination
+    # instead; the background, which the framebuffer path gets from its clear, becomes an
+    # explicit rectangle.
+    if vector_output(current_backend())
+        draw_plot_background(view.style.background_color, x_points, y_points, width_points, height_points, projection_matrix)
+        render_plot_content(view, x_points, y_points, width_points, height_points, projection_matrix)
+        return
+    end
+
     # Get DPI scaling to convert logical points to pixel coordinates
-    dpi_scaling = get_current_dpi_scaling()
-    scale_factor = dpi_scaling[].manual_scale * get_system_dpi_ratio(dpi_scaling)
+    scale_factor = render_scale()
 
     # The framebuffer is rendered in pixel coordinates to get the highest quality.
-    cache_width_pixels = Int32(round(width_points * scale_factor))
-    cache_height_pixels = Int32(round(height_points * scale_factor))
+    cache_width_pixels, cache_height_pixels = render_cache_pixel_size(width_points, height_points, scale_factor)
 
     bounds_points = (x_points, y_points, width_points, height_points)
-    bounds_pixels = (Float32(x_points) * scale_factor, Float32(y_points) * scale_factor, Float32(width_points) * scale_factor, Float32(height_points) * scale_factor)
+    bounds_pixels = (Float32(x_points) * scale_factor, Float32(y_points) * scale_factor, Float32(cache_width_pixels), Float32(cache_height_pixels))
 
     # Ensure minimum cache size to avoid zero-sized framebuffers
     if cache_width_pixels <= 0 || cache_height_pixels <= 0
@@ -95,7 +119,9 @@ function interpret_view(view::PlotView, x_points::Float32, y_points::Float32, wi
     cache = get_render_cache(view.state.cache_id)
 
     # Generate content hash for this plot (same approach as PolarPlot)
-    content_hash = hash((view.elements, view.state, view.style))
+    # With what has arrived in the background since (a map's tiles), which changes the picture
+    # without changing anything handed in.
+    content_hash = hash((view.elements, view.state, view.style, PLOT_ASYNC_GENERATION[]))
 
     # Check if we need to invalidate cache
     needs_redraw = should_invalidate_cache(cache, content_hash, bounds_pixels)
@@ -116,8 +142,32 @@ function interpret_view(view::PlotView, x_points::Float32, y_points::Float32, wi
     end
 
     if cache.is_valid && cache.color_texture !== nothing && cache_width_pixels > 0 && cache_height_pixels > 0 # TODO this seems to be the same check as above
-        draw_cached_texture(cache.color_texture, x_points, y_points, width_points, height_points, projection_matrix)
+        draw_cached_texture(current_backend(), cache.color_texture, x_points, y_points, width_points, height_points, projection_matrix)
     end
+end
+
+"""
+Fill a component's rectangle with its background colour.
+
+The framebuffer paths get this from `clear_color_buffer` on their own render target; a vector
+backend draws content directly into the page, where a clear would mean the whole document, so
+the background has to be an explicit shape.
+"""
+function draw_plot_background(background_color, x_points::Float32, y_points::Float32,
+    width_points::Float32, height_points::Float32, projection_matrix::Mat4{Float32})
+
+    # Styles disagree on whether a colour is a `Vec4` or a plain tuple, so normalize rather than
+    # dispatching on either.
+    color = Vec4{Float32}(background_color[1], background_color[2], background_color[3], background_color[4])
+    color[4] <= 0.0f0 && return nothing
+
+    draw_rectangle(
+        current_backend(),
+        generate_rectangle_vertices(x_points, y_points, width_points, height_points),
+        color,
+        projection_matrix
+    )
+    return nothing
 end
 
 function render_plot_to_framebuffer(view::PlotView, cache::RenderCache, width_points::Float32, height_points::Float32, projection_matrix::Mat4{Float32})
@@ -131,8 +181,7 @@ function render_plot_to_framebuffer(view::PlotView, cache::RenderCache, width_po
 
     try
         # Clear framebuffer
-        ModernGL.glClearColor(style.background_color[1], style.background_color[2], style.background_color[3], style.background_color[4])
-        ModernGL.glClear(ModernGL.GL_COLOR_BUFFER_BIT | ModernGL.GL_DEPTH_BUFFER_BIT)
+        clear_color_buffer(style.background_color[1], style.background_color[2], style.background_color[3], style.background_color[4]; depth=true)
 
         # Create framebuffer-specific projection matrix
         fb_projection = get_orthographic_matrix(0.0f0, width_points, height_points, 0.0f0, -1.0f0, 1.0f0)
@@ -151,15 +200,30 @@ const TICK_LENGTH_PX = 8.0f0
 const TICK_LABEL_OFFSET_PX = 5.0f0
 
 """
-    plot_area_insets(view::PlotView)::NTuple{4,Float32}
+    plot_area_insets(view::PlotView, width, height)::NTuple{4,Float32}
 
 Compute the `(left, top, right, bottom)` insets between the component bounds and
-the plot area. `style.padding` is the outer margin on every side. The space the
+the plot area: the space the
 tick labels need is measured from the actual label strings for the current view
 bounds (via `tick_label_strings`, the same formatting the axis renderer draws),
 so the reserved columns always fit exactly.
 """
-function plot_area_insets(view::PlotView)::NTuple{4,Float32}
+function plot_area_insets(view::PlotView, width::Float32, height::Float32)::NTuple{4,Float32}
+    left, top, right, bottom, _, _ = plot_layout(view, width, height)
+    return (left, top, right, bottom)
+end
+
+# Without a size, the insets of a plot large enough for the full set of ticks.
+plot_area_insets(view::PlotView)::NTuple{4,Float32} = plot_area_insets(view, 1.0f6, 1.0f6)
+
+"""
+    plot_layout(view, width, height) -> (left, top, right, bottom, x_tick_count, y_tick_count)
+
+[`plot_area_insets`](@ref) and the tick counts that keep neighbouring tick labels apart on a plot of
+this size ([`fitted_tick_count`](@ref)), so a small plot gets fewer, coarser ticks rather than labels
+written over each other. The counts are asked of `generate_tick_positions` with the displayed bounds.
+"""
+function plot_layout(view::PlotView, width::Float32, height::Float32)
     style = view.style
     font = get_default_font()
     line_height = Float32(style.label_size_points)
@@ -168,10 +232,18 @@ function plot_area_insets(view::PlotView)::NTuple{4,Float32}
 
     effective_bounds = get_effective_bounds(view.state, view.elements)
 
-    left = style.padding
+    # The y axis spans the height less the x labels' rows, known before any tick is chosen.
+    y_low, y_high = effective_bounds.y, effective_bounds.y + effective_bounds.height
+    x_rows = (style.show_x_tick_labels ? TICK_LENGTH_PX + TICK_LABEL_OFFSET_PX + tick_text_height : 0.0f0) +
+             (style.show_x_label && !isempty(style.x_label) ? axis_title_height + TICK_LABEL_OFFSET_PX : 0.0f0)
+    y_span = height - x_rows - tick_text_height / 2.0f0
+    y_tick_count = style.show_y_tick_labels ?
+        fitted_tick_count(style.y_tick_format, y_low, y_high, y_span, _ -> line_height * 1.3f0) : 8
+
+    left = 0.0f0
     if style.show_y_tick_labels
-        y_ticks = generate_tick_positions(effective_bounds.y, effective_bounds.y + effective_bounds.height)
-        y_labels, _ = tick_label_strings(y_ticks, style.y_tick_significant_digits)
+        y_ticks = generate_tick_positions(effective_bounds.y, effective_bounds.y + effective_bounds.height, y_tick_count; format=style.y_tick_format)
+        y_labels, _ = tick_label_strings(y_ticks, style.y_tick_significant_digits; format=style.y_tick_format)
         widest = isempty(y_labels) ? 0.0f0 :
                  maximum(measure_word_width_cached(font, label, style.label_size_points) for label in y_labels)
         left += TICK_LENGTH_PX + TICK_LABEL_OFFSET_PX + widest
@@ -180,7 +252,7 @@ function plot_area_insets(view::PlotView)::NTuple{4,Float32}
         left += axis_title_height + TICK_LABEL_OFFSET_PX
     end
 
-    bottom = style.padding
+    bottom = 0.0f0
     if style.show_x_tick_labels
         bottom += TICK_LENGTH_PX + TICK_LABEL_OFFSET_PX + tick_text_height
     end
@@ -188,19 +260,32 @@ function plot_area_insets(view::PlotView)::NTuple{4,Float32}
         bottom += axis_title_height + TICK_LABEL_OFFSET_PX
     end
 
-    # Keep the topmost y tick label and the rightmost x tick label from clipping:
-    # x labels are centered under their tick, so half the widest label can stick out
-    top = style.show_y_tick_labels ? max(style.padding, tick_text_height / 2.0f0) : style.padding
-    right = style.padding
-    if style.show_x_tick_labels
-        x_ticks = generate_tick_positions(effective_bounds.x, effective_bounds.x + effective_bounds.width)
-        x_labels, _ = tick_label_strings(x_ticks, style.x_tick_significant_digits)
+    # Keep the topmost y tick label and the outermost x tick labels from clipping: x labels are
+    # centered under their tick, so half the widest label can stick out at either end — on the left
+    # too, where only y tick labels would otherwise have made room. A plot ticked but not labelled
+    # reserves the same room, so a column of plots sharing an x axis, labelled only under the lowest,
+    # keeps one width.
+    top = style.show_y_tick_labels ? tick_text_height / 2.0f0 : 0.0f0
+    right = 0.0f0
+    x_tick_count = 8
+    if style.show_x_tick_labels || style.show_x_ticks
+        x_low, x_high = effective_bounds.x, effective_bounds.x + effective_bounds.width
+        widest_label(ticks) = begin
+            labels, _ = tick_label_strings(ticks, style.x_tick_significant_digits; format=style.x_tick_format)
+            isempty(labels) ? 0.0f0 : maximum(measure_word_width_cached(font, label, style.label_size_points) for label in labels)
+        end
+        if style.show_x_tick_labels
+            x_tick_count = fitted_tick_count(style.x_tick_format, x_low, x_high, width - left, widest_label)
+        end
+        x_ticks = generate_tick_positions(x_low, x_high, x_tick_count; format=style.x_tick_format)
+        x_labels, _ = tick_label_strings(x_ticks, style.x_tick_significant_digits; format=style.x_tick_format)
         widest = isempty(x_labels) ? 0.0f0 :
                  maximum(measure_word_width_cached(font, label, style.label_size_points) for label in x_labels)
-        right = max(style.padding, widest / 2.0f0)
+        right = widest / 2.0f0
+        left = max(left, widest / 2.0f0)
     end
 
-    return (left, top, right, bottom)
+    return (left, top, right, bottom, x_tick_count, y_tick_count)
 end
 
 function render_plot_content(view::PlotView, x_points::Float32, y_points::Float32, width_points::Float32, height_points::Float32, projection_matrix_points::Mat4{Float32})
@@ -209,7 +294,7 @@ function render_plot_content(view::PlotView, x_points::Float32, y_points::Float3
     elements = view.elements
 
     # Calculate plot area (component bounds minus computed label insets)
-    inset_left, inset_top, inset_right, inset_bottom = plot_area_insets(view)
+    inset_left, inset_top, inset_right, inset_bottom, x_tick_count, y_tick_count = plot_layout(view, width_points, height_points)
     plot_x = x_points + inset_left
     plot_y = y_points + inset_top
     plot_width = width_points - inset_left - inset_right
@@ -222,26 +307,35 @@ function render_plot_content(view::PlotView, x_points::Float32, y_points::Float3
         return  # Not enough space or no data to draw
     end
 
-    # TODO change this to use a transformation matrix.
-    # Transform data coordinates to screen coordinates
+    # Resolve the view bounds ONCE for the whole frame. `get_effective_bounds` falls through to
+    # `calculate_bounds_from_elements` whenever the state has no explicit Rectangle — an auto-
+    # scaled or partially-bounded plot — and that walks every point of every element. Calling it
+    # from inside the per-point transform, as this function used to, made drawing a trace
+    # quadratic in its length: a 4000-point sweep did 16 million bounds comparisons per frame.
+    plot_area = Rectangle(plot_x, plot_y, plot_width, plot_height)
+    effective_bounds = displayed_bounds(state, elements, plot_width, plot_height)
+    transform = PlotTransform(effective_bounds, plot_area)
+
+    # Transform data coordinates to screen coordinates. Retained for the element and axis
+    # renderers that still walk points on the CPU; the polyline path applies `transform` in the
+    # vertex shader instead and never calls this.
     function data_to_screen(data_x::Float32, data_y::Float32)::Tuple{Float32,Float32}
-        # Map from effective bounds (considering zoom state) to plot area
-        effective_bounds = get_effective_bounds(state, elements)
-        norm_x = (data_x - effective_bounds.x) / effective_bounds.width
-        norm_y = (data_y - effective_bounds.y) / effective_bounds.height
-
-        screen_x = plot_x + norm_x * plot_width
-        screen_y = plot_y + (1.0f0 - norm_y) * plot_height  # Flip Y axis
-
-        return (screen_x, screen_y)
+        return apply_transform(transform, data_x, data_y)
     end
 
     # Draw grid if enabled
     if style.show_grid
-        effective_bounds = get_effective_bounds(state, elements)
-        x_ticks = generate_tick_positions(effective_bounds.x, effective_bounds.x + effective_bounds.width)
-        y_ticks = generate_tick_positions(effective_bounds.y, effective_bounds.y + effective_bounds.height)
+        x_ticks = generate_tick_positions(effective_bounds.x, effective_bounds.x + effective_bounds.width, x_tick_count; format=style.x_tick_format)
+        y_ticks = generate_tick_positions(effective_bounds.y, effective_bounds.y + effective_bounds.height, y_tick_count; format=style.y_tick_format)
 
+        # Between the ticks where the axis has an idea of it (a log axis's 2…9 of each decade), fainter.
+        minor_x = minor_tick_positions(style.x_tick_format, effective_bounds.x, effective_bounds.x + effective_bounds.width, 8)
+        minor_y = minor_tick_positions(style.y_tick_format, effective_bounds.y, effective_bounds.y + effective_bounds.height, 8)
+        if !isempty(minor_x) || !isempty(minor_y)
+            minor_color = Vec4{Float32}(style.grid_color[1], style.grid_color[2], style.grid_color[3], style.grid_color[4] * 0.4f0)
+            draw_grid(effective_bounds, minor_x, minor_y, data_to_screen, minor_color, style.grid_width, DOT,
+                projection_matrix_points; anti_aliasing_width=style.anti_aliasing_width)
+        end
 
         draw_grid(
             effective_bounds,
@@ -258,9 +352,8 @@ function render_plot_content(view::PlotView, x_points::Float32, y_points::Float3
 
     # Draw axes and ticks if enabled
     if style.show_left_axis || style.show_right_axis || style.show_top_axis || style.show_bottom_axis || style.show_x_ticks || style.show_y_ticks
-        effective_bounds = get_effective_bounds(state, elements)
-        x_ticks = generate_tick_positions(effective_bounds.x, effective_bounds.x + effective_bounds.width)
-        y_ticks = generate_tick_positions(effective_bounds.y, effective_bounds.y + effective_bounds.height)
+        x_ticks = generate_tick_positions(effective_bounds.x, effective_bounds.x + effective_bounds.width, x_tick_count; format=style.x_tick_format)
+        y_ticks = generate_tick_positions(effective_bounds.y, effective_bounds.y + effective_bounds.height, y_tick_count; format=style.y_tick_format)
 
         draw_axes_with_labels(
             effective_bounds,
@@ -274,6 +367,8 @@ function render_plot_content(view::PlotView, x_points::Float32, y_points::Float3
             label_size_points=style.label_size_points,
             x_tick_significant_digits=style.x_tick_significant_digits,
             y_tick_significant_digits=style.y_tick_significant_digits,
+            x_tick_format=style.x_tick_format,
+            y_tick_format=style.y_tick_format,
             label_color=style.axis_color,
             axis_color=style.axis_color,
             label_offset_px=TICK_LABEL_OFFSET_PX,
@@ -294,199 +389,176 @@ function render_plot_content(view::PlotView, x_points::Float32, y_points::Float3
         )
     end
 
-    # Draw plot elements with intelligent viewport culling (no scissor test)
-    # Get effective bounds for data culling
-    effective_bounds = get_effective_bounds(state, elements)
-
-    for element in elements
-        # Skip muted elements
-        if !element.muted
-            draw_plot_element_culled(element, data_to_screen, projection_matrix_points, style, effective_bounds)
+    # Draw the plot elements, clipped to the drawing area by a scissor rectangle.
+    #
+    # The scissor replaces CPU clipping for anything that can be drawn straight from data space:
+    # the polyline path uploads untransformed points and lets the GPU discard whatever lands
+    # outside. Elements that still walk their points on the CPU keep their own culling, which is
+    # now an optimisation (less geometry) rather than the thing that stops them drawing over the
+    # axes.
+    with_plot_area_scissor(plot_area, width_points, height_points) do
+        for element in elements
+            # Skip muted elements
+            if !element.muted
+                draw_plot_element_culled(element, data_to_screen, transform, projection_matrix_points, style, effective_bounds)
+            end
         end
     end
+end
+
+"""
+Run `f` with the GPU scissor clipped to `area`.
+
+`area` is in the same point coordinates the plot draws in; `width_points`/`height_points` are
+the component's full size in those coordinates. The scale from points to the pixels
+`push_scissor!` wants is recovered from the active viewport rather than from `render_scale()`,
+so this stays correct inside a render cache's framebuffer without threading its dimensions down
+from `render_plot_to_framebuffer`.
+
+The y axis flips on the way: plot points measure y from the top, GL measures it from the bottom
+of the viewport.
+"""
+function with_plot_area_scissor(f::Function, area::Rectangle, width_points::Float32, height_points::Float32)
+    # The scale below is recovered from the viewport on the assumption that the viewport spans
+    # exactly this component's point space — true when rendering into its own framebuffer, and
+    # false on the vector path, which draws straight into the page. There the rectangle is
+    # already in the right coordinates, so clip with it directly.
+    vector_output(current_backend()) && return with_local_clip(f, area)
+
+    viewport_x, viewport_y, viewport_width, viewport_height = GL_STATE.current_viewport
+
+    scale_x = width_points > 0.0f0 ? Float32(viewport_width) / width_points : 1.0f0
+    scale_y = height_points > 0.0f0 ? Float32(viewport_height) / height_points : 1.0f0
+
+    left = Int32(viewport_x) + Int32(floor(area.x * scale_x))
+    width = Int32(ceil(area.width * scale_x))
+    height = Int32(ceil(area.height * scale_y))
+    bottom = Int32(viewport_y) + Int32(viewport_height) - Int32(ceil((area.y + area.height) * scale_y))
+
+    with_scissor_clip(f, left, bottom, max(Int32(0), width), max(Int32(0), height))
 end
 
 # Drawing functions for different plot element types with viewport culling
-function draw_plot_element_culled(element::LinePlotElement, data_to_screen::Function, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
-    if length(element.x_data) >= 2 && length(element.y_data) >= 2
-        # Use a small margin for data culling to include points just outside viewport
-        # but clip lines to exact axis bounds
-        margin_x = effective_bounds.width * 0.01f0  # 1% margin for data selection
-        margin_y = effective_bounds.height * 0.01f0
+"""
+Draw a line trace.
 
-        culled_x, culled_y = cull_line_data(
-            element.x_data,
-            element.y_data,
-            effective_bounds.x - margin_x,           # Use margin for data selection
-            effective_bounds.x + effective_bounds.width + margin_x,
-            effective_bounds.y - margin_y,
-            effective_bounds.y + effective_bounds.height + margin_y
-        )
-
-        # Now clip the selected data to exact axis bounds (no margin)
-        if length(culled_x) >= 2
-            final_x, final_y = cull_line_data(
-                culled_x,
-                culled_y,
-                effective_bounds.x,                  # Exact bounds for final clipping
-                effective_bounds.x + effective_bounds.width,
-                effective_bounds.y,
-                effective_bounds.y + effective_bounds.height
-            )
-
-            if length(final_x) >= 2
-                draw_line_plot(
-                    final_x,
-                    final_y,
-                    data_to_screen,
-                    element.color,
-                    element.hovered ? element.hover_width : element.width,
-                    element.line_style,
-                    projection_matrix;
-                    anti_aliasing_width=style.anti_aliasing_width
-                )
-            end
-        end
+Every trace takes the GPU polyline path, patterned ones included: the points go to a cached
+vertex buffer in *data* space and the vertex shader maps them to the screen, so redrawing after
+a pan, a zoom or a resize costs a few uniforms and one instanced draw call — no transform, no
+expansion, no upload. Clipping comes from the scissor rectangle the caller installed around the
+plot area, which is why nothing is culled on the CPU here any more.
+"""
+function draw_plot_element_culled(element::LinePlotElement, data_to_screen::Function, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
+    if length(element.x_data) < 2 || length(element.y_data) < 2
+        return
     end
+
+    draw_polyline(
+        current_backend(),
+        element.x_data,
+        element.y_data,
+        transform,
+        effective_bounds,
+        element.color,
+        element.hovered ? element.hover_width : element.width,
+        element.line_style,
+        element.line_cap,
+        projection_matrix;
+        anti_aliasing_width=style.anti_aliasing_width
+    )
 end
 
-function draw_plot_element_culled(element::ScatterPlotElement, data_to_screen::Function, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
-    if length(element.x_data) >= 1 && length(element.y_data) >= 1
-        # Use margin for data selection but exact bounds for final culling
-        margin_x = effective_bounds.width * 0.02f0  # 2% margin for markers
-        margin_y = effective_bounds.height * 0.02f0
+"""
+Draw a scatter plot: one marker per sample.
 
-        # First pass: select points with margin to capture markers near edges
-        culled_x, culled_y = cull_point_data(
-            element.x_data,
-            element.y_data,
-            effective_bounds.x - margin_x,
-            effective_bounds.x + effective_bounds.width + margin_x,
-            effective_bounds.y - margin_y,
-            effective_bounds.y + effective_bounds.height + margin_y
-        )
+Takes the GPU marker path — centres in data space, everything else a uniform, transform applied
+in the vertex shader. The buffer is keyed on the point contents alone, so it is uploaded once and
+reused across every pan and zoom.
 
-        # Second pass: final culling to exact bounds for precise clipping
-        if length(culled_x) >= 1
-            final_x, final_y = cull_point_data(
-                culled_x,
-                culled_y,
-                effective_bounds.x,
-                effective_bounds.x + effective_bounds.width,
-                effective_bounds.y,
-                effective_bounds.y + effective_bounds.height
-            )
-
-            if length(final_x) >= 1
-                draw_scatter_plot(
-                    final_x,
-                    final_y,
-                    data_to_screen,
-                    element.fill_color,
-                    element.border_color,
-                    element.hovered ? element.hover_marker_size : element.marker_size,
-                    element.hovered ? element.hover_border_width : element.border_width,
-                    element.marker_type,
-                    projection_matrix;
-                    anti_aliasing_width=style.anti_aliasing_width
-                )
-            end
-        end
+The two-pass CPU cull this replaces (a 2% margin pass, then an exact one) made the geometry a
+function of the view and so rebuilt it every frame. Clipping is the scissor's job now.
+"""
+function draw_plot_element_culled(element::ScatterPlotElement, data_to_screen::Function, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
+    if isempty(element.x_data) || isempty(element.y_data)
+        return
     end
+
+    points, key = marker_points_for(element.x_data, element.y_data)
+
+    draw_markers_instanced(
+        current_backend(),
+        points,
+        key,
+        transform,
+        element.fill_color,
+        element.border_color,
+        element.hovered ? element.hover_marker_size : element.marker_size,
+        element.hovered ? element.hover_border_width : element.border_width,
+        element.marker_type,
+        projection_matrix;
+        anti_aliasing_width=style.anti_aliasing_width
+    )
 end
 
-function draw_plot_element_culled(element::StemPlotElement, data_to_screen::Function, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
-    if length(element.x_data) >= 1 && length(element.y_data) >= 1
-        margin_x = effective_bounds.width * 0.02f0
-        x_min = effective_bounds.x - margin_x
-        x_max = effective_bounds.x + effective_bounds.width + margin_x
-        y_min = effective_bounds.y
-        y_max = effective_bounds.y + effective_bounds.height
+"""
+Draw a stem plot: a vertical line from the baseline to each sample, plus a marker at each tip.
 
-        # Clamp baseline to visible Y bounds
-        clipped_baseline = clamp(element.baseline, y_min, y_max)
+The stems go through the GPU segment path. They are a bundle of independent 2-point lines, which
+is the `DISJOINT_SEGMENTS` topology — one instance per stem, endpoints read straight from a
+data-space buffer that is built once and reused across pans and zooms.
 
-        # Build stem lines and marker lists in a single pass.
-        # We cull by X only here — cull_line_data (Cohen-Sutherland) clips the
-        # vertical stem lines at the exact Y viewport boundary, so stems whose
-        # marker is outside the view still appear clipped to the edge.
-        batched_x = Float32[]
-        batched_y = Float32[]
-        marker_x = Float32[]
-        marker_y = Float32[]
+Two pieces of the old CPU pipeline are gone rather than ported. The baseline is no longer clamped
+into the visible y range, and stems are no longer culled by x: both existed to keep geometry
+inside the plot area before there was a scissor to do it, and both made the geometry a function
+of the view, so every pan rebuilt it. The scissor now clips the honest geometry on the GPU.
 
-        for i in 1:length(element.x_data)
-            x_val = element.x_data[i]
-            y_val = element.y_data[i]
-
-            # Skip stems whose X is completely outside the visible range
-            x_val < x_min && continue
-            x_val > x_max && continue
-
-            # Only draw stems that have non-zero length after baseline clamping
-            if abs(clipped_baseline - y_val) > 1e-6
-                if !isempty(batched_x)
-                    push!(batched_x, NaN32)
-                    push!(batched_y, NaN32)
-                end
-                push!(batched_x, x_val)
-                push!(batched_y, clipped_baseline)
-                push!(batched_x, x_val)
-                push!(batched_y, y_val)
-            end
-
-            # Only draw the marker when the data point is fully within both axes
-            if y_val >= y_min && y_val <= y_max &&
-               x_val >= effective_bounds.x && x_val <= effective_bounds.x + effective_bounds.width
-                push!(marker_x, x_val)
-                push!(marker_y, y_val)
-            end
-        end
-
-        # Draw stem lines — cull_line_data clips each stem at the viewport edge
-        if length(batched_x) >= 2
-            stem_clipped_x, stem_clipped_y = cull_line_data(
-                batched_x,
-                batched_y,
-                effective_bounds.x,
-                effective_bounds.x + effective_bounds.width,
-                y_min,
-                y_max
-            )
-
-            if length(stem_clipped_x) >= 2
-                draw_line_plot(
-                    stem_clipped_x,
-                    stem_clipped_y,
-                    data_to_screen,
-                    element.line_color,
-                    element.line_width,
-                    SOLID,
-                    projection_matrix;
-                    anti_aliasing_width=style.anti_aliasing_width
-                )
-            end
-        end
-
-        # Draw markers only for data points whose tip is inside the viewport
-        if !isempty(marker_x)
-            draw_scatter_plot(
-                marker_x,
-                marker_y,
-                data_to_screen,
-                element.fill_color,
-                element.border_color,
-                element.marker_size,
-                element.border_width,
-                element.marker_type,
-                projection_matrix;
-                anti_aliasing_width=style.anti_aliasing_width
-            )
-        end
+Tip markers take the GPU marker path, which shares this buffer cache — see
+`draw_markers_instanced`.
+"""
+function draw_plot_element_culled(element::StemPlotElement, data_to_screen::Function, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
+    if isempty(element.x_data) || isempty(element.y_data)
+        return
     end
+
+    stem_key = stem_segment_key(element.x_data, element.y_data, element.baseline)
+    # Only build the points when the cache does not already hold this geometry — the steady state
+    # is a hash over the data and nothing else.
+    stem_points = polyline_buffer_resident(stem_key) ? Point2f[] :
+                  stem_segments(element.x_data, element.y_data, element.baseline)
+
+    draw_polyline_segments(
+        current_backend(),
+        stem_points,
+        stem_key,
+        transform,
+        element.line_color,
+        element.line_width,
+        element.line_cap,
+        projection_matrix;
+        anti_aliasing_width=style.anti_aliasing_width
+    )
+
+    # Tip markers, from the same data-space buffer machinery as the stems. A NaN sample draws
+    # neither a stem nor a marker: the stem builder skips it, and the marker shader collapses
+    # its quad.
+    marker_points, marker_key = marker_points_for(element.x_data, element.y_data)
+
+    draw_markers_instanced(
+        current_backend(),
+        marker_points,
+        marker_key,
+        transform,
+        element.fill_color,
+        element.border_color,
+        element.marker_size,
+        element.border_width,
+        element.marker_type,
+        projection_matrix;
+        anti_aliasing_width=style.anti_aliasing_width
+    )
 end
 
-function draw_plot_element_culled(element::HeatmapElement, data_to_screen::Function, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
+function draw_plot_element_culled(element::HeatmapElement, data_to_screen::Function, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
     # Check if image overlaps with viewport
     x_min, x_max = element.x_range
     y_min, y_max = element.y_range
@@ -507,7 +579,7 @@ function draw_plot_element_culled(element::HeatmapElement, data_to_screen::Funct
     )
 end
 
-function draw_plot_element_culled(element::VerticalColorbar, data_to_screen::Function, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
+function draw_plot_element_culled(element::VerticalColorbar, data_to_screen::Function, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
     # For vertical colorbar, use the full height and the value range
     min_val, max_val = element.value_range
 
@@ -524,7 +596,7 @@ function draw_plot_element_culled(element::VerticalColorbar, data_to_screen::Fun
         data_to_screen, projection_matrix, effective_bounds)
 end
 
-function draw_plot_element_culled(element::HorizontalColorbar, data_to_screen::Function, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
+function draw_plot_element_culled(element::HorizontalColorbar, data_to_screen::Function, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
     # For horizontal colorbar, use the full width and the value range
     min_val, max_val = element.value_range
 
@@ -577,7 +649,7 @@ end
 function _detect_line_hover(view::PlotView, mouse_state::InputState, x::Float32, y::Float32, width::Float32, height::Float32)
     style = view.style
     # Must match the plot area used for rendering
-    inset_left, inset_top, inset_right, inset_bottom = plot_area_insets(view)
+    inset_left, inset_top, inset_right, inset_bottom = plot_area_insets(view, width, height)
     plot_x = x + inset_left
     plot_y = y + inset_top
     plot_width = width - inset_left - inset_right
@@ -596,7 +668,7 @@ function _detect_line_hover(view::PlotView, mouse_state::InputState, x::Float32,
 
     new_hover_idx::Union{Int,Nothing} = nothing
 
-    effective_bounds = get_effective_bounds(view.state, view.elements)
+    effective_bounds = displayed_bounds(view.state, view.elements, plot_width, plot_height)
     if effective_bounds.width > 0 && effective_bounds.height > 0
         to_sx(dx) = plot_x + (dx - effective_bounds.x) / effective_bounds.width * plot_width
         to_sy(dy) = plot_y + (1.0f0 - (dy - effective_bounds.y) / effective_bounds.height) * plot_height
@@ -642,30 +714,41 @@ function detect_click(view::PlotView, mouse_state::InputState, x::Float32, y::Fl
         _detect_line_hover(view, mouse_state, x, y, width, height)
     end
 
-    # Check for scroll wheel zoom with Ctrl/Cmd modifier
-    if (mouse_state.scroll_y != 0.0) && is_command_key(mouse_state.modifier_keys)
-        # Get mouse position relative to plot area
-        mouse_x = Float32(mouse_state.x) - x
-        mouse_y = Float32(mouse_state.y) - y
+    mouse_x = Float32(mouse_state.x) - x
+    mouse_y = Float32(mouse_state.y) - y
+    over_plot = hit_test(x, y, width, height, Float32(mouse_state.x), Float32(mouse_state.y))
 
-        # Check if mouse is within plot bounds
-        if mouse_x >= 0 && mouse_x <= width && mouse_y >= 0 && mouse_y <= height
-            zoom_action() = handle_scroll_zoom(view, mouse_x, mouse_y, width, height, Float32(mouse_state.scroll_y))
-            return ClickResult(z, () -> zoom_action())
+    # A pinch zooms both axes about the cursor.
+    if is_pinching(mouse_state) && over_plot
+        factor = pinch_zoom_factor(mouse_state)
+        return ClickResult(z, () -> handle_scroll_zoom(view, mouse_x, mouse_y, width, height, factor))
+    end
+
+    # Ctrl/Cmd + scroll zooms both axes, Shift + scroll the y-axis only, Alt + scroll the x-axis
+    # only, all around the cursor. Plain scroll is left to whatever the plot sits in.
+    if mouse_state.scroll_y != 0.0f0 && over_plot
+        axis = is_command_key(mouse_state.modifier_keys) ? :both :
+               mouse_state.modifier_keys.shift ? :y :
+               mouse_state.modifier_keys.alt ? :x : nothing
+        if axis !== nothing
+            factor = scroll_zoom_factor(mouse_state)
+            return ClickResult(z, () -> handle_scroll_zoom(view, mouse_x, mouse_y, width, height, factor, axis))
         end
     end
 
-    # Shift+scroll zooms the y-axis only, Alt+scroll the x-axis only (both around the cursor)
-    if (mouse_state.scroll_y != 0.0) && !is_command_key(mouse_state.modifier_keys) &&
-       (mouse_state.modifier_keys.shift || mouse_state.modifier_keys.alt)
-        mouse_x = Float32(mouse_state.x) - x
-        mouse_y = Float32(mouse_state.y) - y
+    # A trackpad swipe with no modifier pans, the plot following the fingers. Only a trackpad: a
+    # wheel's plain scroll is left to whatever the plot sits in.
+    if mouse_state.scroll_precise && over_plot && !has_any_modifier(mouse_state.modifier_keys) &&
+       (mouse_state.scroll_x != 0.0f0 || mouse_state.scroll_y != 0.0f0)
+        right = mouse_state.scroll_x * PRECISE_SCROLL_POINTS
+        down = mouse_state.scroll_y * PRECISE_SCROLL_POINTS
+        return ClickResult(z, () -> handle_scroll_pan(view, width, height, right, down))
+    end
 
-        if mouse_x >= 0 && mouse_x <= width && mouse_y >= 0 && mouse_y <= height
-            axis = mouse_state.modifier_keys.alt ? :x : :y
-            axis_zoom_action() = handle_scroll_zoom(view, mouse_x, mouse_y, width, height, Float32(mouse_state.scroll_y), axis)
-            return ClickResult(z, axis_zoom_action)
-        end
+    # A double-click gives back the view the plot was given, undoing every zoom and pan.
+    if mouse_state.was_double_clicked[LeftButton] && view.state.current_bounds !== nothing &&
+       inside_component(view, x, y, width, height, Float32(mouse_state.x), Float32(mouse_state.y))
+        return ClickResult(z, () -> view.on_state_change(reset_plot_view_bounds(view.state)))
     end
 
     # Check for middle mouse button drag (pan functionality)
@@ -690,9 +773,11 @@ function detect_click(view::PlotView, mouse_state::InputState, x::Float32, y::Fl
     return nothing
 end
 
-function handle_scroll_zoom(view::PlotView, mouse_x::Float32, mouse_y::Float32, plot_width::Float32, plot_height::Float32, scroll_y::Float32, axis::Symbol=:both)
-    # Determine zoom factor based on scroll direction
-    zoom_factor = scroll_y > 0 ? 0.9f0 : 1.1f0  # Scroll up = zoom in, scroll down = zoom out
+"""
+Scale the plot's span by `zoom_factor` (below 1 zooms in) about the cursor, along `axis` (`:x`,
+`:y` or `:both`). The factor is a zoom gesture's (`scroll_zoom_factor`, `pinch_zoom_factor`).
+"""
+function handle_scroll_zoom(view::PlotView, mouse_x::Float32, mouse_y::Float32, plot_width::Float32, plot_height::Float32, zoom_factor::Float32, axis::Symbol=:both)
 
     # Get current plot bounds or use auto-calculated bounds
     current_state = view.state
@@ -701,7 +786,7 @@ function handle_scroll_zoom(view::PlotView, mouse_x::Float32, mouse_y::Float32, 
     effective_bounds = if !isnothing(current_state.current_bounds)
         current_state.current_bounds
     else
-        get_effective_bounds(current_state, view.elements)
+        displayed_bounds(current_state, view.elements, plot_width, plot_height)
     end
 
     min_x = effective_bounds.x
@@ -740,6 +825,19 @@ function handle_scroll_zoom(view::PlotView, mouse_x::Float32, mouse_y::Float32, 
     view.on_state_change(new_state)
 end
 
+"""
+Move the plot's content `right` points to the right and `down` points down the screen, as a
+trackpad swipe does (its deltas already carry the system's scroll direction).
+"""
+function handle_scroll_pan(view::PlotView, plot_width::Float32, plot_height::Float32, right::Float32, down::Float32)
+    bounds = view.state.current_bounds !== nothing ? view.state.current_bounds :
+             displayed_bounds(view.state, view.elements, plot_width, plot_height)
+    # Data y grows upward: content moving down the screen is the view moving up the data.
+    new_bounds = Rectangle(bounds.x - right * bounds.width / plot_width,
+        bounds.y + down * bounds.height / plot_height, bounds.width, bounds.height)
+    view.on_state_change(PlotState(view.state; current_bounds=new_bounds, auto_scale=false))
+end
+
 function handle_middle_button_drag(view::PlotView, mouse_state::InputState, plot_x::Float32, plot_y::Float32, plot_width::Float32, plot_height::Float32)
     # Get current plot state
     current_state = view.state
@@ -753,7 +851,7 @@ function handle_middle_button_drag(view::PlotView, mouse_state::InputState, plot
     effective_bounds = if !isnothing(current_state.current_bounds)
         current_state.current_bounds
     else
-        get_effective_bounds(current_state, view.elements)
+        displayed_bounds(current_state, view.elements, plot_width, plot_height)
     end
 
     # Get current mouse position relative to plot

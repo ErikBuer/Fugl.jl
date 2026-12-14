@@ -21,7 +21,7 @@ struct PolarStyle
     show_radial_labels::Bool
     show_angular_labels::Bool
     label_color::Vec4f
-    label_size_points::Int
+    label_size_points::Float32
     radial_significant_digits::Int # Significant digits in radial tick labels; larger magnitudes switch to scientific notation
 
     # Tick marks
@@ -34,8 +34,6 @@ struct PolarStyle
     angular_tick_width::Float32
     angular_tick_color::Vec4f
 
-    # Padding around the plot for labels
-    padding::Float32
     # Anti-aliasing for smoother lines
     anti_aliasing_width::Float32
 end
@@ -58,7 +56,7 @@ function PolarStyle(;
     show_radial_labels::Bool=true,
     show_angular_labels::Bool=true,
     label_color::Vec4f=Vec4f(0.2, 0.2, 0.2, 1.0),
-    label_size_points::Int=12,
+    label_size_points::Real=12,
     radial_significant_digits::Int=3,
     show_radial_ticks::Bool=true,
     radial_tick_size::Float32=6.0f0,
@@ -68,7 +66,6 @@ function PolarStyle(;
     angular_tick_size::Float32=6.0f0,
     angular_tick_width::Float32=1.0f0,
     angular_tick_color::Vec4f=Vec4f(0.2, 0.2, 0.2, 1.0),
-    padding::Float32=40.0f0,
     anti_aliasing_width::Float32=1.0f0
 )::PolarStyle
     return PolarStyle(
@@ -95,7 +92,6 @@ function PolarStyle(;
         angular_tick_size,
         angular_tick_width,
         angular_tick_color,
-        padding,
         anti_aliasing_width
     )
 end
@@ -127,7 +123,6 @@ function PolarStyle(base::PolarStyle;
     angular_tick_size=base.angular_tick_size,
     angular_tick_width=base.angular_tick_width,
     angular_tick_color=base.angular_tick_color,
-    padding=base.padding,
     anti_aliasing_width=base.anti_aliasing_width
 )::PolarStyle
     return PolarStyle(
@@ -154,7 +149,6 @@ function PolarStyle(base::PolarStyle;
         angular_tick_size,
         angular_tick_width,
         angular_tick_color,
-        padding,
         anti_aliasing_width
     )
 end

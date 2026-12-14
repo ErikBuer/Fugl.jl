@@ -1,5 +1,3 @@
-# Simple overlay system for rendering components on top of everything else
-
 # Global overlay function vector - functions to be called after main rendering
 const OVERLAY_FUNCTIONS = Function[]
 

@@ -33,7 +33,9 @@ struct CheckBoxView <: AbstractView
     style::CheckBoxStyle             # Visual styling (default)
     hover_style::Union{Nothing,CheckBoxStyle}    # Style when hovered
     pressed_style::Union{Nothing,CheckBoxStyle}  # Style when pressed
-    label::String                    # Optional label text
+    disabled::Bool                   # Shown, readable, and not clickable
+    disabled_style::Union{Nothing,CheckBoxStyle} # Style while disabled
+    label::String                    # Optional text label
     on_change::BoolCallback          # Callback when checkbox is clicked: (new_value::Bool) -> nothing
     on_click::VoidCallback           # Additional click callback
     interaction_state::Union{Nothing,InteractionState}
@@ -47,6 +49,14 @@ Create a CheckBox component
 - `checked::Bool`: Current checked state (user should pass `checkbox_state[]`)
 - `label::String`: Optional text label next to the checkbox
 - `style::CheckBoxStyle`: Visual styling for the checkbox (includes label text style)
+- `disabled::Bool`: Whether the setting is currently unavailable. A disabled checkbox is drawn in
+  `disabled_style`, still shows its value, and ignores the pointer entirely — it neither
+  highlights nor fires `on_change`. This is for a setting that exists but does not apply right
+  now: it is muted rather than hidden, so the user can see the option is there and reason about
+  why it is not in effect. Say why in the label; a box that is grey for no visible reason reads as
+  a bug.
+- `disabled_style::CheckBoxStyle`: Style used while disabled, defaulting to `style` — pass a muted
+  one, or the disabled state is invisible.
 - `on_change::Function`: Callback when checkbox value changes: `(new_value::Bool) -> nothing`
 - `on_click::Function`: Additional click callback
 
@@ -73,12 +83,14 @@ function CheckBox(
     style::CheckBoxStyle=CheckBoxStyle(),
     hover_style::Union{Nothing,CheckBoxStyle}=nothing,
     pressed_style::Union{Nothing,CheckBoxStyle}=nothing,
+    disabled::Bool=false,
+    disabled_style::Union{Nothing,CheckBoxStyle}=nothing,
     on_change=(new_value::Bool) -> nothing,
     on_click=() -> nothing,
     interaction_state::Union{Nothing,InteractionState}=nothing,
     on_interaction_state_change=(new_state) -> nothing
 )
-    return CheckBoxView(checked, style, hover_style, pressed_style, label,
+    return CheckBoxView(checked, style, hover_style, pressed_style, disabled, disabled_style, label,
         wrap_callback(BoolCallback, on_change),
         wrap_callback(VoidCallback, on_click),
         interaction_state,
@@ -86,6 +98,11 @@ function CheckBox(
 end
 
 function _active_style(view::CheckBoxView)::CheckBoxStyle
+    # Before the pointer states, not after: a disabled checkbox is not hovered or pressed, so
+    # nothing it was left in can show through.
+    if view.disabled
+        return view.disabled_style === nothing ? view.style : view.disabled_style
+    end
     if view.interaction_state !== nothing
         if view.interaction_state.is_pressed && view.pressed_style !== nothing
             return view.pressed_style
@@ -141,6 +158,14 @@ function measure_height(view::CheckBoxView, available_width::Float32)::Float32
     end
 end
 
+function preferred_width(::CheckBoxView)::Bool
+    return true
+end
+
+function preferred_height(::CheckBoxView)::Bool
+    return true
+end
+
 function apply_layout(view::CheckBoxView, x::Float32, y::Float32, width::Float32, height::Float32)
     return (x, y, width, height)
 end
@@ -166,6 +191,7 @@ function interpret_view(view::CheckBoxView, x::Float32, y::Float32, width::Float
 
     # Draw rounded checkbox background and border
     draw_rounded_rectangle(
+        current_backend(),
         checkbox_vertices,
         checkbox_size,
         checkbox_size,
@@ -211,6 +237,11 @@ function detect_click(view::CheckBoxView, mouse_state::InputState, x::Float32, y
     # Use the measured size for hit-testing so clicks outside the checkbox+label
     # area are ignored, regardless of how much space the parent allocated.
     # Apply the same vertical centering offset used in interpret_view.
+    # A disabled checkbox is not a target at all: it does not consume the click, so whatever is
+    # behind it still gets one, and it does not update its interaction state, so it cannot be left
+    # looking hovered when it is re-enabled.
+    view.disabled && return nothing
+
     hit_width, hit_height = measure(view)
     y_offset = (height - hit_height) / 2.0f0
     is_mouse_inside = mouse_state.x >= x && mouse_state.x <= x + hit_width &&

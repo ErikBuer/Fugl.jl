@@ -93,3 +93,13 @@ function PolarState(base::PolarState;
         cache_id
     )
 end
+
+"""
+    reset_polar_view(state) -> PolarState
+
+`state` with the radial range handed back to auto-scaling and any pan in progress forgotten — what a
+double-click on a polar plot does. `r_min` is the caller's to restore: the plot does not know what it
+was before the user moved it (`PolarPlot` itself only ever fits `r_max`).
+"""
+reset_polar_view(state::PolarState)::PolarState =
+    PolarState(state; auto_scale_r=true, is_dragging=false, drag_start_radius=nothing)

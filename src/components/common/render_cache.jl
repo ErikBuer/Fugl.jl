@@ -9,14 +9,18 @@ mutable struct RenderCache
     cache_height::Int32                     # Cached framebuffer height
     is_valid::Bool                          # Whether cache is valid
     last_bounds::Tuple{Float32,Float32,Float32,Float32}  # Last render bounds
-    last_content_hash::UInt64               # Hash of content for change detection
+    last_content_hash::UInt                 # Hash of content for change detection
     last_access::Float64                    # Timestamp of last access (for cleanup)
+    last_access_frame::Int64                # Frame number of last access (for eviction)
 
-    RenderCache() = new(nothing, nothing, nothing, 0, 0, false, (0.0f0, 0.0f0, 0.0f0, 0.0f0), 0x0, time())
+    RenderCache() = new(nothing, nothing, nothing, 0, 0, false, (0.0f0, 0.0f0, 0.0f0, 0.0f0), 0x0, time(), _render_cache_frame[])
 end
 
 # Global cache storage - maps cache IDs to their caches
 const _render_caches = Dict{UInt64,RenderCache}()
+
+# Frame counter driving cache eviction. Advanced once per frame by `begin_render_cache_frame!`.
+const _render_cache_frame = Ref{Int64}(0)
 
 # Global counter for generating unique cache IDs
 const _cache_id_counter = Ref{UInt64}(0)
@@ -33,17 +37,26 @@ end
 Clean up OpenGL resources for a single cache entry
 """
 function cleanup_render_cache(cache::RenderCache)
-    if cache.framebuffer !== nothing
+    if !gl_active()
+        # Nothing was allocated on the GPU, so there is nothing to delete.
+        cache.framebuffer = nothing
+        cache.color_texture = nothing
+        cache.depth_texture = nothing
+        cache.is_valid = false
+        return
+    end
+    # Id 0 is GL's "no object": a headless render records it, and it was never allocated.
+    if cache.framebuffer !== nothing && cache.framebuffer != 0
         # Unregister from tracking before deleting
         unregister_cache_framebuffer!(cache.framebuffer)
         framebuffer_ref = Ref{UInt32}(cache.framebuffer)
         ModernGL.glDeleteFramebuffers(1, framebuffer_ref)
     end
-    if cache.color_texture !== nothing
+    if cache.color_texture !== nothing && cache.color_texture != 0
         texture_ref = Ref{UInt32}(cache.color_texture)
         ModernGL.glDeleteTextures(1, texture_ref)
     end
-    if cache.depth_texture !== nothing
+    if cache.depth_texture !== nothing && cache.depth_texture != 0
         texture_ref = Ref{UInt32}(cache.depth_texture)
         ModernGL.glDeleteTextures(1, texture_ref)
     end
@@ -54,52 +67,117 @@ function cleanup_render_cache(cache::RenderCache)
 end
 
 """
+Largest number of pixels one render cache's framebuffer may hold (64 MB of RGBA8).
+
+A view zoomed far into — a plot card on a sheet magnified until it is many screens across — asks
+for a framebuffer the size of the whole view, nearly all of it off screen. Past the driver's
+texture limit that framebuffer cannot be made at all, and well before it one cache would eat the
+whole of [`RENDER_CACHE_BUDGET_BYTES`](@ref).
+"""
+const RENDER_CACHE_MAX_PIXELS = Ref{Int64}(4096 * 4096)
+
+# The driver's largest framebuffer side, asked once (0 until a context has answered).
+const GL_MAX_FRAMEBUFFER_SIDE = Ref{Int32}(0)
+
+function max_framebuffer_side()::Int32
+    if GL_MAX_FRAMEBUFFER_SIDE[] == 0 && gl_active()
+        texture_size = Ref{Int32}(0)
+        renderbuffer_size = Ref{Int32}(0)
+        viewport_dims = Vector{Int32}(undef, 2)
+        ModernGL.glGetIntegerv(ModernGL.GL_MAX_TEXTURE_SIZE, texture_size)
+        ModernGL.glGetIntegerv(ModernGL.GL_MAX_RENDERBUFFER_SIZE, renderbuffer_size)
+        ModernGL.glGetIntegerv(ModernGL.GL_MAX_VIEWPORT_DIMS, viewport_dims)
+        side = minimum(s for s in (texture_size[], renderbuffer_size[], viewport_dims...) if s > 0; init=typemax(Int32))
+        GL_MAX_FRAMEBUFFER_SIDE[] = side == typemax(Int32) ? Int32(8192) : side
+    end
+    return GL_MAX_FRAMEBUFFER_SIDE[] == 0 ? typemax(Int32) : GL_MAX_FRAMEBUFFER_SIDE[]
+end
+
+"""
+    render_cache_pixel_size(width_points, height_points, scale_factor) -> (width, height)
+
+The framebuffer size a view of `width_points × height_points` caches itself at: its size in
+device pixels, scaled down uniformly when that would exceed the driver's largest framebuffer or
+[`RENDER_CACHE_MAX_PIXELS`](@ref). The view renders into it with a projection in points and the
+blit stretches it back over the view, so a capped cache is only softer, never misplaced. The
+width and height of the bounds handed to `should_invalidate_cache`/`update_cache!` must be these
+numbers, since those compare the bounds against the framebuffer's size.
+"""
+function render_cache_pixel_size(width_points::Real, height_points::Real, scale_factor::Real)::Tuple{Int32,Int32}
+    width = Float64(width_points) * Float64(scale_factor)
+    height = Float64(height_points) * Float64(scale_factor)
+    (width > 0 && height > 0) || return (Int32(round(max(width, 0.0))), Int32(round(max(height, 0.0))))
+    side = Float64(max_framebuffer_side())
+    shrink = min(1.0, side / width, side / height, sqrt(RENDER_CACHE_MAX_PIXELS[] / (width * height)))
+    return (Int32(clamp(floor(width * shrink), 1, side)), Int32(clamp(floor(height * shrink), 1, side)))
+end
+
+"""
 Create a framebuffer with color and optional depth texture
 Returns (framebuffer_id, color_texture_id, depth_texture_id)
 """
 function create_render_framebuffer(width::Int32, height::Int32; with_depth::Bool=false)::Tuple{UInt32,UInt32,Union{UInt32,Nothing}}
+    # Without a GL context there is no framebuffer to render into. Returning zero ids keeps
+    # callers on their "render content directly" path (see `is_framebuffer_valid`).
+    gl_active() || return (UInt32(0), UInt32(0), nothing)
+
     # Generate framebuffer
     framebuffer_ref = Ref{UInt32}(0)
     ModernGL.glGenFramebuffers(1, framebuffer_ref)
     framebuffer = framebuffer_ref[]
 
-    # Push current framebuffer onto stack and bind the new one
+    # Push current framebuffer onto stack and bind the new one.
+    # Everything from here on runs under try/finally: the completeness check below throws, and
+    # an early return would strand the pushed entry on the global framebuffer stack forever
+    # (GL_STATE is only reset by `initialize_gl_state!`), so every later `pop_framebuffer!`
+    # would restore the wrong target and all subsequent rendering — this frame and every frame
+    # after — would go somewhere unintended.
     push_framebuffer!(framebuffer)
 
-    # Create color texture
-    color_texture_ref = Ref{UInt32}(0)
-    ModernGL.glGenTextures(1, color_texture_ref)
-    color_texture = color_texture_ref[]
-    ModernGL.glBindTexture(ModernGL.GL_TEXTURE_2D, color_texture)
-    ModernGL.glTexImage2D(ModernGL.GL_TEXTURE_2D, 0, ModernGL.GL_RGBA8, width, height, 0, ModernGL.GL_RGBA, ModernGL.GL_UNSIGNED_BYTE, C_NULL)
-    ModernGL.glTexParameteri(ModernGL.GL_TEXTURE_2D, ModernGL.GL_TEXTURE_MIN_FILTER, ModernGL.GL_LINEAR)
-    ModernGL.glTexParameteri(ModernGL.GL_TEXTURE_2D, ModernGL.GL_TEXTURE_MAG_FILTER, ModernGL.GL_LINEAR)
-    ModernGL.glFramebufferTexture2D(ModernGL.GL_FRAMEBUFFER, ModernGL.GL_COLOR_ATTACHMENT0, ModernGL.GL_TEXTURE_2D, color_texture, 0)
-
-    # Create depth texture if requested
+    color_texture = UInt32(0)
     depth_texture = nothing
-    if with_depth
-        depth_texture_ref = Ref{UInt32}(0)
-        ModernGL.glGenTextures(1, depth_texture_ref)
-        depth_texture = depth_texture_ref[]
-        ModernGL.glBindTexture(ModernGL.GL_TEXTURE_2D, depth_texture)
-        ModernGL.glTexImage2D(ModernGL.GL_TEXTURE_2D, 0, ModernGL.GL_DEPTH_COMPONENT24, width, height, 0, ModernGL.GL_DEPTH_COMPONENT, ModernGL.GL_FLOAT, C_NULL)
+    complete = false
+    try
+        # Create color texture
+        color_texture_ref = Ref{UInt32}(0)
+        ModernGL.glGenTextures(1, color_texture_ref)
+        color_texture = color_texture_ref[]
+        ModernGL.glBindTexture(ModernGL.GL_TEXTURE_2D, color_texture)
+        ModernGL.glTexImage2D(ModernGL.GL_TEXTURE_2D, 0, ModernGL.GL_RGBA8, width, height, 0, ModernGL.GL_RGBA, ModernGL.GL_UNSIGNED_BYTE, C_NULL)
         ModernGL.glTexParameteri(ModernGL.GL_TEXTURE_2D, ModernGL.GL_TEXTURE_MIN_FILTER, ModernGL.GL_LINEAR)
         ModernGL.glTexParameteri(ModernGL.GL_TEXTURE_2D, ModernGL.GL_TEXTURE_MAG_FILTER, ModernGL.GL_LINEAR)
-        ModernGL.glFramebufferTexture2D(ModernGL.GL_FRAMEBUFFER, ModernGL.GL_DEPTH_ATTACHMENT, ModernGL.GL_TEXTURE_2D, depth_texture, 0)
+        ModernGL.glFramebufferTexture2D(ModernGL.GL_FRAMEBUFFER, ModernGL.GL_COLOR_ATTACHMENT0, ModernGL.GL_TEXTURE_2D, color_texture, 0)
+
+        # Create depth texture if requested
+        if with_depth
+            depth_texture_ref = Ref{UInt32}(0)
+            ModernGL.glGenTextures(1, depth_texture_ref)
+            depth_texture = depth_texture_ref[]
+            ModernGL.glBindTexture(ModernGL.GL_TEXTURE_2D, depth_texture)
+            ModernGL.glTexImage2D(ModernGL.GL_TEXTURE_2D, 0, ModernGL.GL_DEPTH_COMPONENT24, width, height, 0, ModernGL.GL_DEPTH_COMPONENT, ModernGL.GL_FLOAT, C_NULL)
+            ModernGL.glTexParameteri(ModernGL.GL_TEXTURE_2D, ModernGL.GL_TEXTURE_MIN_FILTER, ModernGL.GL_LINEAR)
+            ModernGL.glTexParameteri(ModernGL.GL_TEXTURE_2D, ModernGL.GL_TEXTURE_MAG_FILTER, ModernGL.GL_LINEAR)
+            ModernGL.glFramebufferTexture2D(ModernGL.GL_FRAMEBUFFER, ModernGL.GL_DEPTH_ATTACHMENT, ModernGL.GL_TEXTURE_2D, depth_texture, 0)
+        end
+
+        complete = ModernGL.glCheckFramebufferStatus(ModernGL.GL_FRAMEBUFFER) == ModernGL.GL_FRAMEBUFFER_COMPLETE
+        complete && register_cache_framebuffer!(framebuffer)
+    finally
+        # Restore previous framebuffer binding and unbind texture, whatever happened above.
+        pop_framebuffer!()
+        ModernGL.glBindTexture(ModernGL.GL_TEXTURE_2D, 0)
+
+        # An incomplete framebuffer is unusable and nothing else holds a reference to these
+        # ids, so drop them here rather than leaking one set per attempt — a failure caused by
+        # the requested size recurs every frame until the size changes.
+        if !complete
+            ModernGL.glDeleteFramebuffers(1, Ref(framebuffer))
+            color_texture != 0 && ModernGL.glDeleteTextures(1, Ref(color_texture))
+            depth_texture !== nothing && ModernGL.glDeleteTextures(1, Ref(depth_texture))
+        end
     end
 
-    # Check framebuffer completeness
-    if ModernGL.glCheckFramebufferStatus(ModernGL.GL_FRAMEBUFFER) != ModernGL.GL_FRAMEBUFFER_COMPLETE
-        error("Framebuffer not complete!")
-    end
-
-    # Register this as a cache framebuffer
-    register_cache_framebuffer!(framebuffer)
-
-    # Restore previous framebuffer binding and unbind texture
-    pop_framebuffer!()
-    ModernGL.glBindTexture(ModernGL.GL_TEXTURE_2D, 0)
+    complete || error("Framebuffer not complete! (requested $(width)x$(height))")
 
     return (framebuffer, color_texture, depth_texture)
 end
@@ -113,6 +191,7 @@ function get_render_cache(cache_id::UInt64)::RenderCache
     end
     cache = _render_caches[cache_id]
     cache.last_access = time()
+    cache.last_access_frame = _render_cache_frame[]
     return cache
 end
 
@@ -120,7 +199,7 @@ end
 Check if a framebuffer is still valid and complete
 """
 function is_framebuffer_valid(framebuffer_id::UInt32)::Bool
-    if framebuffer_id == 0
+    if framebuffer_id == 0 || !gl_active()
         return false
     end
 
@@ -148,7 +227,7 @@ Check if a cache needs to be invalidated based on content hash and bounds.
 Each component should provide its own content_hash_func that captures all
 the state that affects rendering.
 """
-function should_invalidate_cache(cache::RenderCache, content_hash::UInt64, bounds::Tuple{Float32,Float32,Float32,Float32})::Bool
+function should_invalidate_cache(cache::RenderCache, content_hash::UInt, bounds::Tuple{Float32,Float32,Float32,Float32})::Bool
     # Check if cache exists and is valid
     if !cache.is_valid || cache.framebuffer === nothing
         return true
@@ -187,7 +266,24 @@ end
 Update a cache with new framebuffer, content hash, and bounds
 """
 function update_cache!(cache::RenderCache, framebuffer::UInt32, color_texture::UInt32, depth_texture::Union{UInt32,Nothing},
-    content_hash::UInt64, bounds::Tuple{Float32,Float32,Float32,Float32})
+    content_hash::UInt, bounds::Tuple{Float32,Float32,Float32,Float32})
+    # Without GL the ids are all zero and there is nothing to reuse or free. Record the geometry
+    # so callers can still push a viewport, but leave the entry invalid so every frame re-renders
+    # its content instead of blitting a texture that does not exist.
+    if !gl_active()
+        cache.framebuffer = framebuffer
+        cache.color_texture = color_texture
+        cache.depth_texture = depth_texture
+        cache.cache_width = Int32(round(bounds[3]))
+        cache.cache_height = Int32(round(bounds[4]))
+        cache.is_valid = false
+        cache.last_bounds = bounds
+        cache.last_content_hash = content_hash
+        cache.last_access = time()
+        cache.last_access_frame = _render_cache_frame[]
+        return
+    end
+
     # Clean up old framebuffer if it exists
     if cache.framebuffer !== nothing && cache.framebuffer != framebuffer
         cleanup_render_cache(cache)
@@ -202,6 +298,7 @@ function update_cache!(cache::RenderCache, framebuffer::UInt32, color_texture::U
     cache.last_bounds = bounds
     cache.last_content_hash = content_hash
     cache.last_access = time()
+    cache.last_access_frame = _render_cache_frame[]
 end
 
 """
@@ -257,6 +354,132 @@ function cleanup_stale_render_caches!(max_age_seconds::Float64=300.0)
 end
 
 """
+Frames a cache may go untouched before it is eligible for eviction.
+
+Generous on purpose. A cache is only "touched" on frames where the view that owns it is
+actually interpreted, and a view nested inside *another* view's valid framebuffer cache is
+not interpreted at all — a plot drawn inside a cached canvas goes untouched for as long as
+the canvas stays valid. Evicting such a cache is harmless (nothing is on screen that depends
+on it; it simply re-renders when its parent next invalidates), but doing it eagerly turns
+every parent invalidation into a full rebuild of every child. The default holds roughly ten
+seconds at 60 fps.
+"""
+const RENDER_CACHE_MAX_IDLE_FRAMES = Ref{Int64}(600)
+
+"""
+Soft budget, in bytes, for the GPU memory held by all render-cache framebuffers.
+
+Exceeding it evicts least-recently-used caches — oldest `last_access_frame` first — until the
+total is back under, so a pathological number of live caches cannot grow without bound even
+while every one of them is younger than [`RENDER_CACHE_MAX_IDLE_FRAMES`](@ref).
+"""
+const RENDER_CACHE_BUDGET_BYTES = Ref{Int64}(256 * 1024 * 1024)
+
+"""
+How often (in frames) [`evict_unused_render_caches!`](@ref) actually sweeps.
+
+The sweep walks the whole cache dict, which is cheap but pointless to repeat every frame — a
+cache that has been idle for 600 frames is no more urgent to free 15 frames later.
+"""
+const RENDER_CACHE_SWEEP_INTERVAL = Ref{Int64}(15)
+
+# Caches touched within this many frames are never evicted, whatever the budget says. Evicting
+# a cache the current frame is still using would delete a framebuffer out from under a draw
+# that has already been issued against it.
+const RENDER_CACHE_EVICTION_GRACE_FRAMES = Int64(2)
+
+"""
+Advance the render-cache frame counter. Call once per frame, before any view is interpreted.
+"""
+function begin_render_cache_frame!()
+    _render_cache_frame[] += 1
+    return nothing
+end
+
+"""
+Estimated GPU bytes held by `cache`'s framebuffer attachments (RGBA8 colour, plus a 32-bit
+depth attachment when present).
+"""
+function render_cache_bytes(cache::RenderCache)::Int64
+    cache.framebuffer === nothing && return Int64(0)
+    pixels = Int64(cache.cache_width) * Int64(cache.cache_height)
+    bytes = pixels * 4
+    cache.depth_texture !== nothing && (bytes += pixels * 4)
+    return bytes
+end
+
+"""
+    evict_unused_render_caches!()
+
+Free render caches nothing is drawing from any more. Call once per frame, at a frame boundary.
+
+Two passes, both least-recently-used by `last_access_frame`:
+
+1. anything idle longer than [`RENDER_CACHE_MAX_IDLE_FRAMES`](@ref) is dropped;
+2. if the survivors still exceed [`RENDER_CACHE_BUDGET_BYTES`](@ref), the oldest are dropped
+   until they don't.
+
+Neither pass touches a cache used within the last [`RENDER_CACHE_EVICTION_GRACE_FRAMES`] frames.
+
+Without this, `_render_caches` only ever grows: entries are added by `get_render_cache` and
+removed by nothing short of `clear_render_caches!` at context teardown. That is survivable
+while every cache id is stable and long-lived, and unbounded as soon as one isn't — a
+transient id (a state struct rebuilt per frame, a closed modal, a deleted element) strands its
+framebuffer and colour texture on the GPU for the rest of the session.
+
+Must run on the render thread, between frames, for the reason spelled out at the top of
+`gl_resources.jl`: `glDeleteFramebuffers`/`glDeleteTextures` landing mid-frame can pull
+storage out from under draws already issued.
+
+Returns the number of caches evicted.
+"""
+function evict_unused_render_caches!()::Int
+    gl_active() || return 0
+    isempty(_render_caches) && return 0
+
+    frame = _render_cache_frame[]
+    interval = RENDER_CACHE_SWEEP_INTERVAL[]
+    (interval > 1 && frame % interval != 0) && return 0
+
+    protected_after = frame - RENDER_CACHE_EVICTION_GRACE_FRAMES
+    evicted = 0
+
+    # Pass 1: idle too long.
+    max_idle = RENDER_CACHE_MAX_IDLE_FRAMES[]
+    idle_ids = UInt64[]
+    for (cache_id, cache) in _render_caches
+        cache.last_access_frame > protected_after && continue
+        if frame - cache.last_access_frame > max_idle
+            push!(idle_ids, cache_id)
+        end
+    end
+    for cache_id in idle_ids
+        cleanup_render_cache_id!(cache_id)
+        evicted += 1
+    end
+
+    # Pass 2: over budget.
+    budget = RENDER_CACHE_BUDGET_BYTES[]
+    total = Int64(0)
+    for cache in values(_render_caches)
+        total += render_cache_bytes(cache)
+    end
+    if total > budget
+        candidates = [(cache.last_access_frame, cache_id) for (cache_id, cache) in _render_caches
+                      if cache.last_access_frame <= protected_after]
+        sort!(candidates; by=first)
+        for (_, cache_id) in candidates
+            total <= budget && break
+            total -= render_cache_bytes(_render_caches[cache_id])
+            cleanup_render_cache_id!(cache_id)
+            evicted += 1
+        end
+    end
+
+    return evicted
+end
+
+"""
 Get cache statistics for debugging/monitoring
 """
 function get_render_cache_stats()
@@ -273,68 +496,57 @@ function get_render_cache_stats()
     )
 end
 
+draw_cached_texture(::RenderBackend, ::UInt32, ::Float32, ::Float32, ::Float32, ::Float32, ::Mat4{Float32}) = nothing
+
+
 """
-Draw a cached texture to screen using a simple textured quad with pixel alignment
+    draw_cached_texture(backend, texture_id, x, y, width, height, projection_matrix)
+
+Composite a texture rendered by a cached view back over the area `(x, y, width, height)`, in
+points, that it was rendered for.
+
+The texture is `round(width * render_scale())` pixels wide, which is how every caller sizes its
+framebuffer, and it is drawn at exactly that many device pixels starting on a whole pixel — one
+texel to one pixel, so linear filtering reproduces it unchanged. Rounding in *points* instead,
+which is what this once did, lands the quad between pixels whenever the scale is not 1, and
+flooring the width to a whole point stretched it; either smears every glyph in the texture across
+two pixels.
+
+The texture holds premultiplied colour (see `enable_alpha_blending!`), and is blended as such.
 """
-function draw_cached_texture(texture_id::UInt32, x::Float32, y::Float32, width::Float32, height::Float32, projection_matrix::Mat4{Float32})
-    # Snap position to pixel boundaries for crisp rendering
-    snapped_x = Float32(round(x))
-    snapped_y = Float32(round(y))
+function draw_cached_texture(::GLBackend, texture_id::UInt32, x::Float32, y::Float32, width::Float32, height::Float32, projection_matrix::Mat4{Float32})
+    scale = render_scale()
+    left = Float32(round(x * scale)) / scale
+    top = Float32(round(y * scale)) / scale
+    right = left + max(1.0f0, Float32(round(width * scale))) / scale
+    bottom = top + max(1.0f0, Float32(round(height * scale))) / scale
 
-    # Scale down to closest whole pixel in each axis to avoid stretching artifacts
-    pixel_aligned_width = Float32(floor(width))
-    pixel_aligned_height = Float32(floor(height))
-
-    # Ensure minimum size of 1 pixel
-    pixel_aligned_width = max(1.0f0, pixel_aligned_width)
-    pixel_aligned_height = max(1.0f0, pixel_aligned_height)
-
-    # Create vertices for a quad using Point2f (same as working draw_rectangle)
     positions = Point2f[
-        Point2f(snapped_x, snapped_y + pixel_aligned_height),     # Top-left
-        Point2f(snapped_x, snapped_y),                           # Bottom-left  
-        Point2f(snapped_x + pixel_aligned_width, snapped_y),     # Bottom-right
-        Point2f(snapped_x + pixel_aligned_width, snapped_y + pixel_aligned_height) # Top-right
+        Point2f(left, bottom),
+        Point2f(left, top),
+        Point2f(right, top),
+        Point2f(right, bottom)
     ]
 
-    # Texture coordinates matching vertex order
+    # The framebuffer's first row is the bottom of what was drawn into it.
     texturecoordinates = Vec2{Float32}[
-        Vec2{Float32}(0.0f0, 0.0f0),  # Top-left
-        Vec2{Float32}(0.0f0, 1.0f0),  # Bottom-left
-        Vec2{Float32}(1.0f0, 1.0f0),  # Bottom-right
-        Vec2{Float32}(1.0f0, 0.0f0)   # Top-right
+        Vec2{Float32}(0.0f0, 0.0f0),
+        Vec2{Float32}(0.0f0, 1.0f0),
+        Vec2{Float32}(1.0f0, 1.0f0),
+        Vec2{Float32}(1.0f0, 0.0f0)
     ]
 
-    # White color for all vertices (texture will override)
-    colors = Vec4{Float32}[Vec4{Float32}(1.0f0, 1.0f0, 1.0f0, 1.0f0) for _ in 1:4]
+    white = Vec4{Float32}(1.0f0, 1.0f0, 1.0f0, 1.0f0)
 
-    # Define the elements (two triangles forming the rectangle) - same as working draw_rectangle
-    elements = NgonFace{3,UInt32}[
-        (0, 1, 2),  # First triangle: top-left, bottom-left, bottom-right
-        (2, 3, 0)   # Second triangle: bottom-right, top-right, top-left
-    ]
-
-    # Generate buffers for positions, texture coordinates, and colors
-    buffers = GLA.generate_buffers(prog[], position=positions, texcoord=texturecoordinates, color=colors)
-
-    # Create a Vertex Array Object (VAO) with the elements
-    vao = GLA.VertexArray(buffers, elements)
-
-    # Bind the shader program
-    GLA.bind(prog[])
-
-    # Set uniforms
-    GLA.gluniform(prog[], :use_texture, true)
+    GL.bind(prog[])
+    GL.gluniform(prog[], :mode, QUAD_MODE_TEXTURE)
     ModernGL.glActiveTexture(ModernGL.GL_TEXTURE0)
     ModernGL.glBindTexture(ModernGL.GL_TEXTURE_2D, texture_id)
-    GLA.gluniform(prog[], :image, Int32(0))
-    GLA.gluniform(prog[], :projection, projection_matrix)
+    GL.gluniform(prog[], :image, Int32(0))
+    GL.gluniform(prog[], :projection, projection_matrix)
 
-    # Draw the quad
-    GLA.bind(vao)
-    GLA.draw(vao)
-
-    # Cleanup
-    GLA.unbind(vao)
+    with_premultiplied_blending() do
+        stream_base_quad!(positions, (white, white, white, white), Tuple(texturecoordinates))
+    end
     ModernGL.glBindTexture(ModernGL.GL_TEXTURE_2D, 0)
 end

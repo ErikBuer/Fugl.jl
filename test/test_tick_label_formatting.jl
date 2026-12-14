@@ -6,6 +6,8 @@ These are pure functions — no OpenGL context is needed.
 
 using Test
 using Fugl: format_tick_label, step_decimals, superscript_exponent, resolve_tick_offset, format_axis_offset
+using Fugl: generate_tick_positions, tick_label_strings, tick_positions, tick_label
+using Fugl: PiTicks, TurnTicks, UnitTickFormat, NUMERIC_TICKS, NegatedTickFormat, LogTickFormat, minor_tick_positions
 
 @testset "Tick Label Formatting" begin
 
@@ -121,5 +123,77 @@ using Fugl: format_tick_label, step_decimals, superscript_exponent, resolve_tick
         # The allowance is tunable
         @test format_tick_label(0.008917, 4; max_leading_zeros=2) == "0.008917"
         @test format_tick_label(0.05, 3; max_leading_zeros=0) == "5×10⁻²"
+    end
+
+    @testset "unit (π) axis formats" begin
+        pi_ticks = PiTicks()
+
+        # A π axis lands on fractions of π and is labelled with them, whichever way it is framed
+        @test tick_label_strings(generate_tick_positions(-3.2f0, 3.2f0, 6; format=pi_ticks), 3;
+            format=pi_ticks)[1] == ["-π", "-π/2", "0", "π/2", "π"]
+        @test tick_label_strings(generate_tick_positions(0.0f0, Float32(pi), 6; format=pi_ticks), 3;
+            format=pi_ticks)[1] == ["0", "π/4", "π/2", "3π/4", "π"]
+        # Whole multiples once the axis spans many turns
+        @test tick_label_strings(generate_tick_positions(0.0f0, Float32(20pi), 6; format=pi_ticks), 3;
+            format=pi_ticks)[1] == ["0", "4π", "8π", "12π", "16π", "20π"]
+
+        # Every tick sits exactly where its label says it does
+        for tick in generate_tick_positions(-3.2f0, 3.2f0, 6; format=pi_ticks)
+            multiple = Float64(tick) / pi
+            @test isapprox(multiple, rationalize(Int, multiple; tol=1e-6); atol=1e-6)
+        end
+
+        # The coefficient 1 is left off, and a whole multiple carries no divisor
+        @test tick_label(pi_ticks, pi / 2, 3) == "π/2"
+        @test tick_label(pi_ticks, -3pi / 4, 3) == "-3π/4"
+        @test tick_label(pi_ticks, 2pi, 3) == "2π"
+        @test tick_label(pi_ticks, 0.0, 3) == "0"
+
+        # A value that is no simple fraction of the unit degrades to a decimal multiple
+        @test tick_label(pi_ticks, 0.37 * pi, 3) == "0.37π"
+
+        # Any unit works, and an axis in turns is just another one
+        @test tick_label(TurnTicks(), pi, 3) == "τ/2"
+        @test tick_label(UnitTickFormat(1.5, "u"), 3.0, 3) == "2u"
+
+        # Deep zoom never annotates a factored-out offset on a unit axis: a residual written as a
+        # fraction of π would read as a position on the axis
+        deep = generate_tick_positions(Float32(1000pi), Float32(1000.001pi), 6; format=pi_ticks)
+        @test resolve_tick_offset(deep, 3, pi_ticks) == 0.0
+
+        # The default is unchanged: plain decimal ticks
+        @test tick_label_strings(generate_tick_positions(0.0f0, 1.0f0), 3)[1] ==
+              ["0", "0.2", "0.4", "0.6", "0.8", "1.0"]
+        @test tick_positions(NUMERIC_TICKS, 0.0f0, 1.0f0, 5) == generate_tick_positions(0.0f0, 1.0f0, 5)
+    end
+
+    @testset "a negated axis is labelled as the values it stands for" begin
+        # A loss of 92…110 dB drawn as -110…-92: ticks on the loss's round numbers, ascending in the
+        # data, labelled as the loss — so the axis reads 110 at the bottom and 92-ish at the top.
+        format = NegatedTickFormat()
+        ticks = generate_tick_positions(-110.0f0, -92.0f0, 5; format=format)
+        @test issorted(ticks)
+        @test ticks == -reverse(generate_tick_positions(92.0f0, 110.0f0, 5))
+        labels, offset = tick_label_strings(ticks, 3; format=format)
+        @test offset == 0.0
+        @test labels == reverse(tick_label_strings(-reverse(ticks), 3)[1])
+        @test first(labels) == "110"
+        # Zero is labelled "0", never "-0".
+        @test tick_label(format, 0.0f0, 3) == "0"
+        @test tick_label(format, -5.0, 3) == tick_label(NUMERIC_TICKS, 5.0, 3)
+        # Any format can be turned over: a phase axis growing downward still reads in π.
+        @test tick_label(NegatedTickFormat(PiTicks()), -pi / 2, 3) == "π/2"
+    end
+
+    @testset "log axis" begin
+        format = LogTickFormat()
+        # Decades in view are the ticks, labelled as the values they stand for.
+        ticks = tick_positions(format, -6.2f0, 0.1f0, 8)
+        @test ticks == Float32.(-6:0)
+        @test tick_label_strings(ticks, 3; format=format)[1] == ["10⁻⁶", "10⁻⁵", "10⁻⁴", "10⁻³", "10⁻²", "10⁻¹", "10⁰"]
+        @test length(minor_tick_positions(format, -6.2f0, 0.1f0, 8)) == 6 * 8 + 3
+        # Under two decades the values between them are ticked too, never collapsing to one tick.
+        @test tick_label_strings(tick_positions(format, -1.3f0, -0.2f0, 8), 3; format=format)[1] ==
+              ["10⁻¹", "2×10⁻¹", "5×10⁻¹"]
     end
 end

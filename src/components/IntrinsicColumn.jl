@@ -29,7 +29,10 @@ function apply_layout(view::IntrinsicColumnView, x::Float32, y::Float32, width::
         end
     end
     total_intrinsic_height = sum(intrinsic_heights)
-    n_flexible = count(!, is_intrinsic)
+    # Flexible children share the leftover in proportion to their weights (see `layout_weight`),
+    # which is an equal split unless a caller asked otherwise.
+    weights = Float32[is_intrinsic[i] ? 0f0 : layout_weight(child) for (i, child) in enumerate(view.children)]
+    total_weight = sum(weights)
 
     # Calculate spacing - reduce if needed when reduce_spacing_on_overflow is true
     effective_spacing = view.spacing
@@ -47,13 +50,13 @@ function apply_layout(view::IntrinsicColumnView, x::Float32, y::Float32, width::
 
     total_spacing = (n - 1) * effective_spacing
     remaining_height = max(0f0, height - total_spacing - total_intrinsic_height)
-    flexible_height = n_flexible > 0 ? remaining_height / n_flexible : 0f0
 
     # Second pass: assign layouts
     child_y = y
     child_layouts = []
     for (i, child) in enumerate(view.children)
-        child_height = is_intrinsic[i] ? intrinsic_heights[i] : flexible_height
+        child_height = is_intrinsic[i] ? intrinsic_heights[i] :
+                       (total_weight > 0f0 ? remaining_height * weights[i] / total_weight : 0f0)
         push!(child_layouts, (x, child_y, width, child_height))
         child_y += child_height + effective_spacing
     end

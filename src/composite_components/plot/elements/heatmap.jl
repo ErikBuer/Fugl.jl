@@ -29,10 +29,11 @@ function HeatmapElement(
     nan_color_f32 = (Float32(nan_color[1]), Float32(nan_color[2]), Float32(nan_color[3]), Float32(nan_color[4]))
     background_color_f32 = (Float32(background_color[1]), Float32(background_color[2]), Float32(background_color[3]), Float32(background_color[4]))
 
-    # Auto-detect value range if not provided
+    # Auto-detect value range if not provided. NaN cells are drawn in `nan_color`, not on the scale,
+    # so they are left out of it — as `apply_colormap_to_matrix` leaves them out of the normalization.
     if value_range === nothing
-        min_val, max_val = extrema(data_f32)
-        value_range_f32 = (min_val, max_val)
+        valid = Iterators.filter(!isnan, data_f32)
+        value_range_f32 = isempty(valid) ? (0.0f0, 1.0f0) : extrema(valid)
     else
         value_range_f32 = (Float32(value_range[1]), Float32(value_range[2]))
     end
@@ -61,12 +62,12 @@ end
 """
 Toggle the muted state of a HeatmapElement.
 """
-toggle_mute(elem::HeatmapElement) = HeatmapElement(elem; muted=!elem.muted)
+toggle_mute(elem::HeatmapElement) = HeatmapElement(elem; muted=(!elem.muted))
 
 """
 Toggle the hovered state of a HeatmapElement.
 """
-toggle_hover(elem::HeatmapElement) = HeatmapElement(elem; hovered=!elem.hovered)
+toggle_hover(elem::HeatmapElement) = HeatmapElement(elem; hovered=(!elem.hovered))
 
 # Draw heatmap image with clipping to effective bounds (plot axes)
 function draw_image_plot_clipped(
@@ -106,6 +107,7 @@ function draw_image_plot_clipped(
 
     # Use the generalized texture drawing function directly
     draw_matrix_with_colormap(
+        current_backend(),
         element.data,
         element.colormap,
         element.value_range,
@@ -154,13 +156,68 @@ end
 
 function create_texture_from_matrix(matrix_data::Matrix{Float32})
     # Always create grayscale texture - colormap applied in shader
-    texture = GLA.Texture(matrix_data;
+    texture = GL.Texture(matrix_data;
         minfilter=:nearest,
         magfilter=:nearest,
         x_repeat=:clamp_to_edge,
         y_repeat=:clamp_to_edge
     )
     return texture
+end
+
+"""
+Colormap anchor points, as `(position, (red, green, blue))` pairs with position on `[0, 1]`.
+
+These are the same stops the `texture.jl` fragment shader interpolates between. The shader
+cannot read a Julia table — it is compiled GLSL — so the values are written out there as
+literals; this table is what any CPU-side evaluation uses, and the two must be edited together.
+See [`colormap_color`](@ref).
+"""
+const COLORMAP_STOPS = Dict{Symbol,Vector{Tuple{Float32,NTuple{3,Float32}}}}(
+    :grayscale => [(0.0f0, (0.0f0, 0.0f0, 0.0f0)), (1.0f0, (1.0f0, 1.0f0, 1.0f0))],
+    :viridis => [
+        (0.0f0, (0.267f0, 0.004f0, 0.329f0)),
+        (0.25f0, (0.229f0, 0.322f0, 0.545f0)),
+        (0.5f0, (0.127f0, 0.563f0, 0.562f0)),
+        (0.75f0, (0.208f0, 0.718f0, 0.394f0)),
+        (1.0f0, (0.993f0, 0.906f0, 0.144f0)),
+    ],
+    :plasma => [
+        (0.0f0, (0.050f0, 0.029f0, 0.527f0)),
+        (0.33f0, (0.574f0, 0.104f0, 0.593f0)),
+        (0.66f0, (0.897f0, 0.463f0, 0.094f0)),
+        (1.0f0, (0.940f0, 0.975f0, 0.131f0)),
+    ],
+    :hot => [
+        (0.0f0, (0.0f0, 0.0f0, 0.0f0)),
+        (0.33f0, (1.0f0, 0.0f0, 0.0f0)),
+        (0.66f0, (1.0f0, 1.0f0, 0.0f0)),
+        (1.0f0, (1.0f0, 1.0f0, 1.0f0)),
+    ],
+)
+
+"""
+    colormap_color(colormap::Symbol, t::Real)::NTuple{3,Float32}
+
+Evaluate a colormap on the CPU by interpolating [`COLORMAP_STOPS`](@ref).
+
+Unknown colormap names fall back to grayscale, matching the shader's `else` branch.
+"""
+function colormap_color(colormap::Symbol, t::Real)::NTuple{3,Float32}
+    stops = get(COLORMAP_STOPS, colormap, COLORMAP_STOPS[:grayscale])
+    position = clamp(Float32(t), 0.0f0, 1.0f0)
+
+    for index in 1:(length(stops)-1)
+        lower_position, lower_color = stops[index]
+        upper_position, upper_color = stops[index+1]
+        if position <= upper_position
+            span = upper_position - lower_position
+            fraction = span > 0.0f0 ? (position - lower_position) / span : 0.0f0
+            return ntuple(channel -> lower_color[channel] +
+                                     fraction * (upper_color[channel] - lower_color[channel]), 3)
+        end
+    end
+    return stops[end][2]
 end
 
 # Convert colormap symbol to integer for shader uniform

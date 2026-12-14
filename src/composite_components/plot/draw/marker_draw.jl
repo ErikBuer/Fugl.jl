@@ -1,7 +1,13 @@
+"""
+A marker's shape. CIRCLE, TRIANGLE and RECTANGLE are filled in their fill colour inside a border; CROSS
+is an ×, two diagonal strokes `border_width` wide in the border colour with round ends, reaching the
+circle a CIRCLE of the same size fills — its fill colour is unused.
+"""
 @enum MarkerType begin
     CIRCLE = 0
     TRIANGLE = 1
     RECTANGLE = 2
+    CROSS = 3
 end
 
 function Base.Float32(arg::Fugl.MarkerType)
@@ -11,20 +17,10 @@ end
 include("marker_batch.jl")
 
 """
-Draw markers from a batch using the marker shader.
+Expand a `MarkerBatch` into the flat per-vertex attribute arrays the marker shader consumes
+(six vertices per marker). Pure CPU work, shared by every backend.
 """
-function draw_markers(batch::MarkerBatch, projection_matrix::Mat4{Float32}; anti_aliasing_width::Float32=1.5f0)
-    if isempty(batch.positions)
-        return
-    end
-
-    # Use the marker shader program
-    GLA.bind(marker_prog[])
-
-    # Set uniforms
-    GLA.gluniform(marker_prog[], :projection, projection_matrix)
-    GLA.gluniform(marker_prog[], :anti_aliasing_width, anti_aliasing_width)
-
+function build_marker_geometry(batch::MarkerBatch)
     # Create vertex data for triangles (6 vertices per marker for 2 triangles)
     all_positions = Vector{Point2f}()
     all_sizes = Vector{Float32}()
@@ -49,8 +45,37 @@ function draw_markers(batch::MarkerBatch, projection_matrix::Mat4{Float32}; anti
         end
     end
 
-    # Generate buffers using GLAbstraction
-    buffers = GLA.generate_buffers(
+    return all_positions, all_sizes, all_fill_colors, all_border_colors,
+    all_border_widths, all_marker_types, all_vertex_ids
+end
+
+draw_markers(::RenderBackend, ::MarkerBatch, ::Mat4{Float32}; anti_aliasing_width::Float32=1.5f0) = nothing
+
+function draw_markers(::NullBackend, batch::MarkerBatch, ::Mat4{Float32}; anti_aliasing_width::Float32=1.5f0)
+    isempty(batch.positions) || build_marker_geometry(batch)
+    return nothing
+end
+
+"""
+Draw markers from a batch using the marker shader.
+"""
+function draw_markers(::GLBackend, batch::MarkerBatch, projection_matrix::Mat4{Float32}; anti_aliasing_width::Float32=1.5f0)
+    if isempty(batch.positions)
+        return
+    end
+
+    # Use the marker shader program
+    GL.bind(marker_prog[])
+
+    # Set uniforms
+    GL.gluniform(marker_prog[], :projection, projection_matrix)
+    GL.gluniform(marker_prog[], :anti_aliasing_width, resolve_anti_aliasing_width(anti_aliasing_width))
+
+    all_positions, all_sizes, all_fill_colors, all_border_colors,
+    all_border_widths, all_marker_types, all_vertex_ids = build_marker_geometry(batch)
+
+    # Generate buffers
+    buffers = GL.generate_buffers(
         marker_prog[],
         position=all_positions,
         size=all_sizes,
@@ -62,11 +87,11 @@ function draw_markers(batch::MarkerBatch, projection_matrix::Mat4{Float32}; anti
     )
 
     # Create VAO and draw
-    vao = GLA.VertexArray(buffers)
+    vao = GL.VertexArray(buffers)
 
-    GLA.bind(vao)
-    GLA.draw(vao)
-    GLA.unbind(vao)
+    with_vao(vao) do
+        GL.draw(vao)
+    end
 end
 
 """
@@ -98,5 +123,5 @@ function draw_scatter_plot(
     end
 
     # Draw the batch
-    draw_markers(batch, projection_matrix; anti_aliasing_width=anti_aliasing_width)
+    draw_markers(current_backend(), batch, projection_matrix; anti_aliasing_width=anti_aliasing_width)
 end

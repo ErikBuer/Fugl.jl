@@ -4,9 +4,11 @@ struct PaddingView <: AbstractView
 end
 
 """
-Padding component: adds padding around its child, but does not render any graphics.
+Padding component: adds padding around its child, but does not render any graphics. The padding is
+never negative — a child reaching past its space is an `Outset`.
 """
 function Padding(child::AbstractView=EmptyView(), padding::Float32=8.0f0)
+    padding >= 0 || throw(ArgumentError("Padding of $padding: padding is never negative; use Outset"))
     return PaddingView(child, padding)
 end
 

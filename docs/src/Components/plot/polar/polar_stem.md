@@ -7,35 +7,36 @@ Polar stem plots display data as radial lines extending from the origin (r=0) to
 ``` @example PolarStemBasic
 using Fugl
 using Fugl: Text
+using Main.DocsPalette
 
 # Create data points at regular angular intervals
 theta = range(0, 2π, length=12)
 r = 0.5f0 .+ 0.3f0 .* sin.(3.0f0 .* theta)
 
-# Dark theme styling
-dark_card_style = ContainerStyle(
-    background_color=Vec4f(0.15, 0.15, 0.18, 1.0),
-    border_color=Vec4f(0.25, 0.25, 0.30, 1.0),
+# Styling
+card_style = ContainerStyle(
+    background_color=SURFACE,
+    border_color=BORDER,
     border_width=1.5f0,
     padding=12.0f0,
     corner_radius=6.0f0
 )
 
-dark_title_style = TextStyle(
+card_title_style = TextStyle(
     size_points=18,
-    color=Vec4f(0.9, 0.9, 0.95, 1.0)
+    color=TEXT
 )
 
 polar_style = PolarStyle(
-    background_color=Vec4f(0.08, 0.10, 0.14, 1.0),
+    background_color=SURFACE,
     show_radial_grid=true,
     show_angular_grid=true,
-    radial_grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),
-    angular_grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),
+    radial_grid_color=BORDER,
+    angular_grid_color=BORDER,
     show_outer_circle=true,
-    outer_circle_color=Vec4f(0.9, 0.9, 0.95, 1.0),
+    outer_circle_color=TEXT,
     outer_circle_width=2.0f0,
-    label_color=Vec4f(0.9, 0.9, 0.95, 1.0)
+    label_color=TEXT
 )
 
 polar_state = PolarState(
@@ -53,10 +54,10 @@ function MyApp()
                 PolarStem(
                     Float32.(r),
                     Float32.(theta),
-                    line_color=Vec4f(0.4, 0.6, 0.9, 1.0),
+                    line_color=PRIMARY_LIGHT,
                     line_width=2.0f0,
-                    fill_color=Vec4f(0.4, 0.6, 0.9, 1.0),
-                    border_color=Vec4f(0.9, 0.9, 0.95, 1.0),
+                    fill_color=PRIMARY_LIGHT,
+                    border_color=BORDER,
                     marker_size=10.0f0,
                     border_width=1.5f0
                 )
@@ -64,52 +65,53 @@ function MyApp()
             polar_style,
             polar_state
         ),
-        style=dark_card_style,
-        title_style=dark_title_style
+        style=card_style,
+        title_style=card_title_style
     )
 end
 
-screenshot(MyApp, "polarStemBasic.png", 812, 812);
+screenshot(MyApp, "polarStemBasic.svg", 812, 812);
 nothing #hide
 ```
 
-![Basic Polar Stem](polarStemBasic.png)
+![Basic Polar Stem](polarStemBasic.svg)
 
 ## Multiple Data Series
 
 ``` @example PolarStemMultiple
 using Fugl
 using Fugl: Text
+using Main.DocsPalette
 
 # Create two data series at different frequencies
 theta = range(0, 2π, length=16)
 r1 = 0.7f0 .+ 0.2f0 .* cos.(2.0f0 .* theta)
 r2 = 0.4f0 .+ 0.15f0 .* cos.(4.0f0 .* theta)
 
-# Dark theme styling
-dark_card_style = ContainerStyle(
-    background_color=Vec4f(0.15, 0.15, 0.18, 1.0),
-    border_color=Vec4f(0.25, 0.25, 0.30, 1.0),
+# Styling
+card_style = ContainerStyle(
+    background_color=SURFACE,
+    border_color=BORDER,
     border_width=1.5f0,
     padding=12.0f0,
     corner_radius=6.0f0
 )
 
-dark_title_style = TextStyle(
+card_title_style = TextStyle(
     size_points=18,
-    color=Vec4f(0.9, 0.9, 0.95, 1.0)
+    color=TEXT
 )
 
 polar_style = PolarStyle(
-    background_color=Vec4f(0.08, 0.10, 0.14, 1.0),
+    background_color=SURFACE,
     show_radial_grid=true,
     show_angular_grid=true,
-    radial_grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),
-    angular_grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),
+    radial_grid_color=BORDER,
+    angular_grid_color=BORDER,
     show_outer_circle=true,
-    outer_circle_color=Vec4f(0.9, 0.9, 0.95, 1.0),
+    outer_circle_color=TEXT,
     outer_circle_width=2.0f0,
-    label_color=Vec4f(0.9, 0.9, 0.95, 1.0)
+    label_color=TEXT
 )
 
 polar_state = PolarState(
@@ -127,20 +129,20 @@ function MyApp()
                 PolarStem(
                     Float32.(r1),
                     Float32.(theta),
-                    line_color=Vec4f(0.9, 0.4, 0.4, 1.0),  # Red
+                    line_color=DANGER,
                     line_width=2.0f0,
-                    fill_color=Vec4f(0.9, 0.4, 0.4, 1.0),
-                    border_color=Vec4f(0.9, 0.9, 0.95, 1.0),
+                    fill_color=DANGER,
+                    border_color=BORDER,
                     marker_size=9.0f0,
                     border_width=1.5f0
                 ),
                 PolarStem(
                     Float32.(r2),
                     Float32.(theta),
-                    line_color=Vec4f(0.4, 0.9, 0.4, 1.0),  # Green
+                    line_color=PRIMARY,
                     line_width=2.0f0,
-                    fill_color=Vec4f(0.4, 0.9, 0.4, 1.0),
-                    border_color=Vec4f(0.9, 0.9, 0.95, 1.0),
+                    fill_color=PRIMARY,
+                    border_color=BORDER,
                     marker_size=9.0f0,
                     border_width=1.5f0
                 )
@@ -148,16 +150,16 @@ function MyApp()
             polar_style,
             polar_state
         ),
-        style=dark_card_style,
-        title_style=dark_title_style
+        style=card_style,
+        title_style=card_title_style
     )
 end
 
-screenshot(MyApp, "polarStemMultiple.png", 812, 812);
+screenshot(MyApp, "polarStemMultiple.svg", 812, 812);
 nothing #hide
 ```
 
-![Multiple Stem Series](polarStemMultiple.png)
+![Multiple Stem Series](polarStemMultiple.svg)
 
 ## Combined with Other Elements
 
@@ -166,6 +168,7 @@ Stem plots can be combined with line and scatter plots for comprehensive data vi
 ``` @example PolarStemCombined
 using Fugl
 using Fugl: Text
+using Main.DocsPalette
 
 # Continuous curve data
 theta_line = range(0, 2π, length=200)
@@ -175,30 +178,30 @@ r_line = 0.6f0 .+ 0.3f0 .* cos.(3.0f0 .* theta_line)
 theta_stem = range(0, 2π, length=12)
 r_stem = 0.6f0 .+ 0.3f0 .* cos.(3.0f0 .* theta_stem)
 
-# Dark theme styling
-dark_card_style = ContainerStyle(
-    background_color=Vec4f(0.15, 0.15, 0.18, 1.0),
-    border_color=Vec4f(0.25, 0.25, 0.30, 1.0),
+# Styling
+card_style = ContainerStyle(
+    background_color=SURFACE,
+    border_color=BORDER,
     border_width=1.5f0,
     padding=12.0f0,
     corner_radius=6.0f0
 )
 
-dark_title_style = TextStyle(
+card_title_style = TextStyle(
     size_points=18,
-    color=Vec4f(0.9, 0.9, 0.95, 1.0)
+    color=TEXT
 )
 
 polar_style = PolarStyle(
-    background_color=Vec4f(0.08, 0.10, 0.14, 1.0),
+    background_color=SURFACE,
     show_radial_grid=true,
     show_angular_grid=true,
-    radial_grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),
-    angular_grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),
+    radial_grid_color=BORDER,
+    angular_grid_color=BORDER,
     show_outer_circle=true,
-    outer_circle_color=Vec4f(0.9, 0.9, 0.95, 1.0),
+    outer_circle_color=TEXT,
     outer_circle_width=2.0f0,
-    label_color=Vec4f(0.9, 0.9, 0.95, 1.0)
+    label_color=TEXT
 )
 
 polar_state = PolarState(
@@ -217,17 +220,17 @@ function MyApp()
                 PolarLine(
                     Float32.(r_line),
                     Float32.(theta_line),
-                    color=Vec4f(0.4, 0.4, 0.4, 0.5),  # Semi-transparent gray
+                    color=with_alpha(SURFACE, 0.5),
                     width=1.5f0
                 ),
                 # Discrete samples
                 PolarStem(
                     Float32.(r_stem),
                     Float32.(theta_stem),
-                    line_color=Vec4f(0.4, 0.6, 0.9, 1.0),
+                    line_color=PRIMARY_LIGHT,
                     line_width=2.0f0,
-                    fill_color=Vec4f(0.4, 0.6, 0.9, 1.0),
-                    border_color=Vec4f(0.9, 0.9, 0.95, 1.0),
+                    fill_color=PRIMARY_LIGHT,
+                    border_color=BORDER,
                     marker_size=10.0f0,
                     border_width=1.5f0
                 )
@@ -235,14 +238,14 @@ function MyApp()
             polar_style,
             polar_state
         ),
-        style=dark_card_style,
-        title_style=dark_title_style
+        style=card_style,
+        title_style=card_title_style
     )
 end
 
-screenshot(MyApp, "polarStemCombined.png", 812, 812);
+screenshot(MyApp, "polarStemCombined.svg", 812, 812);
 nothing #hide
 ```
 
-![Combined Plot](polarStemCombined.png)
+![Combined Plot](polarStemCombined.svg)
 

@@ -139,7 +139,7 @@ function test_dpi_scaling()
                             )
                         ], spacing=10)
                 )
-            ], spacing=0, padding=0)
+            ], spacing=0)
 
         return ui_content
     end

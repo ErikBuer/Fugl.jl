@@ -91,3 +91,17 @@ Check if the component has a preferred size.
 @inline function preferred_size(view::AbstractView)::Bool
     return preferred_width(view) || preferred_height(view)
 end
+
+"""
+    layout_weight(view) -> Float32
+
+How large a share of the leftover space a child claims when a `Row`/`Column`/`IntrinsicRow`/
+`IntrinsicColumn` divides it. Weights are relative: two children weighted 3 and 1 split the
+leftover 75/25, whatever the parent's actual size is.
+
+This is the size-independent alternative to `FixedWidth`: a fixed pixel width is a different
+*fraction* of the parent at every parent size, which is what makes a fixed sidebar (a colorbar, a
+legend) swallow a shrinking container. `FlexibleWidth(child; weight=…)`/`FlexibleHeight` are how a
+caller sets it; everything else weighs 1.
+"""
+layout_weight(::AbstractView)::Float32 = 1.0f0

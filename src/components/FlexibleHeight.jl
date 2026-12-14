@@ -2,14 +2,20 @@
 Wraps a child view and forces `preferred_height` to return `false`, making the
 component consume all available height from its parent layout regardless of the
 child's own intrinsic height preference.
+
+`weight` is how large a share of that space it claims relative to its siblings — see
+`layout_weight` and `FlexibleWidth`.
 """
 struct FlexibleHeightView <: SizedView
     child::AbstractView
+    weight::Float32
 end
 
-function FlexibleHeight(child::AbstractView=EmptyView())
-    return FlexibleHeightView(child)
+function FlexibleHeight(child::AbstractView=EmptyView(); weight::Real=1.0)
+    return FlexibleHeightView(child, Float32(weight))
 end
+
+layout_weight(view::FlexibleHeightView)::Float32 = view.weight
 
 function interpret_view(view::FlexibleHeightView, x::Float32, y::Float32, width::Float32, height::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)
     interpret_view(view.child, x, y, width, height, projection_matrix, cursor_position, window_size)

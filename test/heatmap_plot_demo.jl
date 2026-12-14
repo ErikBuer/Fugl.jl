@@ -134,8 +134,7 @@ function heatmap_plot_demo()
                         elements,
                         PlotStyle(
                             show_grid=true,
-                            show_legend=true,
-                            padding=0f0
+                            show_legend=true
                         ),
                         plot1_state[],
                         (new_state) -> plot1_state[] = new_state

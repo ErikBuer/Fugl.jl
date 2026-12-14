@@ -1,4 +1,4 @@
-const vertex_shader = GLA.vert"""
+const vertex_shader = GL.vert"""
 #version 330 core
 layout(location = 0) in vec2 position; // Position in pixels
 layout(location = 1) in vec4 color;
@@ -18,7 +18,10 @@ void main() {
 }
 """
 
-const fragment_shader = GLA.frag"""
+# Quads, meshes, pictures and text, told apart by `mode` (`QUAD_MODE_COLOR`, `QUAD_MODE_TEXTURE`,
+# `QUAD_MODE_GLYPH`). Text takes its colour from the vertices, like everything else here, so that
+# text and rectangles can one day share a buffer and a draw.
+const fragment_shader = GL.frag"""
 #version 330 core
 in vec4 v_color;
 in vec2 v_texcoord;
@@ -26,18 +29,23 @@ in vec2 v_texcoord;
 out vec4 FragColor;
 
 uniform sampler2D image;
-uniform bool use_texture;
+uniform int mode;
 
 void main() {
-    if (use_texture) {
+    if (mode == 1) {
         FragColor = texture(image, v_texcoord);
+    } else if (mode == 2) {
+        // A glyph atlas holds coverage in its red channel.
+        FragColor = vec4(v_color.rgb, texture(image, v_texcoord).r * v_color.a);
     } else {
         FragColor = v_color;
     }
 }
 """
 
-const rounded_rect_vertex_shader = GLA.vert"""
+# A rounded rectangle, each corner its own radius; a uniform radius is four equal ones
+# (`draw_rounded_rectangle`). Fugl's containers and Buer's canvas draw through this one program.
+const rounded_rect_vertex_shader = GL.vert"""
 #version 330 core
 layout(location = 0) in vec2 position;
 layout(location = 1) in vec2 uv; // [0,1] box coordinates
@@ -52,64 +60,7 @@ void main() {
 }
 """
 
-const rounded_rect_fragment_shader = GLA.frag"""
-#version 330 core
-in vec2 v_uv;
-out vec4 FragColor;
-
-// Uniforms for rectangle appearance
-uniform vec4 fill_color;      // Fill color inside the rectangle
-uniform vec4 border_color;    // Border color
-uniform float border_width;   // Border thickness in pixels
-uniform float radius;         // Corner radius in pixels
-uniform float aa;             // Anti-aliasing width in pixels
-uniform vec2 rect_size;       // Size of the rectangle in pixels
-
-// Signed distance function for a rounded rectangle
-float sdRoundBox(vec2 p, vec2 size, float r, vec2 rect_size) {
-    vec2 centered = (p - 0.5) * rect_size;
-    vec2 half_size = size * 0.5 * rect_size - vec2(r);
-    vec2 d = abs(centered) - half_size;
-    return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;
-}
-
-void main() {
-    float r = radius;         // Corner radius
-    float bw = border_width;  // Border thickness
-    float antialias = aa;     // Anti-aliasing width
-
-    // SDF for the original rectangle, but increase radius by border width
-    float dist = sdRoundBox(v_uv, vec2(1.0, 1.0), r + bw, rect_size);
-
-    // Border: band between dist = 0 (outer edge) and dist = -bw (inner edge)
-    float border_alpha =  smoothstep(-antialias, antialias, dist + bw) - smoothstep(-antialias, antialias, dist);
-
-    // Fill: everything inside the border
-    float fill_alpha = 1.0 - smoothstep(-antialias, antialias, dist + bw);
-
-    vec4 border = border_color * border_alpha;
-    vec4 fill = fill_color * fill_alpha;
-
-    FragColor = border + fill;
-}
-"""
-
-const configurable_rect_vertex_shader = GLA.vert"""
-#version 330 core
-layout(location = 0) in vec2 position;
-layout(location = 1) in vec2 uv; // [0,1] box coordinates
-
-out vec2 v_uv;
-
-uniform mat4 projection;
-
-void main() {
-    gl_Position = projection * vec4(position, 0.0, 1.0);
-    v_uv = uv;
-}
-"""
-
-const configurable_rect_fragment_shader = GLA.frag"""
+const rounded_rect_fragment_shader = GL.frag"""
 #version 330 core
 in vec2 v_uv;
 out vec4 FragColor;
@@ -164,41 +115,7 @@ void main() {
 }
 """
 
-const glyph_vertex_shader = GLA.vert"""
-#version 330 core
-layout(location = 0) in vec2 position; // Glyph position in pixels
-layout(location = 1) in vec2 texcoord; // Texture coordinates
-
-out vec2 v_texcoord;
-
-uniform mat4 projection; // Projection matrix
-
-void main() {
-    // Transform position from pixels to NDC using the projection matrix
-    gl_Position = projection * vec4(position, 0.0, 1.0);
-    v_texcoord = texcoord; // Pass texture coordinates to the fragment shader
-}
-"""
-
-const glyph_fragment_shader = GLA.frag"""
-#version 330 core
-in vec2 v_texcoord;
-out vec4 FragColor;
-
-uniform sampler2D image;       // Glyph texture
-uniform vec4 text_color;       // Text color
-
-void main() {
-    // Sample the glyph texture
-    vec4 sampled = texture(image, v_texcoord);
-
-    // Apply the text color and alpha from the texture
-    FragColor = vec4(text_color.rgb, sampled.r * text_color.a);
-}
-"""
-
-
-const line_vertex_shader = GLA.vert"""
+const line_vertex_shader = GL.vert"""
 #version 330 core
 layout (location = 0) in vec2 position;
 layout (location = 1) in vec2 direction;
@@ -259,7 +176,7 @@ void main() {
 }
 """
 
-const line_fragment_shader = GLA.frag"""
+const line_fragment_shader = GL.frag"""
 #version 330 core
 in vec4 v_color;
 in vec2 v_local_pos;
@@ -326,11 +243,15 @@ void main() {
 """
 
 # Global variable for the shader program
-const prog = Ref{GLA.Program}()
-const glyph_prog = Ref{GLA.Program}()
-const rounded_rect_prog = Ref{GLA.Program}()
-const configurable_rect_prog = Ref{GLA.Program}()
-const line_prog = Ref{GLA.Program}()
+const prog = Ref{GL.Program}()
+const rounded_rect_prog = Ref{GL.Program}()
+const line_prog = Ref{GL.Program}()
+
+# What the base program (`prog`) draws, its `mode` uniform: the vertices' colour, a picture's texels,
+# or a glyph atlas's coverage in the vertices' colour.
+const QUAD_MODE_COLOR = Int32(0)
+const QUAD_MODE_TEXTURE = Int32(1)
+const QUAD_MODE_GLYPH = Int32(2)
 
 # External shader registration system
 const EXTERNAL_SHADER_INITIALIZERS = Function[]
@@ -364,11 +285,11 @@ end
 Initialize the shader program (must be called after OpenGL context is created)
 """
 function initialize_shaders()
-    prog[] = GLA.Program(vertex_shader, fragment_shader)
-    glyph_prog[] = GLA.Program(glyph_vertex_shader, glyph_fragment_shader)
-    rounded_rect_prog[] = GLA.Program(rounded_rect_vertex_shader, rounded_rect_fragment_shader)
-    configurable_rect_prog[] = GLA.Program(configurable_rect_vertex_shader, configurable_rect_fragment_shader)
-    line_prog[] = GLA.Program(line_vertex_shader, line_fragment_shader)
+    # A new context: the streamed quads' buffers (`quad_stream.jl`) are made again on first use.
+    reset_quad_streams!()
+    prog[] = GL.Program(vertex_shader, fragment_shader)
+    rounded_rect_prog[] = GL.Program(rounded_rect_vertex_shader, rounded_rect_fragment_shader)
+    line_prog[] = GL.Program(line_vertex_shader, line_fragment_shader)
 
     # Initialize external shaders
     for init_function in EXTERNAL_SHADER_INITIALIZERS

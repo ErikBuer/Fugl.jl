@@ -1,46 +1,51 @@
-push!(LOAD_PATH, "../src/")
-
 using Documenter
 
-# Running `julia --project docs/make.jl` can be very slow locally.
-# To speed it up during development, one can use make_local.jl instead.
-# The code below checks wether its being called from make_local.jl or not.
+# `make_local.jl` sets this; it only changes what the build assumes about its surroundings, never
+# which Fugl is documented.
 const LOCAL = get(ENV, "LOCAL", "false") == "true"
 
-if LOCAL
-    include("../src/Fugl.jl")
-    using .Fugl
-else
-    using Fugl
-    ENV["GKSwstype"] = "100"
-end
+using Fugl
+
+LOCAL || (ENV["GKSwstype"] = "100")
+
+# The examples' palette, shown on palette.md; each example says `using Main.DocsPalette`.
+include(joinpath(@__DIR__, "src", "palette.jl"))
 
 DocMeta.setdocmeta!(Fugl, :DocTestSetup, :(using Fugl); recursive=true)
 
 
 makedocs(
     modules=[Fugl],
+    # Internal submodules: their docstrings are for the source, not the manual.
+    checkdocs_ignored_modules=[Fugl.GL, Fugl.SVG, Fugl.FreeType, Fugl.FreeType.Abstraction],
     format=Documenter.HTML(
-        size_threshold=500 * 1024,  # 500 KiB threshold (default is 200 KiB)
+        size_threshold=1024 * 1024,
+        size_threshold_warn=1024 * 1024,
+        # Every docstring of the package on one page, which grows with the package.
+        size_threshold_ignore=["api_reference.md"],
     ),
     sitename="Fugl.jl",
     pages=Any[
         "index.md",
         "running_apps.md",
+        "palette.md",
         "Components"=>Any[
             "Components/container.md",
             "Components/card.md",
             "Components/modal.md",
+            "Components/dialog.md",
             "Components/tabs.md",
             "Components/row_col.md",
             "Components/align.md",
             "Components/padding.md",
+            "Components/outset.md",
             "Components/sizing.md",
             "Components/scroll_area.md",
             "Components/split_container.md",
             "Components/Rotate.md",
             "Components/vline_hline.md",
             "Components/text.md",
+            "Components/markdown.md",
             "Components/text_box.md",
             "Components/code_editor.md",
             "Components/text_field.md",
@@ -49,9 +54,13 @@ makedocs(
             "Components/text_button.md",
             "Components/icon_button.md",
             "Components/tooltip.md",
+            "Components/popover.md",
             "Components/dropdown.md",
             "Components/context_menu.md",
+            "Components/popup_menu.md",
             "Components/checkbox.md",
+            "Components/color_picker.md",
+            "Components/pill.md",
             "Components/multi_select_list.md",
             "Components/spinner.md",
             "Components/slider.md",
@@ -70,8 +79,10 @@ makedocs(
                     "Components/plot/cartesian/heatmap.md",
                     "Components/plot/cartesian/colorbar.md",
                     "Components/plot/cartesian/area_elements.md",
+                    "Components/plot/cartesian/rectangles.md",
+                    "Components/plot/cartesian/bus_plot.md",
+                    "Components/plot/cartesian/text_annotation.md",
                     "Components/plot/cartesian/plot_style.md",
-                    "Components/plot/cartesian/plot_state.md",
                     "Components/plot/cartesian/legend.md",
                     "Components/plot/cartesian/legend_interactive.md",],
                 "Polar"=>Any[
@@ -84,8 +95,14 @@ makedocs(
                 "Smith"=>Any[
                     "Components/plot/smith_plot.md",
                 ],
+                "3D"=>Any[
+                    "Components/plot/surface/surface_plot.md",
+                    "Components/plot/surface/plot3_elements.md",
+                    "Components/plot/surface/pattern_plot.md",
+                ],
             ],
         ],
+        "exporting.md",
         "adding_shaders.md",
         "interaction.md",
         "api_reference.md",

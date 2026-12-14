@@ -1,8 +1,4 @@
 """
-Draw polar coordinate axes (radial circles and angular lines).
-"""
-
-"""
 Draw radial grid circles at specified radii.
 """
 function draw_radial_circles(
@@ -227,15 +223,16 @@ function draw_radial_labels(
     r_max::Float32,
     theta_start::Float32,
     label_color::Vec4f,
-    label_size_points::Int,
+    label_size_points::Real,
     significant_digits::Int,
     projection_matrix::Mat4{Float32}
 )
     text_style = TextStyle(size_points=label_size_points, color=label_color)
     font = get_font(text_style)
 
-    # Place labels at theta_start + π/2 (perpendicular to starting direction)
-    label_angle = theta_start + Float32(π) / 2.0f0
+    # Place labels a quarter turn clockwise of the starting direction, as drawn: below the centre for
+    # θ = 0 pointing right.
+    label_angle = theta_start - Float32(π) / 2.0f0
 
     # Value spacing between adjacent rings, so labels keep enough decimals to stay distinct
     r_step = length(radii) >= 2 ? (radii[2] - radii[1]) / radii[end] * (r_max - r_min) : nothing
@@ -254,7 +251,7 @@ function draw_radial_labels(
 
         # Position label slightly outside the circle
         label_x = center_x + (radius + 5.0f0) * cos(label_angle)
-        label_y = center_y + (radius + 5.0f0) * sin(label_angle)
+        label_y = center_y - (radius + 5.0f0) * sin(label_angle)   # y grows downward, as in `polar_to_cartesian`
 
         # Draw label centered on the label position
         draw_text_anchored(font, label_text, label_x, label_y, label_size_points, projection_matrix, label_color;
@@ -265,6 +262,25 @@ end
 """
 Draw angular labels at specified angles.
 """
+const POLAR_ANGLE_LABEL_OFFSET = 15.0f0
+
+"""
+What an angle label says: whole degrees, or fractions of π as a radian axis is ticked (π/2, 3π/4, 2π/3).
+"""
+function polar_angle_label_text(angle::Float32, label_format::Symbol)::String
+    label_format == :degrees && return string(round(Int, rad2deg(angle))) * "°"
+    return tick_label(PiTicks(), angle, 3)
+end
+
+"""
+The angles the spokes, their ticks and their labels are drawn at.
+"""
+function polar_spoke_angles(state::PolarState)::Vector{Float32}
+    theta_min, theta_max = state.theta_range
+    theta_span = theta_max - theta_min
+    return Float32[theta_min + theta_span * i / state.num_angular_lines for i in 0:(state.num_angular_lines-1)]
+end
+
 function draw_angular_labels(
     center_x::Float32,
     center_y::Float32,
@@ -274,30 +290,18 @@ function draw_angular_labels(
     theta_direction::Symbol,
     label_format::Symbol,
     label_color::Vec4f,
-    label_size_points::Int,
+    label_size_points::Real,
     projection_matrix::Mat4{Float32}
 )
     text_style = TextStyle(size_points=label_size_points, color=label_color)
     font = get_font(text_style)
-    label_offset = 15.0f0  # Pixels beyond max radius
 
     for angle in angles
-        # Format label based on format preference
-        if label_format == :degrees
-            degrees = rad2deg(angle)
-            label_text = string(round(Int, degrees)) * "°"
-        else
-            pi_mult = angle / Float32(π)
-            if abs(pi_mult) < 0.01
-                label_text = "0"
-            else
-                label_text = string(round(pi_mult, digits=2)) * "π"
-            end
-        end
+        label_text = polar_angle_label_text(angle, label_format)
 
         # Position label beyond max radius
         label_x, label_y = polar_to_cartesian(
-            max_radius + label_offset,
+            max_radius + POLAR_ANGLE_LABEL_OFFSET,
             angle,
             theta_start,
             theta_direction,

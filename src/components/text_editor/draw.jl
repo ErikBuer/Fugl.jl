@@ -4,7 +4,7 @@ Returns (visible_text, start_x_offset) where:
 - visible_text is the substring that should be drawn
 - start_x_offset is how much to shift the drawing position
 """
-function calculate_visible_text(line::AbstractString, font, size_points::Int, scroll_x::Float32, visible_width::Float32)
+function calculate_visible_text(line::AbstractString, font, size_points::Real, scroll_x::Float32, visible_width::Float32)
     if isempty(line)
         return ("", 0.0f0)
     end
@@ -19,7 +19,7 @@ function calculate_visible_text(line::AbstractString, font, size_points::Int, sc
     start_char = 1
 
     for i in 1:length(chars)
-        char_width = measure_word_width(font, string(chars[i]), size_points)
+        char_width = measure_word_width_cached(font, string(chars[i]), size_points)
         if current_x + char_width > scroll_x
             start_char = i
             break
@@ -32,7 +32,7 @@ function calculate_visible_text(line::AbstractString, font, size_points::Int, sc
     width_so_far = current_x
 
     for i in start_char:length(chars)
-        char_width = measure_word_width(font, string(chars[i]), size_points)
+        char_width = measure_word_width_cached(font, string(chars[i]), size_points)
         if width_so_far - scroll_x > visible_width
             break
         end
@@ -62,7 +62,7 @@ function draw_cursor(
     font,
     x::Float32,
     y::Float32,
-    size_points::Int,
+    size_points::Real,
     projection_matrix,
     cursor_color::Vec4{Float32}=Vec4{Float32}(1.0f0, 1.0f0, 1.0f0, 0.8f0)  # Default to white
 )
@@ -89,7 +89,7 @@ function draw_cursor(
                 end
             end
 
-            cursor_x = x + measure_word_width(font, text_before_cursor, size_points)
+            cursor_x = x + measure_word_width_cached(font, text_before_cursor, size_points)
         catch e
             # Fallback: if character indexing fails, position cursor at start
             @warn "Error calculating cursor position, using fallback" exception = (e, catch_backtrace())
@@ -103,7 +103,7 @@ function draw_cursor(
 
     # Create cursor rectangle
     cursor_vertices = generate_rectangle_vertices(cursor_x, y - cursor_height + 4, cursor_width, cursor_height)
-    draw_rectangle(cursor_vertices, cursor_color, projection_matrix)
+    draw_rectangle(current_backend(), cursor_vertices, cursor_color, projection_matrix)
 end
 
 """
@@ -117,10 +117,10 @@ function draw_selection_background(
     font,
     x::Float32,
     y::Float32,
-    size_points::Int,
+    size_points::Real,
     projection_matrix,
     selection_color::Vec4{Float32}=Vec4{Float32}(0.3f0, 0.5f0, 0.8f0, 0.4f0);  # Default blue selection
-    visible_start_x::Float32=-Inf32,
+    visible_start_x::Float32=(-Inf32),
     visible_end_x::Float32=Inf32
 )
     # Normalize selection positions
@@ -145,8 +145,8 @@ function draw_selection_background(
     # Calculate start x position
     start_x = x
     if start_col > 1
-        text_before_start = join(chars[1:min(start_col - 1, length(chars))])
-        start_x += measure_word_width(font, text_before_start, size_points)
+        text_before_start = join(chars[1:min(start_col-1, length(chars))])
+        start_x += measure_word_width_cached(font, text_before_start, size_points)
     end
 
     # Calculate selection width
@@ -155,7 +155,7 @@ function draw_selection_background(
         selected_chars_end = min(end_col - 1, length(chars))
         if selected_chars_end >= start_col
             selected_text = join(chars[start_col:selected_chars_end])
-            selection_width = measure_word_width(font, selected_text, size_points)
+            selection_width = measure_word_width_cached(font, selected_text, size_points)
         end
     end
 
@@ -171,7 +171,7 @@ function draw_selection_background(
         # Draw selection background rectangle only if visible
         if clipped_width > 0
             selection_vertices = generate_rectangle_vertices(clipped_start_x, y - line_height + 4, clipped_width, line_height)
-            draw_rectangle(selection_vertices, selection_color, projection_matrix)
+            draw_rectangle(current_backend(), selection_vertices, selection_color, projection_matrix)
         end
     end
 end

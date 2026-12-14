@@ -8,22 +8,27 @@ click-based:
 
 ```@example FileExplorer
 using Fugl
+using Main.DocsPalette
 
 fe_state = Ref(FileExplorerState(homedir()))
 
 function MyApp()
-    FileExplorer(
-        fe_state[];
-        on_state_change=(ns) -> fe_state[] = ns,
-        on_open=(abs_path, name, is_dir) -> println("Opened: $abs_path"),
+    return Container(
+        FileExplorer(
+            fe_state[];
+            on_state_change=(ns) -> fe_state[] = ns,
+            on_open=(abs_path, name, is_dir) -> println("Opened: $abs_path"),
+            style=demo_file_explorer()
+        ),
+        style=demo_page()
     )
 end
 
-screenshot(MyApp, "file_explorer_basic.png", 400, 300);
+screenshot(MyApp, "file_explorer_basic.svg", 400, 340);
 nothing #hide
 ```
 
-![FileExplorer basic](file_explorer_basic.png)
+![FileExplorer basic](file_explorer_basic.svg)
 
 ## Inside a Scroll Area
 
@@ -34,21 +39,27 @@ fe_state     = Ref(FileExplorerState(homedir()))
 scroll_state = Ref(VerticalScrollState())
 
 function MyApp()
-    VerticalScrollArea(
-        FileExplorer(
-            fe_state[];
-            on_state_change=(ns) -> fe_state[] = ns,
-        );
-        scroll_state=scroll_state[],
-        on_scroll_change=(ns) -> scroll_state[] = ns,
+    return Card("File Explorer",
+        VerticalScrollArea(
+            FileExplorer(
+                fe_state[];
+                on_state_change=(ns) -> fe_state[] = ns,
+                style=demo_file_explorer()
+            );
+            scroll_state=scroll_state[],
+            on_scroll_change=(ns) -> scroll_state[] = ns,
+            style=demo_scroll_area()
+        ),
+        style=demo_card(),
+        title_style=demo_title()
     )
 end
 
-screenshot(MyApp, "file_explorer_scroll.png", 400, 300);
+screenshot(MyApp, "file_explorer_scroll.svg", 400, 340);
 nothing #hide
 ```
 
-![FileExplorer in scroll area](file_explorer_scroll.png)
+![FileExplorer in scroll area](file_explorer_scroll.svg)
 
 ## Custom Icons
 
@@ -61,29 +72,35 @@ fe_state     = Ref(FileExplorerState(homedir()))
 scroll_state = Ref(VerticalScrollState())
 
 function MyApp()
-    VerticalScrollArea(
-        FileExplorer(
-            fe_state[];
-            dir_icon  = '▸',
-            file_icon = '·',
-            extension_icons = Dict{String,Char}(
-                ".jl"   => '◆',
-                ".md"   => '§',
-                ".toml" => '≡',
-                ".txt"  => '≡',
-            ),
-            on_state_change=(ns) -> fe_state[] = ns,
-        );
-        scroll_state=scroll_state[],
-        on_scroll_change=(ns) -> scroll_state[] = ns,
+    return Card( "File Explorer",
+        VerticalScrollArea(
+            FileExplorer(
+                fe_state[];
+                dir_icon  = '▸',
+                file_icon = '·',
+                extension_icons = Dict{String,Char}(
+                    ".jl"   => '◆',
+                    ".md"   => '§',
+                    ".toml" => '≡',
+                    ".txt"  => '≡',
+                ),
+                on_state_change=(ns) -> fe_state[] = ns,
+                style=demo_file_explorer()
+            );
+            scroll_state=scroll_state[],
+            on_scroll_change=(ns) -> scroll_state[] = ns,
+            style=demo_scroll_area()
+        ),
+        style=demo_card(),
+        title_style=demo_title()
     )
 end
 
-screenshot(MyApp, "file_explorer_icons.png", 400, 300);
+screenshot(MyApp, "file_explorer_icons.svg", 400, 340);
 nothing #hide
 ```
 
-![FileExplorer with custom icons](file_explorer_icons.png)
+![FileExplorer with custom icons](file_explorer_icons.svg)
 
 ## Style Customisation
 
@@ -96,28 +113,33 @@ scroll_state = Ref(VerticalScrollState())
 custom_style = FileExplorerStyle(
     row_height       = 26.0f0,
     indent           = 20.0f0,
-    background_color = Vec4f(0.08, 0.08, 0.10, 1.0),
-    normal_style     = TextStyle(size_points=13, color=Vec4f(0.75, 0.75, 0.75, 1.0)),
-    selected_style   = TextStyle(size_points=13, color=Vec4f(1.0,  1.0,  1.0,  1.0)),
-    dir_color        = Vec4f(0.55, 0.78, 1.0, 1.0),
-    selected_bg      = Vec4f(0.18, 0.34, 0.60, 1.0),
-    hover_bg         = Vec4f(0.20, 0.20, 0.22, 1.0),
+    background_color = SURFACE,
+    normal_style     = TextStyle(size_points=13, color=TEXT),
+    selected_style   = TextStyle(size_points=13, color=TEXT),
+    dir_color        = PRIMARY_LIGHT,
+    selected_bg      = PRIMARY,
+    hover_bg         = BORDER,
 )
 
 function MyApp()
-    VerticalScrollArea(
-        FileExplorer(
-            fe_state[];
-            style=custom_style,
-            on_state_change=(ns) -> fe_state[] = ns,
-        );
-        scroll_state=scroll_state[],
-        on_scroll_change=(ns) -> scroll_state[] = ns,
+    return Card("File Explorer",
+        VerticalScrollArea(
+            FileExplorer(
+                fe_state[];
+                style=custom_style,
+                on_state_change=(ns) -> fe_state[] = ns,
+            );
+            scroll_state=scroll_state[],
+            on_scroll_change=(ns) -> scroll_state[] = ns,
+            style=demo_scroll_area()
+        ),
+        style=demo_card(),
+        title_style=demo_title()
     )
 end
 
-screenshot(MyApp, "file_explorer_style.png", 400, 300);
+screenshot(MyApp, "file_explorer_style.svg", 400, 340);
 nothing #hide
 ```
 
-![FileExplorer styled](file_explorer_style.png)
+![FileExplorer styled](file_explorer_style.svg)

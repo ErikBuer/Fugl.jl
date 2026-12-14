@@ -1,5 +1,8 @@
 """
 Transform between polar coordinates (r, θ) and Cartesian coordinates (x, y).
+
+The Cartesian side is screen space, where y grows downward: an angle is turned the way it reads on
+screen, so `:counterclockwise` is counter-clockwise as drawn and `theta_start = π/2` points up.
 """
 
 """
@@ -33,9 +36,9 @@ function polar_to_cartesian(
     # Apply theta_start offset
     final_theta = adjusted_theta + theta_start
 
-    # Convert to Cartesian coordinates
+    # Convert to Cartesian coordinates; y grows downward, so up is −sin
     x = center_x + r * cos(final_theta)
-    y = center_y + r * sin(final_theta)
+    y = center_y - r * sin(final_theta)
 
     return (x, y)
 end
@@ -71,8 +74,8 @@ function cartesian_to_polar(
     # Calculate radius
     r = sqrt(dx * dx + dy * dy)
 
-    # Calculate angle
-    raw_theta = atan(dy, dx)
+    # Calculate angle; y grows downward, so up is −dy
+    raw_theta = atan(-dy, dx)
 
     # Reverse theta_start offset
     adjusted_theta = raw_theta - theta_start

@@ -5,6 +5,8 @@
         parser::Union{Function, Nothing}=nothing,
         validator::Union{Function, Nothing}=nothing,
         style::TextEditorStyle=TextBoxStyle(border_width=1.0f0),
+        invalid_style::Union{TextEditorStyle, Nothing}=nothing,
+        is_valid::Union{Function, Nothing}=nothing,
         on_state_change=(new_state::EditorState) -> nothing,
         on_change=(parsed_value) -> nothing,
         on_focus=() -> nothing,
@@ -19,6 +21,8 @@ Single-line form field with custom formatting, validation, and parsing.
 - `parser::Union{Function, Nothing}`: Function that takes text and returns `(cleaned_text::String, parsed_value)`. Applied on focus loss and Enter.
 - `validator::Union{Function, Nothing}`: Function that filters input during typing. Takes text, returns filtered text.
 - `style::TextEditorStyle`: Style for the text field.
+- `invalid_style::Union{TextEditorStyle, Nothing}`: Style drawn instead of `style` while `is_valid` rejects the text.
+- `is_valid::Union{Function, Nothing}`: Takes the text as it stands, typed or committed, and returns whether it is a legal value.
 - `on_state_change::Function`: Callback for when the state changes. Must update a state ref or similar.
 - `on_change::Function`: Optional callback for when parsing succeeds. Receives the parsed value.
 - `on_focus::Function`: Optional callback for when the component gains focus.
@@ -56,12 +60,19 @@ function FormattedTextField(
     parser::Union{Function,Nothing}=nothing,
     validator::Union{Function,Nothing}=nothing,
     style::TextEditorStyle=TextBoxStyle(border_width=1.0f0),
+    invalid_style::Union{TextEditorStyle,Nothing}=nothing,
+    is_valid::Union{Function,Nothing}=nothing,
     on_state_change=(new_state::EditorState) -> nothing,
     on_change=(parsed_value) -> nothing,
     on_focus=() -> nothing,
     on_blur=() -> nothing
 )
-    height = style.text_style.size_points + 2 * style.padding + 1
+    height = control_height(style)
+    # The text as it stands, typed or committed, judged every frame: an illegal value is drawn in
+    # `invalid_style` (a red border, say) until it is corrected or committed.
+    if invalid_style !== nothing && is_valid !== nothing && !is_valid(state.text)
+        style = invalid_style
+    end
 
     return (
         FixedHeight(

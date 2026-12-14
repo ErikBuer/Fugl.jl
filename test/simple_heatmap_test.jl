@@ -28,8 +28,7 @@ function simple_heatmap_test()
                         elements,
                         PlotStyle(
                             show_grid=true,
-                            show_legend=true,
-                            padding=50.0f0
+                            show_legend=true
                         ),
                         plot_state[],
                         (new_state) -> plot_state[] = new_state

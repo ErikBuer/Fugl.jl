@@ -6,50 +6,19 @@ The `Card` component displays a title and content in a styled container, useful 
 
 ```@example Card
 using Fugl
+using Main.DocsPalette
 
 function MyApp()
     Card(
         "Card Title",
-        Fugl.Text("Card contents")
+        Fugl.Text("Card contents", style=demo_text()),
+        style=demo_card(),
+        title_style=demo_title()
     )
 end
 
-screenshot(MyApp, "card_example.png", 812, 120);
+screenshot(MyApp, "card_example.svg", 812, 300);
 nothing #hide
 ```
 
-![Card Example](card_example.png)
-
-## Styled card
-
-```@example Card
-
-# Dark theme card style
-dark_card_style = ContainerStyle(
-    background_color = Vec4f(0.18, 0.18, 0.22, 1.0),  # Dark gray background
-    border_color = Vec4f(0.4, 0.4, 0.45, 1.0),       # Subtle border
-    border_width = 1.5f0,
-    corner_radius = 0.0f0,
-    padding = 15.0f0
-)
-
-# Dark theme title style
-dark_title_style = TextStyle(
-    size_points = 18,
-    color = Vec4f(0.9, 0.9, 0.95, 1.0)  # Light text for title
-)
-
-function MyApp()
-    Card(
-        "Dark Mode Card",
-        Empty(),
-        style=dark_card_style,
-        title_style=dark_title_style
-    )
-end
-
-screenshot(MyApp, "card_dark_example.png", 812, 300);
-nothing #hide
-```
-
-![Dark Theme Card Example](card_dark_example.png)
+![Card Example](card_example.svg)

@@ -3,6 +3,7 @@
 ``` @example HeatmapExample
 using Fugl
 using Fugl: Text, HeatmapElement
+using Main.DocsPalette
 
 function MyApp()
     # Create test image data - 2D Gaussian pattern with waves
@@ -19,7 +20,7 @@ function MyApp()
 
             # Gaussian pattern
             data[j, i] = exp(-distance_sq / (2 * (size_x / 6)^2))
-            
+
             # Add sinusoidal pattern
             wave = 0.3 * sin(i * 0.3) * cos(j * 0.3)
             data[j, i] += wave
@@ -44,21 +45,22 @@ function MyApp()
         Plot(
             elements,
             PlotStyle(
-                background_color=Vec4{Float32}(0.88f0, 0.875f0, 0.88f0, 1.0f0),
-                grid_color=Vec4{Float32}(0.5, 0.5, 0.5, 1.0),           # Gray grid
-                axis_color=Vec4{Float32}(0.0, 0.0, 0.0, 1.0),           # Black axes
-                show_grid=true,
-                padding=50.0f0
+                background_color=SURFACE,
+                grid_color=BORDER,
+                axis_color=TEXT,
+                show_grid=true
             )
-        )
+        ),
+        style=demo_card(),
+        title_style=demo_title()
     )
 end
 
-screenshot(MyApp, "heatmap.png", 812, 400);
+screenshot(MyApp, "heatmap.svg", 812, 400);
 nothing #hide
 ```
 
-![Heatmap](heatmap.png)
+![Heatmap](heatmap.svg)
 
 ## Available Colormaps
 
@@ -95,12 +97,13 @@ NaN values in the data will be displayed in the specified `nan_color` regardless
 
 ``` @example HeatmapExample
 using Fugl: Text, HeatmapElement
+using Main.DocsPalette
 
 function MyApp()
     # Create simple test data - radial pattern
     size_x, size_y = 20, 20
     data = Matrix{Float32}(undef, size_y, size_x)
-    
+
     for j in 1:size_y
         for i in 1:size_x
             # Create radial pattern
@@ -144,21 +147,22 @@ function MyApp()
         Plot(
             elements,
             PlotStyle(
-                background_color=Vec4{Float32}(0.88f0, 0.875f0, 0.88f0, 1.0f0),
-                grid_color=Vec4{Float32}(0.5, 0.5, 0.5, 1.0),
-                axis_color=Vec4{Float32}(0.0, 0.0, 0.0, 1.0),
-                show_grid=true,
-                padding=50.0f0
+                background_color=SURFACE,
+                grid_color=BORDER,
+                axis_color=TEXT,
+                show_grid=true
             )
-        )
+        ),
+        style=demo_card(),
+        title_style=demo_title()
     )
 end
 
-screenshot(MyApp, "multipleColormaps.png", 812, 400);
+screenshot(MyApp, "multipleColormaps.svg", 812, 400);
 nothing #hide
 ```
 
-![Multiple Colormaps](multipleColormaps.png)
+![Multiple Colormaps](multipleColormaps.svg)
 
 ## NaN Values Example
 
@@ -166,18 +170,19 @@ The API support custom colors for NaN-values.
 
 ``` @example HeatmapExample
 using Fugl: Text, HeatmapElement
+using Main.DocsPalette
 
 function MyApp()
     # Create data with NaN values
     size_x, size_y = 15, 15
     data = Matrix{Float32}(undef, size_y, size_x)
-    
+
     for j in 1:size_y
         for i in 1:size_x
             # Create pattern with some NaN regions
             x_norm = (i - size_x/2) / (size_x/2)
             y_norm = (j - size_y/2) / (size_y/2)
-            
+
             if abs(x_norm) < 0.3 && abs(y_norm) < 0.3
                 data[j, i] = NaN32  # NaN in center region
             else
@@ -201,19 +206,22 @@ function MyApp()
         Plot(
             elements,
             PlotStyle(
-                background_color=Vec4{Float32}(0.88f0, 0.875f0, 0.88f0, 1.0f0),
-                show_grid=true,
-                padding=50.0f0
+                background_color=SURFACE,
+                grid_color=BORDER,
+                axis_color=TEXT,
+                show_grid=true
             )
-        )
+        ),
+        style=demo_card(),
+        title_style=demo_title()
     )
 end
 
-screenshot(MyApp, "nanValues.png", 812, 400);
+screenshot(MyApp, "nanValues.svg", 812, 400);
 nothing #hide
 ```
 
-![NaN Values](nanValues.png)
+![NaN Values](nanValues.svg)
 
 ## Grayscale NaN Example
 
@@ -221,12 +229,13 @@ You can also have a colored NaN cell in grayscale plots.
 
 ``` @example HeatmapExample
 using Fugl: Text, HeatmapElement
+using Main.DocsPalette
 
 function MyApp()
     # Create grayscale data with NaN cross pattern
     size_x, size_y = 12, 12
     data = Matrix{Float32}(undef, size_y, size_x)
-    
+
     for j in 1:size_y
         for i in 1:size_x
             # Create NaN cross pattern in the middle
@@ -254,24 +263,28 @@ function MyApp()
         Plot(
             elements,
             PlotStyle(
-                background_color=Vec4{Float32}(0.88f0, 0.875f0, 0.88f0, 1.0f0),
-                show_grid=true,
-                padding=50.0f0
+                background_color=SURFACE,
+                grid_color=BORDER,
+                axis_color=TEXT,
+                show_grid=true
             )
-        )
+        ),
+        style=demo_card(),
+        title_style=demo_title()
     )
 end
 
-screenshot(MyApp, "grayscaleNaN.png", 812, 400);
+screenshot(MyApp, "grayscaleNaN.svg", 812, 400);
 nothing #hide
 ```
 
-![Grayscale NaN](grayscaleNaN.png)
+![Grayscale NaN](grayscaleNaN.svg)
 
 ## Checkerboard Example
 
 ``` @example HeatmapExample
 using Fugl: Text, HeatmapElement
+using Main.DocsPalette
 
 function MyApp()
     # Create checkerboard pattern
@@ -292,30 +305,34 @@ function MyApp()
         Plot(
             elements,
             PlotStyle(
-                background_color=Vec4{Float32}(0.88f0, 0.875f0, 0.88f0, 1.0f0),
-                show_grid=true,
-                padding=50.0f0
+                background_color=SURFACE,
+                grid_color=BORDER,
+                axis_color=TEXT,
+                show_grid=true
             )
-        )
+        ),
+        style=demo_card(),
+        title_style=demo_title()
     )
 end
 
-screenshot(MyApp, "checkerboard.png", 812, 400);
+screenshot(MyApp, "checkerboard.svg", 812, 400);
 nothing #hide
 ```
 
-![Checkerboard](checkerboard.png)
+![Checkerboard](checkerboard.svg)
 
 ## No Axes Example
 
 ``` @example HeatmapExample
 using Fugl: Text, HeatmapElement
+using Main.DocsPalette
 
 function MyApp()
     # Create spiral pattern
     size_x, size_y = 25, 25
     data = Matrix{Float32}(undef, size_y, size_x)
-    
+
     for j in 1:size_y
         for i in 1:size_x
             x_norm = (i - size_x/2) / (size_x/2)
@@ -340,7 +357,7 @@ function MyApp()
         Plot(
             elements,
             PlotStyle(
-                background_color=Vec4{Float32}(0.88f0, 0.875f0, 0.88f0, 1.0f0),
+                background_color=SURFACE,
                 show_grid=false,
                 show_left_axis=false,
                 show_right_axis=false,
@@ -350,14 +367,16 @@ function MyApp()
                 show_y_tick_marks=false,
                 show_x_tick_labels=false,
                 show_y_tick_labels=false,
-                padding=10.0f0
+                axis_color=TEXT
             )
-        )
+        ),
+        style=demo_card(),
+        title_style=demo_title()
     )
 end
 
-screenshot(MyApp, "noAxes.png", 812, 400);
+screenshot(MyApp, "noAxes.svg", 812, 400);
 nothing #hide
 ```
 
-![No Axes](noAxes.png)
+![No Axes](noAxes.svg)

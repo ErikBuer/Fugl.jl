@@ -80,6 +80,7 @@ function interpret_view(view::HorizontalSliderView, x::Float32, y::Float32, widt
     # Draw the slider background (track)
     slider_vertices = generate_rectangle_vertices(slider_x, slider_y, slider_width, slider_height)
     draw_rounded_rectangle(
+        current_backend(),
         slider_vertices,
         slider_width,
         slider_height,
@@ -97,6 +98,7 @@ function interpret_view(view::HorizontalSliderView, x::Float32, y::Float32, widt
         fill_vertices = generate_rectangle_vertices(slider_x, slider_y, fill_width, slider_height)
         fill_color = active_style.fill_color
         draw_rounded_rectangle(
+            current_backend(),
             fill_vertices,
             fill_width,
             slider_height,
@@ -117,6 +119,7 @@ function interpret_view(view::HorizontalSliderView, x::Float32, y::Float32, widt
     # Draw the slider handle
     handle_vertices = generate_rectangle_vertices(handle_x, handle_y, handle_width, handle_height)
     draw_rounded_rectangle(
+        current_backend(),
         handle_vertices,
         handle_width,
         handle_height,
@@ -179,7 +182,7 @@ function draw_step_markers_as_lines(view::HorizontalSliderView, slider_x::Float3
     end
 
     # Draw all marker lines in one batch
-    draw_lines(marker_lines, projection_matrix)
+    draw_lines(current_backend(), marker_lines, projection_matrix)
 end
 
 function blur(view::HorizontalSliderView)

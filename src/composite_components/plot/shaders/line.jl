@@ -1,4 +1,4 @@
-const plot_line_vertex_shader = GLA.vert"""
+const plot_line_vertex_shader = GL.vert"""
 #version 330 core
 layout (location = 0) in vec2 position;
 layout (location = 1) in vec2 direction;
@@ -74,7 +74,7 @@ void main() {
 }
 """
 
-const plot_line_fragment_shader = GLA.frag"""
+const plot_line_fragment_shader = GL.frag"""
 #version 330 core
 in vec4 v_color;
 in vec2 v_local_pos;
@@ -175,4 +175,4 @@ void main() {
 """
 
 # Global variable for plot shader program
-const plot_line_prog = Ref{GLA.Program}()
+const plot_line_prog = Ref{GL.Program}()

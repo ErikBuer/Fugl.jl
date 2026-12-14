@@ -10,6 +10,29 @@ function plot_zoom_demo()
     stem_x = collect(0.0:0.04:10.24)  # 256 points from 0 to ~10.24
     stem_y = 0.5 * sin.(stem_x * 2) .* exp.(-stem_x * 0.1)  # Damped sine wave
 
+    # Traces with missing data. NaN marks a sample that does not exist; the line must break
+    # there rather than bridging the gap or dropping the trace.
+    #
+    # Two of them, because gaps take different routes through the renderer. The short one stays
+    # on the exact path (its points go to the GPU verbatim). The long one is past the decimation
+    # threshold, so it is reduced to min/max per pixel column before upload — the gaps have to
+    # survive that reduction, including one narrower than a single column.
+    gap_x = collect(0.0:0.05:10.0)
+    gap_y = 0.6 .* cos.(gap_x .* 1.5) .+ 0.15
+    gap_y[60:80] .= NaN          # a run of missing samples
+    gap_y[130] = NaN             # a single missing sample
+
+    # A dashed curve. Dash phase is arc length in screen space, so the cadence stays even where
+    # the curve is steep — and it is recomputed only when the view's scale changes, never on a pan.
+    dash_x = collect(0.0:0.02:10.0)
+    dash_y = 0.45 .* sin.(dash_x .* 0.8) .+ 0.45
+
+    long_n = 50_000
+    long_x = collect(range(0.0, 10.0, length=long_n))
+    long_y = 0.35 .* sin.(range(0, 30π, length=long_n)) .- 0.55
+    long_y[12_000:18_000] .= NaN     # wide gap, many pixel columns
+    long_y[33_000:33_002] .= NaN     # gap narrower than one pixel column
+
     # Create scatter plot data
     scatter_x = collect(1.0:1.0:10.0)
     scatter_y1 = rand(10) .* 0.8 .+ 0.1   # Random data between 0.1-0.9
@@ -25,6 +48,30 @@ function plot_zoom_demo()
             width=3.0f0,
             line_style=SOLID,
             label="Sine Wave"
+        ),
+        LinePlotElement(
+            gap_y;
+            x_data=gap_x,
+            color=Vec4{Float32}(0.2, 0.85, 0.9, 1.0),  # Cyan
+            width=2.5f0,
+            line_style=SOLID,
+            label="Missing Data (201 pts)"
+        ),
+        LinePlotElement(
+            long_y;
+            x_data=long_x,
+            color=Vec4{Float32}(0.95, 0.85, 0.2, 1.0),  # Yellow
+            width=2.0f0,
+            line_style=SOLID,
+            label="Missing Data (50k pts, decimated)"
+        ),
+        LinePlotElement(
+            dash_y;
+            x_data=dash_x,
+            color=Vec4{Float32}(0.85, 0.45, 0.95, 1.0),  # Violet
+            width=2.5f0,
+            line_style=DASH,
+            label="Dashed Curve"
         ),
         StemPlotElement(
             stem_y;
@@ -84,7 +131,11 @@ function plot_zoom_demo()
         axis_color=Vec4{Float32}(0.9f0, 0.9f0, 0.9f0, 1.0f0),           # Light axes and labels
         label_size_points=16f0,
         show_grid=true,
-        show_legend=true
+        show_legend=true,
+        x_label="Time (seconds)",
+        y_label="Amplitude",
+        show_x_label=true,
+        show_y_label=true,
     )
 
     function MyApp()

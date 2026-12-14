@@ -4,32 +4,27 @@
 
 ``` @example TextButtonExample
 using Fugl
+using Main.DocsPalette
 
 function MyApp()
     Container(
         TextButton("Basic Button",
             on_click=() -> println("Basic button clicked"),
-            text_style = TextStyle(size_points=16),
-            container_style = ContainerStyle(
-                background_color = Vec4f(0.9, 0.9, 0.9, 1.0),
-                border_color = Vec4f(0.6, 0.6, 0.6, 1.0),
-                border_width = 1.0f0,
-                padding = 12.0f0,
-                corner_radius = 4.0f0
-            )
+            text_style = TextStyle(size_points=16, color=TEXT),
+            container_style = demo_button(padding = 12.0f0, corner_radius = 4.0f0)
         ),
         style = ContainerStyle(
-            background_color = Vec4f(0.95, 0.95, 0.95, 1.0),
+            background_color = BACKGROUND,
             padding = 20.0f0
         )
     )
 end
 
-screenshot(MyApp, "textButton.png", 812, 150);
+screenshot(MyApp, "textButton.svg", 812, 150);
 nothing #hide
 ```
 
-![Text Button](textButton.png)
+![Text Button](textButton.svg)
 
 *Note: This example doesn't use InteractionState, so hover and pressed styling won't work.*
 
@@ -37,39 +32,22 @@ nothing #hide
 
 ``` @example TextButtonInteractive
 using Fugl
+using Main.DocsPalette
 
 # State for managing button interaction
 button_interaction = Ref(InteractionState())
 
 # Normal button style
-normal_style = ContainerStyle(
-    background_color = Vec4f(0.2, 0.4, 0.8, 1.0),
-    border_color = Vec4f(0.1, 0.3, 0.7, 1.0),
-    border_width = 2.0f0,
-    padding = 12.0f0,
-    corner_radius = 6.0f0
-)
+normal_style = demo_button(padding = 12.0f0)
 
 # Hover style
-hover_style = ContainerStyle(
-    background_color = Vec4f(0.3, 0.5, 0.9, 1.0),
-    border_color = Vec4f(0.2, 0.4, 0.8, 1.0),
-    border_width = 2.0f0,
-    padding = 12.0f0,
-    corner_radius = 6.0f0
-)
+hover_style = demo_button_hover(padding = 12.0f0)
 
 # Pressed style
-pressed_style = ContainerStyle(
-    background_color = Vec4f(0.1, 0.2, 0.6, 1.0),
-    border_color = Vec4f(0.05, 0.15, 0.5, 1.0),
-    border_width = 2.0f0,
-    padding = 12.0f0,
-    corner_radius = 6.0f0
-)
+pressed_style = demo_button_pressed(padding = 12.0f0)
 
 text_style = TextStyle(
-    color = Vec4f(1.0, 1.0, 1.0, 1.0),
+    color = TEXT,
     size_points = 16
 )
 
@@ -90,22 +68,23 @@ function MyApp()
             )
         ),
         style = ContainerStyle(
-            background_color = Vec4f(0.08, 0.08, 0.08, 1.0),
+            background_color = BACKGROUND,
             padding = 20.0f0
         )
     )
 end
 
-screenshot(MyApp, "interactive_text_button.png", 812, 150);
+screenshot(MyApp, "interactive_text_button.svg", 812, 150);
 nothing #hide
 ```
 
-![Interactive Text Button](interactive_text_button.png)
+![Interactive Text Button](interactive_text_button.svg)
 
 ## Interaction States
 
 ``` @example DarkTextButtonExample
 using Fugl
+using Main.DocsPalette
 
 # State for managing button interactions
 button1_interaction = Ref(InteractionState())
@@ -114,24 +93,24 @@ button3_interaction = Ref(InteractionState())
 
 # Green button styles
 green_normal = ContainerStyle(
-    background_color = Vec4f(0.2, 0.6, 0.3, 1.0),
-    border_color = Vec4f(0.1, 0.5, 0.2, 1.0),
+    background_color = PRIMARY,
+    border_color = PRIMARY,
     border_width = 2.0f0,
     padding = 10.0f0,
     corner_radius = 8.0f0
 )
 
 green_hover = ContainerStyle(
-    background_color = Vec4f(0.3, 0.7, 0.4, 1.0),
-    border_color = Vec4f(0.2, 0.6, 0.3, 1.0),
+    background_color = PRIMARY,
+    border_color = PRIMARY,
     border_width = 2.0f0,
     padding = 10.0f0,
     corner_radius = 8.0f0
 )
 
 green_pressed = ContainerStyle(
-    background_color = Vec4f(0.1, 0.4, 0.2, 1.0),
-    border_color = Vec4f(0.05, 0.3, 0.15, 1.0),
+    background_color = PRIMARY,
+    border_color = PRIMARY,
     border_width = 2.0f0,
     padding = 10.0f0,
     corner_radius = 8.0f0
@@ -139,24 +118,24 @@ green_pressed = ContainerStyle(
 
 # Orange button styles
 orange_normal = ContainerStyle(
-    background_color = Vec4f(0.8, 0.5, 0.2, 1.0),
-    border_color = Vec4f(0.7, 0.4, 0.1, 1.0),
+    background_color = SECONDARY,
+    border_color = SECONDARY,
     border_width = 2.0f0,
     padding = 10.0f0,
     corner_radius = 8.0f0
 )
 
 orange_hover = ContainerStyle(
-    background_color = Vec4f(0.9, 0.6, 0.3, 1.0),
-    border_color = Vec4f(0.8, 0.5, 0.2, 1.0),
+    background_color = SECONDARY,
+    border_color = SECONDARY,
     border_width = 2.0f0,
     padding = 10.0f0,
     corner_radius = 8.0f0
 )
 
 orange_pressed = ContainerStyle(
-    background_color = Vec4f(0.6, 0.3, 0.1, 1.0),
-    border_color = Vec4f(0.5, 0.2, 0.05, 1.0),
+    background_color = SECONDARY,
+    border_color = SECONDARY,
     border_width = 2.0f0,
     padding = 10.0f0,
     corner_radius = 8.0f0
@@ -164,36 +143,36 @@ orange_pressed = ContainerStyle(
 
 # Red button styles
 red_normal = ContainerStyle(
-    background_color = Vec4f(0.8, 0.2, 0.2, 1.0),
-    border_color = Vec4f(0.7, 0.1, 0.1, 1.0),
+    background_color = DANGER,
+    border_color = DANGER,
     border_width = 2.0f0,
     padding = 10.0f0,
     corner_radius = 8.0f0
 )
 
 red_hover = ContainerStyle(
-    background_color = Vec4f(0.9, 0.3, 0.3, 1.0),
-    border_color = Vec4f(0.8, 0.2, 0.2, 1.0),
+    background_color = DANGER,
+    border_color = DANGER,
     border_width = 2.0f0,
     padding = 10.0f0,
     corner_radius = 8.0f0
 )
 
 red_pressed = ContainerStyle(
-    background_color = Vec4f(0.6, 0.1, 0.1, 1.0),
-    border_color = Vec4f(0.5, 0.05, 0.05, 1.0),
+    background_color = DANGER,
+    border_color = DANGER,
     border_width = 2.0f0,
     padding = 10.0f0,
     corner_radius = 8.0f0
 )
 
 button_text_style = TextStyle(
-    color = Vec4f(1.0, 1.0, 1.0, 1.0),
+    color = TEXT,
     size_points = 14
 )
 
 function MyApp()
-    
+
     # Dark background container
     Container(
         IntrinsicColumn([
@@ -212,7 +191,7 @@ function MyApp()
                     120, 40
                 )
             ),
-            
+
             # Warning button
             AlignCenter(
                 FixedSize(
@@ -228,7 +207,7 @@ function MyApp()
                     120, 40
                 )
             ),
-            
+
             # Danger button
             AlignCenter(
                 FixedSize(
@@ -246,76 +225,40 @@ function MyApp()
             )
         ], spacing=15.0f0),
         style = ContainerStyle(
-            background_color = Vec4f(0.08, 0.08, 0.08, 1.0),
+            background_color = BACKGROUND,
             padding = 20.0f0,
             corner_radius = 8.0f0
         )
     )
 end
 
-screenshot(MyApp, "dark_interactive_text_buttons.png", 812, 250);
+screenshot(MyApp, "dark_interactive_text_buttons.svg", 812, 250);
 nothing #hide
 ```
 
-![Dark Interactive Text Buttons](dark_interactive_text_buttons.png)
+![Dark Interactive Text Buttons](dark_interactive_text_buttons.svg)
 
 ## Disabled Button
 
 ``` @example DisabledButtonExample
 using Fugl
+using Main.DocsPalette
 
-# Dark mode button styles
-const BUTTON_STYLE = ContainerStyle(
-    background_color=Vec4f(0.08, 0.10, 0.14, 1.0f0),
-    border_color=Vec4f(0.15, 0.18, 0.25, 1.0f0),
-    border_width=1.5f0,
-    padding=12.0f0,
-    corner_radius=6.0f0
-)
+const BUTTON_STYLE = demo_button()
 
-const BUTTON_HOVER_STYLE = ContainerStyle(
-    background_color=Vec4f(0.12, 0.14, 0.18, 1.0f0),
-    border_color=Vec4f(0.20, 0.23, 0.30, 1.0f0),
-    border_width=2.0f0,
-    padding=12.0f0,
-    corner_radius=6.0f0
-)
+const BUTTON_HOVER_STYLE = demo_button_hover()
 
-const BUTTON_PRESSED_STYLE = ContainerStyle(
-    background_color=Vec4f(0.06, 0.08, 0.12, 1.0f0),
-    border_color=Vec4f(0.12, 0.15, 0.22, 1.0f0),
-    border_width=1.5f0,
-    padding=12.0f0,
-    corner_radius=6.0f0
-)
+const BUTTON_PRESSED_STYLE = demo_button_pressed()
 
-const BUTTON_DISABLED_STYLE = ContainerStyle(
-    background_color=Vec4f(0.05, 0.05, 0.06, 1.0f0),
-    border_color=Vec4f(0.10, 0.10, 0.12, 1.0f0),
-    border_width=1.0f0,
-    padding=12.0f0,
-    corner_radius=6.0f0
-)
+const BUTTON_DISABLED_STYLE = demo_button_disabled()
 
-# Dark mode card style
-const DARK_CARD_STYLE = ContainerStyle(
-    background_color=Vec4f(0.15, 0.15, 0.18, 1.0),
-    border_color=Vec4f(0.25, 0.25, 0.30, 1.0),
-    border_width=1.5f0,
-    padding=12.0f0,
-    corner_radius=6.0f0,
-    anti_aliasing_width=1.0f0
-)
+const CARD_STYLE = demo_card()
 
-# Dark mode title style
-const DARK_TITLE_STYLE = TextStyle(
-    size_points=18,
-    color=Vec4f(0.9, 0.9, 0.95, 1.0)
-)
+const TITLE_STYLE = demo_title()
 
 # Text styles
-const LIGHT_TEXT_STYLE = TextStyle(color=Vec4f(0.9, 0.9, 0.95, 1.0))
-const DISABLED_TEXT_STYLE = TextStyle(color=Vec4f(0.4, 0.4, 0.45, 1.0))
+const LIGHT_TEXT_STYLE = TextStyle(color=TEXT)
+const DISABLED_TEXT_STYLE = demo_muted_text()
 
 # Button interaction states
 enabled_button_state = Ref(InteractionState())
@@ -349,16 +292,16 @@ function MyApp()
                 ),
             ],
             spacing=12.0f0),
-        style=DARK_CARD_STYLE,
-        title_style=DARK_TITLE_STYLE
+        style=CARD_STYLE,
+        title_style=TITLE_STYLE
     )
 end
 
-screenshot(MyApp, "disabled_button.png", 812, 250);
+screenshot(MyApp, "disabled_button.svg", 812, 250);
 nothing #hide
 ```
 
-![Dark Interactive Text Buttons](disabled_button.png)
+![Dark Interactive Text Buttons](disabled_button.svg)
 
 ## Hover and Press States
 
@@ -367,53 +310,28 @@ Demonstrates all available interaction-state combinations: hover + press, hover 
 ``` @example HoverDemoExample
 using Fugl
 using Fugl: Text
+using Main.DocsPalette
 
-# Dark theme palette
-const DARK_BG      = Vec4f(0.08, 0.08, 0.08, 1.0)
-const DARK_SURFACE = Vec4f(0.15, 0.15, 0.18, 1.0)
-const DARK_HOVER   = Vec4f(0.22, 0.22, 0.28, 1.0)
-const DARK_PRESSED = Vec4f(0.10, 0.10, 0.12, 1.0)
-const DARK_BORDER  = Vec4f(0.30, 0.30, 0.30, 1.0)
-const DARK_TEXT    = Vec4f(0.90, 0.90, 0.90, 1.0)
+const DEFAULT_BTN_STYLE = demo_button()
+const DEFAULT_HOVER_STYLE = demo_button_hover()
+const DEFAULT_PRESSED_STYLE = demo_button_pressed()
 
-const DEFAULT_BTN_STYLE = ContainerStyle(
-    background_color=DARK_SURFACE, border_color=DARK_BORDER,
-    border_width=1.0f0, padding=12.0f0, corner_radius=6.0f0
-)
-const DEFAULT_HOVER_STYLE = ContainerStyle(
-    background_color=DARK_HOVER, border_color=Vec4f(0.4, 0.4, 0.4, 1.0),
-    border_width=1.0f0, padding=12.0f0, corner_radius=6.0f0
-)
-const DEFAULT_PRESSED_STYLE = ContainerStyle(
-    background_color=DARK_PRESSED, border_color=Vec4f(0.5, 0.5, 0.5, 1.0),
-    border_width=2.0f0, padding=12.0f0, corner_radius=6.0f0
-)
+# Custom button: gray → blue on hover → red on press
+const CUSTOM_BTN_STYLE = demo_button(border_width=2.0f0, padding=14.0f0, corner_radius=8.0f0)
+const CUSTOM_HOVER_STYLE = demo_button(background_color=PRIMARY, border_color=PRIMARY_LIGHT,
+    border_width=2.0f0, padding=14.0f0, corner_radius=8.0f0)
+const CUSTOM_PRESSED_STYLE = demo_button(background_color=DANGER, border_color=DANGER,
+    border_width=3.0f0, padding=14.0f0, corner_radius=8.0f0)
 
-# Custom button: surface → blue on hover → red on press
-const CUSTOM_BTN_STYLE = ContainerStyle(
-    background_color=DARK_SURFACE, border_color=DARK_BORDER,
-    border_width=2.0f0, padding=14.0f0, corner_radius=8.0f0
-)
-const CUSTOM_HOVER_STYLE = ContainerStyle(
-    background_color=Vec4f(0.3, 0.5, 0.8, 1.0),
-    border_color=Vec4f(0.2, 0.4, 0.7, 1.0),
-    border_width=2.0f0, padding=14.0f0, corner_radius=8.0f0
-)
-const CUSTOM_PRESSED_STYLE = ContainerStyle(
-    background_color=Vec4f(0.8, 0.3, 0.3, 1.0),
-    border_color=Vec4f(0.7, 0.2, 0.2, 1.0),
-    border_width=3.0f0, padding=14.0f0, corner_radius=8.0f0
-)
-
-const BTN_TEXT_STYLE    = TextStyle(color=DARK_TEXT, size_points=14)
-const CUSTOM_TEXT_STYLE = TextStyle(color=Vec4f(1.0, 1.0, 1.0, 1.0), size_points=14)
-const TITLE_TEXT_STYLE  = TextStyle(color=DARK_TEXT, size_points=16)
-const INFO_TEXT_STYLE   = TextStyle(color=Vec4f(0.7, 0.7, 0.7, 1.0), size_points=12)
-const HINT_TEXT_STYLE   = TextStyle(color=Vec4f(0.6, 0.6, 0.6, 1.0), size_points=10)
+const BTN_TEXT_STYLE    = TextStyle(color=TEXT, size_points=14)
+const CUSTOM_TEXT_STYLE = TextStyle(color=TEXT, size_points=14)
+const TITLE_TEXT_STYLE  = TextStyle(color=TEXT, size_points=16)
+const INFO_TEXT_STYLE   = TextStyle(color=TEXT, size_points=12)
+const HINT_TEXT_STYLE   = TextStyle(color=MUTED, size_points=10)
 
 const INFO_BOX_STYLE = ContainerStyle(
-    background_color=Vec4f(0.12, 0.12, 0.15, 1.0), padding=8.0f0,
-    corner_radius=4.0f0, border_color=Vec4f(0.2, 0.2, 0.2, 1.0), border_width=1.0f0
+    background_color=RAISED, padding=8.0f0,
+    corner_radius=4.0f0, border_color=BORDER, border_width=1.0f0
 )
 
 # Per-button interaction states
@@ -486,13 +404,13 @@ function MyApp()
                 style=INFO_BOX_STYLE
             ),
         ], spacing=12.0f0),
-        style=ContainerStyle(background_color=DARK_BG, padding=0.0f0),
+        style=demo_card(),
         title_style=TITLE_TEXT_STYLE
     )
 end
 
-screenshot(MyApp, "hover_press_demo.png", 650, 500);
+screenshot(MyApp, "hover_press_demo.svg", 650, 500);
 nothing #hide
 ```
 
-![Hover and Press Demo](hover_press_demo.png)
+![Hover and Press Demo](hover_press_demo.svg)

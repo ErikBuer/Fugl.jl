@@ -1,39 +1,42 @@
 struct ColumnView <: AbstractView
     children::Vector{AbstractView}
-    padding::Float32 # Padding around the column    #TODO Remove padding from this component. Single purpose per component.
     spacing::Float32 # Space between children
     on_click::VoidCallback
 end
 
-function Column(children::Vector{<:AbstractView}; padding=0.0, spacing=10.0, on_click=() -> nothing)
-    return ColumnView(children, padding, spacing, wrap_callback(VoidCallback, on_click))
+function Column(children::Vector{<:AbstractView}; spacing=10.0, on_click=() -> nothing)
+    return ColumnView(children, spacing, wrap_callback(VoidCallback, on_click))
 end
 
-@inline function Column(children::AbstractView...; padding=0.0, spacing=10.0, on_click=() -> nothing)
-    return ColumnView(collect(AbstractView, children), padding, spacing, wrap_callback(VoidCallback, on_click))
+@inline function Column(children::AbstractView...; spacing=10.0, on_click=() -> nothing)
+    return ColumnView(collect(AbstractView, children), spacing, wrap_callback(VoidCallback, on_click))
+end
+
+"""
+The height each child of `view` is given out of the column's `height`: the space left after spacing, by `layout_weight`. Shared by the layout and the width measure,
+so a child whose width follows its height is measured at the height it is drawn at.
+"""
+function measure_child_heights(view::ColumnView, height::Float32)::Vector{Float32}
+    available_height = height - (length(view.children) - 1) * view.spacing
+    weights = Float32[layout_weight(child) for child in view.children]
+    total_weight = sum(weights)
+    return Float32[total_weight > 0f0 ? available_height * weight / total_weight : 0f0 for weight in weights]
 end
 
 function apply_layout(view::ColumnView, x::Float32, y::Float32, width::Float32, height::Float32)
-    # Adjust the layout area to account for the global padding
-    padded_x = x + view.padding
-    padded_y = y + view.padding
-    padded_width = width - 2 * view.padding
-    padded_height = height - 2 * view.padding
-
     # Handle the case where there are no children
     if isempty(view.children)
         return []
     end
 
-    # Calculate the height available for each child
-    total_spacing = (length(view.children) - 1) * view.spacing
-    child_height = (padded_height - total_spacing) / length(view.children)
-    child_y = padded_y
+    # Calculate the height available for each child — divided by `layout_weight`, an equal split
+    # unless a caller weighted a child with `FlexibleHeight(child; weight=…)`. See `Row`.
+    child_y = y
     child_layouts = []
 
     # Calculate layout for each child
-    for child in view.children
-        push!(child_layouts, (padded_x, child_y, padded_width, child_height))
+    for child_height in measure_child_heights(view, height)
+        push!(child_layouts, (x, child_y, width, child_height))
         child_y += child_height + view.spacing
     end
 
@@ -101,8 +104,6 @@ function measure(view::ColumnView)::Tuple{Float32,Float32}
     child_sizes = [measure(child) for child in view.children]
     max_width = maximum(s[1] for s in child_sizes)
     total_height = sum(s[2] for s in child_sizes) + (length(view.children) - 1) * view.spacing
-    max_width += 2 * view.padding
-    total_height += 2 * view.padding
     return (max_width, total_height)
 end
 
@@ -111,18 +112,12 @@ Measure the width of the column when constrained by available height.
 """
 function measure_width(view::ColumnView, available_height::Float32)::Float32
     if isempty(view.children)
-        return 2 * view.padding  # Just padding if no children
+        return 0f0
     end
 
-    # Account for padding in available height
-    padded_height = available_height - 2 * view.padding
-
-    height_per_child = (padded_height - (length(view.children) - 1) * view.spacing) / length(view.children)
-
-    child_widths = [measure_width(child, height_per_child) for child in view.children]
-    max_width = maximum(child_widths)
-    max_width += 2 * view.padding
-    return max_width
+    child_widths = [measure_width(child, child_height)
+                    for (child, child_height) in zip(view.children, measure_child_heights(view, available_height))]
+    return maximum(child_widths)
 end
 
 """
@@ -130,14 +125,9 @@ Measure the height of the column when constrained by available width.
 """
 function measure_height(view::ColumnView, available_width::Float32)::Float32
     if isempty(view.children)
-        return 2 * view.padding  # Just padding if no children
+        return 0f0
     end
 
-    # Account for padding in available width
-    padded_width = available_width - 2 * view.padding
-
-    child_heights = [measure_height(child, padded_width) for child in view.children]
-    total_height = sum(child_heights) + (length(view.children) - 1) * view.spacing
-    total_height += 2 * view.padding
-    return total_height
+    child_heights = [measure_height(child, available_width) for child in view.children]
+    return sum(child_heights) + (length(view.children) - 1) * view.spacing
 end

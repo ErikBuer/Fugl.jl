@@ -14,6 +14,7 @@ Area elements do not affect auto-scaling.
 ``` @example AreaExample
 using Fugl
 using Fugl: Text, LinePlotElement, XAreaElement, SOLID
+using Main.DocsPalette
 
 function MyApp()
     x = collect(0.0:0.1:10.0)
@@ -21,15 +22,15 @@ function MyApp()
 
     elements = [
         XAreaElement(2.0, 4.0;
-            color=Vec4f(0.3, 0.7, 1.0, 0.18),
+            color=with_alpha(PRIMARY_LIGHT, 0.18),
             label="Region A"
         ),
         XAreaElement(7.0, 9.0;
-            color=Vec4f(1.0, 0.4, 0.3, 0.18),
+            color=with_alpha(DANGER, 0.18),
             label="Region B"
         ),
         LinePlotElement(y; x_data=x,
-            color=Vec4f(0.4, 0.8, 0.5, 1.0),
+            color=PRIMARY,
             width=2.5f0,
             line_style=SOLID,
             label="Signal"
@@ -41,29 +42,28 @@ function MyApp()
         Plot(
             elements,
             PlotStyle(
-                background_color=Vec4f(0.08, 0.10, 0.14, 1.0),
-                grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),
-                axis_color=Vec4f(0.9, 0.9, 0.95, 1.0),
+                background_color=SURFACE,
+                grid_color=BORDER,
+                axis_color=TEXT,
                 show_grid=true,
-                padding=54.0f0,
             )
         ),
         style=ContainerStyle(
-            background_color=Vec4f(0.15, 0.15, 0.18, 1.0),
-            border_color=Vec4f(0.25, 0.25, 0.30, 1.0),
+            background_color=SURFACE,
+            border_color=BORDER,
             border_width=1.5f0,
             padding=12.0f0,
             corner_radius=6.0f0
         ),
-        title_style=TextStyle(size_points=16, color=Vec4f(0.9, 0.9, 0.95, 1.0))
+        title_style=TextStyle(size_points=16, color=TEXT)
     )
 end
 
-screenshot(MyApp, "x_area_element.png", 812, 380);
+screenshot(MyApp, "x_area_element.svg", 812, 380);
 nothing #hide
 ```
 
-![X Area Element](x_area_element.png)
+![X Area Element](x_area_element.svg)
 
 ## Y Area (horizontal band)
 
@@ -71,6 +71,7 @@ nothing #hide
 
 ``` @example AreaExample
 using Fugl: Text, LinePlotElement, YAreaElement, SOLID
+using Main.DocsPalette
 
 function MyApp()
     x = collect(0.0:0.1:10.0)
@@ -78,15 +79,15 @@ function MyApp()
 
     elements = [
         YAreaElement(-1.0, -0.5;
-            color=Vec4f(1.0, 0.4, 0.3, 0.18),
+            color=with_alpha(DANGER, 0.18),
             label="Low zone"
         ),
         YAreaElement(0.5, 1.0;
-            color=Vec4f(0.3, 0.8, 0.4, 0.18),
+            color=with_alpha(PRIMARY, 0.18),
             label="High zone"
         ),
         LinePlotElement(y; x_data=x,
-            color=Vec4f(0.4, 0.6, 0.9, 1.0),
+            color=PRIMARY_LIGHT,
             width=2.5f0,
             line_style=SOLID,
             label="Signal"
@@ -98,26 +99,25 @@ function MyApp()
         Plot(
             elements,
             PlotStyle(
-                background_color=Vec4f(0.08, 0.10, 0.14, 1.0),
-                grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),
-                axis_color=Vec4f(0.9, 0.9, 0.95, 1.0),
+                background_color=SURFACE,
+                grid_color=BORDER,
+                axis_color=TEXT,
                 show_grid=true,
-                padding=54.0f0,
             )
         ),
         style=ContainerStyle(
-            background_color=Vec4f(0.15, 0.15, 0.18, 1.0),
-            border_color=Vec4f(0.25, 0.25, 0.30, 1.0),
+            background_color=SURFACE,
+            border_color=BORDER,
             border_width=1.5f0,
             padding=12.0f0,
             corner_radius=6.0f0
         ),
-        title_style=TextStyle(size_points=16, color=Vec4f(0.9, 0.9, 0.95, 1.0))
+        title_style=TextStyle(size_points=16, color=TEXT)
     )
 end
 
-screenshot(MyApp, "y_area_element.png", 812, 380);
+screenshot(MyApp, "y_area_element.svg", 812, 380);
 nothing #hide
 ```
 
-![Y Area Element](y_area_element.png)
+![Y Area Element](y_area_element.svg)

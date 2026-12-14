@@ -6,7 +6,7 @@ const DARK_SURFACE = Vec4f(0.15, 0.15, 0.18, 1.0)
 const DARK_HOVER = Vec4f(0.22, 0.22, 0.28, 1.0)
 const DARK_PRESSED = Vec4f(0.1, 0.1, 0.12, 1.0)
 const DARK_BORDER = Vec4f(0.3, 0.3, 0.3, 1.0)
-const DARK_TEXT = Vec4f(0.9, 0.9, 0.9, 1.0)
+const PRIMARY_TEXT = Vec4f(0.9, 0.9, 0.9, 1.0)
 const ACCENT_BLUE = Vec4f(0.3, 0.5, 0.8, 1.0)
 const ACCENT_RED = Vec4f(0.8, 0.3, 0.3, 1.0)
 
@@ -36,7 +36,7 @@ const DEFAULT_PRESSED_STYLE = ContainerStyle(
 )
 
 const BUTTON_TEXT_STYLE = TextStyle(
-    color=DARK_TEXT,
+    color=PRIMARY_TEXT,
     size_points=14
 )
 
@@ -70,7 +70,7 @@ const CUSTOM_TEXT_STYLE = TextStyle(
 )
 
 const TITLE_TEXT_STYLE = TextStyle(
-    color=DARK_TEXT,
+    color=PRIMARY_TEXT,
     size_points=16
 )
 

@@ -16,6 +16,7 @@ function draw_floating_menu(options::Vector{String}, state::FloatingMenuState, s
     # Panel background
     vertex_positions = generate_rectangle_vertices(x, y, width, height)
     draw_rounded_rectangle(
+        current_backend(),
         vertex_positions,
         width,
         height,
@@ -47,6 +48,12 @@ function draw_floating_menu(options::Vector{String}, state::FloatingMenuState, s
         )
         row_container = BaseContainer(text_component; style=active_style)
 
-        interpret_view(row_container, x, item_y, width, style.item_height_px, projection_matrix, Point2f(0.0f0, 0.0f0), window_size)
+        # A row's highlight lies inside the panel's border, so a rounded panel keeps its corners and
+        # its outline: a row style rounded to the panel's `corner_radius` sits flush in them, since the
+        # rectangle shaders round a border's outer edge at `corner_radius + border_width`.
+        inset = style.border_width
+        row_top = max(item_y, y + inset)
+        row_bottom = min(item_y + style.item_height_px, y + height - inset)
+        interpret_view(row_container, x + inset, row_top, width - 2 * inset, row_bottom - row_top, projection_matrix, Point2f(0.0f0, 0.0f0), window_size)
     end
 end

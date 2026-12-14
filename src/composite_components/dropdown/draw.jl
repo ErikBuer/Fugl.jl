@@ -11,6 +11,7 @@ function draw_dropdown_button(view::DropdownView, x::Float32, y::Float32, width:
     # Draw button background
     vertex_positions = generate_rectangle_vertices(x, y, width, height)
     draw_rounded_rectangle(
+        current_backend(),
         vertex_positions,
         width,
         height,
@@ -29,11 +30,14 @@ function draw_dropdown_button(view::DropdownView, x::Float32, y::Float32, width:
         view.placeholder_text
     end
 
+    # One line, culled to the style's limit and clipped rather than wrapped — see
+    # `max_label_characters`.
     text_component = Text(
-        display_text;
+        dropdown_label(view.style, display_text);
         style=view.style.text_style,
         horizontal_align=:left,
-        vertical_align=:middle
+        vertical_align=:middle,
+        wrap_text=false
     )
 
     # Position text with proper vertical centering
@@ -52,6 +56,7 @@ function draw_dropdown_list(view::DropdownView, x::Float32, y::Float32, width::F
     # Draw background for the entire dropdown list
     vertex_positions = generate_rectangle_vertices(x, y, width, height)
     draw_rounded_rectangle(
+        current_backend(),
         vertex_positions,
         width,
         height,
@@ -86,15 +91,26 @@ function draw_dropdown_list(view::DropdownView, x::Float32, y::Float32, width::F
 
         # Highlight hovered item (compare with actual option index)
         if view.state.hover_index == actual_option_index
-            highlight_vertices = generate_rectangle_vertices(x, item_y, width, item_height)
-            draw_rounded_rectangle(
+            # The highlight lies inside the list's border, and the first and last rows take the
+            # rounding of the border's inner edge on the corners they share with it, so the list
+            # keeps its outline and its rounded corners. The rectangle shaders round the outer edge
+            # at `corner_radius + border_width`, so that inner edge is rounded at `corner_radius`.
+            inset = view.style.border_width
+            radius = view.style.corner_radius
+            top_radius = i == 1 ? radius : 0.0f0
+            bottom_radius = i == visible_items ? radius : 0.0f0
+            highlight_top = max(item_y, y + inset)
+            highlight_height = min(item_y + item_height, y + height - inset) - highlight_top
+            highlight_width = width - 2 * inset
+            highlight_vertices = generate_rectangle_vertices(x + inset, highlight_top, highlight_width, highlight_height)
+            draw_configurable_rectangle(
                 highlight_vertices,
-                width,
-                item_height,
+                highlight_width,
+                highlight_height,
                 view.style.background_color_hover,
                 Vec4{Float32}(0.0f0, 0.0f0, 0.0f0, 0.0f0), # No border for highlight
                 0.0f0,
-                0.0f0,
+                Vec4{Float32}(top_radius, top_radius, bottom_radius, bottom_radius), # TL, TR, BR, BL
                 projection_matrix,
                 1.5f0
             )
@@ -103,10 +119,11 @@ function draw_dropdown_list(view::DropdownView, x::Float32, y::Float32, width::F
         # Draw option text (use actual option index)
         option_text = view.state.options[actual_option_index]
         text_component = Text(
-            option_text;
+            dropdown_list_label(view.style, option_text);
             style=view.style.text_style,
             horizontal_align=:left,
-            vertical_align=:middle
+            vertical_align=:middle,
+            wrap_text=false
         )
 
         # Position text with proper vertical centering

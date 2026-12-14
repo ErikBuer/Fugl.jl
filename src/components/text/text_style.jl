@@ -1,15 +1,18 @@
 struct TextStyle
     font_cache_key::Symbol
-    size_points::Int
+    # Float32 rather than Int so a zoomable subtree can ask for a size between two whole pixels.
+    # UI styles keep passing integer literals and are unaffected — see `text_raster.jl` for what
+    # a fractional size actually does, and when it is allowed to.
+    size_points::Float32
     color::Vec4{Float32}  # RGBA color
 end
 
 """
-    get_font(style::TextStyle)::FreeTypeAbstraction.FTFont
+    get_font(style::TextStyle)::FontHandle
 
 Retrieve the font associated with a TextStyle from the font cache.
 """
-function get_font(style::TextStyle)::FreeTypeAbstraction.FTFont
+function get_font(style::TextStyle)::FontHandle
     return get_font(style.font_cache_key)
 end
 

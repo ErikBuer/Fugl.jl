@@ -4,18 +4,19 @@ Click on legend items to toggle visibility of polar plot elements.
 
 ``` @example InteractiveLegendPolar
 using Fugl
+using Main.DocsPalette
 
-# Dark theme polar plot style
+# Polar plot style
 style = Ref(PolarStyle(
-    background_color=Vec4f(0.08, 0.10, 0.14, 1.0),
+    background_color=SURFACE,
     show_radial_grid=true,
     show_angular_grid=true,
-    radial_grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),
-    angular_grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),
+    radial_grid_color=BORDER,
+    angular_grid_color=BORDER,
     show_outer_circle=true,
-    outer_circle_color=Vec4f(0.9, 0.9, 0.95, 1.0),
+    outer_circle_color=TEXT,
     outer_circle_width=2.0f0,
-    label_color=Vec4f(0.9, 0.9, 0.95, 1.0)
+    label_color=TEXT
 ))
 
 # Create sample polar data
@@ -35,21 +36,21 @@ elements = Ref([
     PolarLine(
         rose_r,
         collect(Float32, theta);
-        color=Vec4f(0.8, 0.2, 0.2, 1.0),
+        color=DANGER,
         width=2.0f0,
         label="Rose"
     ),
     PolarLine(
         spiral_r,
         collect(Float32, theta);
-        color=Vec4f(0.2, 0.4, 0.8, 1.0),
+        color=PRIMARY_LIGHT,
         width=2.0f0,
         label="Spiral"
     ),
     PolarLine(
         circle_r,
         collect(Float32, theta);
-        color=Vec4f(0.2, 0.8, 0.2, 1.0),
+        color=PRIMARY,
         width=2.0f0,
         line_style=DASH,
         label="Circle"
@@ -73,7 +74,7 @@ function app()
                 Container(
                     Legend(
                         elements[],
-                        text_style=TextStyle(size_points=12, color=Vec4f(0.9, 0.9, 0.95, 1.0)),
+                        text_style=TextStyle(size_points=12, color=TEXT),
                         on_click=(idx) -> begin
                             # Toggle muted state of clicked element
                             old_elem = elements[][idx]
@@ -86,8 +87,8 @@ function app()
                         end
                     ),
                     style=ContainerStyle(
-                        background_color=Vec4f(0.18, 0.18, 0.22, 0.95),
-                        border_color=Vec4f(0.3, 0.3, 0.35, 1.0),
+                        background_color=with_alpha(SURFACE, 0.95),
+                        border_color=BORDER,
                         border_width=2.0f0,
                         padding=10.0f0,
                         corner_radius=8.0f0
@@ -97,18 +98,18 @@ function app()
             )
         ]),
         style=ContainerStyle(
-            background_color=Vec4f(0.15, 0.15, 0.18, 1.0),
-            border_color=Vec4f(0.25, 0.25, 0.30, 1.0),
+            background_color=SURFACE,
+            border_color=BORDER,
             border_width=1.5f0,
             padding=12.0f0,
             corner_radius=6.0f0
         ),
-        title_style=TextStyle(size_points=18, color=Vec4f(0.9, 0.9, 0.95, 1.0))
+        title_style=TextStyle(size_points=18, color=TEXT)
     )
 end
 
-screenshot(app, "InteractivePlarLegend.png", 812, 812);
+screenshot(app, "InteractivePlarLegend.svg", 812, 812);
 nothing #hide
 ```
 
-![Polar Legend](InteractivePlarLegend.png)
+![Polar Legend](InteractivePlarLegend.svg)

@@ -46,26 +46,12 @@ function interpret_view(view::VerticalLineView, x::Float32, y::Float32, width::F
         Point2f(x, actual_y + actual_height)                          # Top-left
     ]
 
-    # All vertices have the same color
-    colors = Vec4{Float32}[view.style.color for _ in 1:4]
-
-    # Define triangles (two triangles form the rectangle)
-    elements = NgonFace{3,UInt32}[
-        (0, 1, 2),  # First triangle: bottom-left, bottom-right, top-right
-        (2, 3, 0)   # Second triangle: top-right, top-left, bottom-left
-    ]
-
-    # Generate buffers
-    buffers = GLA.generate_buffers(prog[], position=positions, color=colors)
-    vao = GLA.VertexArray(buffers, elements)
-
-    # Render
-    GLA.bind(prog[])
-    GLA.gluniform(prog[], :use_texture, false)
-    GLA.gluniform(prog[], :projection, projection_matrix)
-    GLA.bind(vao)
-    GLA.draw(vao)
-    GLA.unbind(vao)
+    draw_rectangle(
+        current_backend(),
+        positions,
+        view.style.color,
+        projection_matrix
+    )
 end
 
 function measure_width(view::VerticalLineView, available_height::Float32)::Float32
@@ -74,4 +60,9 @@ end
 
 function preferred_width(view::VerticalLineView)::Bool
     return true
+end
+
+# A vertical line takes whatever height it is given and asks for none.
+function measure_height(view::VerticalLineView, available_width::Float32)::Float32
+    return 0.0f0
 end

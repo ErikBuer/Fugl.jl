@@ -5,6 +5,7 @@ Legends work with polar plots just like cartesian plots, thanks to the unified p
 ``` @example PolarLegendBasic
 using Fugl
 using Fugl: Text
+using Main.DocsPalette
 
 # Create three different polar patterns
 theta = range(0, 2π, length=150)
@@ -29,40 +30,40 @@ polar_state = Ref(PolarState(
     angular_label_format=:degrees
 ))
 
-# Dark theme styling
+# Styling
 modal_style = ModalStyle(
-    background_color=Vec4{Float32}(0.0f0, 0.0f0, 0.0f0, 0.0f0)
+    background_color=with_alpha(BACKGROUND, 0)
 )
 
 legend_card_style = ContainerStyle(
-    background_color=Vec4f(0.18, 0.18, 0.22, 0.95),
-    border_color=Vec4f(0.3, 0.3, 0.35, 1.0),
+    background_color=with_alpha(SURFACE, 0.95),
+    border_color=BORDER,
     border_width=2.0f0,
     padding=12.0f0,
     corner_radius=8.0f0
 )
 
 plot_card_style = ContainerStyle(
-    background_color=Vec4f(0.15, 0.15, 0.18, 1.0),
-    border_color=Vec4f(0.25, 0.25, 0.30, 1.0),
+    background_color=SURFACE,
+    border_color=BORDER,
     border_width=1.5f0,
     padding=12.0f0,
     corner_radius=6.0f0
 )
 
-title_text_style = TextStyle(size_points=18, color=Vec4f(0.9, 0.9, 0.95, 1.0))
-legend_text_style = TextStyle(size_points=12, color=Vec4f(0.9, 0.9, 0.95, 1.0))
+title_text_style = TextStyle(size_points=18, color=TEXT)
+legend_text_style = TextStyle(size_points=12, color=TEXT)
 
 polar_style = PolarStyle(
-    background_color=Vec4f(0.08, 0.10, 0.14, 1.0),
+    background_color=SURFACE,
     show_radial_grid=true,
     show_angular_grid=true,
-    radial_grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),
-    angular_grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),
+    radial_grid_color=BORDER,
+    angular_grid_color=BORDER,
     show_outer_circle=true,
-    outer_circle_color=Vec4f(0.9, 0.9, 0.95, 1.0),
+    outer_circle_color=TEXT,
     outer_circle_width=2.0f0,
-    label_color=Vec4f(0.9, 0.9, 0.95, 1.0)
+    label_color=TEXT
 )
 
 function MyApp()
@@ -71,24 +72,24 @@ function MyApp()
         PolarLine(
             Float32.(r1),
             Float32.(theta),
-            color=Vec4f(0.9, 0.4, 0.4, 1.0),
+            color=DANGER,
             width=2.5f0,
             label="3-petal Rose"
         ),
         PolarLine(
             Float32.(r2),
             Float32.(theta),
-            color=Vec4f(0.4, 0.6, 0.9, 1.0),
+            color=PRIMARY_LIGHT,
             width=2.5f0,
             label="5-petal Rose"
         ),
         PolarStem(
             Float32.(r_stem),
             Float32.(theta_stem),
-            line_color=Vec4f(0.4, 0.9, 0.4, 1.0),
+            line_color=PRIMARY,
             line_width=1.5f0,
-            fill_color=Vec4f(0.4, 0.9, 0.4, 1.0),
-            border_color=Vec4f(0.2, 0.2, 0.2, 1.0),
+            fill_color=PRIMARY,
+            border_color=BORDER,
             marker_size=8.0f0,
             border_width=1.0f0,
             label="Samples"
@@ -96,38 +97,41 @@ function MyApp()
     ]
 
     # Wrap plot in modal with legend
-    Modal(
-        # Background: The polar plot
-        Card(
-            "Polar Plot with Draggable Legend",
-            PolarPlot(
-                elements,
-                polar_style,
-                polar_state[],
-                (new_state) -> polar_state[] = new_state
+    return Container(
+        Modal(
+            # Background: The polar plot
+            Card(
+                "Polar Plot with Draggable Legend",
+                PolarPlot(
+                    elements,
+                    polar_style,
+                    polar_state[],
+                    (new_state) -> polar_state[] = new_state
+                ),
+                style=plot_card_style,
+                title_style=title_text_style
             ),
-            style=plot_card_style,
-            title_style=title_text_style
+            # Modal child: The legend
+            Container(
+                Legend(elements, text_style=legend_text_style, spacing=8.0f0, item_height=24.0f0),
+                style=legend_card_style
+            ),
+            child_width=200.0f0,
+            child_height=120.0f0,
+            state=legend_modal_state[],
+            style=modal_style,
+            on_state_change=(new_state) -> legend_modal_state[] = new_state,
+            capture_clicks_outside=false
         ),
-        # Modal child: The legend
-        Container(
-            Legend(elements, text_style=legend_text_style, spacing=8.0f0, item_height=24.0f0),
-            style=legend_card_style
-        ),
-        child_width=200.0f0,
-        child_height=120.0f0,
-        state=legend_modal_state[],
-        style=modal_style,
-        on_state_change=(new_state) -> legend_modal_state[] = new_state,
-        capture_clicks_outside=false
+        style=demo_page()
     )
 end
 
-screenshot(MyApp, "polarLegend.png", 812, 812);
+screenshot(MyApp, "polarLegend.svg", 812, 852);
 nothing #hide
 ```
 
-![Polar Legend](polarLegend.png)
+![Polar Legend](polarLegend.svg)
 
 ## How It Works
 
@@ -144,6 +148,7 @@ The unified plot element system means polar plots use the same `LinePlotElement`
 ``` @example PolarLegendInteractive
 using Fugl
 using Fugl: Text
+using Main.DocsPalette
 
 # Create multiple data series
 theta = range(0, 2π, length=100)
@@ -173,37 +178,37 @@ polar_state = Ref(PolarState(
 ))
 
 # Styling
-modal_style = ModalStyle(background_color=Vec4{Float32}(0.0f0, 0.0f0, 0.0f0, 0.0f0))
+modal_style = ModalStyle(background_color=with_alpha(BACKGROUND, 0))
 
 legend_card_style = ContainerStyle(
-    background_color=Vec4f(0.18, 0.18, 0.22, 0.95),
-    border_color=Vec4f(0.3, 0.3, 0.35, 1.0),
+    background_color=with_alpha(SURFACE, 0.95),
+    border_color=BORDER,
     border_width=2.0f0,
     padding=12.0f0,
     corner_radius=8.0f0
 )
 
 plot_card_style = ContainerStyle(
-    background_color=Vec4f(0.15, 0.15, 0.18, 1.0),
-    border_color=Vec4f(0.25, 0.25, 0.30, 1.0),
+    background_color=SURFACE,
+    border_color=BORDER,
     border_width=1.5f0,
     padding=12.0f0,
     corner_radius=6.0f0
 )
 
-title_text_style = TextStyle(size_points=18, color=Vec4f(0.9, 0.9, 0.95, 1.0))
-legend_text_style = TextStyle(size_points=12, color=Vec4f(0.9, 0.9, 0.95, 1.0))
+title_text_style = TextStyle(size_points=18, color=TEXT)
+legend_text_style = TextStyle(size_points=12, color=TEXT)
 
 polar_style = PolarStyle(
-    background_color=Vec4f(0.08, 0.10, 0.14, 1.0),
+    background_color=SURFACE,
     show_radial_grid=true,
     show_angular_grid=true,
-    radial_grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),
-    angular_grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),
+    radial_grid_color=BORDER,
+    angular_grid_color=BORDER,
     show_outer_circle=true,
-    outer_circle_color=Vec4f(0.9, 0.9, 0.95, 1.0),
+    outer_circle_color=TEXT,
     outer_circle_width=2.0f0,
-    label_color=Vec4f(0.9, 0.9, 0.95, 1.0)
+    label_color=TEXT
 )
 
 function MyApp()
@@ -211,55 +216,58 @@ function MyApp()
         PolarLine(
             Float32.(r_spiral),
             Float32.(theta_spiral),
-            color=Vec4f(0.4, 0.6, 0.9, 1.0),
+            color=PRIMARY_LIGHT,
             width=2.0f0,
             label="Spiral"
         ),
         PolarLine(
             Float32.(r_circle),
             Float32.(theta),
-            color=Vec4f(0.9, 0.5, 0.3, 1.0),
+            color=SECONDARY,
             width=2.5f0,
             label="Circle"
         ),
         PolarScatter(
             Float32.(r_scatter),
             Float32.(theta_scatter),
-            fill_color=Vec4f(0.9, 0.4, 0.4, 1.0),
-            border_color=Vec4f(0.9, 0.9, 0.95, 1.0),
+            fill_color=DANGER,
+            border_color=BORDER,
             marker_size=10.0f0,
             border_width=1.5f0,
             label="Random Points"
         )
     ]
 
-    Modal(
-        Card(
-            "Interactive Polar Plot",
-            PolarPlot(
-                elements,
-                polar_style,
-                polar_state[],
-                (new_state) -> polar_state[] = new_state
+    return Container(
+        Modal(
+            Card(
+                "Interactive Polar Plot",
+                PolarPlot(
+                    elements,
+                    polar_style,
+                    polar_state[],
+                    (new_state) -> polar_state[] = new_state
+                ),
+                style=plot_card_style,
+                title_style=title_text_style
             ),
-            style=plot_card_style,
-            title_style=title_text_style
+            Container(
+                Legend(elements, text_style=legend_text_style, spacing=8.0f0, item_height=24.0f0),
+                style=legend_card_style
+            ),
+            child_width=200.0f0,
+            child_height=120.0f0,
+            state=legend_modal_state[],
+            style=modal_style,
+            on_state_change=(new_state) -> legend_modal_state[] = new_state,
+            capture_clicks_outside=false
         ),
-        Container(
-            Legend(elements, text_style=legend_text_style, spacing=8.0f0, item_height=24.0f0),
-            style=legend_card_style
-        ),
-        child_width=200.0f0,
-        child_height=120.0f0,
-        state=legend_modal_state[],
-        style=modal_style,
-        on_state_change=(new_state) -> legend_modal_state[] = new_state,
-        capture_clicks_outside=false
+        style=demo_page()
     )
 end
 
-screenshot(MyApp, "polarLegendInteractive.png", 812, 812);
+screenshot(MyApp, "polarLegendInteractive.svg", 812, 852);
 nothing #hide
 ```
 
-![Interactive Polar Legend](polarLegendInteractive.png)
+![Interactive Polar Legend](polarLegendInteractive.svg)

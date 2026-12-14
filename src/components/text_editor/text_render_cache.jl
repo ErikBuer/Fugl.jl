@@ -3,7 +3,7 @@ using GeometryBasics: Mat4
 """
 Generate a content hash for text components (TextBox/CodeEditor) that captures all rendering-relevant state
 """
-function hash_text_content(text::String, style::Any, is_focused::Bool, cursor_pos::Any, selection::Any, scroll_offset_y::Int, scroll_offset_x::Float32)::UInt64
+function hash_text_content(text::String, style::Any, is_focused::Bool, cursor_pos::Any, selection::Any, scroll_offset_y::Int, scroll_offset_x::Float32)::UInt
     h = hash(text)
     h = hash(is_focused, h)
 
@@ -28,6 +28,8 @@ function hash_text_content(text::String, style::Any, is_focused::Bool, cursor_po
             style.background_color_unfocused,
             style.border_color,
             style.border_width,
+            style.border_color_focused,
+            style.border_width_focused,
             style.corner_radius,
             style.padding,
             style.cursor_color,

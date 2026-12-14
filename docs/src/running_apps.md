@@ -48,12 +48,12 @@ Use `screenshot()` for documentation and static image generation.
 
 ```julia
 function MyApp()
-    Card("Documentation Example", 
-         Text("This creates a PNG file"))
+    Card("Documentation Example",
+         Text("This creates an SVG file"))
 end
 
 # Generate static image
-screenshot(MyApp, "output.png", 400, 300)
+screenshot(MyApp, "output.svg", 400, 300)
 ```
 
 ### screenshot() Options
@@ -61,9 +61,18 @@ screenshot(MyApp, "output.png", 400, 300)
 ```julia
 screenshot(ui_function, filename, width, height)
 # ui_function: Function that returns AbstractView
-# filename: Output PNG file path
-# width: Image width in pixels
-# height: Image height in pixels
+# filename: Output file path; its extension picks the backend
+# width: Image width in points
+# height: Image height in points
+```
+
+**The extension picks the backend.** `.svg` renders through `SVGBackend` and `.pdf` through
+`PDFBackend`; any other extension is rasterized through `GLBackend`.
+
+Backend can also be explicitly called.
+
+```julia
+screenshot(Fugl.GLBackend, MyApp, "output.svg", 400, 300)
 ```
 
 ## Font Configuration for Compiled Applications

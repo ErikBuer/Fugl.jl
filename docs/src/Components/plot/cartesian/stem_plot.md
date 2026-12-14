@@ -3,6 +3,7 @@
 ``` @example StemPlotExample
 using Fugl
 using Fugl: Text, StemPlotElement, CIRCLE, TRIANGLE
+using Main.DocsPalette
 
 function MyApp()
     # Generate sample data for stem plot
@@ -20,9 +21,9 @@ function MyApp()
                        baseline=0.0f0,
         )
         StemPlotElement(y2_data; x_data=x_data .+ 0.3,  # Offset x slightly for visibility
-                       line_color=Vec4{Float32}(0.3, 0.7, 0.3, 1.0),     # Green stems
-                       fill_color=Vec4{Float32}(0.3, 0.8, 0.3, 1.0),     # Green markers
-                       border_color=Vec4{Float32}(0.0, 0.3, 0.0, 1.0),   # Dark green border
+                       line_color=PRIMARY,
+                       fill_color=PRIMARY,
+                       border_color=PRIMARY,
                        line_width=3.0f0,
                        marker_size=6.0f0,
                        border_width=1.5f0,
@@ -31,26 +32,25 @@ function MyApp()
         )
     ]
 
-    IntrinsicColumn([
-        IntrinsicHeight(Container(Text("Stem Plot Example"))),
-        Container(
-            Plot(
-                elements,
-                PlotStyle(
-                    background_color=Vec4{Float32}(0.88f0, 0.875f0, 0.88f0, 1.0f0),
-                    grid_color=Vec4{Float32}(0.5, 0.5, 0.5, 1.0),
-                    axis_color=Vec4{Float32}(0.0, 0.0, 0.0, 1.0),           # Black axes
-                    show_grid=true,
-                    padding=50.0f0,
-                    anti_aliasing_width=1.5f0
-                )
+    Card(
+        "Stem Plot Example",
+        Plot(
+            elements,
+            demo_plot_style(
+                background_color=SURFACE,
+                grid_color=BORDER,
+                axis_color=TEXT,
+                show_grid=true,
+                anti_aliasing_width=1.5f0
             )
         ),
-    ], spacing=0.0)
+        style=demo_card(),
+        title_style=demo_title()
+    )
 end
 
-screenshot(MyApp, "stemPlot.png", 812, 400);
+screenshot(MyApp, "stemPlot.svg", 812, 400);
 nothing #hide
 ```
 
-![Stem Plot](stemPlot.png)
+![Stem Plot](stemPlot.svg)

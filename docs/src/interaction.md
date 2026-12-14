@@ -16,19 +16,22 @@ The components then handle these and have various hooks that chan be used, such 
 
 ``` @example InteractionExample
 using Fugl
+using Main.DocsPalette
 
 function MyApp()
-    Container( on_click=() -> println("Clicked") )
+    Container( on_click=() -> println("Clicked"), style=demo_page() )
 end
 nothing #hide
 ```
 
 ``` @example TextButtonExample
 using Fugl
+using Main.DocsPalette
 
 function MyApp()
     Container(
-        TextButton("Some Text", on_click=() -> println("Clicked"))
+        TextButton("Some Text", on_click=() -> println("Clicked")),
+        style=demo_page()
     )
 end
 nothing #hide
@@ -42,6 +45,7 @@ To add key listeners without creating a custom component, use the `KeyListener` 
 
 ``` @example KeyListenerBasic
 using Fugl
+using Main.DocsPalette
 
 message = Ref("Press 'A' to trigger the callback")
 
@@ -49,24 +53,25 @@ function MyApp()
     Container(
         KeyListener(
             Container(
-                Fugl.Text(message[], style=TextStyle(size_points=16)),
+                Fugl.Text(message[], style=demo_text(size_points=16)),
                 style=ContainerStyle(
                     padding=20.0f0,
-                    background_color=Vec4f(0.9, 0.9, 0.95, 1.0),
+                    background_color=SURFACE,
                     corner_radius=8.0f0
                 )
             ),
             Fugl.GLFW.KEY_A,
             () -> message[] = "You pressed 'A'!"
-        )
+        ),
+        style=demo_page()
     )
 end
 
-screenshot(MyApp, "keylistener_basic_interaction.png", 400, 200);
+screenshot(MyApp, "keylistener_basic_interaction.svg", 400, 200);
 nothing #hide
 ```
 
-![KeyListener Basic](keylistener_basic_interaction.png)
+![KeyListener Basic](keylistener_basic_interaction.svg)
 
 ## Defining callbacks
 

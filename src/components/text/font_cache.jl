@@ -1,4 +1,4 @@
-const font_cache = Dict{Symbol,FreeTypeAbstraction.FTFont}()
+const font_cache = Dict{Symbol,Abstraction.FTFont}()
 
 """
     DEFAULT_FONT_PATH
@@ -34,8 +34,9 @@ Fugl.load_default_font!()
 ```
 """
 function load_default_font!()
+    freetype_active() || return STUB_FONT
     font_path = DEFAULT_FONT_PATH[]
-    font = FreeTypeAbstraction.try_load(font_path)
+    font = Abstraction.try_load(font_path)
     if font === nothing
         error("Failed to load default font at path: $font_path")
     end
@@ -44,11 +45,13 @@ function load_default_font!()
 end
 
 """
-    get_default_font()::FreeTypeAbstraction.FTFont
+    get_default_font()::FontHandle
 
 Get the default font from cache. If not already loaded, calls `load_default_font!()` automatically.
+Returns [`STUB_FONT`](@ref) when FreeType is disabled.
 """
-function get_default_font()::FreeTypeAbstraction.FTFont
+function get_default_font()::FontHandle
+    freetype_active() || return STUB_FONT
     font = get(font_cache, DEFAULT_FONT_CACHE_KEY, nothing)
     if font === nothing
         return load_default_font!()
@@ -57,13 +60,15 @@ function get_default_font()::FreeTypeAbstraction.FTFont
 end
 
 """
-    get_font(cache_key::Symbol)::FreeTypeAbstraction.FTFont
+    get_font(cache_key::Symbol)::FontHandle
 
 Retrieve a font from the cache by its cache key.
 Automatically loads the default font if the cache key matches DEFAULT_FONT_CACHE_KEY.
 Throws an error if the font is not found in the cache.
 """
-function get_font(cache_key::Symbol)::FreeTypeAbstraction.FTFont
+function get_font(cache_key::Symbol)::FontHandle
+    freetype_active() || return STUB_FONT
+
     # Handle default font with auto-loading
     if cache_key === DEFAULT_FONT_CACHE_KEY
         return get_default_font()
@@ -77,7 +82,7 @@ function get_font(cache_key::Symbol)::FreeTypeAbstraction.FTFont
 end
 
 """
-    get_font_by_path(cache_key::Symbol, font_path::String)::FreeTypeAbstraction.FTFont
+    get_font_by_path(cache_key::Symbol, font_path::String)::FontHandle
 
 Load a font from a file path and cache it with the specified key.
 If already cached with this key, returns the cached font.
@@ -89,7 +94,9 @@ get_font_by_path(:my_title_font, "/path/to/font.ttf")
 style = TextStyle(font_cache_key=:my_title_font, size_points=32)
 ```
 """
-function get_font_by_path(cache_key::Symbol, font_path::String)::FreeTypeAbstraction.FTFont
+function get_font_by_path(cache_key::Symbol, font_path::String)::FontHandle
+    freetype_active() || return STUB_FONT
+
     # Check if already cached
     font = get(font_cache, cache_key, nothing)
     if font !== nothing
@@ -97,7 +104,7 @@ function get_font_by_path(cache_key::Symbol, font_path::String)::FreeTypeAbstrac
     end
 
     # Load the font and cache it
-    font = FreeTypeAbstraction.try_load(font_path)
+    font = Abstraction.try_load(font_path)
     if font === nothing
         error("Failed to load font at path: $font_path")
     end
@@ -107,7 +114,7 @@ function get_font_by_path(cache_key::Symbol, font_path::String)::FreeTypeAbstrac
 end
 
 """
-    get_font_by_name(cache_key::Symbol, font_name::String)::FreeTypeAbstraction.FTFont
+    get_font_by_name(cache_key::Symbol, font_name::String)::FontHandle
 
 Find and load a system font by name, caching it with the specified key.
 If already cached with this key, returns the cached font.
@@ -119,7 +126,9 @@ get_font_by_name(:my_system_font, "Arial")
 style = TextStyle(font_cache_key=:my_system_font, size_points=16)
 ```
 """
-function get_font_by_name(cache_key::Symbol, font_name::String)::FreeTypeAbstraction.FTFont
+function get_font_by_name(cache_key::Symbol, font_name::String)::FontHandle
+    freetype_active() || return STUB_FONT
+
     # Check if already cached
     font = get(font_cache, cache_key, nothing)
     if font !== nothing
@@ -127,12 +136,12 @@ function get_font_by_name(cache_key::Symbol, font_name::String)::FreeTypeAbstrac
     end
 
     # Find the font path and load the font
-    font_path = FreeTypeAbstraction.findfont(font_name)
+    font_path = Abstraction.findfont(font_name)
     if font_path === nothing
         error("Font '$font_name' not found.")
     end
 
-    font = FreeTypeAbstraction.try_load(font_path)
+    font = Abstraction.try_load(font_path)
     if font === nothing
         error("Failed to load font '$font_name' at path: $font_path")
     end
@@ -144,4 +153,7 @@ end
 function clear_font_cache!()
     # Clear the font cache
     empty!(font_cache)
+    empty!(FONT_HASHES)
+    # SVG text's faces are opened from the same files, and go with them.
+    SVG.clear_text_fonts!()
 end

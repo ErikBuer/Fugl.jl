@@ -5,12 +5,13 @@
 
 `Fugl.jl` is a functional GUI library written in Julia using OpenGL.
 
-It is intended to be a simple library with few dependencies, suitable for making engineering applications.
+It was developed as the GUI library behind [Buer Systems Development](https://rf-systems.no/) application.
+
+The library is intended to be a simple simple to use with a readable syntax, suitable for making engineering applications.
 
 Fugl has a short distance from component to shader, enabling fast and intuitive user interfaces.
 
 <img width="1080" height="1080" alt="Shot with name and subtitle" src="https://github.com/user-attachments/assets/bfdb3123-1972-4736-b686-2124bbcbd08d" />
-
 
 ## Simple Functional API
 
@@ -35,13 +36,8 @@ screenshot(MyApp, "row.png", 812, 300);
 
 ![Table](docs/src/assets/row.png)
 
-## Demo Application
-
-![Buer simulation](docs/src/assets/Buer_simulation.png)
-
 ## Real-Time Performance
 
 Fugl is written with real-time applications in mind.
 
 ![realtime plot](https://github.com/user-attachments/assets/5c0e1d61-dce3-4156-83ea-5eb35f298638)
-

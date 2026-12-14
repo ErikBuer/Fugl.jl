@@ -1,5 +1,3 @@
-# Simple KeyListener example showing keyboard shortcuts
-
 using Fugl
 
 message = Ref("Press 'A', 'S', or 'Enter' for different actions")

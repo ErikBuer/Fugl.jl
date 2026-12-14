@@ -35,14 +35,13 @@ function PolarLine(
 )::LinePlotElement
     hw = hover_width === nothing ? width : hover_width
     return LinePlotElement(
-        Float32.(theta_data),  # x = theta (angle)
-        Float32.(r_data),      # y = r (radius)
-        color,
-        width,
-        hw,
-        line_style,
-        label,
-        muted,
-        false
+        Float32.(r_data);              # y = r (radius)
+        x_data=Float32.(theta_data),   # x = theta (angle)
+        color=color,
+        width=width,
+        hover_width=hw,
+        line_style=line_style,
+        label=label,
+        muted=muted
     )
 end

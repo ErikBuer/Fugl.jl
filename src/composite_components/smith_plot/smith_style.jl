@@ -5,7 +5,7 @@ struct SmithStyle
     outer_circle_color::Vec4f
     trace_color::Vec4f
     label_color::Vec4f
-    label_size_points::Int
+    label_size_points::Float32
     marker_fill_color::Vec4f
     marker_border_color::Vec4f
     grid_width::Float32
@@ -17,7 +17,6 @@ struct SmithStyle
     show_labels::Bool
     show_markers::Bool
     show_admittance_grid::Bool
-    padding::Float32
     anti_aliasing_width::Float32
 end
 
@@ -28,7 +27,7 @@ function SmithStyle(;
     outer_circle_color::Vec4f=Vec4f(0.2, 0.2, 0.2, 1.0),
     trace_color::Vec4f=Vec4f(0.05, 0.45, 0.85, 1.0),
     label_color::Vec4f=Vec4f(0.2, 0.2, 0.2, 1.0),
-    label_size_points::Int=11,
+    label_size_points::Real=11,
     marker_fill_color::Vec4f=Vec4f(0.05, 0.45, 0.85, 1.0),
     marker_border_color::Vec4f=Vec4f(0.05, 0.2, 0.4, 1.0),
     grid_width::Float32=1.0f0,
@@ -40,7 +39,6 @@ function SmithStyle(;
     show_labels::Bool=true,
     show_markers::Bool=true,
     show_admittance_grid::Bool=true,
-    padding::Float32=40.0f0,
     anti_aliasing_width::Float32=1.0f0
 )::SmithStyle
     return SmithStyle(
@@ -62,7 +60,6 @@ function SmithStyle(;
         show_labels,
         show_markers,
         show_admittance_grid,
-        padding,
         anti_aliasing_width
     )
 end
@@ -86,7 +83,6 @@ function SmithStyle(base::SmithStyle;
     show_labels=base.show_labels,
     show_markers=base.show_markers,
     show_admittance_grid=base.show_admittance_grid,
-    padding=base.padding,
     anti_aliasing_width=base.anti_aliasing_width
 )::SmithStyle
     return SmithStyle(
@@ -108,7 +104,6 @@ function SmithStyle(base::SmithStyle;
         show_labels,
         show_markers,
         show_admittance_grid,
-        padding,
         anti_aliasing_width
     )
 end

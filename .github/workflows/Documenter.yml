@@ -35,7 +35,7 @@ jobs:
             xsettingsd x11-xserver-utils
 
       - uses: actions/checkout@v4
-      - uses: julia-actions/setup-julia@latest
+      - uses: julia-actions/setup-julia@v2
         with:
           version: '1.12'
 

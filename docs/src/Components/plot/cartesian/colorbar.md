@@ -8,6 +8,7 @@ The colorbar is a `PlotElement`, and is therefore drawn using the Plot function.
 
 ``` @example ColorbarExample
 using Fugl
+using Main.DocsPalette
 
 function colorbar_demo()
     # Create sample data for heatmap
@@ -22,7 +23,7 @@ function colorbar_demo()
 
     # Create main heatmap
     heatmap = HeatmapElement(z_data, x_range=(x_data[1], x_data[end]), y_range=(y_data[1], y_data[end]), colormap=:viridis)
-    main_plot = Fugl.Plot([heatmap])
+    main_plot = Fugl.Plot([heatmap], demo_plot_style())
 
     # Create vertical colorbar for the heatmap
     vertical_colorbar = VerticalColorbar(heatmap)
@@ -31,12 +32,12 @@ function colorbar_demo()
     horizontal_colorbar = HorizontalColorbar(heatmap)
 
     # Create UI layout examples
-    ui = Container(
+    ui = Card("Colorbar",
         Column([
             # Example 1: Plot with vertical colorbar on the right
             IntrinsicRow([
                     main_plot,
-                    FixedWidth(Plot([vertical_colorbar], PlotStyle(
+                    FixedWidth(Plot([vertical_colorbar], demo_plot_style(
                             show_left_axis=true,
                             show_right_axis=true,
                             show_top_axis=true,
@@ -50,7 +51,7 @@ function colorbar_demo()
             # Example 2: Plot with horizontal colorbar at bottom
             IntrinsicColumn([
                     main_plot,
-                    FixedHeight(Plot([horizontal_colorbar], PlotStyle(
+                    FixedHeight(Plot([horizontal_colorbar], demo_plot_style(
                             show_left_axis=true,
                             show_right_axis=true,
                             show_top_axis=true,
@@ -63,8 +64,8 @@ function colorbar_demo()
 
             # Example 3: Different colormap with custom styling
             IntrinsicRow([
-                    Plot([HeatmapElement(z_data, x_range=(x_data[1], x_data[end]), y_range=(y_data[1], y_data[end]), colormap=:plasma)]),
-                    FixedWidth(Plot([VerticalColorbar(:plasma, (-1.0f0, 1.0f0))], PlotStyle(
+                    Plot([HeatmapElement(z_data, x_range=(x_data[1], x_data[end]), y_range=(y_data[1], y_data[end]), colormap=:plasma)], demo_plot_style()),
+                    FixedWidth(Plot([VerticalColorbar(:plasma, (-1.0f0, 1.0f0))], demo_plot_style(
                             show_left_axis=true,
                             show_right_axis=true,
                             show_top_axis=true,
@@ -74,18 +75,20 @@ function colorbar_demo()
                         )), 100.0f0)
                 ], spacing=0.0
             ),
-        ], spacing=0.0, padding=0.0)
+        ], spacing=0.0),
+        style=demo_card(),
+        title_style=demo_title()
     )
 
     return ui
 end
 
-screenshot(colorbar_demo, "colorbar_multiple.png", 812, 812);
+screenshot(colorbar_demo, "colorbar_multiple.svg", 812, 812);
 
 nothing #hide
 ```
 
-![Multiple Colorbars](colorbar_multiple.png)
+![Multiple Colorbars](colorbar_multiple.svg)
 
 ## Different Colormap Types
 
@@ -100,45 +103,55 @@ function colormap_types_demo()
     hot_bar = HorizontalColorbar(:hot, (0.0f0, 1.0f0))
 
     # Colorbar sizing, style and layout
-    MyColorBar(plot_element) = FixedHeight(Plot([plot_element], PlotStyle(
-            background_color=Vec4(0.0f0, 0.0f0, 0.0f0, 0.0f0),
+    MyColorBar(plot_element) = FixedHeight(Plot([plot_element], demo_plot_style(
+            background_color=with_alpha(BACKGROUND, 0),
             show_left_axis=true,
             show_right_axis=true,
             show_top_axis=true,
             show_bottom_axis=true,
             show_x_ticks=true,
-            show_y_ticks=false,
-            padding=30.0f0
+            show_y_ticks=false
         )), 100.0f0)
 
     ui =
         IntrinsicRow([
             Card(
                 "Grayscale",
-                MyColorBar(grayscale_bar)
+                MyColorBar(grayscale_bar),
+                style=demo_card(),
+                title_style=demo_title()
             ),
             Card(
                 "Viridis",
-                MyColorBar(viridis_bar)
+                MyColorBar(viridis_bar),
+                style=demo_card(),
+                title_style=demo_title()
             ),
             Card(
                 "Plasma",
-                MyColorBar(plasma_bar)
+                MyColorBar(plasma_bar),
+                style=demo_card(),
+                title_style=demo_title()
             ),
             Card(
                 "Hot",
-                MyColorBar(hot_bar)
+                MyColorBar(hot_bar),
+                style=demo_card(),
+                title_style=demo_title()
             )
         ], spacing=0.0)
-    return ui
+    return Container(
+        ui,
+        style=demo_page()
+    )
 end
 
-screenshot(colormap_types_demo, "colorbar_types.png", 812, 160);
+screenshot(colormap_types_demo, "colorbar_types.svg", 812, 200);
 
 nothing #hide
 ```
 
-![Colormap Types](colorbar_types.png)
+![Colormap Types](colorbar_types.svg)
 
 ## Different Gradient Resolutions
 
@@ -152,42 +165,48 @@ function gradient_resolution_demo()
     high_res_bar = HorizontalColorbar(:viridis, (0.0f0, 1.0f0), gradient_pixels=240)
 
     # Colorbar sizing, style and layout
-    MyColorBar(plot_element) = FixedHeight(Plot([plot_element], PlotStyle(
-            background_color=Vec4(0.0f0, 0.0f0, 0.0f0, 0.0f0),
+    MyColorBar(plot_element) = FixedHeight(Plot([plot_element], demo_plot_style(
+            background_color=with_alpha(BACKGROUND, 0),
             show_left_axis=true,
             show_right_axis=true,
             show_top_axis=true,
             show_bottom_axis=true,
             show_x_ticks=true,
-            show_y_ticks=false,
-            padding=30.0f0
+            show_y_ticks=false
         )), 100.0f0)
 
     ui = Container(
         IntrinsicColumn([
-            IntrinsicHeight(Fugl.Text("Different Gradient Resolutions")),
+            IntrinsicHeight(Fugl.Text("Different Gradient Resolutions", style=demo_text())),
             IntrinsicRow([
                 Card(
                     "10 pixels",
-                    MyColorBar(low_res_bar)
+                    MyColorBar(low_res_bar),
+                    style=demo_card(),
+                    title_style=demo_title()
                 ),
                 Card(
                     "60 pixels",
-                    MyColorBar(medium_res_bar)
+                    MyColorBar(medium_res_bar),
+                    style=demo_card(),
+                    title_style=demo_title()
                 ),
                 Card(
                     "240 pixels",
-                    MyColorBar(high_res_bar)
+                    MyColorBar(high_res_bar),
+                    style=demo_card(),
+                    title_style=demo_title()
                 ),
             ], spacing=0.0)
-        ], spacing=10.0)
+        ], spacing=10.0),
+        style=demo_page()
     )
     return ui
 end
 
-screenshot(gradient_resolution_demo, "colorbar_resolution.png", 812, 200);
+screenshot(gradient_resolution_demo, "colorbar_resolution.svg", 812, 300);
 
 nothing #hide
 ```
 
-![Gradient Resolution](colorbar_resolution.png)
+![Gradient Resolution](colorbar_resolution.svg)

@@ -1,5 +1,3 @@
-# Focus + KeyListener example showing keyboard shortcuts that require focus
-
 using Fugl
 
 message = Ref("Click the blue area to focus, then press 'A', 'S', or 'Enter'")

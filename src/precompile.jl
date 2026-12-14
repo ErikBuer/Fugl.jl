@@ -1,0 +1,83 @@
+using PrecompileTools: @setup_workload, @compile_workload
+
+"""
+    component_zoo()::AbstractView
+
+A view tree holding one of most component types. Nothing here is meant to look good — it exists
+so that the layout, text-shaping and drawing code of each component actually runs, both in the
+precompile workload below and in `test/test_headless.jl`.
+"""
+function component_zoo()::AbstractView
+    plot_x = Float32[0.0, 1.0, 2.0, 3.0]
+    plot_y = Float32[0.0, 1.0, 0.5, 1.5]
+    surface_z = Float32[sin(x / 2) * cos(y / 2) for x in 1:6, y in 1:6]
+    # Over half a sphere and in absolute units with a positive peak — the two cases the pattern
+    # plot's scale and its angular clipping have to handle.
+    pattern_values = Float32[12 + 20 * log10(max(abs(cos(theta)), 1.0f-3))
+                             for theta in range(0, π / 2, length=9), _ in range(0, 2π, length=13)]
+
+    controls = IntrinsicColumn(AbstractView[
+        Text("Heading", style=TextStyle(size_points=20)),
+        HLine(),
+        Text("Wrapped body text that is long enough to need more than a single line."),
+        Markdown("# Title\n\nSome *emphasis* and `code`.\n"),
+        CheckBox(true; label="Checked"),
+        CheckBox(false; label="Unchecked"),
+        HorizontalSlider(SliderState(0.4f0, 0.0f0, 1.0f0)),
+        Spinner(),
+        CursorSpinner(Text("busy"); active=true),
+        TextButton("Press me"),
+        TextField(EditorState("editable text")),
+        NumberField(EditorState("1.25")),
+        Dropdown(DropdownState(["alpha", "beta", "gamma"]; selected_index=1)),
+    ])
+
+    content = IntrinsicColumn(AbstractView[
+        Card("A card", Text("card body")),
+        Table(["first", "second"], [["r1c1", "r1c2"], ["r2c1", "r2c2"]]),
+        Tabs([("one", Text("tab one")), ("two", Text("tab two"))]),
+        Rotate(Text("rotated"); rotation_degrees=90.0f0),
+        FixedHeight(Plot(AbstractPlotElement[LinePlotElement(plot_y; x_data=plot_x)]), 120.0f0),
+        # A bus, whose text is placed per frame by what fits between its crossings.
+        FixedHeight(Plot(AbstractPlotElement[BusPlotElement([0, 8, 16], [8, 16, 24], ["7E", "A5", "0F"])]), 60.0f0),
+        # A tiny surface, so the 3D path — the projection, the facet sort and the batched mesh —
+        # is compiled and exercised by every backend the zoo is rendered through.
+        FixedHeight(SurfacePlot(AbstractPlotElement[SurfaceElement(surface_z)]), 120.0f0),
+        # The other half of the 3D family: the same projection and mesh over a polar quantity, with
+        # its own culling and graticule to compile and exercise.
+        FixedHeight(PatternPlot(AbstractPlotElement[PatternElement(pattern_values; theta_range=(0, π / 2))],
+                PatternStyle(; label="dBi")), 120.0f0),
+    ])
+
+    body = Row(AbstractView[
+        VerticalScrollArea(controls),
+        VLine(),
+        Container(content),
+    ])
+
+    zoo = Container(IntrinsicColumn(AbstractView[Text("Fugl component zoo"), body]))
+    # Over everything, as a dialog is: its frame, title bar, close button and content.
+    return Dialog(zoo, Text("dialog body"); title="A dialog", child_width=220.0f0, child_height=120.0f0)
+end
+
+@setup_workload begin
+    @compile_workload begin
+        try
+            # Both tiers: real font metrics (what `using Fugl` will do) and stub metrics (all
+            # JuliaC image generation is allowed to do, since it never runs FreeType's __init__).
+            render_headless(component_zoo)
+            render_headless(component_zoo; freetype=false)
+        catch exception
+            @debug "Fugl precompile workload skipped" exception = exception
+        finally
+            # Font faces hold FreeType pointers and the glyph atlas holds a 64 MB matrix. Neither
+            # may end up serialized in the package image. `render_headless`'s `with_backend`
+            # restores `CURRENT_BACKEND` to `GLBackend` (the default) once it returns, so without
+            # this wrapper `reset_all_caches!` would issue real GL cleanup calls with no context
+            # current — harmless on some platforms, a hard segfault on others (e.g. macOS).
+            with_backend(NullBackend()) do
+                reset_all_caches!()
+            end
+        end
+    end
+end
