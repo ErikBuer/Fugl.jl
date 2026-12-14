@@ -2,9 +2,13 @@ include("text_render_cache.jl")
 include("editor_state.jl")
 include("editor_action.jl")
 include("editor_actions.jl")
+include("text_history.jl")
 include("utilities.jl")
+include("syntax_highlighting.jl")
 include("draw.jl")
 include("text_editor_style.jl")
+include("completion.jl")
+include("spelling.jl")
 
 #TODO consider merging with CodeEditor.
 struct TextBoxView <: AbstractTextEditorView
@@ -15,6 +19,9 @@ struct TextBoxView <: AbstractTextEditorView
     on_focus::VoidCallback       # Optional callback for when component gains focus
     on_blur::VoidCallback        # Optional callback for when component loses focus
     cache_rendering::Bool        # Whether to use render caching for performance
+    completion::Union{Nothing,CompletionSource}  # What the menu at the caret offers (`completion.jl`)
+    completion_style::CompletionMenuStyle
+    spelling::Union{Nothing,SpellChecker}  # Misspelled words underlined and corrected (`spelling.jl`)
 end
 
 function TextBox(
@@ -24,14 +31,17 @@ function TextBox(
     on_change=(new_text) -> nothing,
     on_focus=() -> nothing,
     on_blur=() -> nothing,
-    cache_rendering::Bool=true
+    cache_rendering::Bool=true,
+    completion::Union{Nothing,CompletionSource}=nothing,
+    completion_style::CompletionMenuStyle=CompletionMenuStyle(),
+    spelling::Union{Nothing,SpellChecker}=nothing
 )::TextBoxView
     return TextBoxView(state, style,
         wrap_callback(StateCallback{EditorState}, on_state_change),
         wrap_callback(FunctionWrapper{Nothing,Tuple{String}}, on_change),
         wrap_callback(VoidCallback, on_focus),
         wrap_callback(VoidCallback, on_blur),
-        cache_rendering)
+        cache_rendering, completion, completion_style, spelling)
 end
 
 function measure(view::TextBoxView)::Tuple{Float32,Float32}
@@ -75,28 +85,47 @@ function apply_layout(view::TextBoxView, x::Float32, y::Float32, width::Float32,
 end
 
 function interpret_view(view::TextBoxView, x_points::Float32, y_points::Float32, width_points::Float32, height_points::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)
+    render_textbox(view, x_points, y_points, width_points, height_points, projection_matrix)
+
+    # The completion menu is an overlay, so it is never in the cached texture and may hang below the box.
+    source = completion_source(view.completion, view.spelling)
+    if source !== nothing
+        show_completion_menu!(view.state, source, view.completion_style, get_font(view.style.text_style),
+            view.style.text_style.size_points, completion_placement(view, x_points, y_points, height_points),
+            projection_matrix)
+    end
+end
+
+"""How the box lays its lines out, for placing its completion menu."""
+function completion_placement(view::TextBoxView, x::Float32, y::Float32, height::Float32)::CompletionPlacement
+    size_points = view.style.text_style.size_points
+    padding = view.style.padding
+    return CompletionPlacement(x + padding, y + size_points + padding, Float32(size_points * 1.2), y + padding,
+        y + height - padding)
+end
+
+function render_textbox(view::TextBoxView, x_points::Float32, y_points::Float32, width_points::Float32, height_points::Float32, projection_matrix::Mat4{Float32})
     # Skip caching when inside clipped contexts to avoid rendering issues
-    if !view.cache_rendering
+    if !view.cache_rendering || vector_output(current_backend())
         render_textbox_immediate(view, x_points, y_points, width_points, height_points, projection_matrix)
         return
     end
 
     # Get DPI scaling to convert logical points to pixel coordinates
-    dpi_scaling = get_current_dpi_scaling()
-    scale_factor = dpi_scaling[].manual_scale * get_system_dpi_ratio(dpi_scaling)
+    scale_factor = render_scale()
 
     # The framebuffer is rendered in pixel coordinates to get the highest quality
-    cache_width_pixels = Int32(round(width_points * scale_factor))
-    cache_height_pixels = Int32(round(height_points * scale_factor))
+    cache_width_pixels, cache_height_pixels = render_cache_pixel_size(width_points, height_points, scale_factor)
 
     bounds_points = (x_points, y_points, width_points, height_points)
-    bounds_pixels = (Float32(x_points) * scale_factor, Float32(y_points) * scale_factor, Float32(width_points) * scale_factor, Float32(height_points) * scale_factor)
+    bounds_pixels = (Float32(x_points) * scale_factor, Float32(y_points) * scale_factor, Float32(cache_width_pixels), Float32(cache_height_pixels))
 
     # Get text render cache using state's cache ID
     cache = get_render_cache(view.state.cache_id)
 
     # Generate content hash for this text component
-    content_hash = hash_text_content(view.state.text, view.style, view.state.is_focused, view.state.cursor, (view.state.selection_start, view.state.selection_end), view.state.scroll_offset_y, view.state.scroll_offset_x)
+    content_hash = hash((view.spelling === nothing ? nothing : objectid(view.spelling), spelling_generation()),
+        hash_text_content(view.state.text, view.style, view.state.is_focused, view.state.cursor, (view.state.selection_start, view.state.selection_end), view.state.scroll_offset_y, view.state.scroll_offset_x))
 
     # Check if we need to invalidate cache
     needs_redraw = should_invalidate_cache(cache, content_hash, bounds_pixels)
@@ -124,7 +153,7 @@ function interpret_view(view::TextBoxView, x_points::Float32, y_points::Float32,
 
     # Draw cached texture to screen
     if cache.is_valid && cache.color_texture !== nothing
-        draw_cached_texture(cache.color_texture, x_points, y_points, width_points, height_points, projection_matrix)
+        draw_cached_texture(current_backend(), cache.color_texture, x_points, y_points, width_points, height_points, projection_matrix)
     else
         # Fallback to immediate rendering if cache failed
         render_textbox_immediate(view, x_points, y_points, width_points, height_points, projection_matrix)
@@ -138,8 +167,7 @@ function render_textbox_to_framebuffer(view::TextBoxView, cache::RenderCache, wi
 
     try
         # Clear framebuffer with transparent background
-        ModernGL.glClearColor(0.0f0, 0.0f0, 0.0f0, 0.0f0)
-        ModernGL.glClear(ModernGL.GL_COLOR_BUFFER_BIT)
+        clear_color_buffer(0.0f0, 0.0f0, 0.0f0, 0.0f0)
 
         # Create framebuffer-specific projection matrix in points
         fb_projection = get_orthographic_matrix(0.0f0, width_points, height_points, 0.0f0, -1.0f0, 1.0f0)
@@ -171,12 +199,13 @@ function render_textbox_content(view::TextBoxView, x::Float32, y::Float32, width
 
     vertex_positions = generate_rectangle_vertices(x, y, width, height)
     draw_rounded_rectangle(
+        current_backend(),
         vertex_positions,
         width,
         height,
         bg_color,
-        view.style.border_color,
-        view.style.border_width,
+        view.state.is_focused ? view.style.border_color_focused : view.style.border_color,
+        view.state.is_focused ? view.style.border_width_focused : view.style.border_width,
         view.style.corner_radius,
         projection_matrix,
         1.5f0
@@ -247,6 +276,10 @@ function render_textbox_content(view::TextBoxView, x::Float32, y::Float32, width
             clip_bounds_points=Rectangle(x, y, width, height)
         )
 
+        view.spelling === nothing || draw_misspellings(view.spelling, view.state, line_num, line, font,
+            x + padding - scroll_x, display_y, size_points, view.style.misspelling_color, x + padding,
+            x + padding + visible_width, projection_matrix)
+
         # Draw cursor if it's on this line and textbox is focused
         if view.state.is_focused && view.state.cursor.line == line_num
             draw_cursor(
@@ -278,6 +311,27 @@ Detect click events and handle focus, cursor positioning, drag selection, and do
 function detect_click(view::TextBoxView, mouse_state::InputState, x::Float32, y::Float32, width::Float32, height::Float32, parent_z::Int32)::Union{ClickResult,Nothing}
     if view.state.is_focused
         handle_key_input(view, mouse_state, width, height)  # Handle key input if focused. Key input is unaffected by capturing.
+    end
+
+    # A press on the open completion menu takes the entry under it — before anything else, since the menu
+    # may hang over whatever lies below the editor, which must not have the press.
+    if mouse_state.mouse_down[LeftButton]
+        pressed = completion_menu_press(view.state, completion_source(view.completion, view.spelling),
+            view.completion_style, get_font(view.style.text_style), view.style.text_style.size_points,
+            completion_placement(view, x, y, height), Point2f(mouse_state.x, mouse_state.y))
+        if pressed !== nothing
+            take_pressed_entry() = begin
+                view.on_state_change(pressed)
+                pressed.text == view.state.text || view.on_change(pressed.text)
+            end
+            return ClickResult(Int32(parent_z + 1000), () -> take_pressed_entry())
+        end
+    elseif view.state.is_focused
+        # The pointer moving over the menu chooses the entry under it, as a dropdown's list does.
+        hovered = completion_menu_hover(view.state, completion_source(view.completion, view.spelling),
+            view.completion_style, get_font(view.style.text_style), view.style.text_style.size_points,
+            completion_placement(view, x, y, height), Point2f(mouse_state.x, mouse_state.y))
+        hovered === nothing || return ClickResult(Int32(parent_z + 1000), () -> view.on_state_change(hovered))
     end
 
     # Check if mouse is inside component
@@ -398,7 +452,7 @@ function detect_click(view::TextBoxView, mouse_state::InputState, x::Float32, y:
         action = SelectWord(new_cursor_pos)
         new_state = apply_editor_action(view.state, action)
         was_unfocused = !view.state.is_focused
-        new_state = EditorState(new_state.text, new_state.cursor, true, new_state.selection_start, new_state.selection_end, new_state.cached_lines, new_state.text_hash, new_state.cache_id, new_state.scroll_offset_y, new_state.scroll_offset_x)
+        new_state = EditorState(new_state; is_focused=true)
 
         handle_double_click() = begin
             view.on_state_change(new_state)
@@ -427,7 +481,7 @@ function detect_click(view::TextBoxView, mouse_state::InputState, x::Float32, y:
         # Also handle focus if needed
         was_unfocused = !view.state.is_focused
         if !view.state.is_focused
-            new_state = EditorState(new_state.text, new_state.cursor, true, new_state.selection_start, new_state.selection_end, new_state.cached_lines, new_state.text_hash, new_state.cache_id, new_state.scroll_offset_y, new_state.scroll_offset_x)
+            new_state = EditorState(new_state; is_focused=true)
         end
 
         handle_press() = begin
@@ -447,18 +501,8 @@ function detect_click(view::TextBoxView, mouse_state::InputState, x::Float32, y:
         # Simple click: move cursor and clear selection
         if !view.state.is_focused
             # Focus change and cursor positioning
-            new_state = EditorState(
-                view.state.text,
-                new_cursor_pos,
-                true,     # Focus the component on click
-                nothing,  # Clear selection on click
-                nothing,
-                view.state.cached_lines,
-                view.state.text_hash,
-                view.state.cache_id,
-                view.state.scroll_offset_y,
-                view.state.scroll_offset_x
-            )
+            new_state = EditorState(view.state; cursor=new_cursor_pos, is_focused=true,
+                selection_start=nothing, selection_end=nothing)
 
             handle_focus_click() = begin
                 view.on_state_change(new_state)
@@ -467,18 +511,8 @@ function detect_click(view::TextBoxView, mouse_state::InputState, x::Float32, y:
             return ClickResult(z, () -> handle_focus_click())
         else
             # Just cursor positioning - clear selection
-            new_state = EditorState(
-                view.state.text,
-                new_cursor_pos,
-                view.state.is_focused,
-                nothing,  # Clear selection on click
-                nothing,
-                view.state.cached_lines,
-                view.state.text_hash,
-                view.state.cache_id,
-                view.state.scroll_offset_y,
-                view.state.scroll_offset_x
-            )
+            new_state = EditorState(view.state; cursor=new_cursor_pos, is_focused=view.state.is_focused,
+                selection_start=nothing, selection_end=nothing)
 
             handle_click() = view.on_state_change(new_state)
             return ClickResult(z, () -> handle_click())
@@ -496,10 +530,20 @@ function handle_key_input(view::TextBoxView, mouse_state::InputState, width::Flo
     text_changed = false
     cursor_changed = false
     selection_changed = false
+    completion_changed = false
     current_state = view.state
 
     # Handle special key events first (arrow keys, enter, tab, etc.)
     for key_event in mouse_state.key_events
+        # An open completion menu takes its keys before the text does.
+        taken = completion_key(current_state, completion_source(view.completion, view.spelling), key_event)
+        if taken !== nothing
+            text_changed |= taken.text != current_state.text
+            cursor_changed |= taken.cursor != current_state.cursor
+            completion_changed = true
+            current_state = taken
+            continue
+        end
         if Int(key_event.action) == Int(GLFW.PRESS) || Int(key_event.action) == Int(GLFW.REPEAT)
             action = key_event_to_action(key_event)
             if action !== nothing
@@ -509,8 +553,8 @@ function handle_key_input(view::TextBoxView, mouse_state::InputState, width::Flo
                 old_selection_end = current_state.selection_end
                 current_state = apply_editor_action(current_state, action)
 
-                # Check if text changed
-                if action isa InsertText || action isa DeleteText
+                # Check if text changed — an undo, a redo, a cut or a paste changes it too
+                if action isa InsertText || action isa DeleteText || current_state.text != old_text
                     text_changed = true
                 end
 
@@ -539,8 +583,8 @@ function handle_key_input(view::TextBoxView, mouse_state::InputState, width::Flo
         end
     end
 
-    # Trigger callbacks if text, cursor, or selection changed
-    if text_changed || cursor_changed || selection_changed
+    # Trigger callbacks if text, cursor, selection or the completion menu changed
+    if text_changed || cursor_changed || selection_changed || completion_changed
         # Ensure cursor is visible by adjusting scroll offsets if needed
         font = get_font(view.style.text_style)
         size_points = view.style.text_style.size_points

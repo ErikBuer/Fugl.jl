@@ -13,7 +13,12 @@ end
     return IntrinsicRowView(collect(AbstractView, children), spacing, reduce_spacing_on_overflow, wrap_callback(VoidCallback, on_click))
 end
 
-function apply_layout(view::IntrinsicRowView, x::Float32, y::Float32, width::Float32, height::Float32)
+"""
+The width each child of `view` is given in a row `width` wide: intrinsic children their measure,
+flexible ones the leftover by weight. Shared by the layout and the height measure, so a child that
+wraps is measured at the width it is drawn at. Also returns the spacing used.
+"""
+function measure_child_widths(view::IntrinsicRowView, width::Float32, height::Float32)::Tuple{Vector{Float32},Float32}
     n = length(view.children)
 
     # First pass: gather intrinsic widths
@@ -29,7 +34,10 @@ function apply_layout(view::IntrinsicRowView, x::Float32, y::Float32, width::Flo
         end
     end
     total_intrinsic_width = sum(intrinsic_widths)
-    n_flexible = count(!, is_intrinsic)
+    # Flexible children share the leftover in proportion to their weights (see `layout_weight`),
+    # which is an equal split unless a caller asked otherwise.
+    weights = Float32[is_intrinsic[i] ? 0f0 : layout_weight(child) for (i, child) in enumerate(view.children)]
+    total_weight = sum(weights)
 
     # Calculate spacing - reduce if needed when reduce_spacing_on_overflow is true
     effective_spacing = view.spacing
@@ -47,13 +55,18 @@ function apply_layout(view::IntrinsicRowView, x::Float32, y::Float32, width::Flo
 
     total_spacing = (n - 1) * effective_spacing
     remaining_width = max(0f0, width - total_spacing - total_intrinsic_width)
-    flexible_width = n_flexible > 0 ? remaining_width / n_flexible : 0f0
+    widths = Float32[is_intrinsic[i] ? intrinsic_widths[i] :
+                     (total_weight > 0f0 ? remaining_width * weights[i] / total_weight : 0f0) for i in 1:n]
+    return widths, effective_spacing
+end
+
+function apply_layout(view::IntrinsicRowView, x::Float32, y::Float32, width::Float32, height::Float32)
+    widths, effective_spacing = measure_child_widths(view, width, height)
 
     # Second pass: assign layouts
     child_x = x
     child_layouts = []
-    for (i, child) in enumerate(view.children)
-        child_width = is_intrinsic[i] ? intrinsic_widths[i] : flexible_width
+    for child_width in widths
         push!(child_layouts, (child_x, y, child_width, height))
         child_x += child_width + effective_spacing
     end
@@ -148,8 +161,10 @@ function measure_height(view::IntrinsicRowView, available_width::Float32)::Float
         return 0.0f0
     end
 
-    # Only take max over children with a fixed preferred height
-    preferred_heights = [measure_height(child, available_width) for child in view.children if preferred_height(child)]
+    # Only take max over children with a fixed preferred height, each measured at the width it is given
+    widths, _ = measure_child_widths(view, available_width, 0f0)
+    preferred_heights = [measure_height(child, child_width)
+                         for (child, child_width) in zip(view.children, widths) if preferred_height(child)]
 
     # For a row, height is the maximum height of any preferred child
     max_height = isempty(preferred_heights) ? 0f0 : maximum(preferred_heights)

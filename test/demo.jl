@@ -138,7 +138,6 @@ plot_style = PlotStyle(
     grid_color=Vec4{Float32}(0.3, 0.3, 0.35, 1.0),        # Subtle grid
     axis_color=Vec4{Float32}(0.8, 0.8, 0.8, 1.0),         # Light axes
     show_grid=true,
-    padding=54.0f0,
     x_label="MHz",
     y_label="dBm/Hz",
     show_x_label=true,

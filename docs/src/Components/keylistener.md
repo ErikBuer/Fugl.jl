@@ -7,6 +7,7 @@ This allows adding keyboard shortcuts to any component.
 
 ``` @example KeyListenerBasic
 using Fugl
+using Main.DocsPalette
 
 message = Ref("Press 'A' to trigger the callback")
 
@@ -14,29 +15,31 @@ function MyApp()
     Container(
         KeyListener(
             Container(
-                Fugl.Text(message[], style=TextStyle(size_points=16)),
+                Fugl.Text(message[], style=TextStyle(size_points=16, color=TEXT)),
                 style=ContainerStyle(
                     padding=20.0f0,
-                    background_color=Vec4f(0.9, 0.9, 0.95, 1.0),
+                    background_color=SURFACE,
                     corner_radius=8.0f0
                 )
             ),
             Fugl.GLFW.KEY_A,
             () -> message[] = "You pressed 'A'!"
-        )
+        ),
+        style=demo_page()
     )
 end
 
-screenshot(MyApp, "keylistener_basic.png", 400, 200);
+screenshot(MyApp, "keylistener_basic.svg", 400, 200);
 nothing #hide
 ```
 
-![KeyListener Basic](keylistener_basic.png)
+![KeyListener Basic](keylistener_basic.svg)
 
 ## Single Modifier Example
 
 ``` @example KeyListenerModifier
 using Fugl
+using Main.DocsPalette
 
 message = Ref("Press 'Ctrl+S' to save")
 
@@ -44,30 +47,32 @@ function MyApp()
     Container(
         KeyListener(
             Container(
-                Fugl.Text(message[], style=TextStyle(size_points=16)),
+                Fugl.Text(message[], style=TextStyle(size_points=16, color=TEXT)),
                 style=ContainerStyle(
                     padding=20.0f0,
-                    background_color=Vec4f(0.85, 0.95, 0.85, 1.0),
+                    background_color=SURFACE,
                     corner_radius=8.0f0
                 )
             ),
             Fugl.GLFW.KEY_S,
             Fugl.GLFW.MOD_CONTROL,
             () -> message[] = "File saved!"
-        )
+        ),
+        style=demo_page()
     )
 end
 
-screenshot(MyApp, "keylistener_modifier.png", 400, 200);
+screenshot(MyApp, "keylistener_modifier.svg", 400, 200);
 nothing #hide
 ```
 
-![KeyListener Modifier](keylistener_modifier.png)
+![KeyListener Modifier](keylistener_modifier.svg)
 
 ## Multiple Modifiers Example
 
 ``` @example KeyListenerMultiple
 using Fugl
+using Main.DocsPalette
 
 message = Ref("Press 'Ctrl+Shift+N' for new window")
 
@@ -75,25 +80,26 @@ function MyApp()
     Container(
         KeyListener(
             Container(
-                Fugl.Text(message[], style=TextStyle(size_points=16)),
+                Fugl.Text(message[], style=TextStyle(size_points=16, color=TEXT)),
                 style=ContainerStyle(
                     padding=20.0f0,
-                    background_color=Vec4f(0.95, 0.85, 0.85, 1.0),
+                    background_color=SURFACE,
                     corner_radius=8.0f0
                 )
             ),
             Fugl.GLFW.KEY_N,
             Fugl.GLFW.MOD_CONTROL | Fugl.GLFW.MOD_SHIFT,  # Combine modifiers with bitwise OR
             () -> message[] = "New window opened!"
-        )
+        ),
+        style=demo_page()
     )
 end
 
-screenshot(MyApp, "keylistener_multiple.png", 400, 200);
+screenshot(MyApp, "keylistener_multiple.svg", 400, 200);
 nothing #hide
 ```
 
-![KeyListener Multiple](keylistener_multiple.png)
+![KeyListener Multiple](keylistener_multiple.svg)
 
 ## Multiple Key Bindings Example
 
@@ -101,6 +107,7 @@ You can also define multiple key bindings in a single KeyListener using a vector
 
 ``` @example KeyListenerMultiple
 using Fugl
+using Main.DocsPalette
 
 status = Ref("Ready - try various key combinations")
 
@@ -113,33 +120,36 @@ function MyApp()
         (Fugl.GLFW.KEY_N, Fugl.GLFW.MOD_CONTROL | Fugl.GLFW.MOD_SHIFT, () -> status[] = "Ctrl+Shift+N: New window"),
         (Fugl.GLFW.KEY_ESCAPE, nothing, () -> status[] = "Escape pressed"),
     ]
-    
-    Container(
-        KeyListener(
-            Container(
-                IntrinsicColumn([
-                    Fugl.Text("Multi-Key Demo", style=TextStyle(size_points=16, color=Vec4f(0.2, 0.2, 0.2, 1.0))),
-                    Fugl.Text("Try: A, Ctrl+S, Ctrl+O, Ctrl+Shift+N, Escape", style=TextStyle(size_points=12, color=Vec4f(0.5, 0.5, 0.5, 1.0))),
-                    Fugl.Text(status[], style=TextStyle(size_points=14, color=Vec4f(0.1, 0.4, 0.1, 1.0)))
-                ], spacing=8.0f0),
-                style=ContainerStyle(
-                    padding=20.0f0,
-                    background_color=Vec4f(0.96, 0.97, 0.98, 1.0),
-                    border_color=Vec4f(0.85, 0.85, 0.9, 1.0),
-                    border_width=1.0f0,
-                    corner_radius=8.0f0
-                )
-            ),
-            key_bindings
-        )
+
+    return Container(
+        Container(
+            KeyListener(
+                Container(
+                    IntrinsicColumn([
+                        Fugl.Text("Multi-Key Demo", style=TextStyle(size_points=16, color=TEXT)),
+                        Fugl.Text("Try: A, Ctrl+S, Ctrl+O, Ctrl+Shift+N, Escape", style=TextStyle(size_points=12, color=TEXT)),
+                        Fugl.Text(status[], style=TextStyle(size_points=14, color=PRIMARY_LIGHT))
+                    ], spacing=8.0f0),
+                    style=ContainerStyle(
+                        padding=20.0f0,
+                        background_color=SURFACE,
+                        border_color=BORDER,
+                        border_width=1.0f0,
+                        corner_radius=8.0f0
+                    )
+                ),
+                key_bindings
+            )
+        ),
+        style=demo_page()
     )
 end
 
-screenshot(MyApp, "keylistener_multibind.png", 600, 200);
+screenshot(MyApp, "keylistener_multibind.svg", 600, 240);
 nothing #hide
 ```
 
-![Multi-Key Bindings](keylistener_multibind.png)
+![Multi-Key Bindings](keylistener_multibind.svg)
 
 ## Common Key Combinations
 

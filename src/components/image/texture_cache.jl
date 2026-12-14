@@ -1,62 +1,42 @@
-const texture_cache = IdDict{UInt64,GLAbstraction.Texture}()
+"""
+Every bitmap `Image` has drawn: a file by its path, a matrix by its hash. A `RasterPicture` holds its
+pixels and makes its texture on its first draw under a GL backend, so the same entry draws on screen,
+headless and into an SVG or PDF.
+"""
+const texture_cache = Dict{Union{String,UInt64},RasterPicture}()
 
 function clear_texture_cache!()
+    # The pictures hold textures of the context that is going.
     empty!(texture_cache)
+    # An SVG image's pictures hold textures of their own.
+    empty!(SVG_PICTURE_CACHE)
+    # A globe's tiles are textures of the same context.
+    clear_globe_textures!()
 end
 
-function load_image_texture(file_path::String)::GLAbstraction.Texture
-    h = hash(file_path)
-    texture = get(texture_cache, h, nothing)
-    if texture !== nothing
-        return texture
+"""Anything an image file decodes to, as the pixels a `RasterPicture` holds."""
+function raster_pixels(image::AbstractMatrix)::Matrix{RGBA{N0f8}}
+    if image isa IndirectArrays.IndirectArray
+        image = image.values[image.index]
     end
+    return Matrix{RGBA{N0f8}}(RGBA{N0f8}.(image))
+end
 
-    try
-        img = FileIO.load(file_path)
-        if img isa IndirectArrays.IndirectArray
-            img = img.values[img.index]
+"""
+The picture of the image file at `path`, decoded on first use and kept; a grey placeholder (with a
+warning) when it cannot be read.
+"""
+function image_picture(file_path::String)::RasterPicture
+    get!(texture_cache, file_path) do
+        try
+            RasterPicture(raster_pixels(FileIO.load(file_path)))
+        catch e
+            @warn "Failed to load image at path '$file_path': $e"
+            @warn "Using a placeholder texture instead."
+            RasterPicture(fill(RGBA{N0f8}(0.5, 0.5, 0.5, 1.0), 64, 64))
         end
-        texture = GLA.Texture(img;
-            minfilter=:linear,
-            magfilter=:linear,
-            x_repeat=:clamp_to_edge,
-            y_repeat=:clamp_to_edge
-        )
-        global texture_cache
-        texture_cache[h] = texture
-        return texture
-    catch e
-        @warn "Failed to load image at path '$file_path': $e"
-        @warn "Using a placeholder texture instead."
-        placeholder_img = fill(0.5f0, 64, 64)
-        texture = GLA.Texture(placeholder_img;
-            minfilter=:linear,
-            magfilter=:linear,
-            x_repeat=:clamp_to_edge,
-            y_repeat=:clamp_to_edge
-        )
-        global texture_cache
-        texture_cache[h] = texture
-        return texture
     end
 end
 
-function load_image_texture(img::AbstractMatrix{<:RGBA})::GLAbstraction.Texture
-    h = hash(img)
-    texture = get(texture_cache, h, nothing)
-
-    if texture !== nothing
-        return texture
-    end
-
-    texture = GLA.Texture(img;
-        minfilter=:linear,
-        magfilter=:linear,
-        x_repeat=:clamp_to_edge,
-        y_repeat=:clamp_to_edge
-    )
-
-    global texture_cache
-    texture_cache[h] = texture
-    return texture
-end
+image_picture(image::AbstractMatrix{<:RGBA})::RasterPicture =
+    get!(() -> RasterPicture(raster_pixels(image)), texture_cache, hash(image))

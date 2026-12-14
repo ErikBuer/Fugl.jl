@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Fugl.jl is a functional (immediate-mode style) GUI library for Julia built directly on OpenGL (ModernGL, GLAbstraction, GLFW). It targets engineering applications with real-time performance and a short distance from component to shader.
+Fugl.jl is a functional (immediate-mode style) GUI library for Julia built directly on OpenGL (ModernGL, GLFW). It targets engineering applications with real-time performance and a short distance from component to shader.
 
 ## Commands
 
@@ -25,7 +25,7 @@ julia --project docs/make_local.jl
 julia --project test/demo_file.jl
 ```
 
-CI runs tests headlessly with `xvfb-run` on Julia 1.6 and 1.11. Doctests are part of both the test suite and the docs build, so docstring examples in `src/` and code blocks in `docs/src/*.md` must actually run and match their output.
+CI runs tests headlessly with `xvfb-run` on Julia 1.12 (the minimum in `Project.toml`) and the latest release. Doctests are part of both the test suite and the docs build, so docstring examples in `src/` and code blocks in `docs/src/*.md` must actually run and match their output.
 
 The `test/` directory doubles as a collection of runnable demo scripts (`*_demo.jl`, `*_test.jl`); only `test_view_immutability.jl` and `doctest.jl` are wired into `runtests.jl`.
 
@@ -51,11 +51,221 @@ Every component subtypes `AbstractView` (or `SizedView` for components with intr
 
 Per frame: GLFW callbacks buffer input into a mutable `InputState`; the loop snapshots it under `OPENGL_LOCK` (`collect_state!`), calls the user's `ui_function()` to build a fresh tree, runs `detect_click` (executing at most one captured action), then `interpret_view` on the whole tree, then overlays. Periodic `GC.gc` and freeze detection are built in.
 
+**A frame is drawn only when something asks for one** (`src/frame_pacing.jl`). Between frames the
+loop waits in GLFW — GC-safe, in `EVENT_LOOP_SLICE_S` slices with a `yield()` between them, because
+Julia's libuv loop (timers, `sleep`, process pipes) runs only when this thread yields. What wakes it:
+the window's callbacks (input, expose, resize, focus, pointer leaving), `request_redraw!()` from any
+thread (`@spawn_redrawing` is `Threads.@spawn` that calls it when the task ends), and
+`request_redraw_after!(s)` from inside a frame for anything drawn from the clock — a spinner, a hover
+delay, an easing. Each wake draws `SETTLE_FRAMES`, since a click's effect shows a frame later; an idle
+window still draws every `idle_redraw_interval` (1 s) as a safety net. **Anything that changes on screen
+without input must ask** — otherwise it waits for that safety net.
+
 ### Component organization
 
 - `src/components/` — primitives: layout (Row, Column, Align*, Padding, Fixed*/Intrinsic*/Flexible* sizing wrappers), Container/BaseContainer, text, text_editor, table, scroll_area, slider, image, etc. Registered and exported via `src/components.jl` (include order matters — files depend on earlier ones).
-- `src/composite_components/` — built from primitives: buttons, TextField, NumberField, dropdown, modal, tooltip, tree, file_explorer, and the plot family (cartesian `plot/`, `polar_plot/`, `smith_plot/`).
+- `src/composite_components/` — built from primitives: buttons, TextField, NumberField, dropdown, modal, tooltip, tree, file_explorer, and the plot family (cartesian `plot/`, `polar_plot/`, `smith_plot/`, `surface_plot/` for surfaces, point clouds and vector fields in three dimensions, and `pattern_plot/` for a radiation pattern and the like).
+- **A one-line control is `control_height(style)` tall** (`text_editor_style.jl`): text size, padding above and below, and a point. `TextField`, `FormattedTextField` and the dropdown's button all measure through it, so controls given the same text size and padding line up in a row; a new one-line control measures through it too, never through its own sum.
 - Interactive components follow the Container pattern: a base style plus optional `hover_style`/`pressed_style`/`disabled_style`, selected per-frame from an `InteractionState` (an immutable struct with copy-with-modifications constructors).
+
+### Undo in the text editors (`components/text_editor/text_history.jl`)
+
+`EditorState` carries its own `TextHistory`, so every `TextBox` and `CodeEditor` undoes (Ctrl/Cmd+Z)
+and redoes without its owner doing anything. The history is immutable like the rest of the state —
+an edit makes a new one, and the vectors are copied only when a step begins. It is recorded in
+`apply_editor_action`, which gives every result the history it should have; the actions themselves
+build states without one. So code that builds an `EditorState` *outside* the actions must use the
+keyword constructor (`EditorState(state; cursor=…)`), which carries the history — the positional one
+starts empty. A step is a word typed (its trailing space included), a run of backspaces, or one
+newline, paste, cut, tab or word deletion; moving the cursor closes the step.
+
+### Completion in the text editors (`components/text_editor/completion.jl`)
+
+`TextBox`, `TextField` and `CodeEditor` take `completion` (a `CompletionSource`, `nothing` by default):
+a menu under the word before the caret of what the source offers for it. Up/Down choose, Tab takes the
+entry (one undoable edit), Escape puts the menu away until the next action, every other key is typed as
+usual. The chosen entry rides in `EditorState.completion`, which every action resets. A source is one
+method, `completion_candidates(source, line, column)` → the word's start column and the entries; the
+first is `LatexCompletion` (`\gamma` → γ), whose table is Julia's own REPL table, `include`d from the
+standard library when Fugl compiles (REPL is not loaded). A spelling corrector would be a second source.
+The menu is an overlay, so it hangs outside the editor and never enters its cached texture; a caller
+drawing its own text (Buer's sheet) calls `completion_key` and `draw_completion_menu` itself. LaTeX names
+open the menu from three letters after the `\` (`LATEX_COMPLETION_MIN_LETTERS`).
+A source answers with the *characters* its entry replaces (`columns`), so a correction can replace a whole
+word around the caret; an entry with `on_accept` does that instead of replacing; `CompletionSources` puts
+several behind one menu, the first with an answer asked.
+
+**Spelling** (`components/text_editor/spelling.jl`): a `SpellChecker` answers `spelled_correctly`,
+`spelling_suggestions` and `learn_word!`; Fugl has none of its own but `WordListSpellChecker` (tests). The
+application supplies the system's. Editors take `spelling`: misspelled words get a wavy line in
+`style.misspelling_color`, and with the caret *inside* one (not at its end, where it is being typed) the
+completion menu offers its suggestions and "Add to dictionary" (`SpellingCompletion`, chained after the
+editor's `completion` by `completion_source`). Answers are cached per checker and word (`misspelled`);
+learning a word bumps `spelling_generation()`, which is in the editors' cache keys. What is checked is
+prose only (`spelling_words`): no single letters, capitals, words touching digits or `_`, LaTeX names,
+backtick spans or addresses; a `CodeEditor` skips lines inside a construct (a Markdown fence).
+
+### Dialogs and pointer shapes
+
+`Modal` places a view over another and is dragged by anywhere on it — right for a floating legend.
+`Dialog` (`composite_components/dialog/`) is a window: it draws its own frame, title bar, separator
+and ✕, and so knows which part is which — the title bar moves it, the ✕ closes it (on release, if
+the press began there), each corner or side resizes it with the opposite one fixed, never below its
+`min_width`/`min_height` (by default the size it was given). Moves and resizes are anchored to the
+press in `DialogState`, not accumulated per frame. `show_title=false` drops the title bar, line and
+✕ (the content brings its own close), and the margin around the content moves it instead.
+
+The pointer's shape is a property of the frame (`pointer_shape.jl`): the run loop resets it to the
+arrow before `detect_click`, a view calls `request_pointer!(shape)` from its `detect_click` (last
+request wins), and the loop hands the result to `glfwSetCursor` only when it changed. A view that
+started a drag keeps requesting its shape until release, wherever the pointer is. The names are
+`…Pointer`, not `…Cursor`, because "cursor" is the text editor's caret here (`MoveCursor` is an
+editor action). Shapes GLFW cannot make fall back through `POINTER_FALLBACKS`.
+
+### The two 3D plots (`surface_plot/`, `pattern_plot/`)
+
+`SurfacePlot` draws things in a box with three ticked axes; `PatternPlot` draws a radiation
+pattern, gain as a radius in every direction. They are one machine over two geometries, and the
+split is worth knowing before touching either.
+
+**Shared**: `surface_projection.jl` entire (the orthographic camera from azimuth/elevation, the box
+fit, `surface_project_cube`, `surface_depth_cube`), `SurfaceState` as the camera type, the anchored
+drag (`surface_drag_rotation`), `surface_facet_shade`, `Plot3Primitive` and
+`emit_plot3_primitive!`, and the pipeline — primitives with a depth → one global sort → one
+`TriangleMesh` → one draw call. (`PatternPrimitive` is an alias for `Plot3Primitive`; the pattern
+code keeps "facet" and "segment" as its own vocabulary over the shared constructors.)
+
+**A 3D plot draws several kinds of thing** (`surface_plot/plot3_element.jl`). `SurfaceElement` is
+one `AbstractPlot3Element` among others — `Scatter3Element` is a cloud of points, `Vector3Element`
+a field of arrows, `Line3Element` a curve through points, and `Mesh3Element` a triangle mesh (a
+model read from a file), each facet lit by `plot3_facet_shade` and optionally back-face culled.
+`GlobeElement` is a planet: an ellipsoid of revolution (latitudes geodetic, `globe_surface_point`)
+wrapped in an equirectangular picture cut into a **tile pyramid** (`GlobeTileSet`, `globe_tiles.jl`:
+level ℓ is 2^ℓ × 2^(ℓ+1) square tiles, row 0 north, column 0 at 180° W, `L<ℓ>/<row>_<col>.jpg`).
+It is the one element that does not go into the shared mesh: on a textured backend it is a **layer**
+(`AbstractPlot3Layer`, `collect_plot3_layers!`), drawn in a call of its own between the mesh of what
+is behind it and the mesh of what is in front (`build_surface_draws`) — exact for a convex body,
+which everything outside is either in front of or behind. It asks for the level its on-screen size
+needs (`globe_tile_level`) and only the tiles facing the camera and on screen (the projection now
+carries its `area`); a tile is read in the background (`globe_texture_draw.jl`, GC-safe) and the
+nearest coarser loaded tile stands in, its texture window narrowed to the part covering it
+(`globe_tile_window` — chosen by the tile *drawn*, not the one loaded: a day tile finer than the
+night set goes sampled the whole night tile, and zoomed in every tile repeated its neighbours). A
+tile landing bumps `PLOT_ASYNC_GENERATION`, part of a `SurfacePlot`'s cache key. Textures are
+mipmapped, kept up to `GLOBE_MAX_TEXTURES` (level 0 for good) and cleared with the texture cache.
+With a `sun` direction the side facing it is the day set lit by it and the far side the `night`
+set, across a ±6° twilight (`globe_sunlit_color`, which the fragment shader repeats — change both).
+SVG and PDF have no textures, so there it is 1° facets coloured from level 0, each sorted at the
+middle of the globe along its line of sight (`globe_chord_middle_depth`: by its own centre a
+100 km facet hid an aircraft at 11 km seen at a slant). Buer's `scripts/demos/globe_plot_demo.jl` (run from the
+repository root) flies satellites, an aircraft model and beam cones over it, by day and night.
+
+**The flat map is the same tiles in a 2D `Plot`** (`composite_components/map/map_tiles_element.jl`,
+`MapTilesElement`): longitude across, latitude up, in degrees, drawn through the globe's texture
+cache, shader and stand-ins — level from the plot's points per degree, only the tiles in view, each a
+grid of 2° cells so the Sun's angle bends the terminator, 1° cells from level 0 on SVG/PDF. A `Plot`'s
+cache key includes `PLOT_ASYNC_GENERATION` for it. Buer's `scripts/demos/flat_map_demo.jl` draws ground tracks over it
+from `DSP`'s orbit code. A dashed line or arrow shaft is split into dashes in screen space
+by `push_plot3_line!`, each dash a segment at the segment's depth, the rhythm `dash_pattern_runs`'.
+An arrow's head is a cone in box space (`vector3_cone!`): back faces culled, the rest at the cone's
+centroid depth, so it sorts in front of its shaft coming toward the viewer and behind it going away. A new
+kind needs three methods: `get_element_bounds` for its x/y footprint, `plot3_value_range` for its
+third axis, and `collect_plot3_primitives!` to contribute projected primitives. Anything in a 3D
+plot's element list that is not an `AbstractPlot3Element` is ignored rather than misdrawn.
+
+Two things about that are load-bearing. **An element never draws itself**: it appends to a shared
+list that the plot sorts once, because a scatter drawn after a surface would float in front of
+relief it is behind — one list, one sort, one mesh, one draw call is the whole hidden-surface
+algorithm. And **the sort is stable** (`alg=MergeSort`) in both plots: a facet's mesh lines are
+pushed straight after the fill they outline and carry its exact depth, so an unstable sort would
+scatter some edges behind their own fills — an intermittent, camera-angle-dependent flicker.
+
+**Different**, and only this:
+
+- **The cube mapping.** `surface_cube_point` stretches each axis onto its own data range, which is
+  right for a height field and wrong for a pattern: three axes of one physical space scaled
+  separately turn a sphere into an ellipsoid. `pattern_cube_point` is isotropic. A `SurfacePlot`
+  can be made so too: `SurfaceState.equal_axes` grows every range to the longest span and draws a
+  cube (`surface_equal_axis_ranges`), which is what arrows in one physical space need.
+- **Hidden surfaces.** A height field seen from outside its box has an *exact* back-to-front order,
+  which is why there is no depth buffer and must not be one. A closed shell does not, so the
+  pattern **culls back faces first** and sorts what is left. Still no depth buffer — the vector
+  backends have none, and a depth-buffered screen picture would not match the exported PDF.
+
+  The outward direction comes from the **winding**, in the corner order the (θ, φ) loop builds
+  them — which is the parametrisation's orientation and so is the same sign everywhere on the
+  surface. It is asked of each **triangle**, split along the diagonal the mesh draws, never of the
+  cell: a cell pinching into a null is far from planar, its halves can face opposite ways, and
+  culling it whole on its diagonals' normal dropped the visible half — the background seen through
+  the side of a lobe. Each half is also sorted at its own centre. Deriving it instead from the facet's centre
+  ("a star-shaped surface points away from the origin") is true and useless exactly where it
+  matters: in a deep null the surface *is* at the origin, its centre is rounding noise, and about
+  half the facets between the lobes get culled — which reads as a pattern you can see through, low
+  down where the nulls are.
+- **A facet is coloured from the corners that have a value.** A true null is `-Inf` — a dipole's
+  axis, the space behind a half-space element — and counting one such corner as the floor drags the
+  whole facet to the darkest colour the map has, so the ring of facets around a null reads as a dark
+  blade rather than as the values actually there. The geometry still pinches to the origin at that
+  corner, which is what a null *is*; only the colour must not be invented.
+- **A pattern that stops has to be closed.** Where the angular range ends with the value still
+  above `r_min` — a measured hemisphere, a truncated scan — the surface is an open shell, and the
+  culled inside lets the eye straight through it. `collect_pattern_cut_faces!` closes each open
+  edge with the face the cut makes: a fan from the origin to the rim, one plane, one normal, one
+  shade. Nothing is drawn when the rim has collapsed to the origin, which is the usual case for an
+  antenna whose element pattern nulls at the horizon.
+- **The graticule.** A box with three ticked axes against a polar shell of meridians, parallels and
+  constant-gain rings. The rings' segments go into the *same* sorted list as the facets, so the
+  pattern occludes the graticule behind it; only the ring labels sit outside the depth order, as
+  the surface's tick labels do.
+- **The radius is a scale, and the unit is the caller's.** `r = (value − r_min)/(r_max − r_min)`,
+  clipped. Nothing in the component is decibels or gain: `PatternElement` holds values,
+  `PatternState` holds the limits, `PatternStyle.label` names the unit — the division `PolarPlot`
+  makes with its own `r_min`/`r_max`. (Whether to plot dB or volts per metre is a decision about
+  the data: on a linear radius a sidelobe 20 dB down is invisible, which is why antenna work picks
+  a dB scale. The component does not pick for you.)
+- **The scale lives in the state, not on the element.** It is what the user zooms, it is what two
+  patterns on one plot must share to be comparable, and it changes without the data changing. Ring
+  levels sit on round multiples of `ring_step` rather than stepping down from `r_max`, which is
+  what makes absolute units readable: a 14.3 dBi peak gets rings at 10, 0, −10, not 14.3, 4.3,
+  −5.7. While `auto_scale` is set the limits follow the data's extent, and the first zoom clears
+  it.
+- **Zoom is `PolarPlot`'s, gesture for gesture**: Ctrl/Cmd + scroll moves `r_max`, Shift + scroll
+  moves `r_min`, a tenth of the current span per notch. Plain scroll is left alone so a plot inside
+  a scrolling page does not eat the page's wheel. `PatternState` composes a whole `SurfaceState`
+  for the camera rather than copying its fields, which is what lets one drag implementation turn
+  both plots.
+- **Part of a sphere is the normal case.** Most arrays and anything over a ground plane are only
+  defined over a hemisphere: an element says so in its own `theta_range`/`phi_range`, and the
+  state's `theta_limits`/`phi_limits` restrict the *view* further. The graticule follows whatever
+  is shown — half a pattern inside a whole wireframe reads as a pattern with its bottom missing —
+  and so does the fit, which measures the drawn patch's projected extent rather than assuming a
+  whole ball (`fit_pattern_projection`). Spokes through the centre at `spoke_angles` name the
+  principal planes.
+- **A pattern wants more facets.** `PATTERN_DEFAULT_MAX_CELLS` (via `pattern_camera()`) is well
+  above the surface's cap, because lobes are narrow: at the surface default a main lobe comes out
+  with a flat top. Visible, not academic.
+
+### Batched meshes (`composite_components/plot/draw/mesh_draw.jl`)
+
+`TriangleMesh` + `draw_triangle_mesh` is the one fill primitive that draws many shapes per call.
+Rectangles and texture blits are one quad each, streamed through a buffer that lives as long as the
+context (`components/common/quad_stream.jl`) rather than given buffers and a VAO per draw; that is
+right for a rectangle and ruinous for the few thousand facets of a `SurfacePlot`. It rests on submission order being
+composition order: with the depth test off, one indexed `GL_TRIANGLES` draw composites its triangles
+in index order, so a mesh appended far-to-near draws exactly as one call per facet would. Facets
+share edge vertices exactly and are not anti-aliased, so they tile without a seam; the vector
+backends stroke each triangle in its own fill colour, because an SVG/PDF reader anti-aliases every
+polygon and would otherwise show a hairline along every shared edge.
+
+### File access off the render thread (`src/gcsafe_io.jl`)
+
+Moving a file read into a `Threads.@spawn` does not keep it from stopping the window. A thread
+inside an ordinary `ccall` cannot be stopped for garbage collection, and Base's file calls (`open`,
+`read`, `stat`, `readdir`) are plain `ccall`s — so a read waiting on a slow or vanished server
+holds up the next collection, and the frame loop collects periodically. `gcsafe_stat`,
+`gcsafe_read`, `gcsafe_readdir` and the `GcsafeFile` stream mark the thread GC-safe for exactly the
+system call (`@gcsafe_syscall`, over `jl_gc_safe_enter`/`leave`); nothing inside may allocate.
+Markdown images are read this way. POSIX only; elsewhere they fall back to Base.
 
 ### Coordinates and DPI
 
@@ -63,4 +273,138 @@ Layout happens in "effective points" (logical GLFW coordinates divided by an opt
 
 ### Rendering
 
+**GL objects are Fugl's own, on ModernGL** (`src/gl/`, the `Fugl.GL` module — GLAbstraction was
+removed): `Program` (every uniform's and attribute's location read once at link, so `gluniform` is a
+dictionary lookup and a name the shader dropped is ignored), `generate_buffers`/`VertexArray`/`draw`,
+`Texture` (pixel types by method — numbers, grays, RGB(A), BGR(A) — a matrix's first dimension across),
+`texsubimage`, `update!`. Three rules: **a finalizer never calls GL** — it queues the id, and the frame
+loop deletes the queue on the render thread (`GL.delete_released!`); **an object made for one draw is
+freed after it** (`retire!`, `GL.free!`); **ids belong to a context** — whoever makes a context current
+calls `GL.begin_context!()` first, and ids queued from an older one are dropped, not deleted. Uploads
+root their arrays (`GC.@preserve`), and attribute vectors of unequal length are an error, not a
+silently unbound attribute.
+
 Shaders live in `src/shaders.jl` with a registration mechanism (`register_shader_initializer!`) so subsystems (e.g. plots) can add their own; see `docs/src/adding_shaders.md`. Global GL state (viewport, framebuffer stack) is tracked in `src/gl_context_state.jl`. `screenshot(ui_function, file, w, h)` renders one frame to an offscreen framebuffer — this is how docs generate their images and how you can verify visual changes headlessly.
+
+### Render backends (src/render_backend.jl)
+
+Which drawing actually happens is selected by the backend in `CURRENT_BACKEND`: `GLBackend` (the default, installed by `run` and `screenshot`), `NullBackend` (runs the whole `interpret_view` pass and drops the draw calls), or the vector backends `SVGBackend` and `PDFBackend`. A backend is added by defining methods, not by re-plumbing components.
+
+Every drawing primitive is three definitions: an argument-less wrapper forwarding to `current_backend()`, a `::RenderBackend` fallback that does nothing, and a `::GLBackend` method holding the OpenGL code. **Components never mention a backend** — they keep calling the wrapper. When adding a draw primitive, follow that shape, and keep backend-independent CPU work (geometry generation, text batching) *above* the seam so it still runs under `NullBackend`; where that isn't possible, give `NullBackend` its own method that does the CPU work and discards it (see `draw_line`).
+
+### Drawing SVG images (`src/components/image/svg_picture.jl`, the `SVG` module)
+
+`Image("x.svg")` and a Markdown `![](x.svg)` draw an SVG document, the other direction from the
+SVG backend. Reading and rasterizing it are the **`SVG` submodule** (`src/SVG/`, `Fugl.SVG`), which knows
+nothing of views: `SVG.read_svg` turns a document into `SvgShape`s — outlines as cubics already
+carried through every transform into the document's pixel space, with paint, stroke and clip resolved
+(paths and the basic shapes, `use`, CSS with simple selectors, gradients, clip paths, dashes, text
+outlined from FreeType in the font it is handed) — and `SVG.rasterize_svg` draws them on the CPU:
+curves flattened, strokes turned into the polygons they cover (one winding, so a translucent stroke's
+overlapping pieces cover a pixel once), coverage by a scanline fill sampled 16 times down a pixel and
+exact across it. Fugl reads through `read_svg_drawing`, which hands it `DEFAULT_FONT_PATH` (no font
+when FreeType is not active, so text is left out). An `SvgPicture` is measured at the document's
+declared size and rasterized at the size it is drawn times `render_scale()`, a few sizes kept — so an
+icon is sharp at any size and DPI. The rasterizing runs above the backend seam; only the
+`RasterPicture` it makes touches GL. The package keeps FreeType faces of its own: the text views load
+and read a face's glyph slot in two steps, and a background read loading a glyph between them would
+hand them the wrong one; `clear_font_cache!` clears them too (`SVG.clear_text_fonts!`). Not read:
+masks, filters, patterns, markers, embedded images, `textPath`; group opacity is applied per member.
+XML.jl trims the whitespace at the edges of a text node, so a space just before a `<tspan>` is lost.
+
+### Rasterizing a view (src/backends/raster_export.jl)
+
+`render_png(ui_function; width, height)` renders one frame into an offscreen framebuffer on the
+**caller's** OpenGL context and returns PNG bytes with an alpha channel. Unlike `screenshot` it
+creates no window and drops no caches, so it is safe to call from inside a running frame — which is
+the point: an application can put a raster copy on the clipboard beside a vector one as it copies.
+It returns `nothing` without a context, since rasterizing is precisely what needs the GPU.
+
+### The vector backends (src/backends/)
+
+`render_svg` / `save_svg` and `render_pdf` / `save_pdf` run the same frame as `render_headless` and
+return a document. Because it is the real render path, a component exports without knowing either
+format exists.
+
+**Everything geometric is shared, in `backends/vector_common.jl`** (plus `vector_text.jl` and
+`vector_image.jl`): dash rhythm, marker corners, the inset a border needs, the rounded-rectangle
+spec, plot transforms, glyph positions, colormapped images. SVG and PDF differ only in *spelling* —
+`<polygon points=…>` against `m`/`l`/`h`/`f`. When adding to a vector backend, ask whether the new
+code decides what a shape *is* (shared) or how it is written (per-format). A third format should
+need only the second kind.
+
+Both backends answer `vector_output(backend)` with true (below), share the affine helpers in
+`render_backend.jl`, and expose the same emission helpers — `emit_polyline`, `emit_marker`,
+`emit_filled_polygon` — so a *caller* with drawing primitives of its own can write one method for both.
+
+Two things make that work beyond the primitive methods:
+
+- **Coordinates pass through untouched.** The root projection is `ortho(0, w, h, 0)` — origin top
+  left, y down — which is exactly SVG user space, so no projection matrix is applied on the way out.
+  Keep that equivalence in mind before changing the root projection.
+- **`vector_output(backend)`.** Components that rasterize into an offscreen framebuffer and blit the
+  texture (`Plot`, `PolarPlot`, `SmithPlot`, `TextBox`, `CodeEditor`, `Tree`) cannot do
+  that here: there is no texture, and the content would be emitted at the framebuffer's origin
+  instead of where the component sits. Each has an early branch that renders its content directly at
+  its real position when `vector_output` is true. **A new framebuffer-caching component needs that
+  branch**, or it exports at the top-left corner. Its background must be drawn explicitly too — a
+  vector backend's `clear_color_buffer` means the whole page (`draw_plot_background` does this).
+
+Clipping rides on the scissor stack: `push_scissor!`/`pop_scissor!` call `begin_clip`/`end_clip`,
+which the SVG backend turns into nested `<g clip-path>` groups. The pairs are always balanced,
+including `without_scissor_clip`'s suspension. `begin_group`/`end_group` is the same mechanism for a
+transform, which is how `Rotate` expresses itself; on the GL backend the same affine goes into the
+projection matrix (`projection_with_affine`), so a rotation is never an offscreen render.
+
+**Text.** Both formats place text using Fugl's own metrics (`glyph_layout`) rather than the reader's,
+so a label lands where the geometry drawn around it expects. PDF positions every glyph with its own
+text matrix; SVG anchors the run and pins its width with `textLength`. SVG *cannot* use a
+multi-value `x` even though it is valid SVG 1.1 — MuPDF ignores it and drops every label to x=0, so
+an export that only survived in a browser was the result. PDF embeds the font as a Type0/Identity-H
+CIDFontType2 with a ToUnicode CMap, which is what makes the app's Greek and arrows render and the
+text searchable; SVG embeds it as a base64 WOFF `@font-face` when asked (`embed_fonts`).
+
+**Only the glyphs drawn are embedded** (`backends/vector_font.jl`). Each document records the
+characters it drew per face — PDF its `glyph_ids`, SVG `record_characters!` — and `subset_truetype`
+empties every other outline, so a sheet carries tens of kilobytes of a 3 MB font. Glyph numbers are
+kept rather than renumbered: the PDF content stream addresses glyphs by their index in the original
+face, and only `glyf`/`loca` have to be understood (a composite keeps what it is built from). The
+`loca` and `hmtx` that leaves, long and mostly zeros, are what compression is for — Flate in the PDF,
+WOFF's per-table zlib in the SVG. A PDF gets the tables a reader takes from an embedded TrueType font;
+an SVG's also gets a character map of exactly the characters drawn, `name`, `OS/2` and a nameless
+`post`, which browsers' font sanitizers want. A font that is not TrueType is embedded whole. The OFL
+allows a subset embedded in a document (OFL-FAQ 1.12).
+
+**PDF specifics.** PDF's origin is bottom-left with y up, and its unit is 1/72 inch — both handled
+once by the matrix the content stream opens with (`page_transform`), so primitives emit Fugl
+coordinates and ignore the question. Text and image placement matrices carry a compensating `-1` to
+undo that flip. `pdf_number` must never emit exponent notation; PDF's parser rejects it.
+
+**A trap worth knowing about.** Traces, stems and markers skip rebuilding their CPU points when the
+GPU already holds the geometry, by passing an *empty* point vector and letting the draw call bind
+the resident buffer. A vector backend has no such buffer and would draw nothing — and only for
+plots that had already been on screen, so a fresh test process never reproduces it while the running
+app exports blank plots. `polyline_buffer_resident` is false unless `gl_active()` for exactly this
+reason; any new cache shortcut of that shape needs the same guard.
+
+**Known gaps.** A textured quad that only has a texture needs a live GL context, so it is omitted.
+An `Image` keeps its pixels (`RasterPicture`, `image_picture`; an SVG file is rasterized on the CPU) and
+is embedded; colormapped plot data is the exception too, via a CPU-side `colormap_color` mirroring
+the shader's stops (`COLORMAP_STOPS` — edit both together). Interpolated quads become a linear ramp
+along their dominant axis. `test/test_svg_backend.jl` and `test/test_pdf_backend.jl` run the whole
+component zoo through each backend.
+
+**Every render entry point must restore `GL_STATE`.** `render_headless`, `render_svg` and
+`render_pdf` all reseed the tracker for their own surface with `initialize_gl_state_headless!`,
+which empties the framebuffer, viewport and scissor stacks. Called from *inside* a live frame —
+which is the whole point of vector export — that hands the frame back a tracker describing the
+export, and the next `pop_viewport!` restores the export's rectangle as a real `glViewport`, drawing
+the rest of the frame into a corner of the screen. They bracket themselves with
+`snapshot_gl_state`/`restore_gl_state!`; a new entry point that reseeds the tracker must too.
+
+`render_headless(ui_function; freetype)` renders one frame with no GL context at all — used by the precompile workload (`src/precompile.jl`) and by `test/test_headless.jl`, which renders `component_zoo()` and will fail loudly if a new GL call escapes the seam.
+
+Fonts come from the merged `FreeType` submodule (`src/FreeType/`, `Fugl.FreeType`; `FreeType` = raw bindings,
+`FreeType.Abstraction` = `FTFont`/`renderface`/`findfont`), not from FreeTypeAbstraction.jl.
+
+Text has a second seam: `freetype_active()` is false when FreeType is unavailable (notably during JuliaC image generation, which does not run module `__init__`s), and font lookups then return `STUB_FONT` with synthesized metrics of the same types. Glyph packing writes into `atlas.atlas_data` unconditionally; the GPU upload is deferred to `ensure_atlas_texture!`, which is why `measure`/layout works with no context.

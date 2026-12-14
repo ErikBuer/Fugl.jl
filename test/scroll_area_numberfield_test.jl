@@ -42,7 +42,7 @@ const DARK_BG_PRIMARY = Vec4f(0.15, 0.15, 0.18, 1.0)      # Main dark background
 const DARK_BG_SECONDARY = Vec4f(0.08, 0.10, 0.14, 1.0)    # Darker background for inputs
 const DARK_BG_TERTIARY = Vec4f(0.06, 0.08, 0.12, 1.0)     # Even darker for focused states
 const DARK_BORDER = Vec4f(0.25, 0.25, 0.30, 1.0)          # Subtle borders
-const DARK_TEXT = Vec4f(0.9, 0.9, 0.95, 1.0)              # Light text
+const PRIMARY_TEXT = Vec4f(0.9, 0.9, 0.95, 1.0)              # Light text
 const DARK_ACCENT_BLUE = Vec4f(0.4, 0.6, 0.9, 1.0)        # Blue accent
 
 # Dark theme card style (for reuse across app)
@@ -58,7 +58,7 @@ card_style = ContainerStyle(
 # Dark theme card title style
 card_title_style = TextStyle(
     size_points=18,
-    color=DARK_TEXT
+    color=PRIMARY_TEXT
 )
 
 scroll_style = Fugl.ScrollAreaStyle(
@@ -80,7 +80,7 @@ number_field_style = TextBoxStyle(
     cursor_color=Vec4f(1.0, 1.0, 1.0, 0.8),
     selection_color=Vec4f(0.4, 0.6, 0.9, 0.5),
     text_style=TextStyle(
-        color=DARK_TEXT,
+        color=PRIMARY_TEXT,
         size_points=14
     )
 )
@@ -96,7 +96,7 @@ text_field_style = TextBoxStyle(
     cursor_color=Vec4f(1.0, 1.0, 1.0, 0.8),
     selection_color=Vec4f(0.4, 0.6, 0.9, 0.5),
     text_style=TextStyle(
-        color=DARK_TEXT,
+        color=PRIMARY_TEXT,
         size_points=14
     )
 )
@@ -104,7 +104,7 @@ text_field_style = TextBoxStyle(
 # Dark theme text style for labels
 label_text_style = TextStyle(
     size_points=14,
-    color=DARK_TEXT
+    color=PRIMARY_TEXT
 )
 
 # Dark button styles
@@ -116,7 +116,7 @@ inactive_button_style = ContainerStyle(
 )
 
 button_text_style = TextStyle(
-    color=DARK_TEXT,                                  # Light text
+    color=PRIMARY_TEXT,                                  # Light text
     size_points=14
 )
 

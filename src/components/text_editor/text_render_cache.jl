@@ -28,6 +28,8 @@ function hash_text_content(text::String, style::Any, is_focused::Bool, cursor_po
             style.background_color_unfocused,
             style.border_color,
             style.border_width,
+            style.border_color_focused,
+            style.border_width_focused,
             style.corner_radius,
             style.padding,
             style.cursor_color,

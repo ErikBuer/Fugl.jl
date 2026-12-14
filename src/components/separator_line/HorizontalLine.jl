@@ -48,26 +48,12 @@ function interpret_view(view::HorizontalLineView, x::Float32, y::Float32, width:
         Point2f(actual_x, y + view.style.line_width)                  # Top-left
     ]
 
-    # All vertices have the same color
-    colors = Vec4{Float32}[view.style.color for _ in 1:4]
-
-    # Define triangles (two triangles form the rectangle)
-    elements = NgonFace{3,UInt32}[
-        (0, 1, 2),  # First triangle: bottom-left, bottom-right, top-right
-        (2, 3, 0)   # Second triangle: top-right, top-left, bottom-left
-    ]
-
-    # Generate buffers
-    buffers = GLA.generate_buffers(prog[], position=positions, color=colors)
-    vao = GLA.VertexArray(buffers, elements)
-
-    # Render
-    GLA.bind(prog[])
-    GLA.gluniform(prog[], :use_texture, false)
-    GLA.gluniform(prog[], :projection, projection_matrix)
-    GLA.bind(vao)
-    GLA.draw(vao)
-    GLA.unbind(vao)
+    draw_rectangle(
+        current_backend(),
+        positions,
+        view.style.color,
+        projection_matrix
+    )
 end
 
 function measure_height(view::HorizontalLineView, available_width::Float32)::Float32

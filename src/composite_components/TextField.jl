@@ -3,10 +3,15 @@
         state::EditorState=EditorState();
         max_length::Union{Int, Nothing}=nothing,
         style::TextEditorStyle=TextBoxStyle(border_width=1.0f0),
+        invalid_style::Union{TextEditorStyle, Nothing}=nothing,
+        is_valid::Union{Function, Nothing}=nothing,
         on_state_change=(new_state::EditorState) -> nothing,
         on_change=(new_text) -> nothing,
         on_focus=() -> nothing,
-        on_blur=() -> nothing
+        on_blur=() -> nothing,
+        completion=nothing,
+        completion_style=CompletionMenuStyle(),
+        spelling=nothing
     )
 
 Single-line form field for entering text. Supports optional length limiting.
@@ -15,21 +20,36 @@ Single-line form field for entering text. Supports optional length limiting.
 - `state::EditorState`: Initial state of the text box.
 - `max_length::Union{Int, Nothing}`: Maximum number of characters allowed (default is `nothing` for unlimited).
 - `style::TextEditorStyle`: Style for the text field.
+- `invalid_style::Union{TextEditorStyle, Nothing}`: Style drawn instead of `style` while `is_valid` rejects the text.
+- `is_valid::Union{Function, Nothing}`: Takes the text as it stands, typed or committed, and returns whether it is a legal value.
 - `on_state_change::Function`: Callback for when the state changes. Must update a state ref or similar.
 - `on_change::Function`: Optional callback for when the text changes. Passes the new text string.
 - `on_focus::Function`: Optional callback for when the component gains focus.
 - `on_blur::Function`: Optional callback for when the component loses focus.
+- `completion`: What the menu at the caret offers (a `CompletionSource`, e.g. `LatexCompletion()`), or `nothing`.
+- `completion_style::CompletionMenuStyle`: How that menu is drawn.
+- `spelling`: A `SpellChecker` whose misspelled words are underlined and corrected, or `nothing`.
 """
 function TextField(
     state::EditorState=EditorState();
     max_length::Union{Int,Nothing}=nothing,
     style::TextEditorStyle=TextBoxStyle(border_width=1.0f0),
+    invalid_style::Union{TextEditorStyle,Nothing}=nothing,
+    is_valid::Union{Function,Nothing}=nothing,
     on_state_change=(new_state::EditorState) -> nothing,
     on_change=(new_text) -> nothing,
     on_focus=() -> nothing,
-    on_blur=() -> nothing
+    on_blur=() -> nothing,
+    completion::Union{Nothing,CompletionSource}=nothing,
+    completion_style::CompletionMenuStyle=CompletionMenuStyle(),
+    spelling::Union{Nothing,SpellChecker}=nothing
 )
-    height = style.text_style.size_points + 2 * style.padding + 1
+    height = control_height(style)
+    # The text as it stands, typed or committed, judged every frame: an illegal value is drawn in
+    # `invalid_style` (a red border, say) until it is corrected or committed.
+    if invalid_style !== nothing && is_valid !== nothing && !is_valid(state.text)
+        style = invalid_style
+    end
 
     return (
         FixedHeight(
@@ -38,6 +58,9 @@ function TextField(
             style=style,
             on_focus=on_focus,
             on_blur=on_blur,
+            completion=completion,
+            completion_style=completion_style,
+            spelling=spelling,
             on_state_change=(new_state) -> begin
                 text = new_state.text
 

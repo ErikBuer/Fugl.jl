@@ -107,7 +107,38 @@ end
 
 Draw a single line with the specified properties.
 """
+draw_line(
+    points::Vector{Point2f},
+    color::Vec4{Float32},
+    width::Float32,
+    line_style::LinePattern,
+    projection_matrix::Mat4{Float32};
+    anti_aliasing_width::Float32=1.5f0
+) = draw_line(current_backend(), points, color, width, line_style, projection_matrix; anti_aliasing_width=anti_aliasing_width)
+
+draw_line(
+    ::RenderBackend, ::Vector{Point2f}, ::Vec4{Float32}, ::Float32, ::LinePattern, ::Mat4{Float32};
+    anti_aliasing_width::Float32=1.5f0
+) = nothing
+
+# The null backend still tessellates and throws the result away: line geometry generation is
+# backend-independent CPU work, and running it here is what gets it compiled during precompilation.
 function draw_line(
+    ::NullBackend,
+    points::Vector{Point2f},
+    color::Vec4{Float32},
+    width::Float32,
+    line_style::LinePattern,
+    ::Mat4{Float32};
+    anti_aliasing_width::Float32=1.5f0
+)
+    length(points) < 2 && return nothing
+    generate_line_geometry(points, color, width, line_style)
+    return nothing
+end
+
+function draw_line(
+    ::GLBackend,
     points::Vector{Point2f},
     color::Vec4{Float32},
     width::Float32,
@@ -128,14 +159,14 @@ function draw_line(
     end
 
     # Use the line shader program
-    GLA.bind(line_prog[])
+    GL.bind(line_prog[])
 
     # Set uniforms
-    GLA.gluniform(line_prog[], :projection, projection_matrix)
-    GLA.gluniform(line_prog[], :anti_aliasing_width, anti_aliasing_width)
+    GL.gluniform(line_prog[], :projection, projection_matrix)
+    GL.gluniform(line_prog[], :anti_aliasing_width, resolve_anti_aliasing_width(anti_aliasing_width))
 
-    # Generate buffers using GLAbstraction
-    buffers = GLA.generate_buffers(
+    # Generate buffers
+    buffers = GL.generate_buffers(
         line_prog[],
         position=positions,
         direction=directions,
@@ -147,20 +178,29 @@ function draw_line(
     )
 
     # Create VAO and draw
-    vao = GLA.VertexArray(buffers)
+    vao = GL.VertexArray(buffers)
 
-    GLA.bind(vao)
-    GLA.draw(vao)
-    GLA.unbind(vao)
+    with_vao(vao) do
+        GL.draw(vao)
+    end
 
 end
 
-"""
-    draw_lines(lines::Vector{SimpleLine}, projection_matrix::Mat4{Float32}; anti_aliasing_width::Float32=1.5f0)
+draw_lines(::RenderBackend, ::Vector{SimpleLine}, ::Mat4{Float32}; anti_aliasing_width::Float32=1.5f0) = nothing
 
+# See the `NullBackend` method of `draw_line`: tessellate for compile coverage, discard the result.
+function draw_lines(::NullBackend, lines::Vector{SimpleLine}, ::Mat4{Float32}; anti_aliasing_width::Float32=1.5f0)
+    for line in lines
+        length(line.points) >= 2 && generate_line_geometry(line.points, line.color, line.width, line.line_style)
+    end
+    return nothing
+end
+
+"""
 Draw multiple lines efficiently in a single batch.
 """
 function draw_lines(
+    ::GLBackend,
     lines::Vector{SimpleLine},
     projection_matrix::Mat4{Float32};
     anti_aliasing_width::Float32=1.5f0
@@ -199,14 +239,14 @@ function draw_lines(
     end
 
     # Use the line shader program
-    GLA.bind(line_prog[])
+    GL.bind(line_prog[])
 
     # Set uniforms
-    GLA.gluniform(line_prog[], :projection, projection_matrix)
-    GLA.gluniform(line_prog[], :anti_aliasing_width, anti_aliasing_width)
+    GL.gluniform(line_prog[], :projection, projection_matrix)
+    GL.gluniform(line_prog[], :anti_aliasing_width, resolve_anti_aliasing_width(anti_aliasing_width))
 
-    # Generate buffers using GLAbstraction
-    buffers = GLA.generate_buffers(
+    # Generate buffers
+    buffers = GL.generate_buffers(
         line_prog[],
         position=all_positions,
         direction=all_directions,
@@ -218,11 +258,11 @@ function draw_lines(
     )
 
     # Create VAO and draw
-    vao = GLA.VertexArray(buffers)
+    vao = GL.VertexArray(buffers)
 
-    GLA.bind(vao)
-    GLA.draw(vao)
-    GLA.unbind(vao)
+    with_vao(vao) do
+        GL.draw(vao)
+    end
 end
 
 """
@@ -240,5 +280,5 @@ function draw_simple_line(
     anti_aliasing_width::Float32=1.5f0
 )
     points = [start_point, end_point]
-    draw_line(points, color, width, line_style, projection_matrix; anti_aliasing_width=anti_aliasing_width)
+    draw_line(current_backend(), points, color, width, line_style, projection_matrix; anti_aliasing_width=anti_aliasing_width)
 end

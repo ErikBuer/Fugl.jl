@@ -27,7 +27,7 @@ function main()
             corner_radius=8.0f0
         )
 
-        dark_text_style = TextStyle(
+        PRIMARY_TEXT_style = TextStyle(
             color=Vec4f(0.9, 0.9, 0.9, 1.0),
             size_points=16
         )
@@ -90,7 +90,7 @@ function main()
                                 end,
                                 on_change=(new_value) -> println("Basic value: ", new_value)
                             ),
-                            Fugl.Text("Value: $(round(basic_slider_state[].value, digits=3)) | Focused: $(basic_slider_state[].interaction_state.is_focused)", style=dark_text_style)
+                            Fugl.Text("Value: $(round(basic_slider_state[].value, digits=3)) | Focused: $(basic_slider_state[].interaction_state.is_focused)", style=PRIMARY_TEXT_style)
                         ]),
                         style=dark_card_style,
                         title_style=dark_card_title_style
@@ -110,7 +110,7 @@ function main()
                                 end,
                                 on_change=(new_value) -> println("Continuous value: ", new_value)
                             ),
-                            Fugl.Text("Value: $(round(continuous_state[].value, digits=3)) | Focused: $(continuous_state[].interaction_state.is_focused) | Dragging: $(continuous_state[].is_dragging)", style=dark_text_style)
+                            Fugl.Text("Value: $(round(continuous_state[].value, digits=3)) | Focused: $(continuous_state[].interaction_state.is_focused) | Dragging: $(continuous_state[].is_dragging)", style=PRIMARY_TEXT_style)
                         ]),
                         style=dark_card_style,
                         title_style=dark_card_title_style
@@ -130,7 +130,7 @@ function main()
                                 end,
                                 on_change=(new_value) -> println("Discrete value: ", new_value)
                             ),
-                            Fugl.Text("Value: $(Int(discrete_state[].value)) / 10", style=dark_text_style)
+                            Fugl.Text("Value: $(Int(discrete_state[].value)) / 10", style=PRIMARY_TEXT_style)
                         ]),
                         style=dark_card_style,
                         title_style=dark_card_title_style
@@ -150,7 +150,7 @@ function main()
                                 end,
                                 on_change=(new_value) -> println("Stepped value: ", new_value)
                             ),
-                            Fugl.Text("Value: $(stepped_state[].value)", style=dark_text_style)
+                            Fugl.Text("Value: $(stepped_state[].value)", style=PRIMARY_TEXT_style)
                         ]),
                         style=dark_card_style,
                         title_style=dark_card_title_style

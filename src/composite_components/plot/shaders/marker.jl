@@ -1,11 +1,11 @@
-const marker_vertex_shader = GLA.vert"""
+const marker_vertex_shader = GL.vert"""
 #version 330 core
 layout (location = 0) in vec2 position;      // Center position of marker
 layout (location = 1) in float size;         // Size of marker (radius/half-width)
 layout (location = 2) in vec4 fill_color;    // Fill color
 layout (location = 3) in vec4 border_color;  // Border color
 layout (location = 4) in float border_width; // Border width in pixels
-layout (location = 5) in float marker_type;   // 0=circle, 1=triangle, 2=rectangle (as Float32 for compatibility)
+layout (location = 5) in float marker_type;   // 0=circle, 1=triangle, 2=rectangle, 3=cross (as Float32 for compatibility)
 layout (location = 6) in float vertex_id;    // Vertex ID for quad (0,1,2,3)
 
 uniform mat4 projection;
@@ -51,7 +51,7 @@ void main() {
 }
 """
 
-const marker_fragment_shader = GLA.frag"""
+const marker_fragment_shader = GL.frag"""
 #version 330 core
 in vec4 v_fill_color;
 in vec4 v_border_color;
@@ -85,30 +85,41 @@ float triangle_sdf(vec2 p) {
     return -length(p)*sign(p.y);
 }
 
+// Distance function for a cross (×): two diagonal strokes `thickness` wide (local units), their round
+// ends reaching the unit circle. Its whole silhouette is the border, so it is drawn in the border colour.
+float cross_sdf(vec2 p, float thickness) {
+    float reach = max(0.0, 1.0 - 0.5 * thickness) * 0.70710678;
+    vec2 q = abs(p);   // one diagonal arm, by symmetry, from the centre to (reach, reach)
+    vec2 arm = vec2(reach);
+    float along = clamp(dot(q, arm) / dot(arm, arm), 0.0, 1.0);
+    return length(q - arm * along) - 0.5 * thickness;
+}
+
 void main() {
     vec2 p = v_local_pos;
+    float border_thickness = v_border_width / v_size;
     
     // Calculate all distance functions (no branching)
     float circle_dist = circle_sdf(p);
     float triangle_dist = triangle_sdf(p);
     float rect_dist = rect_sdf(p);
+    float cross_dist = cross_sdf(p, border_thickness);
     
     // Create weights for each marker type (exactly one will be 1.0, others 0.0)
     float circle_weight = float(abs(v_marker_type - 0.0) < 0.1);
     float triangle_weight = float(abs(v_marker_type - 1.0) < 0.1);
     float rect_weight = float(abs(v_marker_type - 2.0) < 0.1);
+    float cross_weight = float(abs(v_marker_type - 3.0) < 0.1);
     
     // Blend distances using weights (branchless selection)
     float dist = circle_dist * circle_weight + 
                  triangle_dist * triangle_weight + 
                  rect_dist * rect_weight +
-                 circle_dist * (1.0 - circle_weight - triangle_weight - rect_weight); // fallback to circle
+                 cross_dist * cross_weight +
+                 circle_dist * (1.0 - circle_weight - triangle_weight - rect_weight - cross_weight); // fallback to circle
     
     // Calculate anti-aliasing width in local coordinates
     float aa_width = max(0.001, anti_aliasing_width / v_size);
-    
-    // Calculate border thickness in local coordinates
-    float border_thickness = v_border_width / v_size;
     
     // Use SDF approach like line shader
     // Outer edge of shape
@@ -117,6 +128,7 @@ void main() {
     // Inner edge of border (shape shrunk by border thickness)
     float inner_dist = dist + border_thickness;
     float inner_alpha = 1.0 - smoothstep(-aa_width, aa_width, inner_dist);
+    inner_alpha *= 1.0 - cross_weight;   // a cross has no inside: it is all border
     
     // Border region: outside inner edge but inside outer edge
     float border_alpha = outer_alpha * (1.0 - inner_alpha);
@@ -133,4 +145,4 @@ void main() {
 """
 
 # Global variable for shader programs
-const marker_prog = Ref{GLA.Program}()
+const marker_prog = Ref{GL.Program}()

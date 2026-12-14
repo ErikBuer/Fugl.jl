@@ -26,8 +26,8 @@ function FileExplorer(
     state::FileExplorerState;
     style::FileExplorerStyle=FileExplorerStyle(),
     extension_icons::Dict{String,Char}=Dict{String,Char}(),
-    dir_icon::Char='',
-    file_icon::Char='',
+    dir_icon::Char=(''),
+    file_icon::Char=(''),
     on_state_change=(ns) -> nothing,
     on_select=(abs_path, name, is_dir) -> nothing,
     on_open=(abs_path, name, is_dir) -> nothing,
@@ -100,7 +100,7 @@ function interpret_view(
 )
     # Background
     bg_verts = generate_rectangle_vertices(x, y, width, height)
-    draw_rectangle(bg_verts, view.style.background_color, projection_matrix)
+    draw_rectangle(current_backend(), bg_verts, view.style.background_color, projection_matrix)
 
     entries = _fe_visible_entries(view.state)
     row_h = view.style.row_height
@@ -120,10 +120,10 @@ function interpret_view(
         # Row background: selected > hover > transparent
         if is_selected
             sel_verts = generate_rectangle_vertices(x, row_y, width, row_h)
-            draw_rectangle(sel_verts, view.style.selected_bg, projection_matrix)
+            draw_rectangle(current_backend(), sel_verts, view.style.selected_bg, projection_matrix)
         elseif is_hovered
             hov_verts = generate_rectangle_vertices(x, row_y, width, row_h)
-            draw_rectangle(hov_verts, view.style.hover_bg, projection_matrix)
+            draw_rectangle(current_backend(), hov_verts, view.style.hover_bg, projection_matrix)
         end
 
         # Build label: arrow (dirs only) + icon + space + name
@@ -165,8 +165,12 @@ function detect_click(
 
     for (idx, (abs_path, rel_path, name, is_dir, depth)) in enumerate(entries)
         row_y = y + (idx - 1) * row_h
-        if mouse_state.x >= x && mouse_state.x < x + width &&
-           mouse_state.y >= row_y && mouse_state.y < row_y + row_h
+        # `hit_test` and not a bare bounds check: the list is taller than the scroll area that
+        # holds it, so a row scrolled out of view still has a layout rect — over whatever is drawn
+        # below the viewport. Without the clip those rows keep claiming clicks there, and since a
+        # column resolves competing results by depth, the buried row beats the control the user
+        # actually pressed.
+        if hit_test(x, row_y, width, row_h, Float32(mouse_state.x), Float32(mouse_state.y))
 
             if is_double_click
                 # Double click: navigate into dir or open file

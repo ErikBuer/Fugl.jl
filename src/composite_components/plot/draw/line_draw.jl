@@ -79,24 +79,14 @@ function draw_line_plot(
     end
 
     # Draw the batch
-    draw_lines(batch, projection_matrix; anti_aliasing_width=anti_aliasing_width)
+    draw_lines(current_backend(), batch, projection_matrix; anti_aliasing_width=anti_aliasing_width)
 end
 
 """
-Batched line drawing function.
+Expand a `LineBatch` into the flat per-vertex attribute arrays the line shader consumes.
+Pure CPU work, shared by every backend.
 """
-function draw_lines(batch::LineBatch, projection_matrix::Mat4{Float32}; anti_aliasing_width::Float32=1.5f0)
-    if isempty(batch.points)
-        return
-    end
-
-    # Use the existing line shader program that works
-    GLA.bind(plot_line_prog[])
-
-    # Set uniforms
-    GLA.gluniform(plot_line_prog[], :projection, projection_matrix)
-    GLA.gluniform(plot_line_prog[], :anti_aliasing_width, anti_aliasing_width)
-
+function build_batched_line_geometry(batch::LineBatch)
     # Use the much more efficient approach: fewer triangles, batch processing
     all_positions = Vector{Point2f}()
     all_directions = Vector{Point2f}()
@@ -140,12 +130,43 @@ function draw_lines(batch::LineBatch, projection_matrix::Mat4{Float32}; anti_ali
         append!(all_line_cap_types, seg_line_cap_types)
     end
 
+    return all_positions, all_directions, all_widths, all_colors,
+    all_vertex_types, all_line_patterns, all_line_progresses, all_line_cap_types
+end
+
+
+draw_lines(::RenderBackend, ::LineBatch, ::Mat4{Float32}; anti_aliasing_width::Float32=1.5f0) = nothing
+
+function draw_lines(::NullBackend, batch::LineBatch, ::Mat4{Float32}; anti_aliasing_width::Float32=1.5f0)
+    isempty(batch.points) || build_batched_line_geometry(batch)
+    return nothing
+end
+
+"""
+Batched line drawing function.
+"""
+function draw_lines(::GLBackend, batch::LineBatch, projection_matrix::Mat4{Float32}; anti_aliasing_width::Float32=1.5f0)
+    if isempty(batch.points)
+        return
+    end
+
+    # Use the existing line shader program that works
+    GL.bind(plot_line_prog[])
+
+    # Set uniforms
+    GL.gluniform(plot_line_prog[], :projection, projection_matrix)
+    GL.gluniform(plot_line_prog[], :anti_aliasing_width, resolve_anti_aliasing_width(anti_aliasing_width))
+
+    all_positions, all_directions, all_widths, all_colors,
+    all_vertex_types, all_line_patterns, all_line_progresses, all_line_cap_types =
+        build_batched_line_geometry(batch)
+
     if isempty(all_positions)
         return
     end
 
-    # Generate buffers using GLAbstraction
-    buffers = GLA.generate_buffers(
+    # Generate buffers
+    buffers = GL.generate_buffers(
         plot_line_prog[],
         position=all_positions,
         direction=all_directions,
@@ -158,11 +179,11 @@ function draw_lines(batch::LineBatch, projection_matrix::Mat4{Float32}; anti_ali
     )
 
     # Create VAO and draw
-    vao = GLA.VertexArray(buffers)
+    vao = GL.VertexArray(buffers)
 
-    GLA.bind(vao)
-    GLA.draw(vao)
-    GLA.unbind(vao)
+    with_vao(vao) do
+        GL.draw(vao)
+    end
 end
 
 # Generate efficient line geometry - minimal triangles, optimized for performance
@@ -274,7 +295,7 @@ function draw_grid(
     end
 
     # Draw all grid lines
-    draw_lines(batch, projection_matrix; anti_aliasing_width=anti_aliasing_width)
+    draw_lines(current_backend(), batch, projection_matrix; anti_aliasing_width=anti_aliasing_width)
 end
 
 
@@ -291,9 +312,11 @@ function draw_axes_with_labels(
     color::Vec4{Float32},
     width::Float32,
     projection_matrix_points::Mat4{Float32};    # Projection matrix for points, not screen pixels (used for axis lines and tick marks)
-    label_size_points::Int=12,
+    label_size_points::Real=12,
     x_tick_significant_digits::Int=4,
     y_tick_significant_digits::Int=3,
+    x_tick_format::AbstractTickFormat=NUMERIC_TICKS,
+    y_tick_format::AbstractTickFormat=NUMERIC_TICKS,
     label_color::Vec4{Float32}=Vec4{Float32}(0.0, 0.0, 0.0, 1.0),
     label_offset_px::Float32=5.0f0,
     axis_color::Vec4{Float32}=Vec4{Float32}(0.0, 0.0, 0.0, 1.0),
@@ -386,28 +409,31 @@ function draw_axes_with_labels(
     end
 
     # Draw the axis lines and tick marks
-    draw_lines(axis_batch, projection_matrix_points; anti_aliasing_width=anti_aliasing_width)
+    draw_lines(current_backend(), axis_batch, projection_matrix_points; anti_aliasing_width=anti_aliasing_width)
 
     # Get font once for all label rendering — avoids repeated Dict lookups
     font = get_default_font()
 
-    # Tick spacing keeps adjacent labels distinct even when rounding for the budget
+    # Tick spacing, for the offset annotations at the bottom of this function
     x_tick_step = length(x_ticks) >= 2 ? x_ticks[2] - x_ticks[1] : nothing
     y_tick_step = length(y_ticks) >= 2 ? y_ticks[2] - y_ticks[1] : nothing
 
-    # Deep zoom: when ticks share a large common value with tiny spacing, factor
-    # that value out as a per-axis offset (drawn once as an annotation) so the
-    # tick labels only show the varying part
-    x_offset = resolve_tick_offset(x_ticks, x_tick_significant_digits)
-    y_offset = resolve_tick_offset(y_ticks, y_tick_significant_digits)
+    # Deep zoom: when ticks share a large common value with tiny spacing, that value is factored
+    # out as a per-axis offset (drawn once as an annotation) so the tick labels only show the
+    # varying part.
+    # Formatted for the axis as a whole rather than tick by tick: an axis format may write its
+    # labels differently depending on what the other ticks need (see `axis_tick_labels`), and this
+    # is the same call `plot_area_insets` measured the label column with.
+    x_tick_labels, x_offset = tick_label_strings(x_ticks, x_tick_significant_digits; format=x_tick_format)
+    y_tick_labels, y_offset = tick_label_strings(y_ticks, y_tick_significant_digits; format=y_tick_format)
 
     # Draw x-axis labels along the bottom edge (outside plot area) if x-tick labels are enabled
     if show_x_tick_labels
-        for x_tick in x_ticks
+        for (index, x_tick) in enumerate(x_ticks)
             if x_tick >= plot_bounds.x && x_tick <= plot_bounds.x + plot_bounds.width
                 tick_screen_x, tick_screen_y = transform_func(x_tick, plot_bounds.y)
 
-                label_text = format_tick_label(Float64(x_tick) - x_offset, x_tick_significant_digits; step=x_tick_step)
+                label_text = x_tick_labels[index]
 
                 # Centered under the tick, text top anchored below the tick mark
                 label_y = tick_screen_y + tick_length_px + label_offset_px
@@ -417,13 +443,16 @@ function draw_axes_with_labels(
         end
     end
 
-    # Draw y-axis labels along the left edge (outside plot area) if y-tick labels are enabled
+    # Draw y-axis labels along the left edge (outside plot area) if y-tick labels are enabled.
+    widest_y_tick_label = 0.0f0
     if show_y_tick_labels
-        for y_tick in y_ticks
+        for (index, y_tick) in enumerate(y_ticks)
             if y_tick >= plot_bounds.y && y_tick <= plot_bounds.y + plot_bounds.height
                 tick_screen_x, tick_screen_y = transform_func(plot_bounds.x, y_tick)
 
-                label_text = format_tick_label(Float64(y_tick) - y_offset, y_tick_significant_digits; step=y_tick_step)
+                label_text = y_tick_labels[index]
+                widest_y_tick_label = max(widest_y_tick_label,
+                    measure_word_width_cached(font, label_text, label_size_points))
 
                 # Right edge anchored left of the tick mark, vertically centered on the tick
                 label_x = tick_screen_x - tick_length_px - label_offset_px
@@ -470,9 +499,9 @@ function draw_axes_with_labels(
         # Position y-axis label centered to the left of the plot, left of tick labels
         left_edge_screen_x, left_edge_screen_y = transform_func(plot_bounds.x, plot_bounds.y + plot_bounds.height / 2)
 
-        # For rotated text, position left of the space reserved for tick labels
-        tick_labels_width = measure_word_width_cached(font, "0", label_size_points) * (y_tick_significant_digits + 5)
-        y_label_x = left_edge_screen_x - tick_length_px - label_offset_px - tick_labels_width - label_offset_px - y_label_width
+        # Left of the tick labels, measured from the ones just drawn
+        tick_labels_width = show_y_tick_labels ? tick_length_px + label_offset_px + widest_y_tick_label : 0.0f0
+        y_label_x = left_edge_screen_x - tick_labels_width - label_offset_px - y_label_width
         y_label_y = left_edge_screen_y - y_label_height / 2.0f0  # Center vertically
 
         # Render the y-axis label

@@ -6,7 +6,7 @@ using Fugl: Text
 function test_rotated_component()
     function MyApp()
         Container(
-            Column([
+            Padding(Column([
                     Text("Normal Text"),
                     Rotate(Text("90° Rotated Text"), rotation_degrees=90.0f0),
                     Rotate(Text("45° Rotated Text"), rotation_degrees=45.0f0),
@@ -23,7 +23,7 @@ function test_rotated_component()
                         ),
                         rotation_degrees=30.0f0
                     )
-                ], spacing=30.0, padding=20.0)
+                ], spacing=30.0), 20.0f0)
         )
     end
 

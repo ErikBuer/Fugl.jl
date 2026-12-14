@@ -4,52 +4,46 @@ The NumberField component provides type-safe numeric input with automatic parsin
 
 ``` @example NumberFieldExample
 using Fugl
+using Main.DocsPalette
 
 function MyApp()
     # Store EditorState instead of values
     int_state = Ref(EditorState("42"))
     float_state = Ref(EditorState("123.45"))
 
-    IntrinsicColumn([
-        IntrinsicHeight(Container(Fugl.Text("NumberField Demo - Type Casting"))),
-
-        # Integer field
-        Card(
-            "Integer Field:",
+    Card(
+        "NumberField Demo - Type Casting",
+        IntrinsicColumn([
+            IntrinsicHeight(Fugl.Text("Integer Field:", style=demo_text(), horizontal_align=:left)),
             NumberField(
                 int_state[];
                 type=Int,
                 on_state_change=(new_state) -> int_state[] = new_state,
-                on_change=(new_value) -> println("Integer changed to: ", new_value, " (type: ", typeof(new_value), ")")
-            )
-        ),
-
-        # Float32 field
-        Card(
-            "Float32 Field:",
+                on_change=(new_value) -> println("Integer changed to: ", new_value, " (type: ", typeof(new_value), ")"),
+                style=demo_text_field()
+            ),
+            IntrinsicHeight(Fugl.Text("Float32 Field:", style=demo_text(), horizontal_align=:left)),
             NumberField(
                 float_state[];
                 type=Float32,
                 on_state_change=(new_state) -> float_state[] = new_state,
-                on_change=(new_value) -> println("Float32 changed to: ", new_value, " (type: ", typeof(new_value), ")")
-            )
-        ),
-        Container(
-            IntrinsicColumn([
-                # Display current values - display the state text and parsed values
-                IntrinsicHeight(Fugl.Text("Current Values:")),
-                IntrinsicHeight(Fugl.Text("Integer: $(int_state[].text)")),
-                IntrinsicHeight(Fugl.Text("Float32: $(float_state[].text)")),
-            ], spacing=5.0)
-        )
-    ], spacing=0.0)
+                on_change=(new_value) -> println("Float32 changed to: ", new_value, " (type: ", typeof(new_value), ")"),
+                style=demo_text_field()
+            ),
+            # Display current values - display the state text and parsed values
+            IntrinsicHeight(Fugl.Text("Integer: $(int_state[].text)", style=demo_muted_text(), horizontal_align=:left)),
+            IntrinsicHeight(Fugl.Text("Float32: $(float_state[].text)", style=demo_muted_text(), horizontal_align=:left)),
+        ], spacing=8.0),
+        style=demo_card(),
+        title_style=demo_title()
+    )
 end
 
-screenshot(MyApp, "numberField.png", 812, 400);
+screenshot(MyApp, "numberField.svg", 812, 300);
 nothing #hide
 ```
 
-![Number Field](numberField.png)
+![Number Field](numberField.svg)
 
 ## Focus and Blur Events
 
@@ -59,35 +53,13 @@ This is useful to avoid doing bigger processing tasks for each value change.
 
 ``` @example NumberFieldFocusBlur
 using Fugl
+using Main.DocsPalette
 
 status = Ref("Field is unfocused")
 number_state = Ref(EditorState("3.14159"))
 
 function MyApp()
-    # Dark theme styles
-    dark_container_style = ContainerStyle(
-        background_color = Vec4f(0.12, 0.12, 0.12, 1.0),
-        border_color = Vec4f(0.3, 0.3, 0.3, 1.0),
-        border_width = 1.0f0,
-        corner_radius = 8.0f0,
-        padding = 20.0f0
-    )
-
-    dark_text_style = TextStyle(
-        color = Vec4f(0.9, 0.9, 0.9, 1.0),
-        size_points = 14
-    )
-
-    dark_field_style = TextBoxStyle(
-        text_style = TextStyle(color = Vec4f(0.9, 0.9, 0.9, 1.0), size_points = 14),
-        background_color_focused = Vec4f(0.2, 0.2, 0.25, 1.0),
-        background_color_unfocused = Vec4f(0.15, 0.15, 0.15, 1.0),
-        border_color = Vec4f(0.4, 0.6, 0.8, 1.0),
-        border_width = 1.5f0,
-        corner_radius = 6.0f0
-    )
-
-    status_color = status[] == "Field is focused!" ? Vec4f(0.2, 0.8, 0.2, 1.0) : Vec4f(0.8, 0.6, 0.2, 1.0)
+    status_color = status[] == "Field is focused!" ? PRIMARY_LIGHT : SECONDARY
 
     Container(
         IntrinsicColumn([
@@ -95,18 +67,18 @@ function MyApp()
             NumberField(
                 number_state[];
                 type=Float64,
-                style=dark_field_style,
+                style=demo_text_field(),
                 on_state_change=(new_state) -> number_state[] = new_state,
                 on_focus=() -> status[] = "Field is focused!",
                 on_blur=() -> status[] = "Field lost focus"
             )
         ], spacing=10.0f0),
-        style=dark_container_style
+        style=demo_page()
     )
 end
 
-screenshot(MyApp, "numberfield_focus_blur.png", 812, 120);
+screenshot(MyApp, "numberfield_focus_blur.svg", 812, 120);
 nothing #hide
 ```
 
-![NumberField Focus Blur](numberfield_focus_blur.png)
+![NumberField Focus Blur](numberfield_focus_blur.svg)

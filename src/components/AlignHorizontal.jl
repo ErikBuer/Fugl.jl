@@ -84,11 +84,10 @@ function detect_click(view::AlignHorizontalView, mouse_state::InputState, x::Flo
 end
 
 """
-Check if the component has a preferred width.
+No: it takes all the width it is given, to place its child in (see `AlignVertical`'s
+`preferred_height`). To size it to its child anyway, wrap it in `IntrinsicWidth`.
 """
-function preferred_width(view::AlignHorizontalView)::Bool
-    return preferred_width(view.child)
-end
+preferred_width(::AlignHorizontalView)::Bool = false
 
 """
 Check if the component has a preferred height.

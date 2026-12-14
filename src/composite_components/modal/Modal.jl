@@ -66,7 +66,7 @@ function interpret_view(view::ModalView, x::Float32, y::Float32, width::Float32,
 
     # Draw the darkened overlay
     background_vertices = generate_rectangle_vertices(x, y, width, height)
-    draw_rectangle(background_vertices, view.style.background_color, projection_matrix)
+    draw_rectangle(current_backend(), background_vertices, view.style.background_color, projection_matrix)
 
     # Calculate modal position (centers if offset is nothing)
     modal_x, modal_y = calculate_modal_position(view, x, y, width, height)

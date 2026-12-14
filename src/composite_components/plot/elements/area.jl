@@ -109,7 +109,7 @@ end
 
 
 # Drawing
-function draw_plot_element_culled(element::XAreaElement, data_to_screen::Function, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
+function draw_plot_element_culled(element::XAreaElement, data_to_screen::Function, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
     x_lo = max(element.x_min, effective_bounds.x)
     x_hi = min(element.x_max, effective_bounds.x + effective_bounds.width)
     if x_lo >= x_hi
@@ -127,10 +127,10 @@ function draw_plot_element_culled(element::XAreaElement, data_to_screen::Functio
         Point2f(sx_hi, sy_bottom),
         Point2f(sx_hi, sy_top),
     ]
-    draw_rectangle(vertices, color, projection_matrix)
+    draw_rectangle(current_backend(), vertices, color, projection_matrix)
 end
 
-function draw_plot_element_culled(element::YAreaElement, data_to_screen::Function, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
+function draw_plot_element_culled(element::YAreaElement, data_to_screen::Function, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
     y_lo = max(element.y_min, effective_bounds.y)
     y_hi = min(element.y_max, effective_bounds.y + effective_bounds.height)
     if y_lo >= y_hi
@@ -148,7 +148,7 @@ function draw_plot_element_culled(element::YAreaElement, data_to_screen::Functio
         Point2f(sx_right, sy_bottom),
         Point2f(sx_right, sy_top),
     ]
-    draw_rectangle(vertices, color, projection_matrix)
+    draw_rectangle(current_backend(), vertices, color, projection_matrix)
 end
 
 
@@ -163,7 +163,7 @@ function render_legend_sample(element::XAreaElement, center_x::Float32, center_y
         Point2f(center_x + hx, center_y + hw),
         Point2f(center_x + hx, center_y - hw),
     ]
-    draw_rectangle(vertices, color, projection_matrix)
+    draw_rectangle(current_backend(), vertices, color, projection_matrix)
 end
 
 function render_legend_sample(element::YAreaElement, center_x::Float32, center_y::Float32, sample_width::Float32, sample_height::Float32, projection_matrix::Mat4{Float32})
@@ -176,5 +176,5 @@ function render_legend_sample(element::YAreaElement, center_x::Float32, center_y
         Point2f(center_x + hx, center_y + hw),
         Point2f(center_x + hx, center_y - hw),
     ]
-    draw_rectangle(vertices, color, projection_matrix)
+    draw_rectangle(current_backend(), vertices, color, projection_matrix)
 end

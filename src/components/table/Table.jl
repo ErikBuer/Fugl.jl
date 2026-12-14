@@ -7,8 +7,11 @@ include("table_style.jl")
 Create a table component with column headers and row data.
 
 # Arguments
-- `headers::Vector{String}`: Column header names
+- `headers::Vector{String}`: Column header names — also what says how many columns there are, so a
+  table drawn without its header row (`TableStyle(show_header=false)`) still passes one per column
 - `data::Vector{Vector{String}}`: Table data as rows of strings
+- `column_alignments::Vector{Symbol}=Symbol[]`: `:left`, `:center` or `:right` per column, for its
+  header and its cells alike (numbers read best right-aligned); empty leaves cells left and headers centred
 - `style::TableStyle=TableStyle()`: Table styling options
 - `state::TableState=TableState()`: Table state for column widths and sizing
 - `on_cell_click::Function=(row, col) -> nothing`: Callback for cell clicks
@@ -28,14 +31,43 @@ table = Table(headers, data)
 function Table(
     headers::Vector{String},
     data::Vector{Vector{String}};
+    column_alignments::Vector{Symbol}=Symbol[],
     style::TableStyle=TableStyle(),
     state::TableState=TableState(),
     on_cell_click=(row, col) -> nothing,
     on_state_change=(new_state) -> nothing
 )
-    return TableView(headers, data, style, state,
+    return TableView(headers, data, column_alignments, style, state,
         wrap_callback(FunctionWrapper{Nothing,Tuple{Int,Int}}, on_cell_click),
         wrap_callback(StateCallback{TableState}, on_state_change))
+end
+
+"""
+The height of the header row: none when the table is drawn without one.
+"""
+table_header_height(style::TableStyle)::Float32 = style.show_header ? style.header_height : 0.0f0
+
+"""
+How column `col_idx` is aligned: its own alignment, else `fallback`.
+"""
+table_column_alignment(view::TableView, col_idx::Int, fallback::Symbol)::Symbol =
+    col_idx <= length(view.column_alignments) ? view.column_alignments[col_idx] : fallback
+
+const NO_TABLE_CORNERS = Vec4{Float32}(0, 0, 0, 0)
+
+"""
+Fill the box from `(x0, y0)` to `(x1, y1)` with its corners rounded by `radii` (top-left, top-right,
+bottom-right, bottom-left, as on screen); a plain rectangle when none is.
+"""
+function draw_table_fill(x0::Float32, y0::Float32, x1::Float32, y1::Float32, color::Vec4f, radii::Vec4{Float32},
+    projection_matrix::Mat4{Float32})
+    vertices = generate_rectangle_vertices(x0, y0, x1 - x0, y1 - y0)
+    if all(iszero, radii)
+        draw_rectangle(current_backend(), vertices, color, projection_matrix)
+    else
+        draw_configurable_rectangle(current_backend(), vertices, x1 - x0, y1 - y0, color, color, 0.0f0, radii,
+            projection_matrix, 1.0f0)
+    end
 end
 
 """
@@ -45,7 +77,7 @@ Wrap text for a table cell, respecting max_rows limit and clipping if necessary.
 Returns a vector of strings representing the lines to display.
 max_rows = 0 means no wrapping (single line with character-level clipping and ellipsis).
 """
-function wrap_cell_text(text::String, font, size_points::Int, available_width::Float32, max_rows::Int)::Vector{String}
+function wrap_cell_text(text::String, font, size_points::Real, available_width::Float32, max_rows::Int)::Vector{String}
     if max_rows == 0
         # No wrapping - clip at character level with ellipsis
         return [clip_text_with_ellipsis(text, font, size_points, available_width)]
@@ -74,7 +106,7 @@ function wrap_cell_text(text::String, font, size_points::Int, available_width::F
                 # Check if we've reached max rows
                 if length(lines) >= max_rows
                     # Clip the last line with ellipsis if there are more words
-                    remaining_words = words[(findfirst(x -> x == word, words)):end]
+                    remaining_words = words[(findfirst(x->x==word, words)):end]
                     remaining_text = join(remaining_words, " ")
                     if !isempty(remaining_text)
                         lines[end] = clip_text_with_ellipsis(lines[end] * " " * remaining_text, font, size_points, available_width)
@@ -104,7 +136,7 @@ end
 
 Clip text at character level to fit within available width, adding "..." if clipped.
 """
-function clip_text_with_ellipsis(text::String, font, size_points::Int, available_width::Float32)::String
+function clip_text_with_ellipsis(text::String, font, size_points::Real, available_width::Float32)::String
     # Measure the full text width
     full_width = measure_word_width_cached(font, text, size_points)
 
@@ -144,7 +176,7 @@ function clip_text_with_ellipsis(text::String, font, size_points::Int, available
     if char_count == 0
         return ellipsis
     else
-        return text[1:char_count] * ellipsis
+        return first(text, char_count) * ellipsis  # characters, not bytes: `µ` is two
     end
 end
 
@@ -160,7 +192,7 @@ function measure(view::TableView)::Tuple{Float32,Float32}
     # Estimate minimum column widths based on header text
     min_col_widths = Float32[]
     for header in view.headers
-        header_width = measure_word_width_cached(view.style.header_text_style, header)
+        header_width = view.style.show_header ? measure_word_width_cached(view.style.header_text_style, header) : 0.0f0
         push!(min_col_widths, header_width + 2 * view.style.cell_padding)
     end
 
@@ -185,7 +217,7 @@ function measure(view::TableView)::Tuple{Float32,Float32}
     total_width += 2 * view.style.border_width
 
     # Calculate total height
-    total_height = view.style.header_height + num_rows * view.style.cell_height
+    total_height = table_header_height(view.style) + num_rows * view.style.cell_height
 
     # Add grid lines if enabled
     if view.style.show_grid
@@ -200,7 +232,7 @@ end
 
 function measure_height(view::TableView, available_width::Float32)::Float32
     num_rows = length(view.data)
-    total_height = view.style.header_height + num_rows * view.style.cell_height
+    total_height = table_header_height(view.style) + num_rows * view.style.cell_height
     if view.style.show_grid
         total_height += num_rows * view.style.grid_width
     end
@@ -236,44 +268,26 @@ function interpret_view(view::TableView, x::Float32, y::Float32, width::Float32,
         col_widths = get_effective_column_widths(view, available_width)
     end
 
-    # Draw outer border using multiple rectangles (top, bottom, left, right)
-    if border_width > 0
-        # Top border
-        top_border_vertices = [
-            Point2f(x, y + height - border_width),
-            Point2f(x, y + height),
-            Point2f(x + width, y + height),
-            Point2f(x + width, y + height - border_width)
-        ]
-        draw_rectangle(top_border_vertices, view.style.border_color, projection_matrix)
-
-        # Bottom border
-        bottom_border_vertices = [
-            Point2f(x, y),
-            Point2f(x, y + border_width),
-            Point2f(x + width, y + border_width),
-            Point2f(x + width, y)
-        ]
-        draw_rectangle(bottom_border_vertices, view.style.border_color, projection_matrix)
-
-        # Left border
-        left_border_vertices = [
-            Point2f(x, y),
-            Point2f(x, y + height),
-            Point2f(x + border_width, y + height),
-            Point2f(x + border_width, y)
-        ]
-        draw_rectangle(left_border_vertices, view.style.border_color, projection_matrix)
-
-        # Right border
-        right_border_vertices = [
-            Point2f(x + width - border_width, y),
-            Point2f(x + width - border_width, y + height),
-            Point2f(x + width, y + height),
-            Point2f(x + width, y)
-        ]
-        draw_rectangle(right_border_vertices, view.style.border_color, projection_matrix)
+    # The outer frame. Rounded, it is one rounded rectangle holding the cells' background, and every
+    # fill that reaches a corner is rounded to the frame's inside (`inner_radius`) so none pokes out.
+    corner_radius = view.style.corner_radius
+    inner_radius = max(corner_radius - border_width, 0.0f0)
+    if corner_radius > 0
+        draw_rounded_rectangle(current_backend(), generate_rectangle_vertices(x, y, width, height), width, height,
+            view.style.cell_background_color, view.style.border_color, border_width, corner_radius,
+            projection_matrix, 1.0f0)
+    elseif border_width > 0
+        draw_table_fill(x, y, x + width, y + border_width, view.style.border_color, NO_TABLE_CORNERS, projection_matrix)
+        draw_table_fill(x, y + height - border_width, x + width, y + height, view.style.border_color, NO_TABLE_CORNERS,
+            projection_matrix)
+        draw_table_fill(x, y, x + border_width, y + height, view.style.border_color, NO_TABLE_CORNERS, projection_matrix)
+        draw_table_fill(x + width - border_width, y, x + width, y + height, view.style.border_color, NO_TABLE_CORNERS,
+            projection_matrix)
     end
+    inner_left = x + border_width
+    inner_right = x + width - border_width
+    inner_bottom = y + height - border_width
+    top_corners = Vec4{Float32}(inner_radius, inner_radius, 0, 0)
 
     # Current drawing position
     current_y = y + border_width
@@ -281,27 +295,24 @@ function interpret_view(view::TableView, x::Float32, y::Float32, width::Float32,
     # Draw header row
     header_y = current_y
     current_x = x + border_width
+    header_height = table_header_height(view.style)
 
     # Draw header background - fill the entire width between borders
-    if view.style.header_background_color[4] > 0.0  # Only if not transparent
-        header_bg_vertices = [
-            Point2f(current_x, header_y),
-            Point2f(current_x, header_y + view.style.header_height),
-            Point2f(x + width - border_width, header_y + view.style.header_height),
-            Point2f(x + width - border_width, header_y)
-        ]
-        draw_rectangle(header_bg_vertices, view.style.header_background_color, projection_matrix)
+    if view.style.show_header && view.style.header_background_color[4] > 0.0  # Only if not transparent
+        draw_table_fill(inner_left, header_y, inner_right, header_y + view.style.header_height,
+            view.style.header_background_color, top_corners, projection_matrix)
     end
 
     # Draw header text
     current_x = x + border_width
     for (col_idx, header) in enumerate(view.headers)
+        view.style.show_header || break
         col_width = col_widths[col_idx]
 
         # Create text view for header
         header_text = Text(header,
             style=view.style.header_text_style,
-            horizontal_align=:center,
+            horizontal_align=table_column_alignment(view, col_idx, :center),
             vertical_align=:middle,
             wrap_text=false
         )
@@ -319,30 +330,25 @@ function interpret_view(view::TableView, x::Float32, y::Float32, width::Float32,
         current_x += col_width + grid_width
     end
 
-    current_y += view.style.header_height
+    current_y += header_height
 
     # Draw horizontal grid line after header if enabled
-    if view.style.show_grid
+    if view.style.show_header && view.style.show_grid
         line_vertices = [
             Point2f(x + border_width, current_y),
             Point2f(x + border_width, current_y + grid_width),
             Point2f(x + width - border_width, current_y + grid_width),
             Point2f(x + width - border_width, current_y)
         ]
-        draw_rectangle(line_vertices, view.style.grid_color, projection_matrix)
+        draw_rectangle(current_backend(), line_vertices, view.style.grid_color, projection_matrix)
         current_y += grid_width
     end
 
-    # Fill entire remaining table area with default background color first
-    remaining_area_height = y + height - border_width - current_y
-    if remaining_area_height > 0
-        fill_bg_vertices = [
-            Point2f(x + border_width, current_y),
-            Point2f(x + border_width, y + height - border_width),
-            Point2f(x + width - border_width, y + height - border_width),
-            Point2f(x + width - border_width, current_y)
-        ]
-        draw_rectangle(fill_bg_vertices, view.style.cell_background_color, projection_matrix)
+    # Fill entire remaining table area with default background color first (a rounded frame already holds it)
+    remaining_area_height = inner_bottom - current_y
+    if corner_radius == 0 && remaining_area_height > 0
+        draw_table_fill(inner_left, current_y, inner_right, inner_bottom, view.style.cell_background_color,
+            NO_TABLE_CORNERS, projection_matrix)
     end
 
     # Draw data rows
@@ -358,13 +364,13 @@ function interpret_view(view::TableView, x::Float32, y::Float32, width::Float32,
 
         # Draw cell background for this specific row (will override the fill)
         if row_bg_color[4] > 0.0  # Only if not transparent
-            row_bg_vertices = [
-                Point2f(x + border_width, row_y),
-                Point2f(x + border_width, row_y + view.style.cell_height),
-                Point2f(x + width - border_width, row_y + view.style.cell_height),
-                Point2f(x + width - border_width, row_y)
-            ]
-            draw_rectangle(row_bg_vertices, row_bg_color, projection_matrix)
+            row_bottom = row_y + view.style.cell_height
+            # A row at the top (no header) or at the bottom of the frame is rounded there.
+            at_top = !view.style.show_header && row_idx == 1
+            at_bottom = row_bottom >= inner_bottom - inner_radius
+            row_corners = Vec4{Float32}(at_top ? inner_radius : 0, at_top ? inner_radius : 0,
+                at_bottom ? inner_radius : 0, at_bottom ? inner_radius : 0)
+            draw_table_fill(inner_left, row_y, inner_right, row_bottom, row_bg_color, row_corners, projection_matrix)
         end
 
         # Draw cells in this row
@@ -386,6 +392,19 @@ function interpret_view(view::TableView, x::Float32, y::Float32, width::Float32,
                     view.style.max_wrapped_rows
                 )
 
+                # A cell of one line is centred in its row, as its header is; wrapped lines run from the top.
+                if view.style.max_wrapped_rows == 0
+                    interpret_view(Text(only(wrapped_lines),
+                        style=view.style.cell_text_style,
+                        horizontal_align=table_column_alignment(view, col_idx, :left),
+                        vertical_align=:middle,
+                        wrap_text=false),
+                        current_x + view.style.cell_padding, row_y, available_text_width, view.style.cell_height,
+                        projection_matrix, cursor_position, window_size)
+                    current_x += col_width + grid_width
+                    continue
+                end
+
                 # Render each line of wrapped text
                 line_height = Float32(view.style.cell_text_style.size_points)
                 for (line_idx, line) in enumerate(wrapped_lines)
@@ -397,7 +416,7 @@ function interpret_view(view::TableView, x::Float32, y::Float32, width::Float32,
                         # Create text view for this line
                         line_text_view = Text(line,
                             style=view.style.cell_text_style,
-                            horizontal_align=:left,
+                            horizontal_align=table_column_alignment(view, col_idx, :left),
                             vertical_align=:top,  # Use top alignment for multi-line
                             wrap_text=false  # Already wrapped, don't wrap again
                         )
@@ -428,7 +447,7 @@ function interpret_view(view::TableView, x::Float32, y::Float32, width::Float32,
                 Point2f(x + width - border_width, current_y + grid_width),
                 Point2f(x + width - border_width, current_y)
             ]
-            draw_rectangle(line_vertices, view.style.grid_color, projection_matrix)
+            draw_rectangle(current_backend(), line_vertices, view.style.grid_color, projection_matrix)
             current_y += grid_width
         end
     end
@@ -447,7 +466,7 @@ function interpret_view(view::TableView, x::Float32, y::Float32, width::Float32,
                 Point2f(current_x + grid_width, y + height - border_width),
                 Point2f(current_x, y + height - border_width)
             ]
-            draw_rectangle(line_vertices, view.style.grid_color, projection_matrix)
+            draw_rectangle(current_backend(), line_vertices, view.style.grid_color, projection_matrix)
 
             # Move past the grid line for next iteration
             current_x += grid_width
@@ -483,13 +502,13 @@ function detect_click(view::TableView, input_state::InputState, x::Float32, y::F
     adjusted_mouse_y = mouse_y - border_width
 
     # Check if click is in header
-    if adjusted_mouse_y >= 0 && adjusted_mouse_y <= view.style.header_height
+    if view.style.show_header && adjusted_mouse_y >= 0 && adjusted_mouse_y <= view.style.header_height
         # Click in header - could add header click handling here
         return
     end
 
     # Check if click is in data area
-    data_start_y = view.style.header_height + (view.style.show_grid ? grid_width : 0.0f0)
+    data_start_y = view.style.show_header ? view.style.header_height + (view.style.show_grid ? grid_width : 0.0f0) : 0.0f0
 
     if adjusted_mouse_y < data_start_y
         return  # Click in header separator
@@ -547,7 +566,7 @@ function calculate_column_widths(view::TableView, available_width::Float32)::Vec
 
     # Start with header widths
     for header in view.headers
-        header_width = measure_word_width_cached(view.style.header_text_style, header)
+        header_width = view.style.show_header ? measure_word_width_cached(view.style.header_text_style, header) : 0.0f0
         push!(min_col_widths, header_width + 2 * view.style.cell_padding)
     end
 

@@ -7,6 +7,7 @@ Suitable for specialized form inputs that need to enforce specific formats like 
 
 ``` @example FormattedTextFieldBasic
 using Fugl
+using Main.DocsPalette
 
 # Simple hex color validator
 function hex_validator(text::String)
@@ -34,21 +35,24 @@ end
 
 function MyApp()
     hex_state = Ref(EditorState("#FF5733"))
-    
+
     Card(
         "Hex Color Input:",
         FormattedTextField(
             hex_state[];
+            style=demo_text_field(),
             parser=hex_parser,
             validator=hex_validator,
             on_state_change=(new_state) -> hex_state[] = new_state,
             on_change=(hex_value) -> println("Valid hex: #", hex_value)
-        )
+        ),
+        style=demo_card(),
+        title_style=demo_title()
     )
 end
 
-screenshot(MyApp, "formattedTextField_hex.png", 812, 300);
+screenshot(MyApp, "formattedTextField_hex.svg", 812, 300);
 nothing #hide
 ```
 
-![Hex Color FormattedTextField](formattedTextField_hex.png)
+![Hex Color FormattedTextField](formattedTextField_hex.svg)

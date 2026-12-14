@@ -1,4 +1,6 @@
+include("stub_font.jl")
 include("font_cache.jl")
+include("text_raster.jl")
 include("utilities.jl")
 include("text_style.jl")
 include("glyph_atlas.jl")
@@ -169,12 +171,10 @@ function interpret_view(view::TextView, x::Float32, y::Float32, width::Float32, 
         line_width = measure_word_width_cached(font, line, size_points)
         horizontal_offset = calculate_horizontal_offset(width, line_width, view.horizontal_align)
 
-        # Snap positions to pixel boundaries for crisp text rendering
-        snapped_x = round(x + horizontal_offset)
-        snapped_y = round(current_y)
-
-        push!(x_positions, Float32(snapped_x))
-        push!(y_positions, Float32(snapped_y))
+        # Snap positions to pixel boundaries for crisp text rendering (a no-op under a
+        # continuous mode, where line origins must track the zoom smoothly)
+        push!(x_positions, snap_text_position(Float32(x + horizontal_offset)))
+        push!(y_positions, snap_text_position(Float32(current_y)))
 
         # Move to the next line using consistent line height
         current_y += line_height

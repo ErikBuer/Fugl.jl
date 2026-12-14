@@ -171,6 +171,7 @@ end
 function interpret_view(view::MultiSelectListView, x::Float32, y::Float32, width::Float32, height::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)
     # Draw container background
     draw_rounded_rectangle(
+        current_backend(),
         [Point2f(x, y + height),
             Point2f(x, y),
             Point2f(x + width, y),
@@ -263,7 +264,7 @@ function interpret_view(view::MultiSelectListView, x::Float32, y::Float32, width
             )
         else
             # Use regular rectangle for non-selected, non-hovered items
-            draw_rectangle(vertices, bg_color, projection_matrix)
+            draw_rectangle(current_backend(), vertices, bg_color, projection_matrix)
         end
 
         # Draw text
@@ -279,7 +280,7 @@ function interpret_view(view::MultiSelectListView, x::Float32, y::Float32, width
             view.options[i],
             text_x,
             text_y,
-            Int(active_text_style.size_points),
+            active_text_style.size_points,
             projection_matrix,
             active_text_style.color;
             clip_bounds_points=Rectangle(x, y, width, height)

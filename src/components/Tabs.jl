@@ -190,7 +190,7 @@ function render_tab_bar(
                 projection_matrix, 1.0f0
             )
         else
-            draw_rectangle(vertices, tab_style.background_color, projection_matrix)
+            draw_rectangle(current_backend(), vertices, tab_style.background_color, projection_matrix)
         end
 
         # Draw separator between tabs when borders are not used
@@ -202,15 +202,21 @@ function render_tab_bar(
                 Point2f(border_x + 1.0f0, y),
                 Point2f(border_x + 1.0f0, y + height),
             ]
-            draw_rectangle(border_vertices, view.style.separator_color, projection_matrix)
+            draw_rectangle(current_backend(), border_vertices, view.style.separator_color, projection_matrix)
         end
 
-        # Draw tab label (centered)
+        # Draw tab label: centred, clipped inside the tab's border. A label wider than the tab
+        # starts at its left edge instead, so it is the end of the word that is cut, not both ends.
         text_style = tab_style.text_style
         text_width = measure_word_width(font, name, text_style.size_points)
-        text_x = current_x + (actual_tab_width - text_width) / 2.0f0
+        inset = tab_style.border_width
+        inner = Rectangle(current_x + inset, y + inset,
+            max(0.0f0, actual_tab_width - 2 * inset), max(0.0f0, height - 2 * inset))
+        text_x = text_width <= inner.width ? current_x + (actual_tab_width - text_width) / 2.0f0 :
+                 inner.x + inset
         text_y = y + text_style.size_points + (height - text_style.size_points) / 2.0f0
-        draw_text(font, name, text_x, text_y, text_style.size_points, projection_matrix, text_style.color)
+        draw_text(font, name, text_x, text_y, text_style.size_points, projection_matrix, text_style.color;
+            clip_bounds_points=inner)
 
         current_x += actual_tab_width
     end

@@ -8,6 +8,7 @@ function draw_tooltip_background(style::TooltipStyle, x::Float32, y::Float32, wi
         shadow_y = y + style.shadow_offset
         shadow_vertices = generate_rectangle_vertices(shadow_x, shadow_y, width, height)
         draw_rounded_rectangle(
+            current_backend(),
             shadow_vertices,
             width,
             height,
@@ -23,6 +24,7 @@ function draw_tooltip_background(style::TooltipStyle, x::Float32, y::Float32, wi
     # Draw tooltip background
     vertex_positions = generate_rectangle_vertices(x, y, width, height)
     draw_rounded_rectangle(
+        current_backend(),
         vertex_positions,
         width,
         height,

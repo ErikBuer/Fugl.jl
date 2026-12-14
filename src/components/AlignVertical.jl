@@ -89,8 +89,8 @@ function preferred_width(view::AlignVerticalView)::Bool
 end
 
 """
-Check if the component has a preferred height.
+No: it takes all the height it is given, to place its child in. Answering the child's preference
+let an `IntrinsicColumn` (a `Card`'s content) hand it exactly the child's height, leaving nothing to
+align in. To size it to its child anyway, wrap it in `IntrinsicHeight`.
 """
-function preferred_height(view::AlignVerticalView)::Bool
-    return preferred_height(view.child)
-end
+preferred_height(::AlignVerticalView)::Bool = false

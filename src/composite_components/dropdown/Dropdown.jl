@@ -24,30 +24,97 @@ end
 
 include("draw.jl")
 
+"""
+    dropdown_label(style, text) -> String
+
+The text a dropdown draws for an option: the option itself, or its first `max_label_characters`
+characters and an ellipsis when it is longer. Counted in characters rather than bytes, so a
+multi-byte glyph is never cut in half.
+"""
+function dropdown_label(style::DropdownStyle, text::AbstractString)::String
+    limit = style.max_label_characters
+    (limit <= 0 || length(text) <= limit) && return String(text)
+    limit == 1 && return "…"
+    return string(first(text, limit - 1), "…")
+end
+
+"""
+Whether `text` is drawn shortened under `style` — the case that gets a tooltip.
+"""
+dropdown_label_culled(style::DropdownStyle, text::AbstractString)::Bool =
+    style.max_label_characters > 0 && length(text) > style.max_label_characters
+
+"""
+The extra width a dropdown button needs beyond its text: padding either side and the arrow.
+"""
+dropdown_chrome_width(style::DropdownStyle)::Float32 = 2 * style.padding + 20.0f0
+
+"""
+The text a list row shows: the option in full when the list is widened to fit it, otherwise the
+same culled label the button shows.
+"""
+dropdown_list_label(style::DropdownStyle, text::AbstractString)::String =
+    style.list_fits_options ? String(text) : dropdown_label(style, text)
+
+"""
+    dropdown_list_width(view, button_width) -> Float32
+
+How wide the open list is: the button's width, or — when the style asks for it — enough for the
+longest option in full, up to `list_max_width`. Used by the draw and by the hit test, which must
+agree on it or a row can be seen and not clicked.
+"""
+function dropdown_list_width(view::DropdownView, button_width::Float32)::Float32
+    view.style.list_fits_options || return button_width
+    widest = 0.0f0
+    for option in view.state.options
+        widest = max(widest, measure_word_width_cached(view.style.text_style, option))
+    end
+    wanted = widest + 2 * view.style.padding
+    return clamp(wanted, button_width, max(button_width, view.style.list_max_width))
+end
+
+"""
+Draw `text` in full in a tooltip beside the cursor — the whole of a label the button or a row
+could only show the start of. Sized to the text up to the tooltip style's width, and kept inside
+the window.
+"""
+function draw_dropdown_tooltip(view::DropdownView, text::AbstractString, cursor_x::Float32, cursor_y::Float32,
+    projection_matrix::Mat4{Float32}, window_size::Size)
+    style = view.style.tooltip_style
+    text = String(text)
+    width = min(style.width, measure_word_width_cached(style.text_style, text) + 2 * style.padding)
+    height = calculate_tooltip_text_height(text, style, width)
+
+    # Below and to the right of the cursor, unless that runs off the window.
+    offset = 14.0f0
+    x = cursor_x + offset
+    y = cursor_y + offset
+    x + width > window_size.width && (x = max(0.0f0, cursor_x - offset - width))
+    y + height > window_size.height && (y = max(0.0f0, cursor_y - offset - height))
+
+    draw_tooltip_background(style, x, y, width, height, projection_matrix)
+    draw_tooltip_text(text, style, x, y, width, height, projection_matrix, Point2f(cursor_x, cursor_y), window_size)
+end
+
 function measure(view::DropdownView)::Tuple{Float32,Float32}
     # Always return just the button height - dropdown list overlays outside bounds
-    button_height = view.style.text_style.size_points + 2 * view.style.padding
-    return (Inf32, button_height)
+    return (Inf32, control_height(view.style))
 end
 
 """
 Measure the width of the component when constrained by available height.
 """
 function measure_width(view::DropdownView, available_height::Float32)::Float32
-    # Base the width on the contents of the current selection.
-    padding = 2 * view.style.padding + 20.0f0  # Extra space for arrow (arrow size is ~16px + padding)
-
-    # Get the text to measure
-    selected_text = if view.state.selected_index > 0 && view.state.selected_index <= length(view.state.options)
-        view.state.options[view.state.selected_index]
-    else
-        view.placeholder_text
+    # Wide enough for the *longest* option as it will be drawn, not for the current selection: a
+    # button that changes width with what is picked in it makes the row around it jump, and every
+    # option has to fit on the one line the button is.
+    text_width = 0.0f0
+    for option in view.state.options
+        text_width = max(text_width, measure_word_width_cached(view.style.text_style, dropdown_label(view.style, option)))
     end
-
-    # Measure the width of the selected text using the same method as Text component
-    text_width = measure_word_width_cached(view.style.text_style, selected_text)
-
-    return text_width + padding
+    isempty(view.state.options) &&
+        (text_width = measure_word_width_cached(view.style.text_style, dropdown_label(view.style, view.placeholder_text)))
+    return text_width + dropdown_chrome_width(view.style)
 end
 
 function preferred_height(view::DropdownView)::Bool
@@ -59,13 +126,12 @@ Measure the height of the component when constrained by available width.
 """
 function measure_height(view::DropdownView, available_width::Float32)::Float32
     # The dropdown height is just the button height - the dropdown list overlays outside bounds
-    button_height = view.style.text_style.size_points + 2 * view.style.padding
-    return button_height
+    return control_height(view.style)
 end
 
 function interpret_view(view::DropdownView, x::Float32, y::Float32, width::Float32, height::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)
     # Calculate button height
-    button_height = view.style.text_style.size_points + 2 * view.style.padding
+    button_height = control_height(view.style)
 
     # Draw the main dropdown button
     draw_dropdown_button(view, x, y, width, button_height, projection_matrix, cursor_position[1], cursor_position[2], window_size)
@@ -76,14 +142,31 @@ function interpret_view(view::DropdownView, x::Float32, y::Float32, width::Float
         filtered_options = get_filtered_options(view.state)
         visible_items = min(length(filtered_options), view.style.max_visible_items)
         dropdown_height = visible_items * view.style.item_height_px
+        list_width = dropdown_list_width(view, width)
 
         # Add overlay function to render dropdown list on top
-        add_overlay_function(() -> draw_dropdown_list(view, x, dropdown_y, width, dropdown_height, projection_matrix, window_size))
+        add_overlay_function(() -> draw_dropdown_list(view, x, dropdown_y, list_width, dropdown_height, projection_matrix, window_size))
+
+        # A hovered row whose label is still culled gets the full text beside the cursor.
+        hovered = view.state.hover_index
+        if hovered >= 1 && hovered <= length(view.state.options)
+            option = view.state.options[hovered]
+            if !view.style.list_fits_options && dropdown_label_culled(view.style, option)
+                add_overlay_function(() -> draw_dropdown_tooltip(view, option, cursor_position[1], cursor_position[2], projection_matrix, window_size))
+            end
+        end
+    elseif view.state.is_hovered
+        # The button shows only the start of a long selection; resting on it shows the rest.
+        selected = view.state.selected_index
+        if selected >= 1 && selected <= length(view.state.options) && dropdown_label_culled(view.style, view.state.options[selected])
+            option = view.state.options[selected]
+            add_overlay_function(() -> draw_dropdown_tooltip(view, option, cursor_position[1], cursor_position[2], projection_matrix, window_size))
+        end
     end
 end
 
 function detect_click(view::DropdownView, input_state::InputState, x::Float32, y::Float32, width::Float32, height::Float32, parent_z::Int32)::Union{ClickResult,Nothing}
-    button_height = view.style.text_style.size_points + 2 * view.style.padding
+    button_height = control_height(view.style)
     mouse_x, mouse_y = input_state.x, input_state.y
 
     # Handle key input when dropdown is open (search functionality)
@@ -93,6 +176,7 @@ function detect_click(view::DropdownView, input_state::InputState, x::Float32, y
 
     # Check if mouse is over the dropdown button
     button_hovered = inside_component(view, x, y, width, button_height, mouse_x, mouse_y)
+    list_width = dropdown_list_width(view, width)
 
     # TODO we can only do one state change per frame, so well need to gather up all changes
     # Update hover state for button
@@ -114,7 +198,7 @@ function detect_click(view::DropdownView, input_state::InputState, x::Float32, y
         dropdown_height = visible_items * view.style.item_height_px
 
         # Check if mouse is over dropdown area
-        mouse_over_dropdown = (mouse_x >= x && mouse_x <= x + width &&
+        mouse_over_dropdown = (mouse_x >= x && mouse_x <= x + list_width &&
                                mouse_y >= dropdown_y && mouse_y <= dropdown_y + dropdown_height)
 
         if !mouse_over_dropdown
@@ -162,7 +246,7 @@ function detect_click(view::DropdownView, input_state::InputState, x::Float32, y
             visible_items = min(length(filtered_options), view.style.max_visible_items)
             dropdown_height = visible_items * view.style.item_height_px
 
-            if (mouse_x >= x && mouse_x <= x + width &&
+            if (mouse_x >= x && mouse_x <= x + list_width &&
                 mouse_y >= dropdown_y && mouse_y <= dropdown_y + dropdown_height)
 
                 # Calculate which item was clicked (accounting for scroll offset and filtering)
@@ -202,7 +286,7 @@ function detect_click(view::DropdownView, input_state::InputState, x::Float32, y
         visible_items = min(length(filtered_options), view.style.max_visible_items)
         dropdown_height = visible_items * view.style.item_height_px
 
-        if (mouse_x >= x && mouse_x <= x + width &&
+        if (mouse_x >= x && mouse_x <= x + list_width &&
             mouse_y >= dropdown_y && mouse_y <= dropdown_y + dropdown_height)
 
             relative_y = mouse_y - dropdown_y

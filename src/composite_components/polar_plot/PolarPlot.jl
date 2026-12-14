@@ -85,13 +85,20 @@ function interpret_view(
     cursor_position::Point2f,
     window_size::Size
 )
+    # A vector backend has no texture to cache or blit, and content rendered into the cache's
+    # framebuffer would land at that framebuffer's origin. Draw straight to the destination
+    # instead (see `vector_output`).
+    if vector_output(current_backend())
+        draw_plot_background(view.style.background_color, x_points, y_points, width_points, height_points, projection_matrix)
+        render_polar_content(view, x_points, y_points, width_points, height_points, projection_matrix)
+        return
+    end
+
     # Get DPI scaling to convert logical points to pixel coordinates
-    dpi_scaling = get_current_dpi_scaling()
-    scale_factor = dpi_scaling[].manual_scale * get_system_dpi_ratio(dpi_scaling)
+    scale_factor = render_scale()
 
     # The framebuffer is rendered in pixel coordinates to get the highest quality
-    cache_width_pixels = Int32(round(width_points * scale_factor))
-    cache_height_pixels = Int32(round(height_points * scale_factor))
+    cache_width_pixels, cache_height_pixels = render_cache_pixel_size(width_points, height_points, scale_factor)
 
     if cache_width_pixels <= 0 || cache_height_pixels <= 0
         return
@@ -103,7 +110,7 @@ function interpret_view(
     # Generate content hash
     content_hash = hash((view.elements, view.state, view.style))
     bounds_points = (x_points, y_points, width_points, height_points)
-    bounds_pixels = (Float32(x_points) * scale_factor, Float32(y_points) * scale_factor, Float32(width_points) * scale_factor, Float32(height_points) * scale_factor)
+    bounds_pixels = (Float32(x_points) * scale_factor, Float32(y_points) * scale_factor, Float32(cache_width_pixels), Float32(cache_height_pixels))
 
     # Check if we need to redraw
     needs_redraw = should_invalidate_cache(cache, content_hash, bounds_pixels)
@@ -121,7 +128,7 @@ function interpret_view(
     end
 
     if cache.is_valid && cache.color_texture !== nothing && cache_width_pixels > 0 && cache_height_pixels > 0
-        draw_cached_texture(cache.color_texture, x_points, y_points, width_points, height_points, projection_matrix)
+        draw_cached_texture(current_backend(), cache.color_texture, x_points, y_points, width_points, height_points, projection_matrix)
     end
 end
 
@@ -138,8 +145,7 @@ function render_polar_plot_to_framebuffer(
     try
         # Clear framebuffer
         bg = view.style.background_color
-        ModernGL.glClearColor(bg[1], bg[2], bg[3], bg[4])
-        ModernGL.glClear(ModernGL.GL_COLOR_BUFFER_BIT | ModernGL.GL_DEPTH_BUFFER_BIT)
+        clear_color_buffer(bg[1], bg[2], bg[3], bg[4]; depth=true)
 
         # Create framebuffer-specific projection matrix in points
         fb_projection = get_orthographic_matrix(0.0f0, width_points, height_points, 0.0f0, -1.0f0, 1.0f0)
@@ -150,6 +156,29 @@ function render_polar_plot_to_framebuffer(
         pop_viewport!()
         pop_framebuffer!()
     end
+end
+
+"""
+    polar_plot_circle(view, x, y, width, height) -> (center_x, center_y, radius)
+
+The outer circle: as large as fits once the angle labels outside it have room. A label is centred
+`POLAR_ANGLE_LABEL_OFFSET` beyond the circle, so it reaches that plus half its width across and half
+its height up and down; the room is measured from the labels drawn, on every side alike.
+"""
+function polar_plot_circle(view::PolarPlotView, x::Float32, y::Float32, width::Float32, height::Float32)
+    style = view.style
+    room_x = room_y = style.show_outer_circle ? style.outer_circle_width / 2.0f0 : 0.0f0
+    if style.show_angular_labels
+        font = get_font(TextStyle(size_points=style.label_size_points))
+        labels = [polar_angle_label_text(angle, view.state.angular_label_format) for angle in polar_spoke_angles(view.state)]
+        widest = isempty(labels) ? 0.0f0 :
+                 maximum(measure_word_width_cached(font, label, style.label_size_points) for label in labels)
+        room_x = max(room_x, POLAR_ANGLE_LABEL_OFFSET + widest / 2.0f0)
+        # A line of text is 1.3 of its size tall, as the Cartesian plot measures its tick rows.
+        room_y = max(room_y, POLAR_ANGLE_LABEL_OFFSET + 1.3f0 * Float32(style.label_size_points) / 2.0f0)
+    end
+    radius = max(0.0f0, min(width - 2.0f0 * room_x, height - 2.0f0 * room_y) / 2.0f0)
+    return (x + width / 2.0f0, y + height / 2.0f0, radius)
 end
 
 function render_polar_content(
@@ -164,21 +193,8 @@ function render_polar_content(
     style = view.style
     elements = view.elements
 
-    # Calculate plot area with padding
-    plot_area_x = x + style.padding
-    plot_area_y = y + style.padding
-    plot_area_width = width - 2.0f0 * style.padding
-    plot_area_height = height - 2.0f0 * style.padding
-
-    if plot_area_width <= 0 || plot_area_height <= 0
-        return
-    end
-
-    # Calculate center and radius for polar plot
-    # Use the smaller dimension to ensure circle fits
-    max_plot_radius = min(plot_area_width, plot_area_height) / 2.0f0
-    center_x = plot_area_x + plot_area_width / 2.0f0
-    center_y = plot_area_y + plot_area_height / 2.0f0
+    center_x, center_y, max_plot_radius = polar_plot_circle(view, x, y, width, height)
+    max_plot_radius > 0.0f0 || return
 
     # Create transform from polar data coordinates to screen coordinates
     function polar_data_to_screen(r::Float32, theta::Float32)::Tuple{Float32,Float32}
@@ -247,9 +263,7 @@ function render_polar_content(
 
     # Draw angular grid lines
     if style.show_angular_grid
-        theta_min, theta_max = state.theta_range
-        theta_span = theta_max - theta_min
-        angles = Float32[theta_min + theta_span * i / state.num_angular_lines for i in 0:(state.num_angular_lines-1)]
+        angles = polar_spoke_angles(state)
 
         draw_angular_lines(
             center_x,
@@ -267,9 +281,7 @@ function render_polar_content(
 
     # Draw radial ticks on outer circle
     if style.show_radial_ticks
-        theta_min, theta_max = state.theta_range
-        theta_span = theta_max - theta_min
-        angles = Float32[theta_min + theta_span * i / state.num_angular_lines for i in 0:(state.num_angular_lines-1)]
+        angles = polar_spoke_angles(state)
 
         draw_radial_ticks(
             center_x,
@@ -325,9 +337,7 @@ function render_polar_content(
     end
 
     if style.show_angular_labels
-        theta_min, theta_max = state.theta_range
-        theta_span = theta_max - theta_min
-        angles = Float32[theta_min + theta_span * i / state.num_angular_lines for i in 0:(state.num_angular_lines-1)]
+        angles = polar_spoke_angles(state)
 
         draw_angular_labels(
             center_x,
@@ -503,24 +513,17 @@ function _detect_polar_line_hover(
     style = view.style
     state = view.state
 
-    plot_area_x = x + style.padding
-    plot_area_y = y + style.padding
-    plot_area_width = width - 2.0f0 * style.padding
-    plot_area_height = height - 2.0f0 * style.padding
+    center_x, center_y, max_plot_radius = polar_plot_circle(view, x, y, width, height)
 
     mouse_x = Float32(mouse_state.x)
     mouse_y = Float32(mouse_state.y)
 
     # Only update hover when mouse is within the plot area
-    if !(plot_area_width > 0 && plot_area_height > 0 &&
+    if !(max_plot_radius > 0.0f0 &&
          mouse_x >= x && mouse_x <= x + width &&
          mouse_y >= y && mouse_y <= y + height)
         return
     end
-
-    max_plot_radius = min(plot_area_width, plot_area_height) / 2.0f0
-    center_x = plot_area_x + plot_area_width / 2.0f0
-    center_y = plot_area_y + plot_area_height / 2.0f0
 
     function polar_to_screen(r::Float32, theta::Float32)::Tuple{Float32,Float32}
         theta_normalized = mod2pi(theta)
@@ -583,23 +586,28 @@ function detect_click(
         _detect_polar_line_hover(view, mouse_state, x, y, width, height)
     end
 
-    # Check for scroll wheel zoom with Ctrl/Cmd modifier (adjust r_max)
-    # or Shift modifier (adjust r_min)
-    if mouse_state.scroll_y != 0.0
+    over_plot = hit_test(x, y, width, height, Float32(mouse_state.x), Float32(mouse_state.y))
+
+    # A pinch zooms: spreading the fingers brings r_max in, so the pattern grows.
+    if is_pinching(mouse_state) && over_plot
+        step = pinch_zoom_factor(mouse_state) - 1.0f0
+        return ClickResult(z, () -> handle_scroll_zoom(view, step, true, false))
+    end
+
+    # Ctrl/Cmd + scroll moves r_max, Shift + scroll r_min: scrolling up raises the limit.
+    if mouse_state.scroll_y != 0.0f0 && over_plot
         is_ctrl = is_command_key(mouse_state.modifier_keys)
         is_shift = mouse_state.modifier_keys.shift
-
         if is_ctrl || is_shift
-            # Get mouse position relative to plot area
-            mouse_x = Float32(mouse_state.x) - x
-            mouse_y = Float32(mouse_state.y) - y
-
-            # Check if mouse is within plot bounds
-            if mouse_x >= 0 && mouse_x <= width && mouse_y >= 0 && mouse_y <= height
-                zoom_action() = handle_scroll_zoom(view, Float32(mouse_state.scroll_y), is_ctrl, is_shift)
-                return ClickResult(z, () -> zoom_action())
-            end
+            step = 1.0f0 - scroll_zoom_factor(mouse_state)
+            return ClickResult(z, () -> handle_scroll_zoom(view, step, is_ctrl, is_shift))
         end
+    end
+
+    # A double-click hands the radial range back to auto-scaling, undoing every zoom and pan.
+    if mouse_state.was_double_clicked[LeftButton] &&
+       inside_component(view, x, y, width, height, Float32(mouse_state.x), Float32(mouse_state.y))
+        return ClickResult(z, () -> view.on_state_change(reset_polar_view(view.state)))
     end
 
     # Check for middle mouse button drag (pan functionality)
@@ -624,15 +632,17 @@ function detect_click(
     return nothing
 end
 
+"""
+Move the radial limits by `delta_factor` of the current span (positive raises them): `r_max` if
+`adjust_r_max`, `r_min` if `adjust_r_min`. A zoom gesture supplies the fraction — about a tenth per
+wheel notch, as far as a trackpad swiped or a pinch spread.
+"""
 function handle_scroll_zoom(
     view::PolarPlotView,
-    scroll_y::Float32,
+    delta_factor::Float32,
     adjust_r_max::Bool,
     adjust_r_min::Bool
 )
-    # Determine adjustment direction based on scroll
-    # Scroll up (positive) = increase/expand, scroll down (negative) = decrease/contract
-    delta_factor = scroll_y > 0 ? 0.1f0 : -0.1f0
 
     current_state = view.state
     r_range = current_state.r_max - current_state.r_min
@@ -678,11 +688,7 @@ function handle_middle_button_pan(
     current_state = view.state
 
     # Calculate plot center and maximum plot radius
-    plot_area_width = plot_width - 2.0f0 * view.style.padding
-    plot_area_height = plot_height - 2.0f0 * view.style.padding
-    max_plot_radius = min(plot_area_width, plot_area_height) / 2.0f0
-    center_x = plot_x + view.style.padding + plot_area_width / 2.0f0
-    center_y = plot_y + view.style.padding + plot_area_height / 2.0f0
+    center_x, center_y, max_plot_radius = polar_plot_circle(view, plot_x, plot_y, plot_width, plot_height)
 
     # Get current mouse position
     current_mouse_x = Float32(mouse_state.x)

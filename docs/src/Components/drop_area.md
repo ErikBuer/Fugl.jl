@@ -7,6 +7,7 @@ The callback receives a `Vector{String}` of absolute file paths. Only drops whos
 
 ``` @example DropAreaBasic
 using Fugl
+using Main.DocsPalette
 
 dropped = Ref(String[])
 
@@ -16,23 +17,18 @@ function MyApp()
         join(basename.(dropped[]), ", ")
 
     content = Container(
-            Fugl.Text(message, style=TextStyle(size_points=14, color=Vec4f(0.9, 0.9, 0.92, 1.0))),
-        style=ContainerStyle(
-            background_color=Vec4f(0.14, 0.14, 0.18, 1.0),
-            border_color=Vec4f(0.28, 0.28, 0.32, 1.0),
-            border_width=2.0f0,
-            padding=24.0f0,
-            corner_radius=10.0f0
-        )
+        Fugl.Text(message, style=demo_text(size_points=14)),
+        style=demo_card(border_width=2.0f0, padding=24.0f0, corner_radius=10.0f0)
     )
 
-    DropArea(content) do paths
+    area = DropArea(content) do paths
         dropped[] = copy(paths)
     end
+    Container(area, style=demo_page())
 end
 
-screenshot(MyApp, "drop_area_basic.png", 400, 180);
+screenshot(MyApp, "drop_area_basic.svg", 400, 180);
 nothing #hide
 ```
 
-![DropArea Basic](drop_area_basic.png)
+![DropArea Basic](drop_area_basic.svg)

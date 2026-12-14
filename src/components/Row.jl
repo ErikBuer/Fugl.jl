@@ -1,39 +1,44 @@
 struct RowView <: AbstractView
     children::Vector{AbstractView}
-    padding::Float32 # Padding around the row #TODO Remove padding from this component. Single purpose per component.
     spacing::Float32 # Space between children
     on_click::VoidCallback
 end
 
-function Row(children::Vector{<:AbstractView}; padding=0.0, spacing=10.0, on_click=() -> nothing)
-    return RowView(children, padding, spacing, wrap_callback(VoidCallback, on_click))
+function Row(children::Vector{<:AbstractView}; spacing=10.0, on_click=() -> nothing)
+    return RowView(children, spacing, wrap_callback(VoidCallback, on_click))
 end
 
-@inline function Row(children::AbstractView...; padding=0.0, spacing=10.0, on_click=() -> nothing)
-    return RowView(collect(AbstractView, children), padding, spacing, wrap_callback(VoidCallback, on_click))
+@inline function Row(children::AbstractView...; spacing=10.0, on_click=() -> nothing)
+    return RowView(collect(AbstractView, children), spacing, wrap_callback(VoidCallback, on_click))
+end
+
+"""
+The width each child of `view` is given out of the row's `width`: the space left after spacing, by `layout_weight`. Shared by the layout and the height measure, so a
+child that wraps is measured at the width it is drawn at.
+"""
+function measure_child_widths(view::RowView, width::Float32)::Vector{Float32}
+    available_width = width - (length(view.children) - 1) * view.spacing
+    weights = Float32[layout_weight(child) for child in view.children]
+    total_weight = sum(weights)
+    return Float32[total_weight > 0f0 ? available_width * weight / total_weight : 0f0 for weight in weights]
 end
 
 function apply_layout(view::RowView, x::Float32, y::Float32, width::Float32, height::Float32)
-    # Adjust the layout area to account for the global padding
-    padded_x = x + view.padding
-    padded_y = y + view.padding
-    padded_width = width - 2 * view.padding
-    padded_height = height - 2 * view.padding
-
     # Handle the case where there are no children
     if isempty(view.children)
         return []
     end
 
-    # Calculate the width available for each child
-    total_spacing = (length(view.children) - 1) * view.spacing
-    child_width = (padded_width - total_spacing) / length(view.children)
-    child_x = padded_x
+    # Calculate the width available for each child. `Row` divides its width between children
+    # itself — it never consults their intrinsic widths (`IntrinsicRow` is the container that
+    # does) — so the division is by `layout_weight`, an equal split unless a caller weighted a
+    # child with `FlexibleWidth(child; weight=…)`.
+    child_x = x
     child_layouts = []
 
     # Calculate layout for each child
-    for child in view.children
-        push!(child_layouts, (child_x, padded_y, child_width, padded_height))
+    for child_width in measure_child_widths(view, width)
+        push!(child_layouts, (child_x, y, child_width, height))
         child_x += child_width + view.spacing
     end
 
@@ -101,8 +106,6 @@ function measure(view::RowView)::Tuple{Float32,Float32}
     child_sizes = [measure(child) for child in view.children]
     total_width = sum(s[1] for s in child_sizes) + (length(view.children) - 1) * view.spacing
     max_height = maximum(s[2] for s in child_sizes)
-    total_width += 2 * view.padding
-    max_height += 2 * view.padding
     return (total_width, max_height)
 end
 
@@ -111,16 +114,11 @@ Measure the width of the component when constrained by available height.
 """
 function measure_width(view::RowView, available_height::Float32)::Float32
     if isempty(view.children)
-        return 2 * view.padding  # Just padding if no children
+        return 0f0
     end
 
-    # Account for padding in available height
-    padded_height = available_height - 2 * view.padding
-
-    child_widths = [measure_width(child, padded_height) for child in view.children]
-    total_width = sum(s for s in child_widths) + (length(view.children) - 1) * view.spacing
-    total_width += 2 * view.padding
-    return total_width
+    child_widths = [measure_width(child, available_height) for child in view.children]
+    return sum(child_widths) + (length(view.children) - 1) * view.spacing
 
 end
 
@@ -129,16 +127,10 @@ Measure the height of the component when constrained by available height.
 """
 function measure_height(view::RowView, available_width::Float32)::Float32
     if isempty(view.children)
-        return 2 * view.padding  # Just padding if no children
+        return 0f0
     end
 
-    # Account for padding in available height
-    padded_width = available_width - 2 * view.padding
-
-    width_per_child = (padded_width - (length(view.children) - 1) * view.spacing) / length(view.children)
-
-    child_heights = [measure_height(child, width_per_child) for child in view.children]
-    max_height = maximum(child_heights)
-    max_height += 2 * view.padding
-    return max_height
+    child_heights = [measure_height(child, child_width)
+                     for (child, child_width) in zip(view.children, measure_child_widths(view, available_width))]
+    return maximum(child_heights)
 end

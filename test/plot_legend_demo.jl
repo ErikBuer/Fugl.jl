@@ -15,7 +15,6 @@ plot_style = PlotStyle(
     grid_color=Vec4{Float32}(0.25, 0.25, 0.30, 1.0),
     axis_color=Vec4{Float32}(0.9, 0.9, 0.95, 1.0),
     show_grid=true,
-    padding=54.0f0,
     x_label="Time (s)",
     y_label="Amplitude",
     show_x_label=true,

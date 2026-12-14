@@ -1,4 +1,7 @@
 include("components/common/utilities.jl")
+include("components/common/gl_resources.jl")
+include("components/common/quad_stream.jl")
+export retire!, with_vao, RETIRE_IMMEDIATELY
 include("components/common/draw.jl")
 include("components/common/render_cache.jl")
 include("components/common/rectangle.jl")
@@ -32,6 +35,9 @@ export AlignHorizontal, AlignLeft, AlignCenter, AlignRight
 
 include("components/Padding.jl")
 export Padding
+
+include("components/Outset.jl")
+export Outset
 
 include("components/IntrinsicSize.jl")
 export IntrinsicSize
@@ -68,7 +74,7 @@ export IntrinsicRow
 
 include("components/container/BaseContainer.jl")
 include("components/container/Container.jl")
-export BaseContainer, Container, ContainerStyle
+export BaseContainer, Container, ContainerStyle, CornerRadii
 
 include("components/KeyListener.jl")
 export KeyListener
@@ -83,15 +89,23 @@ include("components/text/Text.jl")
 export Text, TextStyle
 export DEFAULT_FONT_PATH, load_default_font!, get_default_font, get_font_by_path, get_font_by_name, get_font
 
-include("components/text/Markdown.jl")
-export Markdown, MarkdownStyle
-
 include("components/text_editor/TextBox.jl")
-export TextBox, TextBoxStyle
+export TextBox, TextBoxStyle, control_height
 export EditorState
+export CompletionSource, CompletionItem, CompletionMenuStyle, LatexCompletion
+export SpellChecker, WordListSpellChecker, SpellingCompletion
 
 include("components/text_editor/CodeEditor.jl")
 export CodeEditor, CodeEditorStyle
+
+include("components/image/Image.jl")
+export Image
+
+# After the editor: a Markdown code block is drawn with its style and its syntax highlighting.
+# After the image: a Markdown image is a picture, a `RasterPicture` or an `SvgPicture`.
+include("components/text/Markdown.jl")
+include("components/text/markdown_selection.jl")
+export Markdown, MarkdownStyle, MarkdownSelection
 
 # Export the unified style structure
 export TextEditorStyle
@@ -99,15 +113,16 @@ export TextEditorStyle
 include("components/Tabs.jl")
 export Tabs, TabsView, TabsStyle, TabStyle
 
-include("components/image/Image.jl")
-export Image
 export clear_texture_cache!
 
 include("components/CheckBox.jl")
 export CheckBox, CheckBoxStyle, CheckBoxView
 
 include("components/Spinner.jl")
-export Spinner, SpinnerView, SpinnerState, DotsSpinner, DotsLongSpinner, ArrowsSpinner, BarsSpinner, CircleSpinner
+export Spinner, SpinnerView, DotsSpinner, DotsLongSpinner, ArrowsSpinner, BarsSpinner, CircleSpinner
+
+include("components/CursorSpinner.jl")
+export CursorSpinner, CursorSpinnerView
 export DEFAULT_SPINNER_SYMBOLS, DOTS_SPINNER, DOTS_SPINNER_LONG, ARROWS_SPINNER, BARS_SPINNER, CIRCLE_SPINNER
 
 include("components/separator_line/HorizontalLine.jl")
@@ -142,6 +157,9 @@ export NumberField
 include("composite_components/TextField.jl")
 export TextField
 
+include("composite_components/tooltip/Tooltip.jl")
+export Tooltip, TooltipState, TooltipStyle
+
 include("composite_components/dropdown/Dropdown.jl")
 export Dropdown, DropdownState, DropdownStyle
 
@@ -154,36 +172,76 @@ export MultiSelectList, MultiSelectState, MultiSelectListStyle
 include("composite_components/modal/Modal.jl")
 export Modal, ModalState, ModalStyle
 
-include("composite_components/tooltip/Tooltip.jl")
-export Tooltip, TooltipState, TooltipStyle
+include("composite_components/dialog/Dialog.jl")
+export Dialog, DialogState, DialogStyle, DialogGesture, dialog_at_default_size
 
 include("composite_components/popover/Popover.jl")
 export Popover, PopoverState, PopoverStyle
 
+include("composite_components/color_picker/ColorPicker.jl")
+export ColorPicker, ColorPickerView, ColorPickerState, ColorPickerStyle
+export hsv_to_rgb, rgb_to_hsv, color_from_hsv, hsv_from_color, color_to_hex, color_from_hex
+export current_color
+
+include("composite_components/color_picker/ColorField.jl")
+export ColorField, ColorFieldView, ColorFieldState, ColorFieldStyle
+
 include("composite_components/context_menu/ContextMenu.jl")
 export ContextMenu, ContextMenuState
+
+include("composite_components/popup_menu/PopupMenu.jl")
+export PopupMenu, PopupMenuState, open_popup_menu
 
 include("components/AtlasDebug.jl")
 
 include("composite_components/plot/Plot.jl")
 export Plot, PlotView, PlotStyle
+export AbstractTickFormat, NumericTickFormat, UnitTickFormat, NUMERIC_TICKS, PiTicks, TurnTicks, NegatedTickFormat, LogTickFormat
 export PlotState, reset_plot_view_bounds, calculate_bounds_from_elements
 export LinePlotElement, ScatterPlotElement, StemPlotElement, HeatmapElement
-export XAreaElement, YAreaElement
+export XAreaElement, YAreaElement, PlotTextElement, BusPlotElement, RectanglesPlotElement
 export AbstractPlotElement
 export toggle_mute, toggle_hover
-export MarkerType, CIRCLE, TRIANGLE, RECTANGLE
+export MarkerType, CIRCLE, TRIANGLE, RECTANGLE, CROSS
 export SimpleLine, draw_line, draw_lines, draw_simple_line
+export TriangleMesh, draw_triangle_mesh, add_triangle!, add_quad!, add_segment!
 export VerticalColorbar, HorizontalColorbar
 export Legend
 
 include("composite_components/polar_plot/PolarPlot.jl")
-export PolarPlot, PolarPlotView, PolarStyle, PolarState
+export PolarPlot, PolarPlotView, PolarStyle, PolarState, reset_polar_view
 export PolarLine, PolarScatter, PolarStem
 export AbstractPolarElement
 
+include("composite_components/surface_plot/SurfacePlot.jl")
+# A flat map in a `Plot`, from the globe's tiles — after the surface plot, whose tile machinery it uses.
+include("composite_components/map/map_tiles_element.jl")
+export SurfacePlot, SurfacePlotView, SurfaceStyle, SurfaceState, SurfaceElement
+# A 3D plot draws any of these, sorted against each other in one pass — see `plot3_element.jl`.
+export AbstractPlot3Element, Scatter3Element, Vector3Element, Line3Element, Mesh3Element, GlobeElement
+export equirectangular_cells, globe_surface_point
+export GlobeTileSet, GlobeTileKey, globe_tile_path, globe_tile_grid, globe_tile_span, globe_tile_level
+export AbstractPlot3Layer, collect_plot3_layers!, build_surface_draws
+export MapTilesElement
+export Plot3Primitive, collect_plot3_primitives!, plot3_value_range
+export plot3_quad, plot3_triangle, plot3_segment, plot3_disc
+export SurfaceProjection, fit_surface_projection, surface_project, surface_depth
+export SURFACE_MAX_ELEVATION, SURFACE_DEFAULT_MAX_CELLS
+export surface_view_axes, surface_sample_indices, surface_value_range, surface_axis_ranges
+export surface_equal_axis_ranges, push_plot3_line!
+export surface_drag_rotation, begin_surface_drag, end_surface_drag
+export SurfaceDragAnchor, SURFACE_DRAG_TURN
+
+include("composite_components/pattern_plot/PatternPlot.jl")
+export PatternPlot, PatternPlotView, PatternStyle, PatternElement, PatternState
+export PATTERN_RADIUS, PATTERN_DEFAULT_MAX_CELLS, PATTERN_MIN_SCALE_FRACTION
+export PATTERN_FULL_THETA, PATTERN_FULL_PHI
+export pattern_radius, pattern_direction, pattern_cube_point, pattern_data_range
+export pattern_sample_angles, pattern_angular_extent, pattern_display_range, pattern_display_angles
+export pattern_zoom, fit_pattern_projection, pattern_ring_levels
+
 include("composite_components/smith_plot/smith_plot.jl")
-export SmithPlot, SmithPlotView, SmithStyle, SmithState, SmithTrace
+export SmithPlot, SmithPlotView, SmithStyle, SmithState, SmithTrace, reset_smith_view, smith_view_is_zoomed
 export SmithTraceFromImpedance, SmithTraceFromNormalizedImpedance, SmithTraceFromNormalizedAdmittance
 
 include("composite_components/tree/Tree.jl")
@@ -191,3 +249,7 @@ export Tree, TreeNode, TreeStyle, TreeState
 
 include("composite_components/file_explorer/FileExplorer.jl")
 export FileExplorer, FileExplorerView, FileExplorerState, FileExplorerStyle
+
+include("composite_components/pill/Pill.jl")
+include("composite_components/pill/Pills.jl")
+export Pill, Pill

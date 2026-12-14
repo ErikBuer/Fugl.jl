@@ -48,6 +48,19 @@ function measure_height(view::TooltipView, available_width::Float32)::Float32
 end
 
 """
+Ask for the frame in which a hover-delayed panel (a tooltip, a popover) next appears or disappears,
+if either is pending: the window does not draw on its own while the pointer rests.
+"""
+function request_delay_redraw(state, show_delay::Real, hide_delay::Real, current_time::Float64)::Nothing
+    if !state.is_visible && state.hover_start_time > 0.0
+        request_redraw_after!(show_delay - (current_time - state.hover_start_time))
+    elseif state.is_visible && state.last_hide_time > 0.0
+        request_redraw_after!(hide_delay - (current_time - state.last_hide_time))
+    end
+    return nothing
+end
+
+"""
 Render the wrapped component and handle tooltip overlay.
 """
 function interpret_view(view::TooltipView, x::Float32, y::Float32, width::Float32, height::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)
@@ -82,6 +95,9 @@ function interpret_view(view::TooltipView, x::Float32, y::Float32, width::Float3
 
     # Use current state (might have been updated above)
     current_tooltip_state = state_changed ? new_state : view.state
+
+    # Shown and hidden by the clock, so ask for the frame the next change is due in.
+    request_delay_redraw(current_tooltip_state, view.show_delay, view.hide_delay, current_time)
 
     # If tooltip is visible, add it to the overlay system
     if current_tooltip_state.is_visible && !isempty(view.tooltip_text)

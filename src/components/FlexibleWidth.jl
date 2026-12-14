@@ -2,14 +2,22 @@
 Wraps a child view and forces `preferred_width` to return `false`, making the
 component consume all available width from its parent layout (e.g. a Row or
 Column) regardless of the child's own intrinsic width preference.
+
+`weight` is how large a share of that space it claims relative to its siblings (see
+`layout_weight`): `FlexibleWidth(plot)` next to `FlexibleWidth(colorbar; weight=0.12)` gives the
+colorbar 12% of the row at *every* row width, where a `FixedWidth` colorbar would take a growing
+fraction as the row shrinks.
 """
 struct FlexibleWidthView <: SizedView
     child::AbstractView
+    weight::Float32
 end
 
-function FlexibleWidth(child::AbstractView=EmptyView())
-    return FlexibleWidthView(child)
+function FlexibleWidth(child::AbstractView=EmptyView(); weight::Real=1.0)
+    return FlexibleWidthView(child, Float32(weight))
 end
+
+layout_weight(view::FlexibleWidthView)::Float32 = view.weight
 
 function interpret_view(view::FlexibleWidthView, x::Float32, y::Float32, width::Float32, height::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)
     interpret_view(view.child, x, y, width, height, projection_matrix, cursor_position, window_size)

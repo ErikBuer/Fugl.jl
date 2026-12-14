@@ -3,6 +3,7 @@
 ``` @example ScatterPlotExample
 using Fugl
 using Fugl: Text, ScatterPlotElement, CIRCLE, TRIANGLE, RECTANGLE
+using Main.DocsPalette
 
 function MyApp()
     # Generate sample data for scatter plot
@@ -14,48 +15,44 @@ function MyApp()
     # Create scatter plot elements with different marker types
     elements = [
         ScatterPlotElement(y1_data; x_data=x_data,
-                          fill_color=Vec4{Float32}(0.8, 0.2, 0.2, 0.8),
-                          border_color=Vec4{Float32}(0.5, 0.1, 0.1, 1.0),
+                          fill_color=with_alpha(PRIMARY_LIGHT, 0.8),
+                          border_color=PRIMARY_LIGHT,
                           marker_size=8.0f0,
                           border_width=2.0f0,
                           marker_type=CIRCLE,
         )
         ScatterPlotElement(y2_data; x_data=x_data,
-                          fill_color=Vec4{Float32}(0.2, 0.8, 0.2, 0.8),
-                          border_color=Vec4{Float32}(0.1, 0.5, 0.1, 1.0),
+                          fill_color=with_alpha(SECONDARY, 0.8),
+                          border_color=SECONDARY,
                           marker_size=8.0f0,
                           border_width=2.0f0,
                           marker_type=TRIANGLE,
         )
         ScatterPlotElement(y3_data; x_data=x_data,
-                          fill_color=Vec4{Float32}(0.2, 0.2, 0.8, 0.8),
-                          border_color=Vec4{Float32}(0.1, 0.1, 0.5, 1.0),
+                          fill_color=with_alpha(DANGER, 0.8),
+                          border_color=DANGER,
                           marker_size=8.0f0,
                           border_width=2.0f0,
                           marker_type=RECTANGLE,
         )
     ]
 
-    IntrinsicColumn([
-        IntrinsicHeight(Container(Text("Scatter Plot Example"))),
-        Container(
-            Plot(
-                elements,
-                PlotStyle(
-                    background_color=Vec4{Float32}(0.98, 0.98, 0.98, 1.0),  # Light background
-                    grid_color=Vec4{Float32}(0.5, 0.5, 0.5, 1.0),        # Gray grid
-                    axis_color=Vec4{Float32}(0.0, 0.0, 0.0, 1.0),           # Black axes
-                    show_grid=true,
-                    padding=50.0f0,
-                    anti_aliasing_width=1.5f0
-                )
+    Card(
+        "Scatter Plot Example",
+        Plot(
+            elements,
+            demo_plot_style(
+                show_grid=true,
+                anti_aliasing_width=1.5f0
             )
         ),
-    ], spacing=0.0)
+        style=demo_card(),
+        title_style=demo_title()
+    )
 end
 
-screenshot(MyApp, "scatterPlot.png", 812, 400);
+screenshot(MyApp, "scatterPlot.svg", 812, 400);
 nothing #hide
 ```
 
-![Scatter Plot](scatterPlot.png)
+![Scatter Plot](scatterPlot.svg)

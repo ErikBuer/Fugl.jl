@@ -192,7 +192,7 @@ function render_legend_sample(element::LinePlotElement, center_x::Float32, cente
     batch = LineBatch()
     line_points = [Point2f(line_start_x, center_y), Point2f(line_end_x, center_y)]
     add_line!(batch, line_points, color, draw_width, element.line_style)
-    draw_lines(batch, projection_matrix)
+    draw_lines(current_backend(), batch, projection_matrix)
 end
 
 function render_legend_sample(element::ScatterPlotElement, center_x::Float32, center_y::Float32, sample_width::Float32, sample_height::Float32, projection_matrix::Mat4{Float32})
@@ -205,7 +205,7 @@ function render_legend_sample(element::ScatterPlotElement, center_x::Float32, ce
     # Draw a single marker in the element's style
     batch = MarkerBatch()
     add_marker!(batch, Point2f(center_x, center_y), draw_size, fill_color, border_color, draw_bw, element.marker_type)
-    draw_markers(batch, projection_matrix)
+    draw_markers(current_backend(), batch, projection_matrix)
 end
 
 function render_legend_sample(element::StemPlotElement, center_x::Float32, center_y::Float32, sample_width::Float32, sample_height::Float32, projection_matrix::Mat4{Float32})
@@ -216,7 +216,7 @@ function render_legend_sample(element::StemPlotElement, center_x::Float32, cente
     # Draw just the marker (as specified in requirements)
     batch = MarkerBatch()
     add_marker!(batch, Point2f(center_x, center_y), element.marker_size, fill_color, border_color, element.border_width, element.marker_type)
-    draw_markers(batch, projection_matrix)
+    draw_markers(current_backend(), batch, projection_matrix)
 end
 
 # Fallback for other element types

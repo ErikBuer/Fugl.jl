@@ -35,6 +35,9 @@ function ScatterPlotElement(
     return ScatterPlotElement(x_f32, y_f32, fill_color, border_color, marker_size, hms, border_width, hbw, marker_type, label, muted, hovered)
 end
 
+marker_overhang(element::ScatterPlotElement)::Float32 =
+    max(element.marker_size, element.hover_marker_size) + max(element.border_width, element.hover_border_width)
+
 """
 Create a new ScatterPlotElement from an existing element with keyword-based modifications.
 """

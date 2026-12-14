@@ -23,7 +23,7 @@ function main()
         size_points=16,
         color=Vec4{Float32}(0.9f0, 0.9f0, 0.95f0, 1.0f0),
     )
-    dark_text_style = TextStyle(
+    PRIMARY_TEXT_style = TextStyle(
         size_points=14,
         color=Vec4{Float32}(0.85f0, 0.85f0, 0.90f0, 1.0f0),
     )
@@ -31,7 +31,7 @@ function main()
     # Blue selection style (default list)
     blue_list_style = MultiSelectListStyle(
         item_height=28.0f0,
-        text_style=dark_text_style,
+        text_style=PRIMARY_TEXT_style,
         item_background=Vec4{Float32}(0.10f0, 0.10f0, 0.13f0, 1.0f0),
         item_hover_color=Vec4{Float32}(0.20f0, 0.22f0, 0.30f0, 1.0f0),
         item_selected_color=Vec4{Float32}(0.22f0, 0.45f0, 0.80f0, 1.0f0),
@@ -42,7 +42,7 @@ function main()
     # Green selection style (toppings list)
     green_list_style = MultiSelectListStyle(
         item_height=30.0f0,
-        text_style=dark_text_style,
+        text_style=PRIMARY_TEXT_style,
         item_background=Vec4{Float32}(0.10f0, 0.10f0, 0.13f0, 1.0f0),
         item_hover_color=Vec4{Float32}(0.12f0, 0.22f0, 0.14f0, 1.0f0),
         item_selected_color=Vec4{Float32}(0.10f0, 0.50f0, 0.22f0, 1.0f0),

@@ -8,7 +8,7 @@ using TestItems
         Row([
             Container(on_click=() -> println("Clicked on Container 1")),
             Container(),
-            Column([Container(), Container(), Container(Container())], padding=0)
+            Column([Container(), Container(), Container(Container())])
         ])
     end
 

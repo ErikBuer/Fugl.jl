@@ -3,38 +3,39 @@
 ``` @example PolarPlotExample
 using Fugl
 using Fugl: Text
+using Main.DocsPalette
 
 # Create a rose curve: r = 1 + 0.5*cos(5θ)
 theta = range(0, 2π, length=200)
 r = 1.0f0 .+ 0.5f0 .* cos.(5.0f0 .* theta)
 
-# Dark theme card style
-dark_card_style = ContainerStyle(
-    background_color=Vec4f(0.15, 0.15, 0.18, 1.0),  # Dark background
-    border_color=Vec4f(0.25, 0.25, 0.30, 1.0),      # Subtle border
+# Card style
+card_style = ContainerStyle(
+    background_color=SURFACE,
+    border_color=BORDER,
     border_width=1.5f0,
     padding=12.0f0,
     corner_radius=6.0f0,
     anti_aliasing_width=1.0f0
 )
 
-# Dark theme title style
-dark_title_style = TextStyle(
+# Title style
+card_title_style = TextStyle(
     size_points=18,
-    color=Vec4f(0.9, 0.9, 0.95, 1.0)  # Light text for titles
+    color=TEXT
 )
 
 # Rose curve style - dark theme
 rose_style = PolarStyle(
-    background_color=Vec4f(0.08, 0.10, 0.14, 1.0),  # Very dark background
+    background_color=SURFACE,
     show_radial_grid=true,
     show_angular_grid=true,
-    radial_grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),  # Subtle grid
-    angular_grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),
+    radial_grid_color=BORDER,
+    angular_grid_color=BORDER,
     show_outer_circle=true,
-    outer_circle_color=Vec4f(0.9, 0.9, 0.95, 1.0),   # Light outer circle
+    outer_circle_color=TEXT,
     outer_circle_width=2.0f0,
-    label_color=Vec4f(0.9, 0.9, 0.95, 1.0)           # Light labels
+    label_color=TEXT
 )
 
 # Configure state: 0° points to the right (default)
@@ -52,59 +53,60 @@ function MyApp()
             [PolarLine(
                 Float32.(r),
                 Float32.(theta),
-                color=Vec4f(0.9, 0.4, 0.4, 1.0),  # Bright red for dark background
+                color=DANGER,
                 width=2.5f0
             )],
             rose_style,
             polar_state
         ),
-        style=dark_card_style,
-        title_style=dark_title_style
+        style=card_style,
+        title_style=card_title_style
     )
 end
 
-screenshot(MyApp, "polarPlot.png", 800, 800);
+screenshot(MyApp, "polarPlot.svg", 800, 800);
 nothing #hide
 ```
 
-![Polar Plot](polarPlot.png)
+![Polar Plot](polarPlot.svg)
 
 ## Custom Orientation Example
 
 ``` @example PolarOrientationExample
 using Fugl
 using Fugl: Text
+using Main.DocsPalette
 
 # Create spiral pattern
 theta = range(0, 4π, length=300)
 r = theta ./ (4π)  # Spiral from 0 to 1
 
-# Dark theme card style
-dark_card_style = ContainerStyle(
-    background_color=Vec4f(0.15, 0.15, 0.18, 1.0),
-    border_color=Vec4f(0.25, 0.25, 0.30, 1.0),
+# Card style
+card_style = ContainerStyle(
+    background_color=SURFACE,
+    border_color=BORDER,
     border_width=1.5f0,
     padding=12.0f0,
     corner_radius=6.0f0,
     anti_aliasing_width=1.0f0
 )
 
-dark_title_style = TextStyle(
+card_title_style = TextStyle(
     size_points=18,
-    color=Vec4f(0.9, 0.9, 0.95, 1.0)
+    color=TEXT
 )
 
-# Dark theme polar style
+# Polar style
 polar_style = PolarStyle(
-    background_color=Vec4f(0.08, 0.10, 0.14, 1.0),
+    background_color=SURFACE,
     show_radial_grid=true,
     show_angular_grid=true,
-    radial_grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),
-    angular_grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),
+    radial_grid_color=BORDER,
+    angular_grid_color=BORDER,
     show_outer_circle=true,
-    outer_circle_color=Vec4f(0.9, 0.9, 0.95, 1.0),
+    outer_circle_color=TEXT,
     outer_circle_width=2.0f0,
-    label_color=Vec4f(0.9, 0.9, 0.95, 1.0)
+    label_color=TEXT
 )
 
 # Configure state: 0° points up (π/2 radians)
@@ -124,29 +126,30 @@ function MyApp()
                 PolarLine(
                     Float32.(r),
                     Float32.(theta),
-                    color=Vec4f(0.4, 0.6, 0.9, 1.0),  # Bright blue
+                    color=PRIMARY_LIGHT,
                     width=2.0f0
                 )
             ],
             polar_style,
             polar_state
         ),
-        style=dark_card_style,
-        title_style=dark_title_style
+        style=card_style,
+        title_style=card_title_style
     )
 end
 
-screenshot(MyApp, "polarOrientation.png", 800, 800);
+screenshot(MyApp, "polarOrientation.svg", 800, 800);
 nothing #hide
 ```
 
-![Polar Orientation](polarOrientation.png)
+![Polar Orientation](polarOrientation.svg)
 
 ## Multiple Data Series Example
 
 ``` @example PolarMultiSeriesExample
 using Fugl
 using Fugl: Text
+using Main.DocsPalette
 
 # Create three different polar patterns
 theta = range(0, 2π, length=150)
@@ -160,31 +163,31 @@ r2 = 0.7f0 .+ 0.3f0 .* cos.(5.0f0 .* theta)
 # Circle
 r3 = fill(0.5f0, length(theta))
 
-# Dark theme card style
-dark_card_style = ContainerStyle(
-    background_color=Vec4f(0.15, 0.15, 0.18, 1.0),
-    border_color=Vec4f(0.25, 0.25, 0.30, 1.0),
+# Card style
+card_style = ContainerStyle(
+    background_color=SURFACE,
+    border_color=BORDER,
     border_width=1.5f0,
     padding=12.0f0,
     corner_radius=6.0f0
 )
 
-dark_title_style = TextStyle(
+card_title_style = TextStyle(
     size_points=18,
-    color=Vec4f(0.9, 0.9, 0.95, 1.0)
+    color=TEXT
 )
 
-# Dark theme polar style
+# Polar style
 polar_style = PolarStyle(
-    background_color=Vec4f(0.08, 0.10, 0.14, 1.0),
+    background_color=SURFACE,
     show_radial_grid=true,
     show_angular_grid=true,
-    radial_grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),
-    angular_grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),
+    radial_grid_color=BORDER,
+    angular_grid_color=BORDER,
     show_outer_circle=true,
-    outer_circle_color=Vec4f(0.9, 0.9, 0.95, 1.0),
+    outer_circle_color=TEXT,
     outer_circle_width=2.0f0,
-    label_color=Vec4f(0.9, 0.9, 0.95, 1.0)
+    label_color=TEXT
 )
 
 polar_state = PolarState(
@@ -202,71 +205,72 @@ function MyApp()
                 PolarLine(
                     Float32.(r1),
                     Float32.(theta),
-                    color=Vec4f(0.9, 0.4, 0.4, 1.0),  # Bright red
+                    color=DANGER,
                     width=2.5f0
                 ),
                 PolarLine(
                     Float32.(r2),
                     Float32.(theta),
-                    color=Vec4f(0.4, 0.6, 0.9, 1.0),  # Bright blue
+                    color=PRIMARY_LIGHT,
                     width=2.5f0
                 ),
                 PolarLine(
                     Float32.(r3),
                     Float32.(theta),
-                    color=Vec4f(0.4, 0.9, 0.4, 1.0),  # Bright green
+                    color=PRIMARY,
                     width=2.0f0
                 )
             ],
             polar_style,
             polar_state
         ),
-        style=dark_card_style,
-        title_style=dark_title_style
+        style=card_style,
+        title_style=card_title_style
     )
 end
 
-screenshot(MyApp, "polarMultiSeries.png", 800, 800);
+screenshot(MyApp, "polarMultiSeries.svg", 800, 800);
 nothing #hide
 ```
 
-![Polar Multi Series](polarMultiSeries.png)
+![Polar Multi Series](polarMultiSeries.svg)
 
 ## Stem Plot Example
 
 ``` @example PolarStemExample
 using Fugl
 using Fugl: Text
+using Main.DocsPalette
 
 # Create data points at regular angular intervals
 theta = range(0, 2π, length=12)
 r = 0.5f0 .+ 0.3f0 .* sin.(3.0f0 .* theta)
 
-# Dark theme card style
-dark_card_style = ContainerStyle(
-    background_color=Vec4f(0.15, 0.15, 0.18, 1.0),
-    border_color=Vec4f(0.25, 0.25, 0.30, 1.0),
+# Card style
+card_style = ContainerStyle(
+    background_color=SURFACE,
+    border_color=BORDER,
     border_width=1.5f0,
     padding=12.0f0,
     corner_radius=6.0f0
 )
 
-dark_title_style = TextStyle(
+card_title_style = TextStyle(
     size_points=18,
-    color=Vec4f(0.9, 0.9, 0.95, 1.0)
+    color=TEXT
 )
 
-# Dark theme polar style
+# Polar style
 polar_style = PolarStyle(
-    background_color=Vec4f(0.08, 0.10, 0.14, 1.0),
+    background_color=SURFACE,
     show_radial_grid=true,
     show_angular_grid=true,
-    radial_grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),
-    angular_grid_color=Vec4f(0.25, 0.25, 0.30, 1.0),
+    radial_grid_color=BORDER,
+    angular_grid_color=BORDER,
     show_outer_circle=true,
-    outer_circle_color=Vec4f(0.9, 0.9, 0.95, 1.0),
+    outer_circle_color=TEXT,
     outer_circle_width=2.0f0,
-    label_color=Vec4f(0.9, 0.9, 0.95, 1.0)
+    label_color=TEXT
 )
 
 polar_state = PolarState(
@@ -284,10 +288,10 @@ function MyApp()
                 PolarStem(
                     Float32.(r),
                     Float32.(theta),
-                    line_color=Vec4f(0.4, 0.6, 0.9, 1.0),  # Bright blue
+                    line_color=PRIMARY_LIGHT,
                     line_width=2.0f0,
-                    fill_color=Vec4f(0.4, 0.6, 0.9, 1.0),  # Bright blue (matching)
-                    border_color=Vec4f(0.9, 0.9, 0.95, 1.0),
+                    fill_color=PRIMARY_LIGHT,
+                    border_color=BORDER,
                     marker_size=10.0f0,
                     border_width=1.5f0
                 )
@@ -295,13 +299,13 @@ function MyApp()
             polar_style,
             polar_state
         ),
-        style=dark_card_style,
-        title_style=dark_title_style
+        style=card_style,
+        title_style=card_title_style
     )
 end
 
-screenshot(MyApp, "polarStem.png", 812, 812);
+screenshot(MyApp, "polarStem.svg", 812, 812);
 nothing #hide
 ```
 
-![Polar Stem](polarStem.png)
+![Polar Stem](polarStem.svg)

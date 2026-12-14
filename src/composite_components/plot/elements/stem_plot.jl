@@ -8,6 +8,7 @@ struct StemPlotElement <: AbstractPlotElement
     marker_size::Float32
     border_width::Float32
     marker_type::MarkerType
+    line_cap::LineCap
     baseline::Float32  # Y value for stem baseline
     label::String
     muted::Bool
@@ -24,6 +25,7 @@ function StemPlotElement(
     marker_size::Float32=5.0f0,
     border_width::Float32=0.0f0,
     marker_type::MarkerType=CIRCLE,
+    line_cap::LineCap=ROUND_CAP,
     baseline::Float32=0.0f0,
     label::String="",
     muted::Bool=false,
@@ -31,8 +33,10 @@ function StemPlotElement(
 )
     y_f32 = Float32.(y_data)
     x_f32 = x_data === nothing ? Float32.(1:length(y_data)) : Float32.(x_data)
-    return StemPlotElement(x_f32, y_f32, line_color, fill_color, border_color, line_width, marker_size, border_width, marker_type, baseline, label, muted, hovered)
+    return StemPlotElement(x_f32, y_f32, line_color, fill_color, border_color, line_width, marker_size, border_width, marker_type, line_cap, baseline, label, muted, hovered)
 end
+
+marker_overhang(element::StemPlotElement)::Float32 = element.marker_size + element.border_width
 
 """
 Create a new StemPlotElement from an existing element with keyword-based modifications.
@@ -47,12 +51,13 @@ function StemPlotElement(elem::StemPlotElement;
     marker_size=elem.marker_size,
     border_width=elem.border_width,
     marker_type=elem.marker_type,
+    line_cap=elem.line_cap,
     baseline=elem.baseline,
     label=elem.label,
     muted=elem.muted,
     hovered=elem.hovered
 )
-    return StemPlotElement(x_data, y_data, line_color, fill_color, border_color, line_width, marker_size, border_width, marker_type, baseline, label, muted, hovered)
+    return StemPlotElement(x_data, y_data, line_color, fill_color, border_color, line_width, marker_size, border_width, marker_type, line_cap, baseline, label, muted, hovered)
 end
 
 """

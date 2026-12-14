@@ -1,8 +1,25 @@
+function draw_matrix_with_colormap(
+    ::RenderBackend,
+    data::Matrix{Float32},
+    colormap::Symbol,
+    ::Tuple{Float32,Float32},
+    ::Tuple{Float32,Float32,Float32,Float32},
+    ::Tuple{Float32,Float32,Float32,Float32},
+    ::Float32, ::Float32, ::Float32, ::Float32,
+    ::Float32, ::Float32, ::Float32, ::Float32,
+    ::Float32, ::Float32, ::Float32, ::Float32,
+    ::Mat4{Float32}
+)
+    apply_colormap_to_matrix(data, colormap)
+    return nothing
+end
+
 """
 Generalized texture-based rendering function for colormapped data.
 Can be used by heatmaps, colorbars, and other texture-based visualizations.
 """
 function draw_matrix_with_colormap(
+    ::GLBackend,
     data::Matrix{Float32},
     colormap::Symbol,
     value_range::Tuple{Float32,Float32},
@@ -16,6 +33,10 @@ function draw_matrix_with_colormap(
     tex_x_max::Float32, tex_y_max::Float32,
     projection_matrix::Mat4{Float32}
 )
+    # Declared up front so the `finally` below can always see them: a throw before the
+    # assignment would otherwise make these undefined at retirement time.
+    texture = nothing
+    vao = nothing
     try
         # Apply colormap to create texture matrix
         matrix_data = apply_colormap_to_matrix(data, colormap)
@@ -54,8 +75,8 @@ function draw_matrix_with_colormap(
         ]
 
         # Generate buffers and create a Vertex Array Object (VAO)
-        vao = GLA.VertexArray(
-            GLA.generate_buffers(
+        vao = GL.VertexArray(
+            GL.generate_buffers(
                 plot_image_prog[],  # Use extended heatmap shader
                 position=positions,
                 color=colors,
@@ -65,23 +86,27 @@ function draw_matrix_with_colormap(
         )
 
         # Use the extended heatmap shader
-        GLA.bind(plot_image_prog[])
+        GL.bind(plot_image_prog[])
 
         # Set all uniforms including extended ones
-        GLA.gluniform(plot_image_prog[], :use_texture, true)
-        GLA.gluniform(plot_image_prog[], :image, 0, texture)
-        GLA.gluniform(plot_image_prog[], :projection, projection_matrix)
-        GLA.gluniform(plot_image_prog[], :value_range, Vec2f(value_range))
-        GLA.gluniform(plot_image_prog[], :nan_color, Vec4f(nan_color))
-        GLA.gluniform(plot_image_prog[], :background_color, Vec4f(background_color))
-        GLA.gluniform(plot_image_prog[], :colormap_type, colormap_to_int(colormap))
+        GL.gluniform(plot_image_prog[], :use_texture, true)
+        GL.gluniform(plot_image_prog[], :image, 0, texture)
+        GL.gluniform(plot_image_prog[], :projection, projection_matrix)
+        GL.gluniform(plot_image_prog[], :value_range, Vec2f(value_range))
+        GL.gluniform(plot_image_prog[], :nan_color, Vec4f(nan_color))
+        GL.gluniform(plot_image_prog[], :background_color, Vec4f(background_color))
+        GL.gluniform(plot_image_prog[], :colormap_type, colormap_to_int(colormap))
 
         # Draw the quad
-        GLA.bind(vao)
-        GLA.draw(vao)
-        GLA.unbind(vao)
+        GL.bind(vao)
+        GL.draw(vao)
+        GL.unbind(vao)
 
-    catch e
-        @warn "Failed to draw textured quad: $e"
+    finally
+        # Both objects are built fresh for this one draw, so they must be deleted here on the
+        # render thread rather than left for the garbage collector to find (see `gl_resources.jl`).
+        # This runs in `finally` because the block above can throw.
+        vao === nothing || retire!(vao)
+        texture === nothing || retire!(texture)
     end
 end

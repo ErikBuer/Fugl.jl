@@ -127,6 +127,9 @@ function interpret_view(view::PopoverView, x::Float32, y::Float32, width::Float3
 
     current_popover_state = state_changed ? new_state : view.state
 
+    # Shown and hidden by the clock, so ask for the frame the next change is due in.
+    request_delay_redraw(current_popover_state, view.show_delay, view.hide_delay, current_time)
+
     if current_popover_state.is_visible
         popover_x, popover_y = calculate_popover_position(view, x, y, width, height, window_size)
         popover_width = view.popover_width
