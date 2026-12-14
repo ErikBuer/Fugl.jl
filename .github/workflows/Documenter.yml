@@ -1,14 +1,12 @@
 name: Documentation
 
-# Temporarily disabled: docs build works locally but times out in CI.
-# Re-enable by restoring the push/pull_request triggers below.
 on:
   workflow_dispatch:
-  # push:
-  #   branches:
-  #     - master
-  #   tags: '*'
-  # pull_request:
+  push:
+    branches:
+      - master
+    tags: '*'
+  pull_request:
 
 # Cancel previous runs if a new one is triggered (by push on PR)
 concurrency:
@@ -21,6 +19,7 @@ jobs:
       contents: write
       statuses: write
     runs-on: ubuntu-22.04
+    timeout-minutes: 60
     environment: production
     steps:
       - name: Install system dependencies
