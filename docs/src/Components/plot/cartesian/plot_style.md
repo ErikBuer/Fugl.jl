@@ -179,9 +179,7 @@ function tick_format_demo()
         x_label="ῶ [rad/sample]", show_x_label=true
     ))
 
-    return Container(
-        IntrinsicColumn([
-            IntrinsicHeight(Text("Default (decimal) vs PiTicks()", style=demo_text(size_points=20))),
+    return Card("Default (decimal) vs PiTicks()",
             Row([
                 IntrinsicColumn([
                     IntrinsicHeight(Text("NumericTickFormat", style=demo_text(size_points=14))),
@@ -191,9 +189,9 @@ function tick_format_demo()
                     IntrinsicHeight(Text("PiTicks()", style=demo_text(size_points=14))),
                     pi_plot
                 ], spacing=0.0)
-            ], spacing=0.0)
         ], spacing=0.0),
-        style=demo_page()
+        style=demo_card(),
+        title_style=demo_title()
     )
 end
 

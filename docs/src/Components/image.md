@@ -21,6 +21,43 @@ nothing #hide
 
 ![Logo Image](logo_image.svg)
 
+## SVG image
+
+`Image` also draws an SVG file. It is measured at the size the document declares and rasterized
+at the size it is drawn, so an icon stays sharp at any size and screen density.
+
+``` @example SvgImageExample
+using Fugl
+using Main.DocsPalette
+
+svg_file = "../assets/filter_response.svg"
+
+function MyApp()
+    return Container(
+        Row([
+            Card(
+                "Declared size", title_align=:center,
+                IntrinsicSize(Image(svg_file)),
+                style=demo_card(),
+                title_style=demo_title()
+            ),
+            Card(
+                "Scaled up", title_align=:center,
+                FixedSize(Image(svg_file), 330, 220),
+                style=demo_card(),
+                title_style=demo_title()
+            )
+        ], spacing=0.0),
+        style=demo_page()
+    )
+end
+
+screenshot(MyApp, "svg_image.svg", 812, 320);
+nothing #hide
+```
+
+![SVG Image](svg_image.svg)
+
 ## Image from matrix
 
 You can also load matrixes as images.
