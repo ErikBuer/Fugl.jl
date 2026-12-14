@@ -11,12 +11,12 @@ mutable struct FillBuffer
     last_access_frame::Int64
 end
 
-const _fill_buffers = Dict{UInt64,FillBuffer}()
+const _fill_buffers = Dict{UInt,FillBuffer}()
 
 """
 Upload `vertices` and `triangles` (zero-based indices) under `key`.
 """
-function upload_fill_buffer!(key::UInt64, vertices::Vector{Point2f},
+function upload_fill_buffer!(key::UInt, vertices::Vector{Point2f},
     triangles::Vector{NgonFace{3,UInt32}})::Union{FillBuffer,Nothing}
     gl_active() || return nothing
     (length(vertices) < 3 || isempty(triangles)) && return nothing
@@ -51,7 +51,7 @@ end
 """
 Delete one fill buffer's GL objects and drop it from the cache.
 """
-function free_fill_buffer!(key::UInt64)
+function free_fill_buffer!(key::UInt)
     buffer = get(_fill_buffers, key, nothing)
     buffer === nothing && return nothing
     delete!(_fill_buffers, key)
@@ -120,7 +120,7 @@ draw_cached_fill(::RenderBackend, args...; kwargs...) = nothing
 """
 Headless variant: build the triangles, so the compile workload covers the CPU half, and stop.
 """
-function draw_cached_fill(::NullBackend, key::UInt64, build_triangles::Function,
+function draw_cached_fill(::NullBackend, key::UInt, build_triangles::Function,
     ::PlotTransform, ::Vec4{Float32}, ::Mat4{Float32})
     build_triangles()
     return nothing
@@ -134,7 +134,7 @@ that key is not resident. It returns `(vertices, triangles)` — data-space poin
 triangles — or `nothing` for a polygon with nothing to fill. `key` must change whenever the
 triangles would; nothing checks. The polyline counterpart is [`draw_cached_polyline`](@ref).
 """
-function draw_cached_fill(::GLBackend, key::UInt64, build_triangles::Function,
+function draw_cached_fill(::GLBackend, key::UInt, build_triangles::Function,
     transform::PlotTransform, color::Vec4{Float32}, projection_matrix::Mat4{Float32})
 
     resident = get(_fill_buffers, key, nothing)

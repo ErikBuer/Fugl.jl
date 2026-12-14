@@ -234,7 +234,7 @@ end
 
         # Stand in for a GL session having already uploaded every one of those traces. The values
         # are never read — residency is all the shortcut checks.
-        keys = UInt64[
+        keys = UInt[
             Fugl.stem_segment_key(x, y, 0.0f0),
             Fugl.marker_point_key(x, y),
             Fugl.polyline_data_hash(x, y),

@@ -61,7 +61,7 @@ actually draws — unlike a memo by word, which would grow with every distinct s
 with the glyph atlas (`clear_glyph_atlas!`), so nothing measured during precompilation is
 serialized into an image.
 """
-const GLYPH_ADVANCE_MEMO = Dict{Tuple{UInt64,Int,Char},Float32}()
+const GLYPH_ADVANCE_MEMO = Dict{Tuple{UInt,Int,Char},Float32}()
 const GLYPH_ADVANCE_LOCK = ReentrantLock()
 
 """
@@ -69,7 +69,7 @@ A glyph's advance at `pixelsize`, rendered through FreeType once and remembered.
 rendering every glyph every time made a text editor redraw cost a FreeType rasterization per
 character on screen — the whole cost of scrolling a long text.
 """
-function glyph_advance(font::FontHandle, font_hash::UInt64, char::Char, pixelsize::Int)::Float32
+function glyph_advance(font::FontHandle, font_hash::UInt, char::Char, pixelsize::Int)::Float32
     key = (font_hash, pixelsize, char)
     cached = lock(() -> get(GLYPH_ADVANCE_MEMO, key, nothing), GLYPH_ADVANCE_LOCK)
     cached === nothing || return cached
@@ -80,7 +80,7 @@ function glyph_advance(font::FontHandle, font_hash::UInt64, char::Char, pixelsiz
 end
 
 # Memo for `measure_word_width_memoized`, keyed by (font, pixel size, word).
-const WORD_WIDTH_MEMO = Dict{Tuple{UInt64,Int,String},Float32}()
+const WORD_WIDTH_MEMO = Dict{Tuple{UInt,Int,String},Float32}()
 
 """
     measure_word_width_memoized(font::FontHandle, word::AbstractString, size_points::Real)::Float32

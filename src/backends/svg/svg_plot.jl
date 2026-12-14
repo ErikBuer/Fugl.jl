@@ -56,7 +56,7 @@ function draw_markers(backend::SVGBackend, batch::MarkerBatch, ::Mat4{Float32};
     return nothing
 end
 
-function draw_markers_instanced(backend::SVGBackend, points::Vector{Point2f}, ::UInt64,
+function draw_markers_instanced(backend::SVGBackend, points::Vector{Point2f}, ::UInt,
     transform::PlotTransform, fill_color::Vec4{Float32}, border_color::Vec4{Float32},
     marker_size::Float32, border_width::Float32, marker_type::MarkerType, ::Mat4{Float32};
     anti_aliasing_width::Float32=1.5f0)
@@ -101,7 +101,7 @@ Emit a bundle of independent two-point segments — stems, error bars.
 `points` holds each segment's endpoints back to back, so segment `i` is points `2i-1` and `2i`.
 Always solid, matching the GL path.
 """
-function draw_polyline_segments(backend::SVGBackend, points::Vector{Point2f}, ::UInt64,
+function draw_polyline_segments(backend::SVGBackend, points::Vector{Point2f}, ::UInt,
     transform::PlotTransform, color::Vec4{Float32}, width::Float32, line_cap::LineCap,
     ::Mat4{Float32}; anti_aliasing_width::Float32=1.5f0)
 

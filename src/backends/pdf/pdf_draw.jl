@@ -329,7 +329,7 @@ function draw_markers(backend::PDFBackend, batch::MarkerBatch, ::Mat4{Float32};
     return nothing
 end
 
-function draw_markers_instanced(backend::PDFBackend, points::Vector{Point2f}, ::UInt64,
+function draw_markers_instanced(backend::PDFBackend, points::Vector{Point2f}, ::UInt,
     transform::PlotTransform, fill_color::Vec4{Float32}, border_color::Vec4{Float32},
     marker_size::Float32, border_width::Float32, marker_type::MarkerType, ::Mat4{Float32};
     anti_aliasing_width::Float32=1.5f0)
@@ -357,7 +357,7 @@ function draw_polyline(backend::PDFBackend, x_data::Vector{Float32}, y_data::Vec
     return nothing
 end
 
-function draw_polyline_segments(backend::PDFBackend, points::Vector{Point2f}, ::UInt64,
+function draw_polyline_segments(backend::PDFBackend, points::Vector{Point2f}, ::UInt,
     transform::PlotTransform, color::Vec4{Float32}, width::Float32, line_cap::LineCap,
     ::Mat4{Float32}; anti_aliasing_width::Float32=1.5f0)
 

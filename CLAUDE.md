@@ -39,6 +39,13 @@ The core rule: **all view structs must be immutable**. `test/test_view_immutabil
 
 View structs must NOT store callbacks in `::Function` fields (a test enforces this, `test/test_callback_wrappers.jl`). Type them with `VoidCallback`, `StateCallback{S}`, or an explicit `FunctionWrapper{Nothing,Tuple{...}}`, and coerce constructor input with `wrap_callback` so users keep passing plain closures. This pins each callback's signature: construction compiles the callback (no first-click JIT pause) and the call is static, which keeps the library AOT-compilable. Note `cfunction` limits: argument type positions must be `Any` or a concrete type — small unions like `Union{Int,Nothing}` are not allowed (use `Tuple{Any}`). Higher-order function *arguments* (e.g. `run`'s `ui_function`, plot `data_to_screen`) legitimately stay `::Function`.
 
+### Hashes are `UInt`, not `UInt64`
+
+Fugl runs on 32-bit systems, where `hash` returns a `UInt32`. Every field, argument and `Dict` key
+that holds a hash — content hashes, text hashes, buffer and font keys — is typed `UInt`, the
+platform's native width; a `UInt64` slot there is a `MethodError` on x86. Cache *ids*
+(`generate_cache_id`, `rand(UInt64)`) are not hashes and stay `UInt64`.
+
 ### The view interface (src/abstract_view.jl)
 
 Every component subtypes `AbstractView` (or `SizedView` for components with intrinsic dimensions) and implements some of:

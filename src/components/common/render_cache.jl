@@ -9,7 +9,7 @@ mutable struct RenderCache
     cache_height::Int32                     # Cached framebuffer height
     is_valid::Bool                          # Whether cache is valid
     last_bounds::Tuple{Float32,Float32,Float32,Float32}  # Last render bounds
-    last_content_hash::UInt64               # Hash of content for change detection
+    last_content_hash::UInt                 # Hash of content for change detection
     last_access::Float64                    # Timestamp of last access (for cleanup)
     last_access_frame::Int64                # Frame number of last access (for eviction)
 
@@ -227,7 +227,7 @@ Check if a cache needs to be invalidated based on content hash and bounds.
 Each component should provide its own content_hash_func that captures all
 the state that affects rendering.
 """
-function should_invalidate_cache(cache::RenderCache, content_hash::UInt64, bounds::Tuple{Float32,Float32,Float32,Float32})::Bool
+function should_invalidate_cache(cache::RenderCache, content_hash::UInt, bounds::Tuple{Float32,Float32,Float32,Float32})::Bool
     # Check if cache exists and is valid
     if !cache.is_valid || cache.framebuffer === nothing
         return true
@@ -266,7 +266,7 @@ end
 Update a cache with new framebuffer, content hash, and bounds
 """
 function update_cache!(cache::RenderCache, framebuffer::UInt32, color_texture::UInt32, depth_texture::Union{UInt32,Nothing},
-    content_hash::UInt64, bounds::Tuple{Float32,Float32,Float32,Float32})
+    content_hash::UInt, bounds::Tuple{Float32,Float32,Float32,Float32})
     # Without GL the ids are all zero and there is nothing to reuse or free. Record the geometry
     # so callers can still push a viewport, but leave the entry invalid so every frame re-renders
     # its content instead of blitting a texture that does not exist.

@@ -18,7 +18,7 @@ struct BusPlotElement <: AbstractPlotElement
     text_size_points::Float32
     min_text_size_points::Float32   # How far a text may shrink to fit its value before it is left out
     segment_points::Vector{Point2f} # The outline as 2-point segments, back to back (`bus_outline_segments`)
-    geometry_key::UInt64            # Identifies the outline for the GPU buffer cache
+    geometry_key::UInt              # Identifies the outline for the GPU buffer cache
     label::String
     muted::Bool
     hovered::Bool

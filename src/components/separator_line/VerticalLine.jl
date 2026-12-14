@@ -61,3 +61,8 @@ end
 function preferred_width(view::VerticalLineView)::Bool
     return true
 end
+
+# A vertical line takes whatever height it is given and asks for none.
+function measure_height(view::VerticalLineView, available_width::Float32)::Float32
+    return 0.0f0
+end

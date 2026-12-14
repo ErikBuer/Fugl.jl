@@ -178,7 +178,7 @@ draw_polyline_segments(::RenderBackend, args...; kwargs...) = nothing
 """
 Headless variant: build the segment geometry so the compile workload covers it, then stop.
 """
-function draw_polyline_segments(::NullBackend, points::Vector{Point2f}, ::UInt64, ::PlotTransform,
+function draw_polyline_segments(::NullBackend, points::Vector{Point2f}, ::UInt, ::PlotTransform,
     ::Vec4{Float32}, ::Float32, ::LineCap, ::Mat4{Float32}; anti_aliasing_width::Float32=1.5f0)
     return nothing
 end
@@ -195,7 +195,7 @@ whatever the points were built from.
 
 Always solid: a stem is a single short segment, so a dash pattern along it would be meaningless.
 """
-function draw_polyline_segments(::GLBackend, points::Vector{Point2f}, key::UInt64,
+function draw_polyline_segments(::GLBackend, points::Vector{Point2f}, key::UInt,
     transform::PlotTransform, color::Vec4{Float32}, width::Float32, line_cap::LineCap,
     projection_matrix::Mat4{Float32}; anti_aliasing_width::Float32=1.5f0)
 
@@ -231,22 +231,22 @@ function draw_polyline_segments(::GLBackend, points::Vector{Point2f}, key::UInt6
 end
 
 """
-    stem_segment_key(x_data, y_data, baseline) -> UInt64
+    stem_segment_key(x_data, y_data, baseline) -> UInt
 
 Buffer-cache key for a stem plot's geometry. Content-derived and view-independent, matching
 [`stem_segments`](@ref).
 """
-function stem_segment_key(x_data::Vector{Float32}, y_data::Vector{Float32}, baseline::Float32)::UInt64
+function stem_segment_key(x_data::Vector{Float32}, y_data::Vector{Float32}, baseline::Float32)::UInt
     return hash((polyline_data_hash(x_data, y_data), :stems, baseline))
 end
 
 """
-    cached_polyline_key(key, line_style) -> UInt64
+    cached_polyline_key(key, line_style) -> UInt
 
 The buffer key `draw_cached_polyline` stores `key`'s geometry under. A patterned line's buffer
 carries arc lengths and a solid one does not, so the two cannot share an entry.
 """
-@inline function cached_polyline_key(key::UInt64, line_style::LinePattern)::UInt64
+@inline function cached_polyline_key(key::UInt, line_style::LinePattern)::UInt
     return hash((key, :cached_polyline, polyline_needs_progress(line_style)))
 end
 
@@ -268,7 +268,7 @@ draw_cached_polyline(::RenderBackend, args...; kwargs...) = nothing
 Headless variant: build and pack the points, so the compile workload covers the CPU half, and stop
 before any GL call.
 """
-function draw_cached_polyline(::NullBackend, key::UInt64, build_points::Function,
+function draw_cached_polyline(::NullBackend, key::UInt, build_points::Function,
     transform::PlotTransform, ::Vec4{Float32}, ::Float32, line_style::LinePattern, ::LineCap,
     ::Mat4{Float32}; progress_scale::Float32=1.0f0, anti_aliasing_width::Float32=1.5f0)
     cached_polyline_upload(build_points()::Vector{Point2f}, line_style)
@@ -294,7 +294,7 @@ shader by `progress_scale`, so its buffer survives a zoom as well as a pan. That
 for an isotropic transform, where `progress_scale` is the one scale both axes share; a plot,
 whose axes scale independently, uses `draw_polyline` instead.
 """
-function draw_cached_polyline(::GLBackend, key::UInt64, build_points::Function,
+function draw_cached_polyline(::GLBackend, key::UInt, build_points::Function,
     transform::PlotTransform, color::Vec4{Float32}, width::Float32, line_style::LinePattern,
     line_cap::LineCap, projection_matrix::Mat4{Float32};
     progress_scale::Float32=1.0f0, anti_aliasing_width::Float32=1.5f0)

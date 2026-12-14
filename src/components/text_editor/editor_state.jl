@@ -96,8 +96,8 @@ struct EditorState
     is_focused::Bool
     selection_start::Union{CursorPosition,Nothing}
     selection_end::Union{CursorPosition,Nothing}
-    cached_lines::Dict{UInt64,LineTokenData}
-    text_hash::UInt64
+    cached_lines::Dict{UInt,LineTokenData}
+    text_hash::UInt
     cache_id::UInt64  # Unique cache ID for render caching
     scroll_offset_y::Int  # Vertical scroll offset in lines (0 = top)
     scroll_offset_x::Float32  # Horizontal scroll offset in pixels (0.0 = left)
@@ -111,7 +111,7 @@ the result the history it should have, so only code that builds a state outside 
 to carry the history over itself — by the keyword constructor, which does.
 """
 EditorState(text::String, cursor::CursorPosition, is_focused::Bool, selection_start, selection_end,
-    cached_lines::Dict{UInt64,LineTokenData}, text_hash::UInt64, cache_id::UInt64, scroll_offset_y::Int,
+    cached_lines::Dict{UInt,LineTokenData}, text_hash::UInt, cache_id::UInt64, scroll_offset_y::Int,
     scroll_offset_x::Float32) =
     EditorState(text, cursor, is_focused, selection_start, selection_end, cached_lines, text_hash, cache_id,
         scroll_offset_y, scroll_offset_x, TextHistory(), CompletionChoice())
@@ -123,8 +123,8 @@ function EditorState(
     text::String,
     cursor::CursorPosition,
     is_focused::Bool,
-    cached_lines::Dict{UInt64,LineTokenData},
-    text_hash::UInt64
+    cached_lines::Dict{UInt,LineTokenData},
+    text_hash::UInt
 )
     return EditorState(text, cursor, is_focused, nothing, nothing, cached_lines, text_hash, generate_cache_id(), 0, 0.0f0)
 end
@@ -133,7 +133,7 @@ end
 Create a new EditorState with the given text and cursor at the beginning.
 """
 function EditorState(text::String)
-    return EditorState(text, CursorPosition(1, 1), false, nothing, nothing, Dict{UInt64,LineTokenData}(), hash(text), generate_cache_id(), 0, 0.0f0)
+    return EditorState(text, CursorPosition(1, 1), false, nothing, nothing, Dict{UInt,LineTokenData}(), hash(text), generate_cache_id(), 0, 0.0f0)
 end
 
 """
@@ -210,7 +210,7 @@ function clamp_cursor(state::EditorState, cursor::CursorPosition)
 end
 
 """The key a line's tokenization is cached under: everything it depends on."""
-token_cache_key(line_text::AbstractString, language::Symbol, entry_state::Symbol)::UInt64 =
+token_cache_key(line_text::AbstractString, language::Symbol, entry_state::Symbol)::UInt =
     hash(line_text, hash(language, hash(entry_state)))
 
 """

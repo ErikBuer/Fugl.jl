@@ -1,10 +1,10 @@
 """
-    marker_point_key(x_data, y_data) -> UInt64
+    marker_point_key(x_data, y_data) -> UInt
 
 Buffer-cache key for a marker set. Content-derived and view-independent — markers are not
 culled or decimated, so nothing about the current view enters the geometry.
 """
-function marker_point_key(x_data::Vector{Float32}, y_data::Vector{Float32})::UInt64
+function marker_point_key(x_data::Vector{Float32}, y_data::Vector{Float32})::UInt
     return hash((polyline_data_hash(x_data, y_data), :markers))
 end
 
@@ -13,7 +13,7 @@ draw_markers_instanced(::RenderBackend, args...; kwargs...) = nothing
 """
 Headless variant: build the point set so the compile workload covers it, then stop.
 """
-function draw_markers_instanced(::NullBackend, points::Vector{Point2f}, ::UInt64, ::PlotTransform,
+function draw_markers_instanced(::NullBackend, points::Vector{Point2f}, ::UInt, ::PlotTransform,
     ::Vec4{Float32}, ::Vec4{Float32}, ::Float32, ::Float32, ::MarkerType, ::Mat4{Float32};
     anti_aliasing_width::Float32=1.5f0)
     return nothing
@@ -37,7 +37,7 @@ sitting on the boundary vanish entirely rather than be drawn clipped. The plot a
 now, so the GPU clips them — a marker straddling the edge shows the half that is inside, which is
 what the line through it already does.
 """
-function draw_markers_instanced(::GLBackend, points::Vector{Point2f}, key::UInt64,
+function draw_markers_instanced(::GLBackend, points::Vector{Point2f}, key::UInt,
     transform::PlotTransform, fill_color::Vec4{Float32}, border_color::Vec4{Float32},
     marker_size::Float32, border_width::Float32, marker_type::MarkerType,
     projection_matrix::Mat4{Float32}; anti_aliasing_width::Float32=1.5f0)

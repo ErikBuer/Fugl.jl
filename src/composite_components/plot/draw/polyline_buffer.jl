@@ -48,7 +48,7 @@ Number of instances to draw for `buffer` — one per segment.
     return buffer.point_count - Int32(1)
 end
 
-const _polyline_buffers = Dict{UInt64,PolylineBuffer}()
+const _polyline_buffers = Dict{UInt,PolylineBuffer}()
 
 """
     polyline_buffer_resident(key)::Bool
@@ -62,7 +62,7 @@ point vector — which a vector backend has no way to interpret as "use what you
 would simply draw nothing, and a plot that had been on screen (and so had filled the cache) would
 silently export blank while one that had not exported fine.
 """
-polyline_buffer_resident(key::UInt64)::Bool = gl_active() && haskey(_polyline_buffers, key)
+polyline_buffer_resident(key::UInt)::Bool = gl_active() && haskey(_polyline_buffers, key)
 
 # Shared, immutable, one per context: the six corners of a segment quad. Every polyline VAO
 # binds this same buffer at location 0 with divisor 0.
@@ -90,7 +90,7 @@ sampled hash that misses a changed point leaves a stale trace on screen, which i
 bug rather than a performance one. Reading the bits with `reinterpret` rather than the value keeps
 NaN gap markers distinguishable and avoids `-0.0 == 0.0` folding two different buffers together.
 """
-function polyline_data_hash(x_data::Vector{Float32}, y_data::Vector{Float32})::UInt64
+function polyline_data_hash(x_data::Vector{Float32}, y_data::Vector{Float32})::UInt
     h = 0xcbf29ce484222325
     prime = 0x00000100000001b3
     h = (h ⊻ UInt64(length(x_data))) * prime
@@ -100,7 +100,7 @@ function polyline_data_hash(x_data::Vector{Float32}, y_data::Vector{Float32})::U
     @inbounds for i in eachindex(y_data)
         h = (h ⊻ UInt64(reinterpret(UInt32, y_data[i]))) * prime
     end
-    return h
+    return h % UInt  # the native width, as `hash` gives; the low half on a 32-bit system
 end
 
 """
@@ -202,7 +202,7 @@ Reuses the existing allocation when the new data fits, and only calls `glBufferD
 fresh size when it does not — so a trace whose length is stable never reallocates, even when
 its values change.
 """
-function polyline_buffer!(key::UInt64, points::Vector{Point2f};
+function polyline_buffer!(key::UInt, points::Vector{Point2f};
     topology::PolylineTopology=CONNECTED_POLYLINE)::Union{PolylineBuffer,Nothing}
     return upload_polyline_buffer!(key, points, length(points), 2, topology)
 end
@@ -213,12 +213,12 @@ end
 Variant for patterned lines, whose points carry a third float: `(x, y, arc_length)` per point,
 flat.
 """
-function polyline_buffer!(key::UInt64, interleaved::Vector{Float32}, point_count::Int;
+function polyline_buffer!(key::UInt, interleaved::Vector{Float32}, point_count::Int;
     topology::PolylineTopology=CONNECTED_POLYLINE)::Union{PolylineBuffer,Nothing}
     return upload_polyline_buffer!(key, interleaved, point_count, 3, topology)
 end
 
-function upload_polyline_buffer!(key::UInt64, data::Vector, point_count::Int, floats_per_point::Int,
+function upload_polyline_buffer!(key::UInt, data::Vector, point_count::Int, floats_per_point::Int,
     topology::PolylineTopology)::Union{PolylineBuffer,Nothing}
     gl_active() || return nothing
     # A line needs two points; a marker is one, and a scatter of one point is a marker to draw.
@@ -257,7 +257,7 @@ end
 """
 Delete one polyline buffer's GL objects and drop it from the cache.
 """
-function free_polyline_buffer!(key::UInt64)
+function free_polyline_buffer!(key::UInt)
     buffer = get(_polyline_buffers, key, nothing)
     buffer === nothing && return nothing
     delete!(_polyline_buffers, key)

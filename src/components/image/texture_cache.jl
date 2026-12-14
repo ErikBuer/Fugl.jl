@@ -3,7 +3,7 @@ Every bitmap `Image` has drawn: a file by its path, a matrix by its hash. A `Ras
 pixels and makes its texture on its first draw under a GL backend, so the same entry draws on screen,
 headless and into an SVG or PDF.
 """
-const texture_cache = Dict{Union{String,UInt64},RasterPicture}()
+const texture_cache = Dict{Union{String,UInt},RasterPicture}()
 
 function clear_texture_cache!()
     # The pictures hold textures of the context that is going.

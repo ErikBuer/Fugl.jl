@@ -63,3 +63,9 @@ end
 function preferred_height(view::HorizontalLineView)::Bool
     return true
 end
+
+# A horizontal line takes whatever width it is given and asks for none: it must not widen an
+# intrinsically sized parent (a `Card`'s title rule inside an `IntrinsicRow`).
+function measure_width(view::HorizontalLineView, available_height::Float32)::Float32
+    return 0.0f0
+end

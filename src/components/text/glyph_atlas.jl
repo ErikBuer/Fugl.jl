@@ -2,7 +2,7 @@
 Unique identifier for a glyph at a specific size and font.
 """
 struct GlyphKey
-    font_hash::UInt64
+    font_hash::UInt
     char::Char
     pixelsize::Int
 end
@@ -154,7 +154,7 @@ function ensure_atlas_texture!(atlas::GlyphAtlas)::GL.Texture{Float32,2}
 end
 
 """
-    get_font_hash(font::FontHandle) -> UInt64
+    get_font_hash(font::FontHandle) -> UInt
 
 Get a unique hash for a font face.
 """
@@ -168,7 +168,7 @@ end
 """
 Each loaded font's `get_font_hash`, by identity.
 """
-const FONT_HASHES = IdDict{Any,UInt64}()
+const FONT_HASHES = IdDict{Any,UInt}()
 
 # ── Size-independent glyph metrics ────────────────────────────────────────────
 #
@@ -204,7 +204,7 @@ struct GlyphMetrics
     bearing_y::Float32
 end
 
-const GLYPH_METRICS_CACHE = Dict{Tuple{UInt64,Char},GlyphMetrics}()
+const GLYPH_METRICS_CACHE = Dict{Tuple{UInt,Char},GlyphMetrics}()
 
 """
     get_glyph_metrics(font::FontHandle, char::Char)::GlyphMetrics
