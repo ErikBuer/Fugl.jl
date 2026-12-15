@@ -83,175 +83,66 @@ function draw_line_plot(
 end
 
 """
-Expand a `LineBatch` into the flat per-vertex attribute arrays the line shader consumes.
-Pure CPU work, shared by every backend.
+    push_capped_line_quads!(vertices, shapes, batch, anti_aliasing_width) -> Int
+
+Append a `LineBatch`'s segments to a flat batch's vectors (`flat_batch.jl`): one quad per segment,
+extended by half a width at both ends so a cap has room, its texture coordinate the distance from
+the segment's start and from its centre line. Each segment's two shape texels: width, pattern, cap,
+anti-aliasing width; length, and the dash progress at its start and end. A segment of no length is
+skipped, as the line shader collapsed it. Returns the number of quads. Pure CPU work, so the null
+backend runs it too.
 """
-function build_batched_line_geometry(batch::LineBatch)
-    # Use the much more efficient approach: fewer triangles, batch processing
-    all_positions = Vector{Point2f}()
-    all_directions = Vector{Point2f}()
-    all_widths = Vector{Float32}()
-    all_colors = Vector{Vec4{Float32}}()
-    all_vertex_types = Vector{Float32}()
-    all_line_patterns = Vector{Float32}()
-    all_line_progresses = Vector{Float32}()
-    all_line_cap_types = Vector{Float32}()
-
-    # Process all segments in one go (more efficient)
-    for seg_idx in 1:length(batch.segment_starts)
-        start_idx = batch.segment_starts[seg_idx]
-        length_seg = batch.segment_lengths[seg_idx]
-        end_idx = start_idx + length_seg - 1
-
-        if length_seg < 2
-            continue
+function push_capped_line_quads!(vertices::Vector{Float32}, shapes::Vector{Float32}, batch::LineBatch,
+    anti_aliasing_width::Float32)::Int
+    quads = 0
+    for line in eachindex(batch.segment_starts)
+        first_point = Int(batch.segment_starts[line])
+        point_count = Int(batch.segment_lengths[line])
+        point_count < 2 && continue
+        color = batch.colors[first_point]
+        width = batch.widths[first_point]
+        pattern = batch.line_patterns[first_point]
+        cap = batch.line_caps[first_point]
+        half_width = width * 0.5f0
+        for i in first_point:(first_point+point_count-2)
+            start_point = batch.points[i]
+            direction = batch.points[i+1] - start_point
+            segment_length = norm(direction)
+            segment_length == 0.0f0 && continue
+            unit = direction / segment_length
+            perp = Point2f(-unit[2], unit[1]) * half_width
+            extension = unit * half_width
+            end_point = start_point + direction
+            shape = length(shapes) ÷ 4
+            push!(shapes, width, pattern, cap, anti_aliasing_width,
+                segment_length, batch.line_progresses[i], batch.line_progresses[i+1], 0.0f0)
+            far = segment_length + half_width
+            push_flat_vertex!(vertices, start_point - perp - extension, color, (-half_width, -half_width), QUAD_MODE_CAPPED_LINE, shape)
+            push_flat_vertex!(vertices, end_point - perp + extension, color, (far, -half_width), QUAD_MODE_CAPPED_LINE, shape)
+            push_flat_vertex!(vertices, end_point + perp + extension, color, (far, half_width), QUAD_MODE_CAPPED_LINE, shape)
+            push_flat_vertex!(vertices, start_point + perp - extension, color, (-half_width, half_width), QUAD_MODE_CAPPED_LINE, shape)
+            quads += 1
         end
-
-        line_points = batch.points[start_idx:end_idx]
-        line_color = batch.colors[start_idx]
-        line_width = batch.widths[start_idx]
-        line_pattern_f32 = batch.line_patterns[start_idx]
-        line_pattern = LinePattern(Int(line_pattern_f32))  # Convert back to enum for function call
-        line_progresses = batch.line_progresses[start_idx:end_idx]
-        line_cap_f32 = batch.line_caps[start_idx]
-        line_cap = LineCap(Int(line_cap_f32))  # Convert back to enum for function call
-
-        # Generate efficient line geometry (minimal triangles)
-        seg_positions, seg_directions, seg_widths, seg_colors, seg_vertex_types, seg_line_patterns, seg_progresses, seg_line_cap_types =
-            generate_efficient_line_geometry(line_points, line_color, line_width, line_pattern, line_progresses, line_cap)
-
-        append!(all_positions, seg_positions)
-        append!(all_directions, seg_directions)
-        append!(all_widths, seg_widths)
-        append!(all_colors, seg_colors)
-        append!(all_vertex_types, seg_vertex_types)
-        append!(all_line_patterns, seg_line_patterns)
-        append!(all_line_progresses, seg_progresses)
-        append!(all_line_cap_types, seg_line_cap_types)
     end
-
-    return all_positions, all_directions, all_widths, all_colors,
-    all_vertex_types, all_line_patterns, all_line_progresses, all_line_cap_types
+    return quads
 end
-
 
 draw_lines(::RenderBackend, ::LineBatch, ::Mat4{Float32}; anti_aliasing_width::Float32=1.5f0) = nothing
 
 function draw_lines(::NullBackend, batch::LineBatch, ::Mat4{Float32}; anti_aliasing_width::Float32=1.5f0)
-    isempty(batch.points) || build_batched_line_geometry(batch)
+    discard_line_quads!((v, s) -> push_capped_line_quads!(v, s, batch, anti_aliasing_width))
     return nothing
 end
 
 """
-Batched line drawing function.
+Draw a `LineBatch`, into the flat batch with everything else.
 """
 function draw_lines(::GLBackend, batch::LineBatch, projection_matrix::Mat4{Float32}; anti_aliasing_width::Float32=1.5f0)
-    if isempty(batch.points)
-        return
-    end
-
-    # Use the existing line shader program that works
-    GL.bind(plot_line_prog[])
-
-    # Set uniforms
-    GL.gluniform(plot_line_prog[], :projection, projection_matrix)
-    GL.gluniform(plot_line_prog[], :anti_aliasing_width, resolve_anti_aliasing_width(anti_aliasing_width))
-
-    all_positions, all_directions, all_widths, all_colors,
-    all_vertex_types, all_line_patterns, all_line_progresses, all_line_cap_types =
-        build_batched_line_geometry(batch)
-
-    if isempty(all_positions)
-        return
-    end
-
-    # Generate buffers
-    buffers = GL.generate_buffers(
-        plot_line_prog[],
-        position=all_positions,
-        direction=all_directions,
-        width=all_widths,
-        color=all_colors,
-        vertex_type=all_vertex_types,
-        line_pattern=all_line_patterns,
-        line_progress=all_line_progresses,
-        line_cap_type=all_line_cap_types
-    )
-
-    # Create VAO and draw
-    vao = GL.VertexArray(buffers)
-
-    with_vao(vao) do
-        GL.draw(vao)
-    end
-end
-
-# Generate efficient line geometry - minimal triangles, optimized for performance
-function generate_efficient_line_geometry(points::Vector{Point2f}, color::Vec4{Float32}, width::Float32, line_pattern::LinePattern, line_progresses::Vector{Float32}, line_cap::LineCap=BUTT_CAP)
-    positions = Vector{Point2f}()
-    directions = Vector{Point2f}()
-    widths = Vector{Float32}()
-    colors = Vector{Vec4{Float32}}()
-    vertex_types = Vector{Float32}()
-    line_patterns = Vector{Float32}()
-    line_progresses_out = Vector{Float32}()
-    line_cap_types = Vector{Float32}()
-
-    if length(points) < 2 || length(line_progresses) != length(points)
-        return positions, directions, widths, colors, vertex_types, line_patterns, line_progresses_out, line_cap_types
-    end
-
-    # Convert enum to Float32 for shader compatibility
-    # Int somehow doesn't work on all targets.
-    line_pattern_f32 = Float32(line_pattern)
-    line_cap_f32 = Float32(line_cap)
-
-    # Pre-allocate for efficiency (2 triangles = 6 vertices per segment)
-    num_segments = length(points) - 1
-    sizehint!(positions, num_segments * 6)
-    sizehint!(directions, num_segments * 6)
-    sizehint!(widths, num_segments * 6)
-    sizehint!(colors, num_segments * 6)
-    sizehint!(vertex_types, num_segments * 6)
-    sizehint!(line_patterns, num_segments * 6)
-    sizehint!(line_progresses_out, num_segments * 6)
-    sizehint!(line_cap_types, num_segments * 6)
-
-    # Generate geometry for each segment 
-    for i in 1:(length(points)-1)
-        start_point = points[i]
-        end_point = points[i+1]
-        start_progress = line_progresses[i]
-        end_progress = line_progresses[i+1]
-
-        # Calculate direction vector for current segment
-        direction_vec = Point2f(end_point[1] - start_point[1], end_point[2] - start_point[2])
-
-        # Generate 2 triangles (6 vertices) for this segment
-        # Triangle 1: bottom-left, bottom-right, top-left
-        append!(positions, [start_point, start_point, start_point])
-        append!(directions, [direction_vec, direction_vec, direction_vec])
-        append!(widths, [width, width, width])
-        append!(colors, [color, color, color])
-        append!(vertex_types, [0.0f0, 1.0f0, 2.0f0])  # bottom-left, bottom-right, top-left
-        append!(line_patterns, [line_pattern_f32, line_pattern_f32, line_pattern_f32])
-        append!(line_progresses_out, [start_progress, end_progress, start_progress])
-        append!(line_cap_types, [line_cap_f32, line_cap_f32, line_cap_f32])
-
-        # Triangle 2: bottom-right, top-right, top-left
-        append!(positions, [start_point, start_point, start_point])
-        append!(directions, [direction_vec, direction_vec, direction_vec])
-        append!(widths, [width, width, width])
-        append!(colors, [color, color, color])
-        append!(vertex_types, [1.0f0, 3.0f0, 2.0f0])  # bottom-right, top-right, top-left
-        append!(line_patterns, [line_pattern_f32, line_pattern_f32, line_pattern_f32])
-        append!(line_progresses_out, [end_progress, end_progress, start_progress])
-        append!(line_cap_types, [line_cap_f32, line_cap_f32, line_cap_f32])
-    end
-
-    # Note: Line caps are handled in the shader.
-
-    return positions, directions, widths, colors, vertex_types, line_patterns, line_progresses_out, line_cap_types
+    isempty(batch.points) && return nothing
+    flat = begin_flat_quads!(projection_matrix, UInt32(0))
+    quads = push_capped_line_quads!(flat.vertices, flat.shapes, batch, resolve_anti_aliasing_width(anti_aliasing_width))
+    end_flat_quads!(flat, quads)
+    return nothing
 end
 
 """

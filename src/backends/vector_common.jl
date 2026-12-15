@@ -180,6 +180,23 @@ function polyline_runs(x_data::Vector{Float32}, y_data::Vector{Float32}, transfo
 end
 
 """
+A polyline the GL path keeps on the GPU under a caller's key (`draw_cached_polyline`), emitted
+here from its points each time: a document has no buffers to keep. NaN samples break it into runs,
+as on screen.
+"""
+function emit_cached_polyline(doc, build_points::Function, transform::PlotTransform, color::Vec4{Float32},
+    width::Float32, line_style::LinePattern, line_cap::LineCap)
+    points = build_points()::Vector{Point2f}
+    length(points) < 2 && return nothing
+    xs = Float32[p[1] for p in points]
+    ys = Float32[p[2] for p in points]
+    for run in polyline_runs(xs, ys, transform)
+        emit_polyline(doc, run, color, width, line_style, line_cap)
+    end
+    return nothing
+end
+
+"""
     line_batch_segments(batch)
 
 Iterate a plot `LineBatch`'s segments as `(points, color, width, pattern, cap)` tuples.

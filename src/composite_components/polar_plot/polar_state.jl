@@ -1,7 +1,6 @@
 """
 State management for polar plots.
 """
-
 struct PolarState
     # Coordinate system configuration
     theta_start::Float32                    # Where θ=0 points (0 = right/east, π/2 = up/north, etc.)
@@ -103,3 +102,84 @@ was before the user moved it (`PolarPlot` itself only ever fits `r_max`).
 """
 reset_polar_view(state::PolarState)::PolarState =
     PolarState(state; auto_scale_r=true, is_dragging=false, drag_start_radius=nothing)
+
+"""
+    polar_unit_point(r, theta, state) -> Point2f
+
+Where `(r, theta)` lands on the unit disc of `state`'s view: the radius scaled so `r_min` is the
+centre and `r_max` the rim, the angle turned by `theta_start` and `theta_direction`, y down as on
+screen. Outside the angular range, or beyond `r_max`, it is NaN — a gap in a trace; below `r_min`
+it is clamped to the centre. `center + radius * point` is then the screen position, which is what
+lets a trace keep these points on the GPU and be resized by a uniform alone.
+"""
+@inline function polar_unit_point(r::Float32, theta::Float32, state::PolarState)::Point2f
+    theta_normalized = mod2pi(theta)
+    theta_min, theta_max = state.theta_range
+    (theta_normalized < theta_min || theta_normalized > theta_max) && return Point2f(NaN32, NaN32)
+    r > state.r_max && return Point2f(NaN32, NaN32)
+    r_normalized = (max(r, state.r_min) - state.r_min) / (state.r_max - state.r_min)
+    x, y = polar_to_cartesian(r_normalized, theta_normalized, state.theta_start, state.theta_direction)
+    return Point2f(x, y)
+end
+
+"""
+    polar_unit_points(r_data, theta_data, state) -> Vector{Point2f}
+
+[`polar_unit_point`](@ref) for every sample of a trace.
+"""
+function polar_unit_points(r_data::Vector{Float32}, theta_data::Vector{Float32}, state::PolarState)::Vector{Point2f}
+    points = Vector{Point2f}(undef, length(r_data))
+    @inbounds for i in eachindex(r_data, theta_data)
+        points[i] = polar_unit_point(r_data[i], theta_data[i], state)
+    end
+    return points
+end
+
+"""
+What a trace's unit-disc points depend on besides its data: the radial limits and the angular
+settings. Not the circle's size or place, which is the transform's.
+"""
+polar_view_key(state::PolarState) =
+    (state.r_min, state.r_max, state.theta_range, state.theta_start, state.theta_direction)
+
+"""
+A trace's unit-disc points by key, kept on the CPU for the hover test, which measures the cursor
+against them rather than mapping every sample again on every mouse move; the drawing path uploads
+from the same entry. The last `POLAR_UNIT_POINT_CAPACITY` sets are kept, least recently used
+dropped first. Render thread only.
+"""
+const POLAR_UNIT_POINT_CACHE = Dict{UInt,Vector{Point2f}}()
+const POLAR_UNIT_POINT_ORDER = UInt[]
+const POLAR_UNIT_POINT_CAPACITY = 8
+
+"""
+    polar_trace_points(r_data, theta_data, state) -> (key, points)
+
+A trace's unit-disc points under `state`'s view, from the cache when they are there, and the key
+they are cached (and kept on the GPU) under.
+"""
+function polar_trace_points(r_data::Vector{Float32}, theta_data::Vector{Float32},
+    state::PolarState)::Tuple{UInt,Vector{Point2f}}
+    key = hash((polyline_data_hash(theta_data, r_data), :polar_trace, polar_view_key(state)))
+    points = get(POLAR_UNIT_POINT_CACHE, key, nothing)
+    order = POLAR_UNIT_POINT_ORDER
+    if points === nothing
+        points = polar_unit_points(r_data, theta_data, state)
+        POLAR_UNIT_POINT_CACHE[key] = points
+        push!(order, key)
+        if length(order) > POLAR_UNIT_POINT_CAPACITY
+            delete!(POLAR_UNIT_POINT_CACHE, popfirst!(order))
+        end
+    elseif last(order) != key
+        deleteat!(order, findfirst(==(key), order))
+        push!(order, key)
+    end
+    return key, points
+end
+
+"""Forget every cached set of unit-disc points."""
+function clear_polar_point_cache!()
+    empty!(POLAR_UNIT_POINT_CACHE)
+    empty!(POLAR_UNIT_POINT_ORDER)
+    return nothing
+end

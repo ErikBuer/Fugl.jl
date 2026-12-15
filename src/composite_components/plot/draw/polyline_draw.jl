@@ -167,6 +167,8 @@ function draw_polyline(::GLBackend, x_data::Vector{Float32}, y_data::Vector{Floa
 
     # The VAO belongs to the cache and outlives this draw, so it must not go through `retire!`.
     ModernGL.glBindVertexArray(buffer.vao)
+    GL.flush_pending_before_draw!()
+    GL.count_draw!()
     ModernGL.glDrawArraysInstanced(ModernGL.GL_TRIANGLES, 0, 6, instance_count)
     ModernGL.glBindVertexArray(0)
 
@@ -224,6 +226,8 @@ function draw_polyline_segments(::GLBackend, points::Vector{Point2f}, key::UInt,
     GL.gluniform(program, :anti_aliasing_width, resolve_anti_aliasing_width(anti_aliasing_width))
 
     ModernGL.glBindVertexArray(buffer.vao)
+    GL.flush_pending_before_draw!()
+    GL.count_draw!()
     ModernGL.glDrawArraysInstanced(ModernGL.GL_TRIANGLES, 0, 6, instance_count)
     ModernGL.glBindVertexArray(0)
 
@@ -330,6 +334,8 @@ function draw_cached_polyline(::GLBackend, key::UInt, build_points::Function,
     GL.gluniform(program, :anti_aliasing_width, resolve_anti_aliasing_width(anti_aliasing_width))
 
     ModernGL.glBindVertexArray(buffer.vao)
+    GL.flush_pending_before_draw!()
+    GL.count_draw!()
     ModernGL.glDrawArraysInstanced(ModernGL.GL_TRIANGLES, 0, 6, instance_count)
     ModernGL.glBindVertexArray(0)
 

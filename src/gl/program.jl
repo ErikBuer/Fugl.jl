@@ -115,5 +115,5 @@ function active_locations(id::GLuint, count_parameter::GLenum, get_active, get_l
     return locations
 end
 
-bind(program::Program) = glUseProgram(program.id)
+bind(program::Program) = (flush_pending!(); count_program_bind!(UInt32(program.id)); glUseProgram(program.id))
 unbind(::Program) = glUseProgram(0)

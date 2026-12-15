@@ -16,26 +16,24 @@ QuadStream(attributes::Vector{Tuple{Int,Int}}) =
     QuadStream(attributes, sum(last, attributes), 0, 0, 0, 0)
 
 """
-Quads a stream holds before it is orphaned and refilled. At the base layout's 8 floats a vertex
-that is 2 MB, a few frames of a busy UI.
+Quads a stream holds before it is orphaned and refilled. At the base layout's 10 floats a vertex
+that is 2.6 MB, a few frames of a busy UI.
 """
 const QUAD_STREAM_CAPACITY_QUADS = 16384
 
 """
-The base program's layout (`vertex_shader`): position, colour, texture coordinate.
+The base program's layout (`vertex_shader`): position, colour, texture coordinate, kind (one more
+than a `QUAD_MODE`) and, for a rounded rectangle, the first of its texels in the batch's shape
+data. One layout for every kind, so that quads of different kinds go into one buffer and one draw
+(`flat_batch.jl`).
 """
-const BASE_QUAD_STREAM = QuadStream([(0, 2), (1, 4), (2, 2)])
-
-"""
-The rounded and configurable rectangles' layout: position and a `[0,1]` box coordinate.
-"""
-const UV_QUAD_STREAM = QuadStream([(0, 2), (1, 2)])
+const BASE_QUAD_STREAM = QuadStream([(0, 2), (1, 4), (2, 2), (3, 1), (4, 1)])
 
 """
 Every stream in use, so each is reset and freed with the context. A layout of a caller's own (a
 shader outside Fugl) joins with [`register_quad_stream!`](@ref).
 """
-const QUAD_STREAMS = QuadStream[BASE_QUAD_STREAM, UV_QUAD_STREAM]
+const QUAD_STREAMS = QuadStream[BASE_QUAD_STREAM]
 
 """
     register_quad_stream!(attributes) -> QuadStream
@@ -79,6 +77,7 @@ function free_quad_streams!()
             stream.ebo != 0 && ModernGL.glDeleteBuffers(1, Ref(stream.ebo))
         end
     end
+    free_flat_batch!()
     reset_quad_streams!()
 end
 
@@ -166,6 +165,8 @@ function draw_streamed_quads!(stream::QuadStream, vertices::Vector{Float32}, qua
         ModernGL.glBindBuffer(ModernGL.GL_ARRAY_BUFFER, 0)
 
         ModernGL.glBindVertexArray(stream.vao)
+        GL.flush_pending_before_draw!()
+        GL.count_draw!()
         ModernGL.glDrawElementsBaseVertex(ModernGL.GL_TRIANGLES, 6chunk, ModernGL.GL_UNSIGNED_INT, C_NULL,
             stream.next_vertex)
         ModernGL.glBindVertexArray(0)
@@ -176,39 +177,3 @@ function draw_streamed_quads!(stream::QuadStream, vertices::Vector{Float32}, qua
 end
 
 draw_streamed_quad!(stream::QuadStream, vertices::Vector{Float32}) = draw_streamed_quads!(stream, vertices, 1)
-
-"""
-    stream_base_quad!(positions, color, texcoords)
-
-Draw a quad through the base program's layout: four corners, one colour for all of them unless
-`colors` gives one each, and four texture coordinates (zeros when the program is not texturing).
-"""
-function stream_base_quad!(positions::Vector{Point2f}, colors::NTuple{4,Vec4{Float32}},
-    texcoords::NTuple{4,Vec2{Float32}}=ntuple(_ -> Vec2{Float32}(0.0f0, 0.0f0), 4))
-    scratch = QUAD_VERTEX_SCRATCH
-    empty!(scratch)
-    for i in 1:4
-        p = positions[i]
-        c = colors[i]
-        t = texcoords[i]
-        push!(scratch, p[1], p[2], c[1], c[2], c[3], c[4], t[1], t[2])
-    end
-    draw_streamed_quad!(BASE_QUAD_STREAM, scratch)
-end
-
-"""
-    stream_uv_quad!(positions)
-
-Draw a quad through the rounded rectangles' layout: four corners, with the `[0,1]` box coordinate
-each corner has always been given (top-left, bottom-left, bottom-right, top-right).
-"""
-function stream_uv_quad!(positions::Vector{Point2f})
-    scratch = QUAD_VERTEX_SCRATCH
-    empty!(scratch)
-    uvs = ((0.0f0, 1.0f0), (0.0f0, 0.0f0), (1.0f0, 0.0f0), (1.0f0, 1.0f0))
-    for i in 1:4
-        p = positions[i]
-        push!(scratch, p[1], p[2], uvs[i][1], uvs[i][2])
-    end
-    draw_streamed_quad!(UV_QUAD_STREAM, scratch)
-end

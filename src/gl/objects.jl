@@ -67,6 +67,7 @@ Delete every id the garbage collector let go of that belongs to the current cont
 render thread with its context current, once a frame.
 """
 function delete_released!()
+    flush_pending!()
     # Allocate before locking: a collection triggered inside would run finalizers that cannot get
     # the lock and so wait for the next one.
     fresh = ReleasedObject[]
@@ -103,6 +104,7 @@ only forgotten. Only for objects the caller owns alone — never a cached one st
 """
 function free!(object)
     object.id == 0 && return nothing
+    flush_pending!()
     object.generation == CONTEXT_GENERATION[] && delete_object(object_kind(object), object.id)
     object.id = GLuint(0)
     return nothing

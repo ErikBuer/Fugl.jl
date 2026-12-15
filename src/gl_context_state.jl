@@ -138,6 +138,7 @@ clear_color_buffer(red::Float32, green::Float32, blue::Float32, alpha::Float32; 
 clear_color_buffer(::RenderBackend, ::Float32, ::Float32, ::Float32, ::Float32; depth::Bool=false) = nothing
 
 function clear_color_buffer(::GLBackend, red::Float32, green::Float32, blue::Float32, alpha::Float32; depth::Bool=false)
+    GL.flush_pending!()  # recorded quads are drawn with the state they were recorded under
     ModernGL.glClearColor(red * alpha, green * alpha, blue * alpha, alpha)
     buffer_bits = depth ? (ModernGL.GL_COLOR_BUFFER_BIT | ModernGL.GL_DEPTH_BUFFER_BIT) : ModernGL.GL_COLOR_BUFFER_BIT
     ModernGL.glClear(buffer_bits)
@@ -156,9 +157,10 @@ whole subtree twice (`embed_scaled_view`'s former warm-up pass). Clips set while
 bound nest inside the suspension as usual.
 """
 function push_framebuffer!(new_framebuffer::UInt32)
+    GL.flush_pending!()  # recorded quads are drawn with the state they were recorded under
     push!(GL_STATE.framebuffer_stack, GL_STATE.current_framebuffer)
     GL_STATE.current_framebuffer = new_framebuffer
-    gl_active() && ModernGL.glBindFramebuffer(ModernGL.GL_FRAMEBUFFER, new_framebuffer)
+    gl_active() && (GL.count_framebuffer_bind!(); ModernGL.glBindFramebuffer(ModernGL.GL_FRAMEBUFFER, new_framebuffer))
     # The suspension `without_scissor_clip` makes, opened here and closed by `pop_framebuffer!`.
     push!(GL_STATE.scissor_stack, GL_STATE.current_scissor)
     GL_STATE.current_scissor = nothing
@@ -172,13 +174,14 @@ Pop the previous framebuffer from the stack and restore it, with the scissor cli
 [`push_framebuffer!`](@ref) suspended.
 """
 function pop_framebuffer!()
+    GL.flush_pending!()  # recorded quads are drawn with the state they were recorded under
     if !isempty(GL_STATE.framebuffer_stack)
         # Restore the clip `push_framebuffer!` suspended, before the surface it belongs to is bound
         # again; the order does not matter to GL, but it keeps the two stacks nesting.
         pop_scissor!()
         previous_framebuffer = pop!(GL_STATE.framebuffer_stack)
         GL_STATE.current_framebuffer = previous_framebuffer
-        gl_active() && ModernGL.glBindFramebuffer(ModernGL.GL_FRAMEBUFFER, previous_framebuffer)
+        gl_active() && (GL.count_framebuffer_bind!(); ModernGL.glBindFramebuffer(ModernGL.GL_FRAMEBUFFER, previous_framebuffer))
     else
         @warn "Attempting to pop from empty framebuffer stack"
     end
@@ -188,6 +191,7 @@ end
 Push the current viewport onto the stack and set a new one
 """
 function push_viewport!(x::Int32, y::Int32, width::Int32, height::Int32)
+    GL.flush_pending!()  # recorded quads are drawn with the state they were recorded under
     push!(GL_STATE.viewport_stack, GL_STATE.current_viewport)
     GL_STATE.current_viewport = (x, y, width, height)
     gl_active() && ModernGL.glViewport(x, y, width, height)
@@ -197,6 +201,7 @@ end
 Pop the previous viewport from the stack and restore it
 """
 function pop_viewport!()
+    GL.flush_pending!()  # recorded quads are drawn with the state they were recorded under
     if !isempty(GL_STATE.viewport_stack)
         previous_viewport = pop!(GL_STATE.viewport_stack)
         GL_STATE.current_viewport = previous_viewport
@@ -228,6 +233,7 @@ the currently active scissor rect (if any) so nested clips can only shrink the
 effective region, never grow it. All inputs/outputs are in absolute pixel space.
 """
 function push_scissor!(x::Int32, y::Int32, width::Int32, height::Int32)
+    GL.flush_pending!()  # recorded quads are drawn with the state they were recorded under
     push!(GL_STATE.scissor_stack, GL_STATE.current_scissor)
 
     previous = GL_STATE.current_scissor
@@ -236,6 +242,7 @@ function push_scissor!(x::Int32, y::Int32, width::Int32, height::Int32)
     GL_STATE.current_scissor = new_rect
     if gl_active()
         ModernGL.glEnable(ModernGL.GL_SCISSOR_TEST)
+        GL.count_scissor_change!()
         ModernGL.glScissor(new_rect[1], new_rect[2], new_rect[3], new_rect[4])
     end
     begin_clip(current_backend(), new_rect)
@@ -250,6 +257,7 @@ push may have been `without_scissor_clip`, which disables it outright, and a res
 reset the rect would leave clipping off for the rest of the frame.
 """
 function pop_scissor!()
+    GL.flush_pending!()  # recorded quads are drawn with the state they were recorded under
     if !isempty(GL_STATE.scissor_stack)
         end_clip(current_backend())
         previous_scissor = pop!(GL_STATE.scissor_stack)
@@ -259,6 +267,7 @@ function pop_scissor!()
                 ModernGL.glDisable(ModernGL.GL_SCISSOR_TEST)
             else
                 ModernGL.glEnable(ModernGL.GL_SCISSOR_TEST)
+                GL.count_scissor_change!()
                 ModernGL.glScissor(previous_scissor[1], previous_scissor[2], previous_scissor[3], previous_scissor[4])
             end
         end
@@ -299,6 +308,7 @@ texture into every later frame. `push_framebuffer!` now suspends it itself, so a
 own framebuffer is covered; this remains for drawing that must escape a clip without one.
 """
 function without_scissor_clip(f::Function)
+    GL.flush_pending!()  # recorded quads are drawn with the state they were recorded under
     push!(GL_STATE.scissor_stack, GL_STATE.current_scissor)
     GL_STATE.current_scissor = nothing
     gl_active() && ModernGL.glDisable(ModernGL.GL_SCISSOR_TEST)
@@ -375,10 +385,13 @@ Run `f` — the draw of a texture that a Fugl render target produced — blendin
 already premultiplied, then return to [`enable_alpha_blending!`](@ref)'s rule.
 """
 function with_premultiplied_blending(f::Function)
+    # What was recorded before is drawn with the usual rule, what `f` records with this one.
+    GL.flush_pending!()
     ModernGL.glBlendFunc(ModernGL.GL_ONE, ModernGL.GL_ONE_MINUS_SRC_ALPHA)
     try
         f()
     finally
+        GL.flush_pending!()
         enable_alpha_blending!()
     end
 end

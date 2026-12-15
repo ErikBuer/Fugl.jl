@@ -9,6 +9,7 @@ because of that. A texture is bound to texture `unit` and the sampler set to it.
 function gluniform(program::Program, name::Symbol, values...)
     location = get(program.uniforms, name, GLint(-1))
     location == -1 && return nothing
+    count_uniform!()
     gluniform(location, values...)
     return nothing
 end
@@ -41,7 +42,9 @@ function uniform_matrix(set_uniform, location::GLint, x::Mat)
 end
 
 function gluniform(location::GLint, unit::Integer, texture::Texture)
+    flush_pending!()
     glActiveTexture(GL_TEXTURE0 + UInt32(unit))
+    count_texture_bind!()
     glBindTexture(texture.target, texture.id)
     glUniform1i(location, GLint(unit))
     return nothing

@@ -359,6 +359,9 @@ function run(ui_function::Function;
                     @error "Error generating UI" exception = (e, catch_backtrace())
                 end
 
+                # Draw what the frame recorded and has not drawn yet (`flat_batch.jl`).
+                flush_draws!()
+
                 # Reclaim the glyph atlas if this frame asked for more glyphs than fit. Must
                 # happen here, between frames: repacking invalidates every UV, and the frame's
                 # batches have only just been drawn.

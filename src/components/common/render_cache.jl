@@ -37,6 +37,8 @@ end
 Clean up OpenGL resources for a single cache entry
 """
 function cleanup_render_cache(cache::RenderCache)
+    # A blit of this cache's texture may still be waiting to be drawn.
+    flush_draws!()
     if !gl_active()
         # Nothing was allocated on the GPU, so there is nothing to delete.
         cache.framebuffer = nothing
@@ -328,6 +330,8 @@ function clear_render_caches!()
         cleanup_render_cache(cache)
     end
     empty!(_render_caches)
+    # The polar plot's CPU copies of its traces' points, kept alongside its render cache.
+    clear_polar_point_cache!()
 end
 
 """
@@ -538,15 +542,11 @@ function draw_cached_texture(::GLBackend, texture_id::UInt32, x::Float32, y::Flo
 
     white = Vec4{Float32}(1.0f0, 1.0f0, 1.0f0, 1.0f0)
 
-    GL.bind(prog[])
-    GL.gluniform(prog[], :mode, QUAD_MODE_TEXTURE)
-    ModernGL.glActiveTexture(ModernGL.GL_TEXTURE0)
-    ModernGL.glBindTexture(ModernGL.GL_TEXTURE_2D, texture_id)
-    GL.gluniform(prog[], :image, Int32(0))
-    GL.gluniform(prog[], :projection, projection_matrix)
-
+    # Recorded with the blend rule switched, and so drawn before it is switched back: a blit is a
+    # batch of its own, ending the ones on either side.
     with_premultiplied_blending() do
-        stream_base_quad!(positions, (white, white, white, white), Tuple(texturecoordinates))
+        record_flat_quad!(positions, (white, white, white, white), Tuple(texturecoordinates), QUAD_MODE_TEXTURE,
+            projection_matrix, texture_id)
     end
-    ModernGL.glBindTexture(ModernGL.GL_TEXTURE_2D, 0)
+    return nothing
 end

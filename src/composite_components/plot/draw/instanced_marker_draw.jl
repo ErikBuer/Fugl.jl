@@ -68,6 +68,8 @@ function draw_markers_instanced(::GLBackend, points::Vector{Point2f}, key::UInt,
 
     # The VAO belongs to the buffer cache and outlives this draw — not a `retire!` candidate.
     ModernGL.glBindVertexArray(buffer.vao)
+    GL.flush_pending_before_draw!()
+    GL.count_draw!()
     ModernGL.glDrawArraysInstanced(ModernGL.GL_TRIANGLES, 0, 6, instance_count)
     ModernGL.glBindVertexArray(0)
 

@@ -95,6 +95,11 @@ function draw_polyline(backend::SVGBackend, x_data::Vector{Float32}, y_data::Vec
     return nothing
 end
 
+draw_cached_polyline(backend::SVGBackend, ::UInt, build_points::Function, transform::PlotTransform,
+    color::Vec4{Float32}, width::Float32, line_style::LinePattern, line_cap::LineCap, ::Mat4{Float32};
+    progress_scale::Float32=1.0f0, anti_aliasing_width::Float32=1.5f0) =
+    emit_cached_polyline(backend.document, build_points, transform, color, width, line_style, line_cap)
+
 """
 Emit a bundle of independent two-point segments — stems, error bars.
 

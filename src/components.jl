@@ -1,6 +1,9 @@
 include("components/common/utilities.jl")
 include("components/common/gl_resources.jl")
 include("components/common/quad_stream.jl")
+include("components/common/flat_batch.jl")
+include("components/common/custom_draw.jl")
+export custom_draw, CustomDrawArea, flush_draws!
 export retire!, with_vao, RETIRE_IMMEDIATELY
 include("components/common/draw.jl")
 include("components/common/render_cache.jl")
@@ -18,6 +21,9 @@ export draw_simple_line, draw_line, draw_lines, SimpleLine
 
 include("components/Empty.jl")
 export Empty
+
+include("components/CustomDraw.jl")
+export CustomDraw
 
 include("components/Focus.jl")
 export Focus

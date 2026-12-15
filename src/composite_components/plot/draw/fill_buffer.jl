@@ -157,6 +157,8 @@ function draw_cached_fill(::GLBackend, key::UInt, build_triangles::Function,
     GL.gluniform(program, :fill_color, color)
 
     ModernGL.glBindVertexArray(buffer.vao)
+    GL.flush_pending_before_draw!()
+    GL.count_draw!()
     ModernGL.glDrawElements(ModernGL.GL_TRIANGLES, buffer.index_count, ModernGL.GL_UNSIGNED_INT, C_NULL)
     ModernGL.glBindVertexArray(0)
     return nothing

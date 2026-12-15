@@ -82,7 +82,7 @@ void main() {
     vec2 perp = vec2(-dir.y, dir.x);
 
     // Extend half a width past both ends, so a cap has room to be drawn by the fragment shader.
-    // Matches `plot_line_vertex_shader`: corner.x * 2 - 1 is -1 at the start, +1 at the end.
+    // Matches `push_capped_line_quads!`: corner.x * 2 - 1 is -1 at the start, +1 at the end.
     float along = corner.x * len + (corner.x * 2.0 - 1.0) * half_width;
     vec2 position = a + dir * along + perp * (corner.y * half_width);
 
@@ -113,7 +113,7 @@ uniform float anti_aliasing_width;
 
 out vec4 FragColor;
 
-// Byte-for-byte the pattern function from `plot_line_fragment_shader`, so a dashed trace looks
+// Byte-for-byte the pattern function from the base shader (`shaders.jl`), so a dashed trace looks
 // the same whichever path drew it. Branchless weighting rather than an if-chain, and the phase
 // is scaled by line width so a thicker line gets proportionally longer dashes.
 float dash_pattern(float progress, float style, float width) {
@@ -151,7 +151,7 @@ void main() {
     float line_dist = v_line_pos.x;        // distance from the segment start
     float perp_dist = abs(v_line_pos.y);   // distance from the centre line
 
-    // Same signed-distance construction as `plot_line_fragment_shader`, so a trace drawn through
+    // Same signed-distance construction as the base shader's capped line (`QUAD_MODE_CAPPED_LINE`), so a trace drawn through
     // this path is pixel-comparable with one drawn through the batched path.
     float sdf;
     if (line_cap_type < 0.5) {
@@ -174,7 +174,7 @@ void main() {
 
     // The pattern applies across the whole quad, cap extensions included.
     //
-    // `plot_line_fragment_shader` restricts it to `line_dist` within [0, length] instead, which
+    // The base shader's capped line restricts it to `line_dist` within [0, length] instead, which
     // is wrong for anything but an isolated segment and is why dashed *traces* have never
     // actually rendered dashed. Every segment's quad is extended half a width past both ends to
     // leave room for caps; on a dense polyline — a 400-point trace across 800 px has 2 px

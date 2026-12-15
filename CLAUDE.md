@@ -291,6 +291,28 @@ calls `GL.begin_context!()` first, and ids queued from an older one are dropped,
 root their arrays (`GC.@preserve`), and attribute vectors of unequal length are an error, not a
 silently unbound attribute.
 
+**Flat quads are recorded, not drawn** (`components/common/flat_batch.jl`). Rectangles, gradient and
+rounded rectangles, glyphs, render-cache blits and line segments — UI lines (`draw_line`) and plot
+lines with caps (`LineBatch`), one quad each with corners computed on the CPU — go into one
+`FlatBatch` through the base program (kind per vertex; a rounded rectangle's border, shape and radii
+and a line's width, pattern and cap in a buffer texture), and are drawn
+together, in order, when something needs them drawn: `GL.flush_pending!`. The batch keys only on
+projection and texture; the rest is GL state, so **whatever changes GL state a pending quad depends
+on must flush first**. `GL.bind` of a program or texture, texture writes, `GL.free!` and every raw
+draw call do already, as do the framebuffer, viewport, scissor, blend and clear functions in
+`gl_context_state.jl`; a new state change or read-back (`glReadPixels`) outside them needs a
+`flush_draws!()`. The frame loop flushes before the swap. ArrayApp draws through `Fugl.prog[]` with
+its own buffers and the `mode` uniform, which a vertex without the `kind` attribute falls back to.
+`GL.DRAW_STATS` counts draws, binds and flushes; `test/draw_call_benchmark.jl` prints them per frame.
+
+**Drawing with a shader of your own goes through `custom_draw`** (`components/common/custom_draw.jl`;
+the `CustomDraw` view wraps it). It flushes the batch, calls `draw(area::CustomDrawArea)` (the rectangle
+in points, the projection, the same rectangle in framebuffer pixels for `glViewport`/`glScissor`),
+then restores everything Fugl draws with (framebuffer, viewport and scissor from the tracker, blend
+rule, depth test, culling, colour mask, program, vertex array, texture unit 0). That is the place for
+3D work with its own depth buffer and shaders. Fugl primitives called inside are recorded and land on
+top afterwards; vector backends draw nothing for it.
+
 Shaders live in `src/shaders.jl` with a registration mechanism (`register_shader_initializer!`) so subsystems (e.g. plots) can add their own; see `docs/src/adding_shaders.md`. Global GL state (viewport, framebuffer stack) is tracked in `src/gl_context_state.jl`. `screenshot(ui_function, file, w, h)` renders one frame to an offscreen framebuffer — this is how docs generate their images and how you can verify visual changes headlessly.
 
 ### Render backends (src/render_backend.jl)
