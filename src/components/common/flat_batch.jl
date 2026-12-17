@@ -137,12 +137,18 @@ const ROUNDED_RECT_UVS = (Vec2{Float32}(0.0f0, 1.0f0), Vec2{Float32}(0.0f0, 0.0f
 Record a rounded rectangle: its four corners, fill and border colours, shape (width, height,
 border width, anti-aliasing width) and corner radii.
 """
-function record_rounded_rect!(positions::Vector{Point2f}, fill::Vec4{Float32}, border_color::Vec4{Float32},
+record_rounded_rect!(positions::Vector{Point2f}, fill::Vec4{Float32}, border_color::Vec4{Float32},
+    rect_shape::Vec4{Float32}, corner_radii::Vec4{Float32}, projection::Mat4{Float32}) =
+    record_rounded_rect!(positions, (fill, fill, fill, fill), border_color, rect_shape, corner_radii, projection)
+
+# A fill per corner, in the corners' order: the shader takes the fill from the interpolated vertex
+# colour, so this is a gradient with the rounded rectangle's edge (`draw_rounded_gradient_rectangle`).
+function record_rounded_rect!(positions::Vector{Point2f}, fills::NTuple{4,Vec4{Float32}}, border_color::Vec4{Float32},
     rect_shape::Vec4{Float32}, corner_radii::Vec4{Float32}, projection::Mat4{Float32})
     batch = begin_flat_quads!(projection, UInt32(0))
     shape = push_flat_shape!(batch, border_color, rect_shape, corner_radii)
     for i in 1:4
-        push_flat_vertex!(batch.vertices, positions[i], fill, ROUNDED_RECT_UVS[i], QUAD_MODE_ROUNDED_RECT, shape)
+        push_flat_vertex!(batch.vertices, positions[i], fills[i], ROUNDED_RECT_UVS[i], QUAD_MODE_ROUNDED_RECT, shape)
     end
     end_flat_quads!(batch, 1)
 end

@@ -6,17 +6,19 @@ The opposite of `Padding`: the child draws past the space its parent gives it.
 using Fugl
 using Main.DocsPalette
 
-band = Container(Fugl.Text("Reaches the edges", style=demo_text()); style=demo_button(corner_radius=0.0f0))
+row(label) = Container(Fugl.Text(label, style=demo_text()); style=demo_button(corner_radius=0.0f0))
 
 function MyApp()
     return Container(
-        Container(
+        IntrinsicHeight(Container(
             IntrinsicColumn([
-                IntrinsicHeight(Fugl.Text("Inside the padding", style=demo_text())),
-                IntrinsicHeight(Outset(band; left=10, right=10)),
-            ]);
-            style=demo_card(padding=10.0f0, corner_radius=0.0f0)
-        ),
+                # Laid out inside the card's 16 points of padding
+                IntrinsicHeight(row("Inside the padding")),
+                # Reaches through that padding to the card's border
+                IntrinsicHeight(Outset(row("Outset through the padding"); left=16, right=16)),
+            ], spacing=10.0);
+            style=demo_card(padding=16.0f0)
+        )),
         style=demo_page()
     )
 end

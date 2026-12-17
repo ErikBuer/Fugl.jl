@@ -1,9 +1,15 @@
 """
-Drawing helpers for the color picker. Everything here builds on
-`draw_gradient_rectangle` and `draw_rounded_rectangle` — the picker needs no
-shader of its own, since every gradient it shows is a bilinear interpolation between four corner
-colors.
+Drawing helpers for the color picker. Everything here builds on `draw_rounded_gradient_rectangle`,
+`draw_gradient_rectangle` and `draw_rounded_rectangle` — the picker needs no shader of its own,
+since every gradient it shows is a bilinear interpolation between four corner colors.
 """
+
+"""
+The radius a control's fill is cut to: the outer edge of the border `draw_control_border` draws
+over it (whose radii grow by the border width), so the fill fits under the border exactly instead
+of its square corners sticking out past the rounding.
+"""
+control_fill_radius(style::ColorPickerStyle)::Float32 = style.corner_radius + style.border_width
 
 """
 Draw the saturation/value field: hue at full brightness in the top-right corner, white at the
@@ -15,42 +21,70 @@ Multiplying by the value axis this way is what keeps the hue recognisable at eve
 """
 function draw_saturation_value_field(
     x::Float32, y::Float32, width::Float32, height::Float32,
-    hue::Float32, projection_matrix::Mat4{Float32}
+    hue::Float32, style::ColorPickerStyle, projection_matrix::Mat4{Float32}
 )
     (width > 0 && height > 0) || return
 
     vertices = generate_rectangle_vertices(x, y, width, height)
     hue_rgba = color_from_hsv(hue, 1.0f0, 1.0f0, 1.0f0)
     white = Vec4{Float32}(1.0f0, 1.0f0, 1.0f0, 1.0f0)
+    radius = control_fill_radius(style)
+    radii = Vec4{Float32}(radius, radius, radius, radius)
 
     # (top-left, bottom-left, bottom-right, top-right)
-    draw_gradient_rectangle(current_backend(), vertices, (white, white, hue_rgba, hue_rgba), projection_matrix)
+    draw_rounded_gradient_rectangle(vertices, width, height, (white, white, hue_rgba, hue_rgba), radii,
+        projection_matrix, style.anti_aliasing_width)
 
     transparent_black = Vec4{Float32}(0.0f0, 0.0f0, 0.0f0, 0.0f0)
     opaque_black = Vec4{Float32}(0.0f0, 0.0f0, 0.0f0, 1.0f0)
-    draw_gradient_rectangle(current_backend(), vertices, (transparent_black, opaque_black, opaque_black, transparent_black), projection_matrix)
+    draw_rounded_gradient_rectangle(vertices, width, height,
+        (transparent_black, opaque_black, opaque_black, transparent_black), radii,
+        projection_matrix, style.anti_aliasing_width)
 end
 
 """
 Draw the hue strip: the full 0–360° sweep left to right, as six gradient quads (one per 60°
 sector) — the corners of each sector are the pure primaries/secondaries, and interpolating
 between them is exactly the hue ramp.
+
+The two end sectors carry the strip's rounded ends. Their inner edges are anti-aliased like the
+rounded ones, so each reaches under its neighbour, its colors carried on along the same ramp, and
+is drawn first: the middle sectors, drawn over them, cover those edges. The middle sectors overlap
+each other by a hair, so the seams between them never show a background-colored line from
+rounding the quad edges to different pixels.
 """
 function draw_hue_strip(
     x::Float32, y::Float32, width::Float32, height::Float32,
-    projection_matrix::Mat4{Float32}
+    style::ColorPickerStyle, projection_matrix::Mat4{Float32}
 )
     (width > 0 && height > 0) || return
 
     segments = 6
     segment_width = width / segments
-    for i in 0:(segments-1)
-        left_color = color_from_hsv(i * 60.0f0, 1.0f0, 1.0f0, 1.0f0)
-        right_color = color_from_hsv((i + 1) * 60.0f0, 1.0f0, 1.0f0, 1.0f0)
-        segment_x = x + i * segment_width
-        # A hair of overlap, so the seams between segments never show a background-colored line
-        # from rounding the quad edges to different pixels.
-        segment_vertices = generate_rectangle_vertices(segment_x, y, segment_width + 0.5f0, height)
+    sector_color(i) = color_from_hsv(i * 60.0f0, 1.0f0, 1.0f0, 1.0f0)
+    radius = control_fill_radius(style)
+    reach = min(2.0f0, segment_width / 2)
+    # The color `distance` past a sector's start, along its ramp (which may run past its end).
+    ramp(i, distance) = sector_color(i) + (sector_color(i + 1) - sector_color(i)) * (distance / segment_width)
+
+    # The first sector: rounded on the left, reaching right under the second.
+    left_end = ramp(0, segment_width + reach)
+    draw_rounded_gradient_rectangle(generate_rectangle_vertices(x, y, segment_width + reach, height),
+        segment_width + reach, height, (sector_color(0), sector_color(0), left_end, left_end),
+        Vec4{Float32}(radius, 0.0f0, 0.0f0, radius), projection_matrix, style.anti_aliasing_width)
+
+    # The last: rounded on the right, reaching left under the fifth.
+    last = segments - 1
+    right_start = ramp(last, -reach)
+    draw_rounded_gradient_rectangle(
+        generate_rectangle_vertices(x + last * segment_width - reach, y, segment_width + reach, height),
+        segment_width + reach, height, (right_start, right_start, sector_color(segments), sector_color(segments)),
+        Vec4{Float32}(0.0f0, radius, radius, 0.0f0), projection_matrix, style.anti_aliasing_width)
+
+    for i in 1:(last-1)
+        left_color = sector_color(i)
+        right_color = sector_color(i + 1)
+        segment_vertices = generate_rectangle_vertices(x + i * segment_width, y, segment_width + 0.5f0, height)
         draw_gradient_rectangle(current_backend(), segment_vertices, (left_color, left_color, right_color, right_color), projection_matrix)
     end
 end
@@ -89,12 +123,18 @@ function draw_alpha_strip(
 )
     (width > 0 && height > 0) || return
 
-    draw_checkerboard(x, y, width, height, style.checker_size, style.checker_color_a, style.checker_color_b, projection_matrix)
+    # The checkerboard is square and the strip is not: inset so its corners land on the rounded
+    # edge, plus half the border, which then covers them (as `draw_color_swatch` does).
+    inset = min(style.corner_radius * (1.0f0 - 1.0f0 / sqrt(2.0f0)) + style.border_width / 2, width / 2, height / 2)
+    draw_checkerboard(x + inset, y + inset, width - 2inset, height - 2inset,
+        style.checker_size, style.checker_color_a, style.checker_color_b, projection_matrix)
 
     transparent = Vec4{Float32}(color[1], color[2], color[3], 0.0f0)
     opaque = Vec4{Float32}(color[1], color[2], color[3], 1.0f0)
-    vertices = generate_rectangle_vertices(x, y, width, height)
-    draw_gradient_rectangle(current_backend(), vertices, (transparent, transparent, opaque, opaque), projection_matrix)
+    radius = control_fill_radius(style)
+    draw_rounded_gradient_rectangle(generate_rectangle_vertices(x, y, width, height), width, height,
+        (transparent, transparent, opaque, opaque), Vec4{Float32}(radius, radius, radius, radius),
+        projection_matrix, style.anti_aliasing_width)
 end
 
 """
