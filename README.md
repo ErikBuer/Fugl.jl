@@ -10,6 +10,8 @@ The library is intended to be simple to use, with a readable syntax, suitable fo
 
 Fugl has a short distance from component to shader, enabling fast and intuitive user interfaces.
 
+The package has an SVG, PDF and GL backend enabling export funcitonality, report generation etc. The backends can be called for exports while running the GUI.
+
 ![Demo](<docs/src/assets/highlight_demo.svg>)
 
 The package was developed as the GUI library behind [Buer Systems Designer](https://rf-systems.no/).
