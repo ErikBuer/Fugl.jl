@@ -60,6 +60,7 @@ function generate_buffers(program::Program; values...)::Vector{VertexAttribute}
         location = get(program.attributes, name, GLint(-1))
         location == -1 && error("The program has no vertex attribute `$name`.")
         data = value isa AbstractVector ? collect(value) : fill(value, vertex_count)
+        count_transient_buffer!()
         T = eltype(data)
         attribute = VertexAttribute(name, location, attribute_components(T), component_type(element_type(T)), Buffer(data))
         push!(attributes, attribute)
@@ -134,6 +135,8 @@ unbind(::VertexArray) = glBindVertexArray(0)
 
 """Draw the bound vertex array's vertices, or its triangles by index."""
 function draw(vao::VertexArray)
+    flush_pending_before_draw!()
+    count_draw!()
     if vao.indices === nothing
         glDrawArrays(vao.mode, 0, vao.count)
     else

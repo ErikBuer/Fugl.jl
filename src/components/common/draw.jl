@@ -1,31 +1,3 @@
-draw_closed_lines(::RenderBackend, ::Vector{Point2f}, ::Vec4{<:Float32}) = nothing
-
-"""
-    draw_closed_lines(::GLBackend, vertices::Vector{Point2f}, color_rgba::Vec4{<:Float32})
-
-Draw closed lines using the provided vertices and color.
-"""
-function draw_closed_lines(::GLBackend, vertices::Vector{Point2f}, color_rgba::Vec4{<:Float32})
-    # Generate a uniform color array for all vertices
-    colors = Vec{4,Float32}[color_rgba for _ in 1:length(vertices)]
-
-    # Generate buffers for positions and colors
-    buffers = GL.generate_buffers(prog[], position=vertices, color=colors)
-
-    # Create a Vertex Array Object (VAO) with the primitive type GL_LINE_LOOP
-    vao = GL.VertexArray(buffers, GL_LINE_LOOP)
-
-    # Bind the shader program and VAO
-    GL.bind(prog[])
-    with_vao(vao) do
-        # Draw the vertices using the VAO
-        GL.draw(vao)
-
-        # Unbind the VAO
-    end
-end
-
-
 draw_rectangle(::RenderBackend, ::Vector{Point2f}, ::Vec4{<:Float32}, ::Mat4{Float32}) = nothing
 
 """
@@ -35,11 +7,8 @@ Draw a rectangle using the provided vertices and color.
 """
 function draw_rectangle(::GLBackend, vertices::Vector{Point2f}, color_rgba::Vec4{<:Float32}, projection_matrix::Mat4{Float32})
     if length(vertices) == 4
-        GL.bind(prog[])
-        GL.gluniform(prog[], :mode, QUAD_MODE_COLOR)
-        GL.gluniform(prog[], :projection, projection_matrix)
         color = Vec4{Float32}(color_rgba)
-        stream_base_quad!(vertices, (color, color, color, color))
+        record_flat_quad!(vertices, (color, color, color, color), projection_matrix)
         return nothing
     end
 
@@ -90,10 +59,7 @@ function draw_gradient_rectangle(
     projection_matrix::Mat4{Float32}
 )
     if length(vertices) == 4
-        GL.bind(prog[])
-        GL.gluniform(prog[], :mode, QUAD_MODE_COLOR)
-        GL.gluniform(prog[], :projection, projection_matrix)
-        stream_base_quad!(vertices, corner_colors)
+        record_flat_quad!(vertices, corner_colors, projection_matrix)
         return nothing
     end
 
@@ -126,7 +92,7 @@ end
         anti_aliasing_width::Float32
     )
 
-Draw a rounded rectangle with border using the custom shader.
+Draw a rounded rectangle with border, through the base program (`QUAD_MODE_ROUNDED_RECT`).
 """
 draw_rounded_rectangle(
     vertices::Vector{Point2f},
@@ -148,7 +114,7 @@ draw_rounded_rectangle(
     ::Vec4{<:Float32}, ::Float32, ::Float32, ::Mat4{Float32}, ::Float32
 ) = nothing
 
-# Four equal radii: one program draws both kinds of rounded rectangle.
+# Four equal radii: one path draws both kinds of rounded rectangle.
 draw_rounded_rectangle(
     backend::GLBackend,
     vertices::Vector{Point2f},
@@ -214,38 +180,9 @@ function draw_configurable_rectangle(
     anti_aliasing_width::Float32
 )
 
-    fill_color_f32 = Vec{4,Float32}(fill_color_rgba)
-    border_color_f32 = Vec{4,Float32}(border_color_rgba)
-
-    # UVs for [0,1] box, matching vertex order
-    uvs = [
-        Vec{2,Float32}(0, 1),  # Top-left
-        Vec{2,Float32}(0, 0),  # Bottom-left
-        Vec{2,Float32}(1, 0),  # Bottom-right
-        Vec{2,Float32}(1, 1),  # Top-right
-    ]
-    elements = NgonFace{3,UInt32}[
-        (0, 1, 2),
-        (2, 3, 0)
-    ]
-
-    GL.bind(rounded_rect_prog[])
-    GL.gluniform(rounded_rect_prog[], :projection, projection_matrix)
-    GL.gluniform(rounded_rect_prog[], :fill_color, fill_color_f32)
-    GL.gluniform(rounded_rect_prog[], :border_color, border_color_f32)
-    GL.gluniform(rounded_rect_prog[], :border_width, border_width)
-    GL.gluniform(rounded_rect_prog[], :corner_radii, corner_radii)
-    GL.gluniform(rounded_rect_prog[], :aa, resolve_anti_aliasing_width(anti_aliasing_width))
-    GL.gluniform(rounded_rect_prog[], :rect_size, Vec{2,Float32}(width, height))
-
-    if length(vertices) == 4
-        stream_uv_quad!(vertices)
-        return nothing
-    end
-
-    buffers = GL.generate_buffers(rounded_rect_prog[], position=vertices, uv=uvs)
-    vao = GL.VertexArray(buffers, elements)
-    with_vao(vao) do
-        GL.draw(vao)
-    end
+    length(vertices) == 4 || throw(ArgumentError("A rectangle has four corners, not $(length(vertices))."))
+    shape = Vec4{Float32}(width, height, border_width, resolve_anti_aliasing_width(anti_aliasing_width))
+    record_rounded_rect!(vertices, Vec4{Float32}(fill_color_rgba), Vec4{Float32}(border_color_rgba), shape,
+        Vec4{Float32}(corner_radii), projection_matrix)
+    return nothing
 end

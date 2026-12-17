@@ -37,6 +37,14 @@ end
 ContainerStyle(background_color, border_color, border_width, padding, corner_radius, anti_aliasing_width) =
     ContainerStyle(background_color, border_color, border_width, padding, corner_radius, anti_aliasing_width, nothing)
 
+"""
+The radii a container's corners are drawn with: its own `corner_radii`, or `corner_radius` at all four
+when it has none.
+"""
+corner_radii_vector(style::ContainerStyle) = corner_radii_vector(style.corner_radii, style.corner_radius)
+corner_radii_vector(radii::CornerRadii, ::Float32) = corner_radii_vector(radii)
+corner_radii_vector(::Nothing, radius::Float32) = Vec4{Float32}(radius, radius, radius, radius)
+
 function ContainerStyle(;
     background_color=Vec4{Float32}(0.88f0, 0.875f0, 0.88f0, 1.0f0),
     border_color=Vec4{Float32}(0.5f0, 0.5f0, 0.5f0, 1.0f0),

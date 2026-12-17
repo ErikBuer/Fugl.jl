@@ -22,7 +22,10 @@ using ModernGL
 using ColorTypes
 using ColorTypes.FixedPointNumbers: N0f8, N0f16
 using GeometryBasics: Vec, Point, Mat, NgonFace
+using FunctionWrappers: FunctionWrapper
 
+include("stats.jl")
+include("pending.jl")
 include("objects.jl")
 include("program.jl")
 include("vertex_array.jl")

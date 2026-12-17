@@ -15,14 +15,6 @@ function clear_color_buffer(backend::SVGBackend, red::Float32, green::Float32, b
     return nothing
 end
 
-function draw_closed_lines(backend::SVGBackend, vertices::Vector{Point2f}, color_rgba::Vec4{<:Float32})
-    isempty(vertices) && return nothing
-    emit!(backend.document, string(
-        "<polygon points=\"", points_attribute(vertices), "\" fill=\"none\" ",
-        paint_attributes("stroke", color_rgba), " stroke-width=\"1\"/>\n"))
-    return nothing
-end
-
 """
 Emit a filled polygon from an explicit point list.
 

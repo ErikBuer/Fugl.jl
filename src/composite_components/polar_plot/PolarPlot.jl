@@ -1,7 +1,3 @@
-"""
-Polar plot component for visualizing data in polar coordinates.
-"""
-
 include("polar_transform.jl")
 include("polar_style.jl")
 include("polar_state.jl")
@@ -311,11 +307,16 @@ function render_polar_content(
         )
     end
 
+    # The unit disc (`polar_unit_point`) onto the plot's circle: a uniform scale and a shift, so traces
+    # keep their points on the GPU in unit-disc coordinates and a resize only changes two uniforms.
+    unit_to_screen = PlotTransform(Point2f(max_plot_radius, max_plot_radius), Point2f(center_x, center_y),
+        Rectangle(center_x - max_plot_radius, center_y - max_plot_radius, 2.0f0 * max_plot_radius, 2.0f0 * max_plot_radius))
+
     # Draw plot elements
     for element in elements
         # Skip muted elements
         if !element.muted
-            draw_polar_element(element, polar_data_to_screen, projection_matrix, style, state)
+            draw_polar_element(element, polar_data_to_screen, unit_to_screen, projection_matrix, style, state)
         end
     end
 
@@ -360,42 +361,30 @@ Draw a polar element by converting polar coordinates to Cartesian screen coordin
 function draw_polar_element(
     element::LinePlotElement,
     polar_to_screen::Function,
+    unit_to_screen::PlotTransform,
     projection_matrix::Mat4{Float32},
     style::PolarStyle,
     state::PolarState
 )
-    # Convert polar data to Cartesian screen coordinates
-    x_screen = Float32[]
-    y_screen = Float32[]
+    r_data = element.y_data      # y_data = r
+    theta_data = element.x_data  # x_data = theta
+    length(r_data) >= 2 && length(r_data) == length(theta_data) || return nothing
 
-    for i in 1:length(element.y_data)  # y_data = r
-        x, y = polar_to_screen(element.y_data[i], element.x_data[i])  # x_data = theta
-        push!(x_screen, x)
-        push!(y_screen, y)
-    end
-
-    # Use identity transform since we're already in screen coordinates
-    identity_transform(x, y) = (x, y)
-
-    # Draw line
-    if length(x_screen) >= 2
-        draw_width = element.hovered ? element.hover_width : element.width
-        draw_line_plot(
-            x_screen,
-            y_screen,
-            identity_transform,
-            element.color,
-            draw_width,
-            element.line_style,
-            projection_matrix;
-            anti_aliasing_width=style.anti_aliasing_width
-        )
-    end
+    # The points live on the GPU in unit-disc coordinates, keyed by the data and the radial and
+    # angular view they were mapped under; the circle they are drawn on is the transform's. The
+    # CPU copy is the hover test's (`polar_trace_points`).
+    key, points = polar_trace_points(r_data, theta_data, state)
+    draw_width = element.hovered ? element.hover_width : element.width
+    draw_cached_polyline(current_backend(), key, () -> points,
+        unit_to_screen, element.color, draw_width, element.line_style, element.line_cap, projection_matrix;
+        progress_scale=unit_to_screen.scale[1], anti_aliasing_width=style.anti_aliasing_width)
+    return nothing
 end
 
 function draw_polar_element(
     element::ScatterPlotElement,
     polar_to_screen::Function,
+    unit_to_screen::PlotTransform,
     projection_matrix::Mat4{Float32},
     style::PolarStyle,
     state::PolarState
@@ -436,17 +425,17 @@ end
 function draw_polar_element(
     element::StemPlotElement,
     polar_to_screen::Function,
+    unit_to_screen::PlotTransform,
     projection_matrix::Mat4{Float32},
     style::PolarStyle,
     state::PolarState
 )
-    # Use identity transform since we're already in screen coordinates
-    identity_transform(x, y) = (x, y)
-
     # Clamp baseline radius to the visible radial range
     stem_origin_r = clamp(element.baseline, state.r_min, state.r_max)
 
-    # Separate screen coords for markers (only in-range tips)
+    # Each stem's two ends in unit-disc coordinates, back to back, for one instanced draw; and the
+    # in-range tips on screen for the markers.
+    stem_points = Point2f[]
     marker_x_screen = Float32[]
     marker_y_screen = Float32[]
 
@@ -455,35 +444,32 @@ function draw_polar_element(
         theta = element.x_data[i]
 
         # Skip if theta is out of the visible angular range
-        stem_origin_x, stem_origin_y = polar_to_screen(stem_origin_r, theta)
-        isnan(stem_origin_x) && continue  # theta out of range
+        origin = polar_unit_point(stem_origin_r, theta, state)
+        isnan(origin[1]) && continue
 
         # Clamp the tip radius to r_max so the stem is drawn up to the boundary
         # even when the data point is outside the visible radial range.
-        r_clamped = clamp(r, state.r_min, state.r_max)
-        tip_x, tip_y = polar_to_screen(r_clamped, theta)
-        isnan(tip_x) && continue  # shouldn't happen after clamping, but guard
-
-        stem_x = Float32[stem_origin_x, tip_x]
-        stem_y = Float32[stem_origin_y, tip_y]
-
-        draw_line_plot(
-            stem_x,
-            stem_y,
-            identity_transform,
-            element.line_color,
-            element.line_width,
-            SOLID,
-            projection_matrix;
-            anti_aliasing_width=style.anti_aliasing_width
-        )
+        tip = polar_unit_point(clamp(r, state.r_min, state.r_max), theta, state)
+        isnan(tip[1]) && continue  # shouldn't happen after clamping, but guard
+        push!(stem_points, origin, tip)
 
         # Only draw the marker when the tip is within the visible radial range
         if r >= state.r_min && r <= state.r_max
+            tip_x, tip_y = apply_transform(unit_to_screen, tip[1], tip[2])
             push!(marker_x_screen, tip_x)
             push!(marker_y_screen, tip_y)
         end
     end
+
+    if !isempty(stem_points)
+        key = hash((polyline_data_hash(element.x_data, element.y_data), :polar_stems, element.baseline,
+            polar_view_key(state)))
+        draw_polyline_segments(current_backend(), stem_points, key, unit_to_screen, element.line_color,
+            element.line_width, element.line_cap, projection_matrix; anti_aliasing_width=style.anti_aliasing_width)
+    end
+
+    # Markers are drawn in screen coordinates.
+    identity_transform(x, y) = (x, y)
 
     # Draw markers for all in-range data points
     if !isempty(marker_x_screen)
@@ -520,42 +506,32 @@ function _detect_polar_line_hover(
 
     # Only update hover when mouse is within the plot area
     if !(max_plot_radius > 0.0f0 &&
-         mouse_x >= x && mouse_x <= x + width &&
-         mouse_y >= y && mouse_y <= y + height)
+        mouse_x >= x && mouse_x <= x + width &&
+        mouse_y >= y && mouse_y <= y + height)
         return
     end
 
-    function polar_to_screen(r::Float32, theta::Float32)::Tuple{Float32,Float32}
-        theta_normalized = mod2pi(theta)
-        theta_min, theta_max = state.theta_range
-        if theta_normalized < theta_min || theta_normalized > theta_max
-            return (NaN32, NaN32)
-        end
-        if r > state.r_max
-            return (NaN32, NaN32)
-        end
-        r_clamped = max(r, state.r_min)
-        r_normalized = (r_clamped - state.r_min) / (state.r_max - state.r_min)
-        screen_radius = r_normalized * max_plot_radius
-        return polar_to_cartesian(screen_radius, theta_normalized, state.theta_start, state.theta_direction, center_x, center_y)
-    end
+    # Measured on the unit disc the traces are drawn from (`polar_trace_points`): only the cursor is
+    # mapped, and the map onto the circle is a uniform scale, so distances scale by the radius.
+    cursor_x = (mouse_x - center_x) / max_plot_radius
+    cursor_y = (mouse_y - center_y) / max_plot_radius
 
     hover_threshold = 8.0f0
-    best_dist = hover_threshold
+    best_dist = hover_threshold / max_plot_radius
     new_hover_idx::Union{Int,Nothing} = nothing
 
     for (i, elem) in enumerate(view.elements)
-        if elem isa LinePlotElement && !elem.muted && length(elem.x_data) >= 2
+        if elem isa LinePlotElement && !elem.muted && length(elem.x_data) >= 2 &&
+            length(elem.x_data) == length(elem.y_data)
             # x_data = theta, y_data = r
+            _, points = polar_trace_points(elem.y_data, elem.x_data, state)
             min_d = Inf32
-            for j in 1:(length(elem.x_data)-1)
-                ax, ay = polar_to_screen(elem.y_data[j], elem.x_data[j])
-                bx, by = polar_to_screen(elem.y_data[j+1], elem.x_data[j+1])
-                if isnan(ax) || isnan(ay) || isnan(bx) || isnan(by)
-                    continue
-                end
-                d = _point_to_segment_dist(mouse_x, mouse_y, ax, ay, bx, by)
-                min_d = min(min_d, d)
+            @inbounds for j in 1:(length(points)-1)
+                a = points[j]
+                b = points[j+1]
+                # A NaN point is a gap, and every comparison with NaN is false.
+                d = _point_to_segment_dist(cursor_x, cursor_y, a[1], a[2], b[1], b[2])
+                d < min_d && (min_d = d)
             end
             if min_d < best_dist
                 best_dist = min_d
@@ -606,7 +582,7 @@ function detect_click(
 
     # A double-click hands the radial range back to auto-scaling, undoing every zoom and pan.
     if mouse_state.was_double_clicked[LeftButton] &&
-       inside_component(view, x, y, width, height, Float32(mouse_state.x), Float32(mouse_state.y))
+        inside_component(view, x, y, width, height, Float32(mouse_state.x), Float32(mouse_state.y))
         return ClickResult(z, () -> view.on_state_change(reset_polar_view(view.state)))
     end
 

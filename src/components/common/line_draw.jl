@@ -35,71 +35,53 @@ function calculate_line_progress(points::Vector{Point2f})
 end
 
 """
-    generate_line_geometry(points::Vector{Point2f}, color::Vec4{Float32}, width::Float32, line_style::LinePattern)
+    push_line_quads!(vertices, shapes, points, color, width, line_style, anti_aliasing_width) -> Int
 
-Generate geometry for a single line using triangles.
-Returns arrays for positions, directions, widths, colors, vertex_types, line_styles, and line_progresses.
+Append a UI line's segments to a flat batch's vectors (`flat_batch.jl`): one quad per segment,
+`width` across, its texture coordinate the distance along the line and the side (-1 to 1), and one
+shape texel for the whole line — width, pattern, anti-aliasing width. A segment of no length is
+skipped, as the line shader collapsed it. Returns the number of quads. Pure CPU work, so the null
+backend runs it too.
 """
-function generate_line_geometry(points::Vector{Point2f}, color::Vec4{Float32}, width::Float32, line_style::LinePattern)
-    positions = Vector{Point2f}()
-    directions = Vector{Point2f}()
-    widths = Vector{Float32}()
-    colors = Vector{Vec4{Float32}}()
-    vertex_types = Vector{Float32}()
-    line_styles = Vector{Float32}()
-    line_progresses_out = Vector{Float32}()
-
-    if length(points) < 2
-        return positions, directions, widths, colors, vertex_types, line_styles, line_progresses_out
-    end
-
-    # Calculate progress along the line
-    line_progresses = calculate_line_progress(points)
-
-    # Convert enum to Float32 for shader compatibility
-    line_style_f32 = Float32(line_style)
-
-    # Pre-allocate for efficiency (2 triangles = 6 vertices per segment)
-    num_segments = length(points) - 1
-    sizehint!(positions, num_segments * 6)
-    sizehint!(directions, num_segments * 6)
-    sizehint!(widths, num_segments * 6)
-    sizehint!(colors, num_segments * 6)
-    sizehint!(vertex_types, num_segments * 6)
-    sizehint!(line_styles, num_segments * 6)
-    sizehint!(line_progresses_out, num_segments * 6)
-
-    # Generate geometry for each segment 
+function push_line_quads!(vertices::Vector{Float32}, shapes::Vector{Float32}, points::Vector{Point2f},
+    color::Vec4{Float32}, width::Float32, line_style::LinePattern, anti_aliasing_width::Float32)::Int
+    length(points) < 2 && return 0
+    shape = length(shapes) ÷ 4
+    push!(shapes, width, Float32(line_style), anti_aliasing_width, 0.0f0)
+    half_width = width * 0.5f0
+    progress = 0.0f0
+    quads = 0
     for i in 1:(length(points)-1)
         start_point = points[i]
-        end_point = points[i+1]
-        start_progress = line_progresses[i]
-        end_progress = line_progresses[i+1]
-
-        # Calculate direction vector for current segment
-        direction_vec = Point2f(end_point[1] - start_point[1], end_point[2] - start_point[2])
-
-        # Generate 2 triangles (6 vertices) for this segment
-        # Triangle 1: bottom-left, bottom-right, top-left
-        append!(positions, [start_point, start_point, start_point])
-        append!(directions, [direction_vec, direction_vec, direction_vec])
-        append!(widths, [width, width, width])
-        append!(colors, [color, color, color])
-        append!(vertex_types, [0.0f0, 1.0f0, 2.0f0])  # bottom-left, bottom-right, top-left
-        append!(line_styles, [line_style_f32, line_style_f32, line_style_f32])
-        append!(line_progresses_out, [start_progress, end_progress, start_progress])
-
-        # Triangle 2: bottom-right, top-right, top-left
-        append!(positions, [start_point, start_point, start_point])
-        append!(directions, [direction_vec, direction_vec, direction_vec])
-        append!(widths, [width, width, width])
-        append!(colors, [color, color, color])
-        append!(vertex_types, [1.0f0, 3.0f0, 2.0f0])  # bottom-right, top-right, top-left
-        append!(line_styles, [line_style_f32, line_style_f32, line_style_f32])
-        append!(line_progresses_out, [end_progress, end_progress, start_progress])
+        direction = points[i+1] - start_point
+        segment_length = norm(direction)
+        next_progress = progress + segment_length
+        if segment_length != 0.0f0
+            unit = direction / segment_length
+            perp = Point2f(-unit[2], unit[1]) * half_width
+            end_point = start_point + direction
+            push_flat_vertex!(vertices, start_point - perp, color, (progress, -1.0f0), QUAD_MODE_LINE, shape)
+            push_flat_vertex!(vertices, end_point - perp, color, (next_progress, -1.0f0), QUAD_MODE_LINE, shape)
+            push_flat_vertex!(vertices, end_point + perp, color, (next_progress, 1.0f0), QUAD_MODE_LINE, shape)
+            push_flat_vertex!(vertices, start_point + perp, color, (progress, 1.0f0), QUAD_MODE_LINE, shape)
+            quads += 1
+        end
+        progress = next_progress
     end
+    return quads
+end
 
-    return positions, directions, widths, colors, vertex_types, line_styles, line_progresses_out
+"""
+Vectors the null backend tessellates lines into and throws away, for compile coverage.
+"""
+const NULL_LINE_VERTICES = Float32[]
+const NULL_LINE_SHAPES = Float32[]
+
+function discard_line_quads!(f)
+    empty!(NULL_LINE_VERTICES)
+    empty!(NULL_LINE_SHAPES)
+    f(NULL_LINE_VERTICES, NULL_LINE_SHAPES)
+    return nothing
 end
 
 """
@@ -132,8 +114,7 @@ function draw_line(
     ::Mat4{Float32};
     anti_aliasing_width::Float32=1.5f0
 )
-    length(points) < 2 && return nothing
-    generate_line_geometry(points, color, width, line_style)
+    discard_line_quads!((v, s) -> push_line_quads!(v, s, points, color, width, line_style, anti_aliasing_width))
     return nothing
 end
 
@@ -146,44 +127,12 @@ function draw_line(
     projection_matrix::Mat4{Float32};
     anti_aliasing_width::Float32=1.5f0
 )
-    if length(points) < 2
-        return
-    end
-
-    # Generate geometry
-    positions, directions, widths, colors, vertex_types, line_styles, line_progresses =
-        generate_line_geometry(points, color, width, line_style)
-
-    if isempty(positions)
-        return
-    end
-
-    # Use the line shader program
-    GL.bind(line_prog[])
-
-    # Set uniforms
-    GL.gluniform(line_prog[], :projection, projection_matrix)
-    GL.gluniform(line_prog[], :anti_aliasing_width, resolve_anti_aliasing_width(anti_aliasing_width))
-
-    # Generate buffers
-    buffers = GL.generate_buffers(
-        line_prog[],
-        position=positions,
-        direction=directions,
-        width=widths,
-        color=colors,
-        vertex_type=vertex_types,
-        line_style=line_styles,
-        line_progress=line_progresses
-    )
-
-    # Create VAO and draw
-    vao = GL.VertexArray(buffers)
-
-    with_vao(vao) do
-        GL.draw(vao)
-    end
-
+    length(points) < 2 && return nothing
+    batch = begin_flat_quads!(projection_matrix, UInt32(0))
+    quads = push_line_quads!(batch.vertices, batch.shapes, points, color, width, line_style,
+        resolve_anti_aliasing_width(anti_aliasing_width))
+    end_flat_quads!(batch, quads)
+    return nothing
 end
 
 draw_lines(::RenderBackend, ::Vector{SimpleLine}, ::Mat4{Float32}; anti_aliasing_width::Float32=1.5f0) = nothing
@@ -191,13 +140,14 @@ draw_lines(::RenderBackend, ::Vector{SimpleLine}, ::Mat4{Float32}; anti_aliasing
 # See the `NullBackend` method of `draw_line`: tessellate for compile coverage, discard the result.
 function draw_lines(::NullBackend, lines::Vector{SimpleLine}, ::Mat4{Float32}; anti_aliasing_width::Float32=1.5f0)
     for line in lines
-        length(line.points) >= 2 && generate_line_geometry(line.points, line.color, line.width, line.line_style)
+        discard_line_quads!((v, s) -> push_line_quads!(v, s, line.points, line.color, line.width, line.line_style,
+            anti_aliasing_width))
     end
     return nothing
 end
 
 """
-Draw multiple lines efficiently in a single batch.
+Draw several lines, into the flat batch with everything else.
 """
 function draw_lines(
     ::GLBackend,
@@ -205,64 +155,15 @@ function draw_lines(
     projection_matrix::Mat4{Float32};
     anti_aliasing_width::Float32=1.5f0
 )
-    if isempty(lines)
-        return
-    end
-
-    # Collect all geometry data
-    all_positions = Vector{Point2f}()
-    all_directions = Vector{Point2f}()
-    all_widths = Vector{Float32}()
-    all_colors = Vector{Vec4{Float32}}()
-    all_vertex_types = Vector{Float32}()
-    all_line_styles = Vector{Float32}()
-    all_line_progresses = Vector{Float32}()
-
-    # Process each line
+    isempty(lines) && return nothing
+    batch = begin_flat_quads!(projection_matrix, UInt32(0))
+    aa = resolve_anti_aliasing_width(anti_aliasing_width)
+    quads = 0
     for line in lines
-        if length(line.points) >= 2
-            positions, directions, widths, colors, vertex_types, line_styles, line_progresses =
-                generate_line_geometry(line.points, line.color, line.width, line.line_style)
-
-            append!(all_positions, positions)
-            append!(all_directions, directions)
-            append!(all_widths, widths)
-            append!(all_colors, colors)
-            append!(all_vertex_types, vertex_types)
-            append!(all_line_styles, line_styles)
-            append!(all_line_progresses, line_progresses)
-        end
+        quads += push_line_quads!(batch.vertices, batch.shapes, line.points, line.color, line.width, line.line_style, aa)
     end
-
-    if isempty(all_positions)
-        return
-    end
-
-    # Use the line shader program
-    GL.bind(line_prog[])
-
-    # Set uniforms
-    GL.gluniform(line_prog[], :projection, projection_matrix)
-    GL.gluniform(line_prog[], :anti_aliasing_width, resolve_anti_aliasing_width(anti_aliasing_width))
-
-    # Generate buffers
-    buffers = GL.generate_buffers(
-        line_prog[],
-        position=all_positions,
-        direction=all_directions,
-        width=all_widths,
-        color=all_colors,
-        vertex_type=all_vertex_types,
-        line_style=all_line_styles,
-        line_progress=all_line_progresses
-    )
-
-    # Create VAO and draw
-    vao = GL.VertexArray(buffers)
-
-    with_vao(vao) do
-        GL.draw(vao)
-    end
+    end_flat_quads!(batch, quads)
+    return nothing
 end
 
 """

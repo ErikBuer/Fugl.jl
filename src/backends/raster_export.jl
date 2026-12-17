@@ -50,6 +50,7 @@ function render_png(ui_function::Function; width::Int, height::Int)::Union{Vecto
             root_view::AbstractView = ui_function()
             interpret_view(root_view, 0.0f0, 0.0f0, Float32(width), Float32(height),
                 projection_matrix, Point2f(-1.0f0, -1.0f0), Size(Float32(width), Float32(height)))
+            flush_draws!()
 
             ModernGL.glReadPixels(0, 0, width, height, ModernGL.GL_RGBA,
                 ModernGL.GL_UNSIGNED_BYTE, pixels)

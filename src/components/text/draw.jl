@@ -142,11 +142,9 @@ function draw_glyph_atlas_debug(
     )
     white = Vec4{Float32}(1.0f0, 1.0f0, 1.0f0, 1.0f0)
 
-    GL.bind(prog[])
-    GL.gluniform(prog[], :mode, QUAD_MODE_GLYPH)
-    GL.gluniform(prog[], :image, 0, ensure_atlas_texture!(atlas))
-    GL.gluniform(prog[], :projection, projection_matrix)
-    stream_base_quad!(positions, (white, white, white, white), texture_coordinates)
+    texture = ensure_atlas_texture!(atlas)
+    record_flat_quad!(positions, (white, white, white, white), texture_coordinates, QUAD_MODE_GLYPH,
+        projection_matrix, UInt32(texture.id))
     return nothing
 end
 
@@ -157,39 +155,30 @@ Render all glyphs in the batch with a single draw call.
 This is dramatically faster than individual glyph rendering.
 """
 function render_glyph_batch!(
-    batch::GlyphBatch,
+    glyphs::GlyphBatch,
     atlas_texture::GL.Texture,
     projection_matrix::Mat4{Float32},
     color::Vec4{Float32}
 )
-    if isempty(batch.positions)
+    if isempty(glyphs.positions)
         return  # Nothing to render
     end
 
-    GL.bind(prog[])
-    GL.gluniform(prog[], :mode, QUAD_MODE_GLYPH)
-    GL.gluniform(prog[], :image, 0, atlas_texture)
-    GL.gluniform(prog[], :projection, projection_matrix)
+    batch = begin_flat_quads!(projection_matrix, UInt32(atlas_texture.id))
 
     # Every glyph is four vertices with the indices `(0, 1, 2)`, `(2, 3, 0)` from its first
-    # (`add_glyph_to_batch!`), which is the quad stream's own pattern, so the whole batch goes through
-    # the base program's stream in one draw, the colour in every vertex (`quad_stream.jl`).
-    vertices = GLYPH_VERTEX_SCRATCH
-    empty!(vertices)
-    sizehint!(vertices, BASE_QUAD_STREAM.floats_per_vertex * length(batch.positions))
-    for i in eachindex(batch.positions, batch.texture_coords)
-        p = batch.positions[i]
-        t = batch.texture_coords[i]
-        push!(vertices, p[1], p[2], color[1], color[2], color[3], color[4], t[1], t[2])
+    # (`add_glyph_to_batch!`), which is the quad stream's own pattern, so the glyphs join the flat
+    # batch as they are, the colour in every vertex (`flat_batch.jl`).
+    # No `sizehint!` here: the vector is shared by the whole frame, and hinting each run's exact
+    # size reallocates it every time — quadratic in the frame's text.
+    vertices = batch.vertices
+    for i in eachindex(glyphs.positions, glyphs.texture_coords)
+        push_flat_vertex!(vertices, glyphs.positions[i], color, glyphs.texture_coords[i], QUAD_MODE_GLYPH)
     end
-    draw_streamed_quads!(BASE_QUAD_STREAM, vertices, length(batch.positions) ÷ 4)
+    end_flat_quads!(batch, length(glyphs.positions) ÷ 4)
     return nothing
 end
 
-"""
-Scratch for a glyph batch's interleaved vertices, reused by every draw.
-"""
-const GLYPH_VERTEX_SCRATCH = Float32[]
 
 """
 Optimized batched text rendering function that collects all glyphs first,

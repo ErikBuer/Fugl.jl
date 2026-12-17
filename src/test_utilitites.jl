@@ -112,6 +112,7 @@ function screenshot(::Type{GLBackend}, ui_function::Function, output_file::Strin
 
     # Render overlays after main content (same as in main run function)
     render_overlays()
+    flush_draws!()
 
     buffer = Array{UInt8}(undef, 3, width, height)  # RGB format
     ModernGL.glReadPixels(0, 0, width, height, ModernGL.GL_RGB, ModernGL.GL_UNSIGNED_BYTE, buffer)

@@ -34,14 +34,6 @@ function clear_color_buffer(backend::PDFBackend, red::Float32, green::Float32, b
     return nothing
 end
 
-function draw_closed_lines(backend::PDFBackend, vertices::Vector{Point2f}, color_rgba::Vec4{<:Float32})
-    isempty(vertices) && return nothing
-    doc = backend.document
-    emit_path!(doc, vertices) || return nothing
-    paint_path!(doc, nothing, color_rgba, 1.0f0)
-    return nothing
-end
-
 """
 Emit a filled polygon from an explicit point list. See the SVG backend's method of the same name.
 """
@@ -356,6 +348,11 @@ function draw_polyline(backend::PDFBackend, x_data::Vector{Float32}, y_data::Vec
     end
     return nothing
 end
+
+draw_cached_polyline(backend::PDFBackend, ::UInt, build_points::Function, transform::PlotTransform,
+    color::Vec4{Float32}, width::Float32, line_style::LinePattern, line_cap::LineCap, ::Mat4{Float32};
+    progress_scale::Float32=1.0f0, anti_aliasing_width::Float32=1.5f0) =
+    emit_cached_polyline(backend.document, build_points, transform, color, width, line_style, line_cap)
 
 function draw_polyline_segments(backend::PDFBackend, points::Vector{Point2f}, ::UInt,
     transform::PlotTransform, color::Vec4{Float32}, width::Float32, line_cap::LineCap,

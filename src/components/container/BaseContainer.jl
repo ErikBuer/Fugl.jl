@@ -77,15 +77,9 @@ function interpret_view(container::BaseContainerView, x::Float32, y::Float32, wi
     # Render background and border using the single style
     style = container.style
     vertex_positions = generate_rectangle_vertices(x, y, width, height)
-    if style.corner_radii === nothing
-        draw_rounded_rectangle(current_backend(), vertex_positions, width, height, style.background_color,
-            style.border_color, style.border_width, style.corner_radius, projection_matrix,
-            style.anti_aliasing_width)
-    else
-        draw_configurable_rectangle(current_backend(), vertex_positions, width, height, style.background_color,
-            style.border_color, style.border_width, corner_radii_vector(style.corner_radii), projection_matrix,
-            style.anti_aliasing_width)
-    end
+    draw_configurable_rectangle(current_backend(), vertex_positions, width, height, style.background_color,
+        style.border_color, style.border_width, corner_radii_vector(style), projection_matrix,
+        style.anti_aliasing_width)
 
     # Render the child
     interpret_view(container.child, child_x, child_y, child_width, child_height, projection_matrix, cursor_position, window_size)

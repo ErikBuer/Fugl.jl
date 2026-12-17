@@ -103,7 +103,7 @@ function texture_parameter(name::Symbol)::GLint
     error("Unknown texture parameter `:$name`.")
 end
 
-bind(texture::Texture) = glBindTexture(texture.target, texture.id)
+bind(texture::Texture) = (flush_pending!(); count_texture_bind!(); glBindTexture(texture.target, texture.id))
 unbind(texture::Texture) = glBindTexture(texture.target, 0)
 
 """
@@ -113,6 +113,7 @@ Replace the part of `texture` at `xrange` × `yrange` (one-based, in the matrix'
 `pixels`. The texture must be bound.
 """
 function texsubimage(texture::Texture{T,2}, pixels::Matrix{T}, xrange::UnitRange, yrange::UnitRange) where {T}
+    flush_pending!()
     set_unpack_alignment()
     GC.@preserve pixels glTexSubImage2D(texture.target, 0, first(xrange) - 1, first(yrange) - 1,
         length(xrange), length(yrange), texture.format, texture.pixel_type, pixels)

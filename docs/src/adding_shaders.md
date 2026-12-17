@@ -59,12 +59,33 @@ function __init__()
 end
 ```
 
-### 3. Use your shaders in components
+### 3. Draw with them through `custom_draw`
+
+Fugl have starded doing batched drawing, with mostly a shared shader.
+You can use your own, through `custom_draw`, or the
+`CustomDraw` view that wraps it.
 
 ```julia
-function my_custom_render_function()
-    # Your shaders are now available
-    GL.bind(my_program[])
-    # ... render your custom content
+struct MyView <: Fugl.AbstractView end
+
+function Fugl.interpret_view(view::MyView, x::Float32, y::Float32, width::Float32, height::Float32,
+    projection_matrix::Fugl.Mat4{Float32}, cursor_position::Fugl.Point2f, window_size::Fugl.Size)
+    custom_draw(x, y, width, height, projection_matrix) do area
+        GL.bind(my_program[])
+        GL.gluniform(my_program[], :projection, area.projection)
+        # ... buffers and a draw call of your own
+    end
 end
 ```
+
+`area` (a `CustomDrawArea`) has the rectangle in points (`x`, `y`, `width`, `height`), the
+`projection` from points to clip space, and the same rectangle in the bound framebuffer's `pixels`
+(`(x, y, width, height)` from the bottom left), which is what `glViewport` and `glScissor` take. A
+3D view sets its own viewport and turns on its own depth test there: both are undone afterwards.
+
+Draw with GL inside the callback, not with Fugl's own drawing functions: those are recorded and
+appear only after the callback returns, on top of what it drew.
+
+SVG and PDF export draw nothing for a custom draw, because they have no GPU. A view that has to
+appear in an export checks `vector_output(current_backend())` and draws with Fugl's primitives
+there instead.
