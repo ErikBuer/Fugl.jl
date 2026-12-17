@@ -44,6 +44,43 @@ function request_redraw!()::Nothing
 end
 
 """
+Set by [`close_window!`](@ref); the window loop ends when it reads it. Cleared as `run` opens a window.
+"""
+const CLOSE_REQUESTED = Threads.Atomic{Bool}(false)
+
+"""
+    close_window!()
+
+Close the window opened by [`run`](@ref Fugl.run), as its own close button would: the frame being
+drawn finishes, the window goes away, and `run` returns to its caller. Only the window closes, not
+Julia, so state kept outside the UI function (in a `Ref` or a struct of your own) still holds what
+was entered, ready to read after `run` returns. Use it as a button's `on_click` or a
+`KeyListener`'s action. Safe from any thread; without a window it does nothing.
+
+```julia
+name = Ref(EditorState(""))
+Fugl.run() do
+    Column(
+        TextField(name[]; on_state_change=(s) -> name[] = s),
+        TextButton("Close"; on_click=close_window!),
+    )
+end
+println("Entered: ", name[].text)
+```
+"""
+function close_window!()::Nothing
+    CLOSE_REQUESTED[] = true
+    request_redraw!()  # Wake a waiting loop so it closes now, not at the idle redraw.
+    return nothing
+end
+
+"""
+Whether the loop should end: the window was closed by the user or asked to close by
+[`close_window!`](@ref).
+"""
+window_should_close(window::GLFW.Window)::Bool = CLOSE_REQUESTED[] || GLFW.WindowShouldClose(window)
+
+"""
     request_redraw_after!(seconds)
 
 Ask for a frame `seconds` from now, for something drawn from the clock. Call it from the frame that
@@ -102,7 +139,7 @@ function wait_for_next_frame(window::GLFW.Window, frames_owed::Int, idle_redraw_
         GLFW.PollEvents()
     else
         idle_deadline = time() + idle_redraw_interval
-        while !REDRAW_REQUESTED[] && !GLFW.WindowShouldClose(window)
+        while !REDRAW_REQUESTED[] && !window_should_close(window)
             remaining = min(NEXT_REDRAW_DEADLINE[], idle_deadline) - time()
             if remaining <= 0.0
                 GLFW.PollEvents()

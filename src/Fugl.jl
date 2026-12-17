@@ -35,7 +35,7 @@ include("gcsafe_io.jl")
 
 # Upating frames on changes
 include("frame_pacing.jl")
-export request_redraw!, request_redraw_after!, @spawn_redrawing
+export request_redraw!, request_redraw_after!, @spawn_redrawing, close_window!
 export RenderBackend, GLBackend, NullBackend
 export current_backend, with_backend, render_headless, reset_all_caches!
 export vector_output
@@ -274,10 +274,11 @@ function run(ui_function::Function;
     # Choose debug stats update function at compile time based on fps_overlay flag
     update_debug_stats = fps_overlay ? update_fps_stats! : update_no_fps_stats
 
+    CLOSE_REQUESTED[] = false  # A request left from before this window does not close it.
     set_wake_target_open!(true)
     try
         # Main loop
-        while !GLFW.WindowShouldClose(gl_window)
+        while !window_should_close(gl_window)
             frame_start_time = time()
             frame_count += 1
             begin_render_cache_frame!()
