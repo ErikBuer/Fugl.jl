@@ -3,15 +3,16 @@
 [![docs badge](https://img.shields.io/badge/docs-latest-blue.svg)](https://erikbuer.github.io/Fugl.jl/dev/)
 [![](https://img.shields.io/badge/docs-stable-blue.svg)](https://erikbuer.github.io/Fugl.jl/stable/)
 
-`Fugl.jl` is a functional GUI library written in Julia using OpenGL.
+`Fugl.jl` is a functional, immediate-mode GUI library written in Julia using OpenGL.
+It only draws new frames on events, enabling fast response and low resource use.
 
-The library is intended to be a simple simple to use with a readable syntax, suitable for making engineering applications.
+The library is intended to be simple to use, with a readable syntax, suitable for making engineering applications.
 
 Fugl has a short distance from component to shader, enabling fast and intuitive user interfaces.
 
-<img width="1080" height="1080" alt="Shot with name and subtitle" src="https://github.com/user-attachments/assets/bfdb3123-1972-4736-b686-2124bbcbd08d" />
+![Demo](<docs/src/assets/highlight_demo.svg>)
 
-The package was developed as the GUI library behind [Buer Systems Designer](https://rf-systems.no/) application.
+The package was developed as the GUI library behind [Buer Systems Designer](https://rf-systems.no/).
 
 ![Buer Systems Designer](<docs/src/assets/Filter Syntheseizer.svg>)
 

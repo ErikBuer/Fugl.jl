@@ -29,6 +29,7 @@ makedocs(
         "index.md",
         "running_apps.md",
         "palette.md",
+        "highlights.md",
         "Components"=>Any[
             "Components/container.md",
             "Components/card.md",

@@ -90,7 +90,7 @@ function interpret_view(view::ColorPickerView, x::Float32, y::Float32, width::Fl
     field, hue_strip, alpha_strip = color_picker_layout(view, x, y, width, height)
 
     # ── Saturation/value field ───────────────────────────────────────────────
-    draw_saturation_value_field(field.x, field.y, field.width, field.height, state.hue, projection_matrix)
+    draw_saturation_value_field(field.x, field.y, field.width, field.height, state.hue, style, projection_matrix)
     draw_control_border(field.x, field.y, field.width, field.height, style, projection_matrix)
 
     # Saturation runs left→right, value bottom→top; screen y grows downward, hence `1 - value`.
@@ -99,7 +99,7 @@ function interpret_view(view::ColorPickerView, x::Float32, y::Float32, width::Fl
     draw_picker_marker(marker_x, marker_y, style, projection_matrix)
 
     # ── Hue strip ────────────────────────────────────────────────────────────
-    draw_hue_strip(hue_strip.x, hue_strip.y, hue_strip.width, hue_strip.height, projection_matrix)
+    draw_hue_strip(hue_strip.x, hue_strip.y, hue_strip.width, hue_strip.height, style, projection_matrix)
     draw_control_border(hue_strip.x, hue_strip.y, hue_strip.width, hue_strip.height, style, projection_matrix)
     draw_strip_handle(hue_strip.x + (state.hue / 360.0f0) * hue_strip.width, hue_strip.y, hue_strip.height, style, projection_matrix)
 

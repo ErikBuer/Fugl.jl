@@ -83,6 +83,51 @@ function draw_gradient_rectangle(
 end
 
 """
+    draw_rounded_gradient_rectangle(vertices, width, height, corner_colors, corner_radii,
+        projection_matrix, anti_aliasing_width)
+
+`draw_gradient_rectangle`'s four-corner gradient, cut to a rounded rectangle's edge: the corners
+`corner_radii` (top-left, top-right, bottom-right, bottom-left) round off, anti-aliased, where a
+plain gradient quad would stick out past a rounded border drawn over it. `corner_colors` are in
+the vertices' order, `(top_left, bottom_left, bottom_right, top_right)`.
+
+A backend that cannot cut a gradient draws the square one.
+"""
+draw_rounded_gradient_rectangle(
+    vertices::Vector{Point2f},
+    width::Float32,
+    height::Float32,
+    corner_colors::NTuple{4,Vec4{Float32}},
+    corner_radii::Vec4{Float32},
+    projection_matrix::Mat4{Float32},
+    anti_aliasing_width::Float32
+) = draw_rounded_gradient_rectangle(current_backend(), vertices, width, height, corner_colors,
+    corner_radii, projection_matrix, anti_aliasing_width)
+
+draw_rounded_gradient_rectangle(
+    backend::RenderBackend, vertices::Vector{Point2f}, ::Float32, ::Float32,
+    corner_colors::NTuple{4,Vec4{Float32}}, ::Vec4{Float32}, projection_matrix::Mat4{Float32}, ::Float32
+) = draw_gradient_rectangle(backend, vertices, corner_colors, projection_matrix)
+
+function draw_rounded_gradient_rectangle(
+    ::GLBackend,
+    vertices::Vector{Point2f},
+    width::Float32,
+    height::Float32,
+    corner_colors::NTuple{4,Vec4{Float32}},
+    corner_radii::Vec4{Float32},
+    projection_matrix::Mat4{Float32},
+    anti_aliasing_width::Float32
+)
+    length(vertices) == 4 || throw(ArgumentError("A rectangle has four corners, not $(length(vertices))."))
+    # No border: the fill reaches the edge, rounded by the radii.
+    shape = Vec4{Float32}(width, height, 0.0f0, resolve_anti_aliasing_width(anti_aliasing_width))
+    record_rounded_rect!(vertices, corner_colors, Vec4{Float32}(0.0f0, 0.0f0, 0.0f0, 0.0f0), shape,
+        corner_radii, projection_matrix)
+    return nothing
+end
+
+"""
     draw_rounded_rectangle(
         vertices::Vector{Point2f},
         width::Float32, height::Float32,
