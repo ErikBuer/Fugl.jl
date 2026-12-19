@@ -32,15 +32,15 @@ end
 
 normal_origins, normal_vectors = surface_normals(normal_height)
 
-normals_state = Ref(SurfaceState(; azimuth=-1.0f0, elevation=0.45f0))
+normals_state = Ref(Plot3State(; azimuth=-1.0f0, elevation=0.45f0))
 
-NormalsPanel() = SurfacePlot(
+NormalsPanel() = Plot3(
     AbstractPlotElement[
         normals_surface,
         Vector3Element(normal_origins, normal_vectors;
             scale=0.7f0, color=SECONDARY, width=2.0f0, head_size=9.0f0, label="normals"),
     ],
-    demo_surface_style(x_label="x", y_label="y", z_label="z"),
+    demo_plot3_style(x_label="x", y_label="y", z_label="z"),
     normals_state[],
     (s) -> normals_state[] = s
 )

@@ -1,7 +1,8 @@
 using Fugl
 using Fugl: Text, TextStyle, TextField, TextBoxStyle, EditorState, Vec4f, Container, ContainerStyle,
     IntrinsicColumn, IntrinsicRow, IntrinsicHeight, FixedWidth,
-    PatternPlot, PatternElement, PatternStyle, PatternState, pattern_display_range
+    SphericalPlot, PatternElement, Plot3Style, Plot3State, SphericalAxes, SphericalAxesStyle,
+    Scatter3Element, Line3Element, Point3f, spherical_state, spherical_style, plot3_radial_limits
 
 # A dark palette, as the polar plot demo uses: light lines and labels on a near-black ground.
 const INK = Vec4f(0.90, 0.90, 0.95, 1.0)
@@ -9,7 +10,7 @@ const BACKGROUND = Vec4f(0.08, 0.10, 0.14, 1.0)
 const PANEL = Vec4f(0.15, 0.15, 0.18, 1.0)
 const EDGE = Vec4f(0.25, 0.25, 0.30, 1.0)
 
-const DARK_PATTERN_STYLE = PatternStyle(
+const DARK_PATTERN_STYLE = spherical_style(
     background_color=BACKGROUND,
     shell_color=Vec4f(0.30, 0.30, 0.36, 1.0),      # The shell, subdued
     ring_color=Vec4f(0.45, 0.45, 0.52, 1.0),       # Value rings, a step brighter
@@ -81,17 +82,27 @@ function parse_range(text::AbstractString)
     return (angles[1], angles[2])
 end
 
-function pattern_plot_demo()
+function spherical_plot_demo()
     dpi_ref = create_dpi_scaling_ref()
 
     # values[θ, φ] — θ from +z, φ from +x.
-    pattern = PatternElement(demo_array_pattern(); theta_range=(0, π / 2), colormap=:viridis,
-        label="8×8 array")
-    elements = AbstractPlotElement[pattern]
+    values = demo_array_pattern()
+    theta = range(0, π / 2, length=size(values, 1))
+    phi = range(0, 2π, length=size(values, 2))
+    pattern = PatternElement(values; theta_range=(0, π / 2), colormap=:viridis, label="8×8 array")
+    # Read on the plot's own scale, because they are given in its own system: the φ = 0 cut traced
+    # on the pattern at its gain, and the peak marked at its gain (`coords=:spherical`). The cut is
+    # drawn half a dB proud of the shell: lying exactly on it, the facets would hide stretches of it.
+    cut = Line3Element([Point3f(values[i, 1] + 0.5f0, theta[i], 0) for i in eachindex(theta)];
+        coords=:spherical, width=2.0, color=Vec4f(1.0, 0.55, 0.25, 1.0), label="φ = 0 cut")
+    peak = argmax(values)
+    marker = Scatter3Element([Point3f(values[peak], theta[peak[1]], phi[peak[2]])];
+        coords=:spherical, marker_size=10, color=Vec4f(0.95, 0.25, 0.25, 1.0), label="Peak")
+    elements = AbstractPlotElement[pattern, cut, marker]
 
     # The scale is set, not auto: on a dB scale the interesting range is a fixed depth below the
     # peak, not all the way down to the deepest computed null.
-    state = Ref(PatternState(; azimuth=-0.9f0, elevation=0.45f0,
+    state = Ref(spherical_state(; azimuth=-0.9f0, elevation=0.45f0,
         r_min=-25.8f0, r_max=14.2f0, auto_scale=false, cache_id=UInt64(0x6)))
 
     planes_field = Ref(EditorState("0, 90, 180, 270"))
@@ -105,25 +116,29 @@ function pattern_plot_demo()
         # The typed planes are the spokes the plot names; the typed range is what it shows of the
         # azimuth. Both are read every frame, so the picture follows the text as it is typed.
         planes = parse_angles(planes_field[].text)
-        style = isempty(planes) ? DARK_PATTERN_STYLE : PatternStyle(DARK_PATTERN_STYLE; spoke_angles=planes)
+        style = isempty(planes) ? DARK_PATTERN_STYLE :
+                Plot3Style(DARK_PATTERN_STYLE; axes_style=SphericalAxesStyle(DARK_PATTERN_STYLE.axes_style; spoke_angles=planes))
 
         azimuth_range = parse_range(azimuth_field[].text)
-        shown = azimuth_range === nothing ? state[] : PatternState(state[]; phi_limits=azimuth_range)
+        axes = state[].axes
+        shown = azimuth_range === nothing ? state[] :
+                Plot3State(state[]; axes=SphericalAxes(axes; phi_limits=azimuth_range))
 
-        r_min, r_max = pattern_display_range(shown, elements)
+        r_min, r_max = plot3_radial_limits(shown.axes, elements)
         scale = string("Scale: ", round(r_min, digits=1), " … ", round(r_max, digits=1), " dBi",
-            shown.auto_scale ? "  (auto)" : "")
+            shown.axes.auto_scale ? "  (auto)" : "")
 
-        plot = PatternPlot(elements, style, shown,
+        plot = SphericalPlot(elements, style, shown,
             # Only the parts the plot owns come back — the view range the fields drive is theirs.
-            (new_state) -> state[] = PatternState(new_state; phi_limits=state[].phi_limits))
+            (new_state) -> state[] = Plot3State(new_state;
+                axes=SphericalAxes(new_state.axes; phi_limits=state[].axes.phi_limits)))
 
         field(state_ref) = TextField(state_ref[]; style=FIELD_STYLE,
             on_state_change=(new_state) -> state_ref[] = new_state)
 
         return Container(
             IntrinsicColumn(AbstractView[
-                    hint("Drag to turn  ·  Ctrl/Cmd + scroll: outer limit  ·  Shift + scroll: inner limit"),
+                    hint("Drag to turn  ·  Ctrl/Cmd + scroll: outer limit  ·  Ctrl/Cmd + Shift + scroll: inner limit"),
                     hint(scale),
                     IntrinsicHeight(IntrinsicRow(AbstractView[
                         label("Cut planes [°]:"), field(planes_field)], spacing=6.0f0)),
@@ -140,4 +155,4 @@ function pattern_plot_demo()
         dpi_scaling=dpi_ref)
 end
 
-pattern_plot_demo()
+spherical_plot_demo()

@@ -1,6 +1,6 @@
 using Fugl
-using Fugl: Text, IntrinsicColumn, IntrinsicHeight, SurfacePlot, Scatter3Element, SurfaceStyle,
-    SurfaceState, AbstractPlotElement, Vec4
+using Fugl: Text, IntrinsicColumn, IntrinsicHeight, Plot3, Scatter3Element, Plot3Style, BoxAxesStyle,
+    Plot3State, AbstractPlotElement, Vec4
 using GeometryBasics: Point3f
 
 function scatter3_plot_demo()
@@ -22,7 +22,7 @@ function scatter3_plot_demo()
         push!(values, Float32(r))
     end
 
-    state = Ref(SurfaceState(; azimuth=-0.9f0, elevation=0.4f0, cache_id=UInt64(0x53)))
+    state = Ref(Plot3State(; azimuth=-0.9f0, elevation=0.4f0, cache_id=UInt64(0x53)))
 
     clouds = AbstractPlotElement[
         Scatter3Element(helix;
@@ -33,8 +33,8 @@ function scatter3_plot_demo()
     ]
 
     function ui()
-        plot = SurfacePlot(clouds,
-            SurfaceStyle(; x_label="x", y_label="y", z_label="z"),
+        plot = Plot3(clouds,
+            Plot3Style(; axes_style=BoxAxesStyle(; x_label="x", y_label="y", z_label="z")),
             state[],
             (new_state) -> state[] = new_state)
 

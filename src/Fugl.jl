@@ -70,9 +70,11 @@ export initialize_shaders, register_shader_initializer!
 include("input_state.jl")
 include("macos_gestures.jl")
 include("zoom_gesture.jl")
+include("radial_scale.jl")
 export MouseButton, LeftButton, RightButton, MiddleButton
 export InputState, mouse_position_callback, char_callback, KeyEvent, PRECISE_SCROLL_POINTS
 export scroll_zoom_factor, pinch_zoom_factor, is_pinching
+export RadialScaleGesture, radial_scale_gesture, radial_scale_zoom, RADIAL_MIN_SPAN_FRACTION
 export ButtonState, IsPressed, IsReleased
 export mouse_button_callback
 export file_drop_callback

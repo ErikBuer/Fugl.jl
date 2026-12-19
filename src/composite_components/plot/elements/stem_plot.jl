@@ -31,8 +31,8 @@ function StemPlotElement(
     muted::Bool=false,
     hovered::Bool=false
 )
-    y_f32 = Float32.(y_data)
-    x_f32 = x_data === nothing ? Float32.(1:length(y_data)) : Float32.(x_data)
+    y_f32 = float32_data(y_data)
+    x_f32 = x_data === nothing ? Float32.(1:length(y_data)) : float32_data(x_data)
     return StemPlotElement(x_f32, y_f32, line_color, fill_color, border_color, line_width, marker_size, border_width, marker_type, line_cap, baseline, label, muted, hovered)
 end
 

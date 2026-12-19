@@ -16,7 +16,9 @@ a piece crossing a surface is still drawn whole, so the error is at most a piece
 **Placed by a frame.** `frame` (a `Frame3`, the identity by default) takes origins and vectors given
 in a body's own coordinates into the plot's: the origins are moved and turned with it, the vectors
 only turned — so a vector out of a vehicle's nose stays out of its nose however the vehicle is
-placed, and `scale` and the magnitudes are what they were.
+placed, and `scale` and the magnitudes are what they were. `coords` says what the origins are —
+`:cartesian`, `:spherical` (r, θ, φ) or `:cylindrical` (ρ, φ, z) — and then the vectors are
+components in the local basis there: (r̂, θ̂, φ̂) or (ρ̂, φ̂, ẑ).
 
 The head is a **cone** (`vector3_cone!`), solid and lit like a surface's facets, `head_size` screen
 points long whatever the axes, so every arrow on a plot has the same head. It is built in the box,
@@ -36,6 +38,7 @@ struct Vector3Element <: AbstractPlot3Element
     head_size::Float32               # Cone length, screen points; its radius is `VECTOR3_HEAD_RADIUS_FRACTION` of that
     line_style::LinePattern          # The shaft's; the head is always filled
     frame::Frame3                    # Where origins and vectors are given: the plot's, by default
+    coords::Symbol                   # :cartesian, :spherical or :cylindrical
     label::String
     muted::Bool
     hovered::Bool
@@ -70,6 +73,7 @@ function Vector3Element(origins::AbstractVector{<:Point3}, vectors::AbstractVect
     head_size::Real=VECTOR3_DEFAULT_HEAD_SIZE,
     line_style::LinePattern=SOLID,
     frame::Frame3=IDENTITY_FRAME,
+    coords::Symbol=:cartesian,
     label::String="",
     muted::Bool=false,
     hovered::Bool=false
@@ -87,7 +91,8 @@ function Vector3Element(origins::AbstractVector{<:Point3}, vectors::AbstractVect
     end
 
     return Vector3Element(starts, deltas, Float32(scale), color, colormap, resolved_range,
-        color_by_magnitude, Float32(width), Float32(head_size), line_style, frame, label, muted, hovered)
+        color_by_magnitude, Float32(width), Float32(head_size), line_style, frame,
+        plot3_check_coordinates(coords), label, muted, hovered)
 end
 
 """
@@ -105,12 +110,14 @@ function Vector3Element(elem::Vector3Element;
     head_size=elem.head_size,
     line_style=elem.line_style,
     frame=elem.frame,
+    coords=elem.coords,
     label=elem.label,
     muted=elem.muted,
     hovered=elem.hovered
 )::Vector3Element
     return Vector3Element(origins, vectors, scale, color, colormap, value_range,
-        color_by_magnitude, width, head_size, line_style, frame, label, muted, hovered)
+        color_by_magnitude, width, head_size, line_style, frame, plot3_check_coordinates(coords),
+        label, muted, hovered)
 end
 
 toggle_mute(elem::Vector3Element) = Vector3Element(elem; muted=(!elem.muted))
@@ -119,18 +126,26 @@ toggle_hover(elem::Vector3Element) = Vector3Element(elem; hovered=(!elem.hovered
 """Length of one vector."""
 vector3_magnitude(vector::Point3f)::Float32 = sqrt(vector[1]^2 + vector[2]^2 + vector[3]^2)
 
-"""Where arrow `index` starts, in the plot's coordinates (its `frame` applied)."""
-vector3_origin(element::Vector3Element, index::Int)::Point3f =
-    frame_point(element.frame, element.origins[index])
+"""
+Where arrow `index` starts, in the plot's coordinates: converted from `coords` (its radius through
+`map`), then placed by `frame`.
+"""
+vector3_origin(element::Vector3Element, index::Int, map::Plot3RadialMap=PLOT3_LENGTH_RADIUS)::Point3f =
+    frame_point(element.frame, plot3_coordinate_point(element.coords, element.origins[index], map))
 
 """
 The scaled tip of arrow `index`, in the plot's coordinates — where it actually reaches, which is what
-the box must hold.
+the box must hold. In `:spherical` or `:cylindrical` the vector's components are in the local basis
+at its origin — (r̂, θ̂, φ̂) or (ρ̂, φ̂, ẑ) — so a polarisation on a pattern is (0, E_θ, E_φ).
 """
-vector3_tip(element::Vector3Element, index::Int)::Point3f =
-    frame_point(element.frame, Point3f(element.origins[index][1] + element.scale * element.vectors[index][1],
-        element.origins[index][2] + element.scale * element.vectors[index][2],
-        element.origins[index][3] + element.scale * element.vectors[index][3]))
+function vector3_tip(element::Vector3Element, index::Int, map::Plot3RadialMap=PLOT3_LENGTH_RADIUS)::Point3f
+    origin = element.origins[index]
+    vector = plot3_coordinate_vector(element.coords, origin, element.vectors[index])
+    return vector3_origin(element, index, map) + element.scale * frame_direction(element.frame, vector)
+end
+
+plot3_radial_range(element::Vector3Element, coords::Symbol)::Union{Nothing,Tuple{Float32,Float32}} =
+    plot3_radial_extent(coords, element.coords, element.origins)
 
 """
 The footprint the arrows cover — **tips included**, not just origins. An arrow that left the box
@@ -160,22 +175,24 @@ end
 A shaft and a cone per arrow, in the box the surface plot stretches each axis onto.
 """
 collect_plot3_primitives!(primitives::Vector{Plot3Primitive}, element::Vector3Element,
-    projection::SurfaceProjection, ::SurfaceState, style::SurfaceStyle, light::NTuple{3,Float32}) =
+    projection::SurfaceProjection, state::Plot3State, style::Plot3Style, light::NTuple{3,Float32}) =
     collect_vector3_arrows!(primitives, element, projection, light, style.shading,
-        point -> surface_cube_point(projection, point[1], point[2], point[3]))
+        point -> surface_cube_point(projection, point[1], point[2], point[3]);
+        map=plot3_radial_map(state.axes, element.coords))
 
 """
     collect_vector3_arrows!(primitives, element, projection, light, shading, to_cube)
 
 A shaft and a cone per arrow, each end placed in box coordinates by `to_cube` — the one thing a plot
-drawing arrows has to say: `surface_cube_point` in a `SurfacePlot`, the isotropic mapping in a
-`PatternPlot`. Everything else about an arrow is the same wherever it is drawn.
+drawing arrows has to say — and `map`, how a radius in the element's `coords` is drawn on the plot's
+axes. Everything else about an arrow is the same wherever it is drawn.
 
 A zero-length arrow contributes nothing: it has no direction, so it has no head to point and no
 shaft to draw.
 """
 function collect_vector3_arrows!(primitives::Vector{Plot3Primitive}, element::Vector3Element,
-    projection::SurfaceProjection, light::NTuple{3,Float32}, shading::Float32, to_cube::Function)
+    projection::SurfaceProjection, light::NTuple{3,Float32}, shading::Float32, to_cube::Function;
+    map::Plot3RadialMap=PLOT3_LENGTH_RADIUS)
 
     alpha_scale = element.muted ? 0.4f0 : 1.0f0
     value_low, value_high = element.value_range
@@ -183,8 +200,8 @@ function collect_vector3_arrows!(primitives::Vector{Plot3Primitive}, element::Ve
     value_span > 0.0f0 || (value_span = 1.0f0)
 
     for index in eachindex(element.origins)
-        origin = vector3_origin(element, index)
-        tip = vector3_tip(element, index)
+        origin = vector3_origin(element, index, map)
+        tip = vector3_tip(element, index, map)
         all(isfinite, (origin[1], origin[2], origin[3], tip[1], tip[2], tip[3])) || continue
 
         origin_cube = to_cube(origin)
@@ -283,9 +300,9 @@ function vector3_cone!(primitives::Vector{Plot3Primitive}, projection::SurfacePr
         middle = normalize3(radial_a .+ radial_b)
         side_normal = lean_out .* middle .+ lean_up .* direction
         dot3(side_normal, projection.view) > 0.0f0 &&
-            push!(primitives, plot3_triangle(depth, tip_screen, corner_a, corner_b, lit(side_normal)))
+            push!(primitives, Plot3Triangle(depth, tip_screen, corner_a, corner_b, lit(side_normal)))
         base_faces_viewer &&
-            push!(primitives, plot3_triangle(depth, base_screen, corner_a, corner_b, base_color))
+            push!(primitives, Plot3Triangle(depth, base_screen, corner_a, corner_b, base_color))
     end
     return primitives
 end

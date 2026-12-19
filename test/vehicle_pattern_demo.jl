@@ -1,6 +1,6 @@
 using Fugl
-using Fugl: Text, IntrinsicColumn, IntrinsicHeight, SurfacePlot, SurfaceStyle, SurfaceState,
-    AbstractPlotElement, Vec4, Mesh3Element, PlacedPatternElement, Vector3Element, Frame3, HorizontalSlider, SliderState
+using Fugl: Text, IntrinsicColumn, IntrinsicHeight, Plot3, Plot3Style, Plot3State, BoxAxes, BoxAxesStyle,
+    AbstractPlotElement, Vec4, Mesh3Element, PatternElement, Vector3Element, Frame3, HorizontalSlider, SliderState
 using GeometryBasics: Point3f
 
 """
@@ -100,7 +100,9 @@ end
 
 patch_gain_db(theta, phi) = 10log10(max(cos(theta), 0)^2 * (1 + 0.6 * sin(theta) * cos(phi))^2 + 1e-4)
 
-"""The unit direction of a pattern's largest value, sampled over the upper hemisphere as `patch_pattern` is."""
+"""
+The unit direction of a pattern's largest value, sampled over the upper hemisphere as `patch_pattern` is.
+"""
 function pattern_peak_direction(values)
     index = argmax(values)
     theta = range(0, π / 2, length=size(values, 1))[index[1]]
@@ -123,9 +125,9 @@ function vehicle_pattern_elements(steer::Real, pattern_alpha::Real=1)
             label="Seats"),
         # Translucent: drawn after everything opaque, so the seats show through it.
         Mesh3Element(glass_vertices, glass_faces; frame=VEHICLE_FRAME, color=GLASS_COLOR, label="Windows"),
-        PlacedPatternElement(pattern; frame=roof, size=2.0, r_min=-25, r_max=6,
+        PatternElement(pattern; frame=roof, size=2.0, r_min=-25, r_max=6,
             theta_range=(0, π / 2), alpha=pattern_alpha, label="Roof antenna"),
-        PlacedPatternElement(pattern; frame=turret, size=2.5, r_min=-25, r_max=6,
+        PatternElement(pattern; frame=turret, size=2.5, r_min=-25, r_max=6,
             theta_range=(0, π / 2), colormap=:plasma, alpha=pattern_alpha, label="Steered antenna"),
         # The steered beam's peak, given in the turret's own frame, so it turns with the slider.
         Vector3Element([Point3f(0, 0, 0)], [Point3f(3.6 .* pattern_peak_direction(pattern))]; frame=turret,
@@ -136,11 +138,11 @@ function vehicle_pattern_elements(steer::Real, pattern_alpha::Real=1)
     ]
 end
 
-vehicle_pattern_state() = SurfaceState(; azimuth=-0.9f0, elevation=0.45f0, equal_axes=true, show_mesh=false,
+vehicle_pattern_state() = Plot3State(; azimuth=-0.9f0, elevation=0.45f0, axes=BoxAxes(; equal_axes=true), show_mesh=false,
     cache_id=UInt64(0x7e41))
 
 vehicle_pattern_plot(elements, state, on_state_change=(s) -> nothing) =
-    SurfacePlot(elements, SurfaceStyle(; x_label="x (m)", y_label="y (m)", z_label="z (m)"),
+    Plot3(elements, Plot3Style(; axes_style=BoxAxesStyle(; x_label="x (m)", y_label="y (m)", z_label="z (m)")),
         state, on_state_change)
 
 function vehicle_pattern_demo()

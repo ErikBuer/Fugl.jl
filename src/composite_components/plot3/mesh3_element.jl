@@ -6,7 +6,7 @@ facets in the same box, and the same one sorted pass, as everything else in a 3D
 once. Every facet takes the flat `color`, lit by the plot's light (`plot3_facet_shade`) — a model
 has no value to colour by, and its shape is what the shading is there to show.
 
-`show_edges` outlines each facet, and is only drawn while the plot's `SurfaceState.show_mesh` is on
+`show_edges` outlines each facet, and is only drawn while the plot's `Plot3State.show_mesh` is on
 as well, as a surface's mesh lines are. `cull_back_faces` leaves out every facet whose front —
 counter-clockwise, as STL, OBJ and glTF all wind them — faces away from the camera: half the work
 for a closed model, and fewer facets the painter's sort can get wrong. A model that is not closed
@@ -72,19 +72,25 @@ end
 toggle_mute(elem::Mesh3Element) = Mesh3Element(elem; muted=(!elem.muted))
 toggle_hover(elem::Mesh3Element) = Mesh3Element(elem; hovered=(!elem.hovered))
 
-"""The model's vertices where its `frame` puts them."""
+"""
+The model's vertices where its `frame` puts them.
+"""
 mesh3_world_vertices(element::Mesh3Element) =
     is_identity(element.frame) ? element.vertices :
     (frame_point(element.frame, vertex) for vertex in element.vertices)
 
-"""The x/y footprint of the model's vertices, placed by its frame."""
+"""
+The x/y footprint of the model's vertices, placed by its frame.
+"""
 function get_element_bounds(element::Mesh3Element)::Tuple{Float32,Float32,Float32,Float32}
     extent = plot3_point_extent(mesh3_world_vertices(element))
     extent === nothing && return (0.0f0, 1.0f0, 0.0f0, 1.0f0)
     return (extent[1][1], extent[2][1], extent[1][2], extent[2][2])
 end
 
-"""The model's own z extent, placed by its frame."""
+"""
+The model's own z extent, placed by its frame.
+"""
 function plot3_value_range(element::Mesh3Element)::Union{Nothing,Tuple{Float32,Float32}}
     extent = plot3_point_extent(mesh3_world_vertices(element))
     extent === nothing && return nothing
@@ -101,7 +107,7 @@ plot3_content_hash(element::Mesh3Element)::UInt =
 One triangle per face, placed by the frame, in the model's flat colour; its three edges after it
 when they are shown. A face with a non-finite corner is dropped, as a surface's facet is.
 """
-function plot3_geometry(element::Mesh3Element, state::SurfaceState, style::SurfaceStyle)::Plot3Geometry
+function plot3_geometry(element::Mesh3Element, state::Plot3State, style::Plot3Style)::Plot3Geometry
     world = collect(Point3f, mesh3_world_vertices(element))
     geometry = Plot3Geometry()
     sizehint!(geometry.positions, 3 * length(element.faces))

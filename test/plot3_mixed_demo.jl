@@ -1,6 +1,6 @@
 using Fugl
-using Fugl: Text, IntrinsicColumn, IntrinsicHeight, SurfacePlot, SurfaceElement, Scatter3Element,
-    Vector3Element, SurfaceStyle, SurfaceState, AbstractPlotElement, Vec4
+using Fugl: Text, IntrinsicColumn, IntrinsicHeight, Plot3, SurfaceElement, Scatter3Element,
+    Vector3Element, Plot3Style, BoxAxesStyle, Plot3State, AbstractPlotElement, Vec4
 using GeometryBasics: Point3f
 
 function plot3_mixed_demo()
@@ -20,7 +20,7 @@ function plot3_mixed_demo()
     origins = Point3f[Point3f(-2.2, -2.2, 0.0), Point3f(2.2, 2.2, 0.0), Point3f(0.0, -2.6, 0.0)]
     vectors = Point3f[Point3f(0.6, 0.6, 1.4), Point3f(-0.6, -0.6, 1.4), Point3f(0.0, 1.0, 1.0)]
 
-    state = Ref(SurfaceState(; azimuth=-1.0f0, elevation=0.4f0, cache_id=UInt64(0x55)))
+    state = Ref(Plot3State(; azimuth=-1.0f0, elevation=0.4f0, cache_id=UInt64(0x55)))
 
     elements = AbstractPlotElement[
         SurfaceElement(data; x_range=(-3, 3), y_range=(-3, 3), colormap=:viridis, label="Hill"),
@@ -33,8 +33,8 @@ function plot3_mixed_demo()
     ]
 
     function ui()
-        plot = SurfacePlot(elements,
-            SurfaceStyle(; x_label="x", y_label="y", z_label="z"),
+        plot = Plot3(elements,
+            Plot3Style(; axes_style=BoxAxesStyle(; x_label="x", y_label="y", z_label="z")),
             state[],
             (new_state) -> state[] = new_state)
 

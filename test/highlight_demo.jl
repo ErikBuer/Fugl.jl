@@ -79,15 +79,15 @@ cloud = [Point3f(randn(), randn(), 0.5 + 0.2randn()) .* Point3f(0.4, 0.4, 1) for
 origins = [Point3f(0, 0, 0), Point3f(0, 0, 0), Point3f(0, 0, 0)]
 arrow_axes = [Point3f(1, 0, 0), Point3f(0, 1, 0), Point3f(0, 0, 1)]
 
-plot_state = Ref(SurfaceState(; equal_axes=true))
+plot_state = Ref(Plot3State(; axes=BoxAxes(; equal_axes=true)))
 
-Plot3Panel() = SurfacePlot(
+Plot3Panel() = Plot3(
     [
         Line3Element(helix; width=2.0, color=SECONDARY),
         Scatter3Element(cloud; values=[p[3] for p in cloud]),
         Vector3Element(origins, arrow_axes; color=DANGER),
     ],
-    demo_surface_style(),
+    demo_plot3_style(),
     plot_state[],
     (s) -> plot_state[] = s
 )

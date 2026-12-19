@@ -20,9 +20,9 @@ function initialize_plot_shaders()
     instanced_marker_prog[] = GL.Program(instanced_marker_vertex_shader, instanced_marker_fragment_shader)
     marker_prog[] = GL.Program(marker_vertex_shader, marker_fragment_shader)
     plot_image_prog[] = GL.Program(image_plot_vertex_shader, image_plot_fragment_shader)
-    # A 3D plot's textured globe (`surface_plot/globe_texture_draw.jl`).
+    # A 3D plot's textured globe (`plot3/globe_texture_draw.jl`).
     initialize_globe_shader()
-    # A 3D plot's depth-buffered geometry (`surface_plot/plot3_gpu_draw.jl`).
+    # A 3D plot's depth-buffered geometry (`plot3/plot3_gpu_draw.jl`).
     initialize_plot3_shaders()
 end
 
@@ -90,12 +90,18 @@ function apply_layout(view::PlotView, x::Float32, y::Float32, width::Float32, he
     return (x, y, width, height)
 end
 
+"""
+Whether `Plot` and `PolarPlot` draw into a framebuffer of their own and blit it (`true`), or
+draw straight into the frame every time it is drawn (`false`). A switch for measuring the cache.
+"""
+const PLOT_RENDER_CACHE = Ref(true)
+
 function interpret_view(view::PlotView, x_points::Float32, y_points::Float32, width_points::Float32, height_points::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)
     # A vector backend has no texture to cache or blit, and content rendered into the cache's
     # framebuffer would land at that framebuffer's origin. Draw straight to the destination
     # instead; the background, which the framebuffer path gets from its clear, becomes an
     # explicit rectangle.
-    if vector_output(current_backend())
+    if vector_output(current_backend()) || !PLOT_RENDER_CACHE[]
         draw_plot_background(view.style.background_color, x_points, y_points, width_points, height_points, projection_matrix)
         render_plot_content(view, x_points, y_points, width_points, height_points, projection_matrix)
         return
@@ -121,7 +127,7 @@ function interpret_view(view::PlotView, x_points::Float32, y_points::Float32, wi
     # Generate content hash for this plot (same approach as PolarPlot)
     # With what has arrived in the background since (a map's tiles), which changes the picture
     # without changing anything handed in.
-    content_hash = hash((view.elements, view.state, view.style, PLOT_ASYNC_GENERATION[]))
+    content_hash = hash((plot_elements_hash(view.elements), view.state, view.style, PLOT_ASYNC_GENERATION[]))
 
     # Check if we need to invalidate cache
     needs_redraw = should_invalidate_cache(cache, content_hash, bounds_pixels)

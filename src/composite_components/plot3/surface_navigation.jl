@@ -1,6 +1,6 @@
 # ── Moving the camera: orbit, pan, zoom, the way a CAD program does ─────────────
 #
-# Both 3D plots (`SurfacePlot`, `PatternPlot`) take these gestures, from `surface_navigation`:
+# Every `Plot3` — box, spherical, cylindrical — takes these gestures, from `surface_navigation`:
 #
 # | gesture                                  | does                                   |
 # |------------------------------------------|----------------------------------------|
@@ -11,11 +11,16 @@
 # | pinch, mouse wheel, Ctrl/Cmd + scroll    | zoom, about the point under the cursor |
 # | double-click                             | fit: zoom 1, target back in the middle |
 #
+# Axes whose radius is a scale (`SphericalAxes`, `CylindricalAxes`) take Ctrl/Cmd + scroll and
+# Ctrl/Cmd + Shift + scroll for their limits before this sees them (`radial_scale_gesture`, the
+# gestures `PolarPlot` shares), so there the camera zooms with the wheel and a pinch; their
+# double-click also hands the scale back to auto-scaling.
+#
 # The mouse bindings are a CAD program's (Fusion 360's, SolidCraft's), the same on every
 # platform; the trackpad ones are its macOS ones. Off macOS a trackpad's two-finger scroll cannot
 # be told from a wheel (`current_scroll_is_precise`), so there it zooms, as a wheel does.
 #
-# Pan and the zoom about the cursor move the camera's `target` (`SurfaceState.target`, box space),
+# Pan and the zoom about the cursor move the camera's `target` (`Plot3State.target`, box space),
 # which needs the scale and axes of the picture last drawn: each plot hands the projection it drew
 # with to `remember_surface_projection!`, keyed by its state's `cache_id`, with the way to fit it
 # again at another angle. An orbit pressed over something drawn turns about that point, read back
@@ -132,21 +137,21 @@ function surface_pivot_target(fitted::SurfaceProjection, pivot::NTuple{3,Float32
 end
 
 """
-    surface_pan(state, projection, right, down) -> SurfaceState
+    surface_pan(state, projection, right, down) -> Plot3State
 
 The camera moved so the picture moves `right` and `down` screen points: the target moves the other
 way in the plane of the screen, `projection.scale` points to the box unit.
 """
-function surface_pan(state::SurfaceState, projection::SurfaceProjection,
-    right::Float32, down::Float32; from::NTuple{3,Float32}=state.target)::SurfaceState
+function surface_pan(state::Plot3State, projection::SurfaceProjection,
+    right::Float32, down::Float32; from::NTuple{3,Float32}=state.target)::Plot3State
     a = -right / projection.scale
     b = down / projection.scale
     target = ntuple(axis -> from[axis] + a * projection.right[axis] + b * projection.up[axis], 3)
-    return SurfaceState(state; target=target)
+    return Plot3State(state; target=target)
 end
 
 """
-    surface_zoom_at(state, projection, factor, cursor_x, cursor_y) -> SurfaceState
+    surface_zoom_at(state, projection, factor, cursor_x, cursor_y) -> Plot3State
 
 Zoom by a gesture's `factor` (what it multiplies the span by: below 1 zooms in — `scroll_zoom_factor`,
 `pinch_zoom_factor`), keeping the point under the cursor where it is. `projection` is what `state`
@@ -156,8 +161,8 @@ The fitted picture keeps its middle at the middle of the area whatever the zoom,
 points from it at scale `s` is `d/s` box units from the target in the screen plane; at the new scale
 it should be as many points from it, so the target moves by `d (1/s − 1/s′)`.
 """
-function surface_zoom_at(state::SurfaceState, projection::SurfaceProjection, factor::Float32,
-    cursor_x::Float32, cursor_y::Float32)::SurfaceState
+function surface_zoom_at(state::Plot3State, projection::SurfaceProjection, factor::Float32,
+    cursor_x::Float32, cursor_y::Float32)::Plot3State
     zoom = clamp(state.zoom / factor, SURFACE_MIN_ZOOM, SURFACE_MAX_ZOOM)
     zoom == state.zoom && return state
     scale = projection.scale
@@ -169,31 +174,31 @@ function surface_zoom_at(state::SurfaceState, projection::SurfaceProjection, fac
     a = from_middle_x * shrink
     b = -from_middle_y * shrink
     target = ntuple(axis -> state.target[axis] + a * projection.right[axis] + b * projection.up[axis], 3)
-    return SurfaceState(state; zoom=zoom, target=target)
+    return Plot3State(state; zoom=zoom, target=target)
 end
 
 """
-    surface_scroll_rotation(state, right, down, width, height) -> SurfaceState
+    surface_scroll_rotation(state, right, down, width, height) -> Plot3State
 
 Orbit by a trackpad's swipe of `right`, `down` points: the drag's rate and directions
 (`surface_drag_rotation`), added to where the camera is.
 """
-function surface_scroll_rotation(state::SurfaceState, right::Float32, down::Float32,
-    width::Float32, height::Float32)::SurfaceState
+function surface_scroll_rotation(state::Plot3State, right::Float32, down::Float32,
+    width::Float32, height::Float32)::Plot3State
     (width > 0.0f0 && height > 0.0f0) || return state
     azimuth = Float32(rem2pi(Float64(state.azimuth - SURFACE_DRAG_TURN * right / width), RoundNearest))
     elevation = clamp(state.elevation + SURFACE_DRAG_TURN * down / height,
         -SURFACE_MAX_ELEVATION, SURFACE_MAX_ELEVATION)
-    return SurfaceState(state; azimuth=azimuth, elevation=elevation)
+    return Plot3State(state; azimuth=azimuth, elevation=elevation)
 end
 
 """
-    fit_surface_view(state) -> SurfaceState
+    fit_surface_view(state) -> Plot3State
 
 Everything in the frame again: zoom 1 and the target back at the box's middle. The angle stays.
 """
-fit_surface_view(state::SurfaceState)::SurfaceState =
-    SurfaceState(state; zoom=1.0f0, target=(0.0f0, 0.0f0, 0.0f0), drag_anchor=nothing)
+fit_surface_view(state::Plot3State)::Plot3State =
+    Plot3State(state; zoom=1.0f0, target=(0.0f0, 0.0f0, 0.0f0), drag_anchor=nothing)
 
 """
 The named views of `surface_standard_view`, as (azimuth, elevation). `view` points from the box to
@@ -212,28 +217,28 @@ const SURFACE_STANDARD_VIEWS = Dict{Symbol,Tuple{Float32,Float32}}(
 )
 
 """
-    surface_standard_view(state, name) -> SurfaceState
+    surface_standard_view(state, name) -> Plot3State
 
 The camera turned to a named view (`:front`, `:back`, `:left`, `:right`, `:top`, `:bottom`,
 `:iso`) and fitted (`fit_surface_view`).
 """
-function surface_standard_view(state::SurfaceState, name::Symbol)::SurfaceState
+function surface_standard_view(state::Plot3State, name::Symbol)::Plot3State
     haskey(SURFACE_STANDARD_VIEWS, name) ||
         throw(ArgumentError("no standard view `$name`; there are $(sort(collect(keys(SURFACE_STANDARD_VIEWS))))"))
     azimuth, elevation = SURFACE_STANDARD_VIEWS[name]
-    return fit_surface_view(SurfaceState(state; azimuth=azimuth, elevation=elevation))
+    return fit_surface_view(Plot3State(state; azimuth=azimuth, elevation=elevation))
 end
 
 """
-    surface_navigation(state, mouse_state, x, y, width, height) -> Union{Nothing,SurfaceState}
+    surface_navigation(state, mouse_state, x, y, width, height) -> Union{Nothing,Plot3State}
 
 The camera this frame's input moves `state` to (the table at the top of this file), or `nothing`
 when it does not concern the camera. A drag counts when it began inside the plot, and keeps going
 outside it. The release is `surface_navigation_released`.
 """
-function surface_navigation(state::SurfaceState, mouse_state::InputState,
+function surface_navigation(state::Plot3State, mouse_state::InputState,
     x::Float32, y::Float32, width::Float32, height::Float32;
-    pick::Function=surface_pick_point)::Union{Nothing,SurfaceState}
+    pick::Function=surface_pick_point)::Union{Nothing,Plot3State}
 
     cursor_x = Float32(mouse_state.x)
     cursor_y = Float32(mouse_state.y)
@@ -242,7 +247,7 @@ function surface_navigation(state::SurfaceState, mouse_state::InputState,
     modifiers = mouse_state.modifier_keys
 
     zoom_by(factor) = remembered === nothing ?
-                      SurfaceState(state; zoom=clamp(state.zoom / factor, SURFACE_MIN_ZOOM, SURFACE_MAX_ZOOM)) :
+                      Plot3State(state; zoom=clamp(state.zoom / factor, SURFACE_MIN_ZOOM, SURFACE_MAX_ZOOM)) :
                       surface_zoom_at(state, remembered[1].projection, factor, remembered[2], remembered[3])
 
     if over_plot && is_pinching(mouse_state)
@@ -293,7 +298,7 @@ function surface_navigation(state::SurfaceState, mouse_state::InputState,
         end
         anchor = SurfaceDragAnchor(cursor_x, cursor_y, state.azimuth, state.elevation, mode, state.target,
             pivot, pivot_screen)
-        anchored = SurfaceState(state; drag_anchor=anchor)
+        anchored = Plot3State(state; drag_anchor=anchor)
     else
         anchored = state
     end
@@ -308,7 +313,7 @@ function surface_navigation(state::SurfaceState, mouse_state::InputState,
             turned
         else
             fitted = remembered[1].refit(turned.azimuth, turned.elevation, turned.zoom)
-            SurfaceState(turned; target=surface_pivot_target(fitted, anchor.pivot, anchor.pivot_screen...))
+            Plot3State(turned; target=surface_pivot_target(fitted, anchor.pivot, anchor.pivot_screen...))
         end
     end
     # A press without motion, or a hand resting mid-drag, costs neither a state change nor a redraw.
@@ -320,7 +325,7 @@ end
 The camera with its drag anchor dropped when no drag is in progress any more, or `nothing` when
 there is none to drop.
 """
-function surface_navigation_released(state::SurfaceState, mouse_state::InputState)::Union{Nothing,SurfaceState}
+function surface_navigation_released(state::Plot3State, mouse_state::InputState)::Union{Nothing,Plot3State}
     state.drag_anchor === nothing && return nothing
     (mouse_state.is_dragging[LeftButton] || mouse_state.is_dragging[MiddleButton]) && return nothing
     return end_surface_drag(state)

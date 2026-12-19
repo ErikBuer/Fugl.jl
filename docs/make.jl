@@ -97,9 +97,10 @@ makedocs(
                     "Components/plot/smith_plot.md",
                 ],
                 "3D"=>Any[
-                    "Components/plot/surface/surface_plot.md",
-                    "Components/plot/surface/plot3_elements.md",
-                    "Components/plot/surface/pattern_plot.md",
+                    "Components/plot/plot3/plot3.md",
+                    "Components/plot/plot3/plot3_elements.md",
+                    "Components/plot/plot3/spherical_plot.md",
+                    "Components/plot/plot3/cylindrical_plot.md",
                 ],
             ],
         ],

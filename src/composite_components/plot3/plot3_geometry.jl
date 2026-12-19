@@ -64,7 +64,7 @@ The element's camera-independent geometry, or `nothing` for an element that stil
 collects (`collect_plot3_primitives!`). A plot holding any such element is drawn the old way, all
 of it, on the CPU: a depth-buffered pass cannot be sorted against a list of screen primitives.
 """
-plot3_geometry(::AbstractPlotElement, ::SurfaceState, ::SurfaceStyle)::Union{Nothing,Plot3Geometry} = nothing
+plot3_geometry(::AbstractPlotElement, ::Plot3State, ::Plot3Style)::Union{Nothing,Plot3Geometry} = nothing
 
 """
 Whether `element` has a `plot3_geometry` — asked without building it. A type that defines
@@ -76,7 +76,7 @@ has_plot3_geometry(::AbstractPlotElement)::Bool = false
 What an element's geometry depends on: its content (`plot3_content_hash`) and the parts of the
 plot's state and style that change it. The camera is not among them, which is the point.
 """
-plot3_geometry_key(element::AbstractPlotElement, state::SurfaceState, style::SurfaceStyle)::UInt =
+plot3_geometry_key(element::AbstractPlotElement, state::Plot3State, style::Plot3Style)::UInt =
     hash((plot3_content_hash(element), state.max_cells, state.show_mesh, style.mesh_color, style.mesh_width))
 
 """
@@ -121,8 +121,8 @@ const PLOT3_GEOMETRY_USE = Ref(0)
 `plot3_geometry`, built once per `plot3_geometry_key` and kept, the least recently used dropped
 first. Render thread only.
 """
-function cached_plot3_geometry(element::AbstractPlotElement, state::SurfaceState,
-    style::SurfaceStyle)::Union{Nothing,Plot3Geometry}
+function cached_plot3_geometry(element::AbstractPlotElement, state::Plot3State,
+    style::Plot3Style)::Union{Nothing,Plot3Geometry}
     has_plot3_geometry(element) || return nothing
     return cached_plot3_geometry(plot3_geometry_key(element, state, style)) do
         plot3_geometry(element, state, style)
@@ -133,7 +133,7 @@ end
     cached_plot3_geometry(build, key) -> Union{Nothing,Plot3Geometry}
 
 The cache under any key: `build()` the first time `key` is seen (a `nothing` is not kept). For
-geometry that is not an element's in a `SurfacePlot` — a `PatternPlot`'s shell, whose key holds the
+geometry that is not an element's — whose key holds the
 pattern's scale and view limits.
 """
 function cached_plot3_geometry(build::Function, key::UInt)::Union{Nothing,Plot3Geometry}
@@ -192,7 +192,7 @@ function project_plot3_geometry!(primitives::Vector{Plot3Primitive}, geometry::P
         if visible
             color = geometry.colors[triangle]
             shade = plot3_facet_shade(normal, light, shading)
-            push!(primitives, plot3_triangle(depth, screen_a, screen_b, screen_c,
+            push!(primitives, Plot3Triangle(depth, screen_a, screen_b, screen_c,
                 Vec4{Float32}(color[1] * shade, color[2] * shade, color[3] * shade, color[4])))
         end
 
@@ -200,7 +200,7 @@ function project_plot3_geometry!(primitives::Vector{Plot3Primitive}, geometry::P
             if visible
                 from = surface_project(projection, geometry.edge_positions[2*edge-1]...)
                 to = surface_project(projection, geometry.edge_positions[2*edge]...)
-                push!(primitives, plot3_segment(depth, from, to, geometry.edge_widths[edge],
+                push!(primitives, Plot3Segment(depth, from, to, geometry.edge_widths[edge],
                     geometry.edge_colors[edge]))
             end
             edge += 1
@@ -216,7 +216,7 @@ One element's primitives, from its geometry when it has one and its own collecti
 Geometry of more than `cap` triangles is reduced to about that many (`plot3_vector_cap`).
 """
 function collect_plot3_element!(primitives::Vector{Plot3Primitive}, element::AbstractPlotElement,
-    projection::SurfaceProjection, state::SurfaceState, style::SurfaceStyle, light::NTuple{3,Float32};
+    projection::SurfaceProjection, state::Plot3State, style::Plot3Style, light::NTuple{3,Float32};
     cap::Int=typemax(Int))
     geometry = cached_plot3_geometry(element, state, style)
     if geometry !== nothing && plot3_triangle_count(geometry) > cap

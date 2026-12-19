@@ -252,10 +252,14 @@ end
 
 const PLOT3_TRANSLUCENT_SCENES = Dict{UInt,Plot3TranslucentScene}()
 
-"""How many combinations of translucent elements are kept uploaded together."""
+"""
+How many combinations of translucent elements are kept uploaded together.
+"""
 const PLOT3_MAX_TRANSLUCENT_SCENES = 8
 
-"""Forget every vertex array without deleting: their context is gone (`clear_texture_cache!`)."""
+"""
+Forget every vertex array without deleting: their context is gone (`clear_texture_cache!`).
+"""
 function clear_plot3_gpu_meshes!()
     empty!(PLOT3_GPU_MESHES)
     empty!(PLOT3_TRANSLUCENT_SCENES)
@@ -303,14 +307,20 @@ end
 plot3_triangle_vertex_array(geometry::Plot3Geometry, triangles::AbstractVector{Int}; indexed::Bool=false) =
     plot3_triangle_vertex_array(plot3_triangle_vertices(geometry, triangles); indexed=indexed)
 
-"""The index buffer drawing the triangles of a three-vertices-each array in `order`."""
+"""
+The index buffer drawing the triangles of a three-vertices-each array in `order`.
+"""
 plot3_triangle_faces(order::AbstractVector{<:Integer})::Vector{NgonFace{3,UInt32}} =
     [NgonFace{3,UInt32}((UInt32(3 * slot - 3), UInt32(3 * slot - 2), UInt32(3 * slot - 1))) for slot in order]
 
-"""Whether a colour lets what is behind it through, and so must be drawn after it, sorted."""
+"""
+Whether a colour lets what is behind it through, and so must be drawn after it, sorted.
+"""
 plot3_translucent(color::Vec4{Float32})::Bool = color[4] < 1.0f0
 
-"""A triangle's centroid, data space."""
+"""
+A triangle's centroid, data space.
+"""
 function plot3_triangle_center(geometry::Plot3Geometry, triangle::Int)::Point3f
     base = 3 * triangle - 2
     return Point3f((geometry.positions[base] + geometry.positions[base+1] + geometry.positions[base+2]) / 3.0f0)
@@ -323,15 +333,21 @@ The depth each translucent triangle is sorted by: its centre's (`surface_depth_c
 sort's measure), larger nearer. A non-finite centre gets `-Inf32`, first, where it hides nothing.
 """
 plot3_translucent_depths(centers::Vector{Point3f}, projection::SurfaceProjection)::Vector{Float32} =
-    Float32[let depth = surface_depth_cube(projection, surface_cube_point(projection, center...))
-        isfinite(depth) ? depth : -Inf32
-    end for center in centers]
+    Float32[
+        let depth = surface_depth_cube(projection, surface_cube_point(projection, center...))
+            isfinite(depth) ? depth : -Inf32
+        end for center in centers
+    ]
 
-"""The order to draw translucent triangles in, far to near by their centres (stable)."""
+"""
+The order to draw translucent triangles in, far to near by their centres (stable).
+"""
 plot3_translucent_order(centers::Vector{Point3f}, projection::SurfaceProjection)::Vector{Int} =
     sortperm(plot3_translucent_depths(centers, projection); alg=MergeSort)
 
-"""A triangle's unit normal in data space, or zero for one with no area."""
+"""
+A triangle's unit normal in data space, or zero for one with no area.
+"""
 function plot3_unit_normal(geometry::Plot3Geometry, triangle::Int)::Vec3f
     base = 3 * triangle - 2
     a, b, c = geometry.positions[base], geometry.positions[base+1], geometry.positions[base+2]
@@ -340,7 +356,9 @@ function plot3_unit_normal(geometry::Plot3Geometry, triangle::Int)::Vec3f
     return len > 0.0f0 && isfinite(len) ? normal / len : Vec3f(0, 0, 0)
 end
 
-"""The edges given as quads of six vertices, each knowing the other end it is widened against."""
+"""
+The edges given as quads of six vertices, each knowing the other end it is widened against.
+"""
 function plot3_edge_vertex_array(geometry::Plot3Geometry, edges::AbstractVector{Int})::Union{Nothing,GL.VertexArray}
     count = length(edges)
     count == 0 && return nothing
@@ -491,9 +509,7 @@ function plot3_screen_vertex_array(primitives::AbstractVector{Plot3Primitive}, s
     depths = Float32[]
     for primitive in primitives
         emit_plot3_primitive!(mesh, primitive)
-        reach = primitive.kind === :disc ? primitive.width :
-                primitive.kind === :segment ? primitive.width / 2.0f0 : 0.0f0
-        depth = primitive.depth + reach / scale
+        depth = primitive.depth + plot3_primitive_reach(primitive) / scale
         append!(depths, Iterators.repeated(depth, length(mesh.positions) - length(depths)))
     end
     isempty(mesh.indices) && return nothing

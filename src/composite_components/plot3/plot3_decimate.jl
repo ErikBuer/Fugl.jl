@@ -20,8 +20,8 @@ same fraction as a pattern of 30 000 it is not a model any more. Under a cap the
 everything and the budget left goes to the large ones, which are the ones that can spare it. An
 element without geometry is not reduced, and not counted.
 """
-function plot3_vector_cap(elements::Vector{<:AbstractPlotElement}, state::SurfaceState,
-    style::SurfaceStyle)::Int
+function plot3_vector_cap(elements::Vector{<:AbstractPlotElement}, state::Plot3State,
+    style::Plot3Style)::Int
     counts = Int[]
     for element in elements
         element isa AbstractPlot3Element || continue

@@ -1,7 +1,7 @@
 using Test
 using Fugl
-using Fugl: Frame3, IDENTITY_FRAME, frame_point, frame_direction, Mesh3Element, PlacedPatternElement,
-    Plot3Geometry, Plot3Primitive, SurfacePlot, SurfaceState, SurfaceStyle, Rectangle,
+using Fugl: Frame3, IDENTITY_FRAME, frame_point, frame_direction, Mesh3Element, PatternElement,
+    Plot3Geometry, Plot3Primitive, Plot3, Plot3State, Plot3Style, Rectangle,
     plot3_geometry, plot3_geometry_key, plot3_content_hash, push_plot3_triangle!,
     project_plot3_geometry!, fit_surface_projection, surface_light_direction, plot3_value_range,
     get_element_bounds, Vec4, Scatter3Element, Line3Element, Vector3Element
@@ -45,19 +45,19 @@ end
     mesh = Mesh3Element(vertices, [(1, 2, 3)]; frame=Frame3(; position=(5, 0, 2)))
     @test get_element_bounds(mesh) == (5.0f0, 6.0f0, 0.0f0, 1.0f0)
     @test plot3_value_range(mesh) == (2.0f0, 2.0f0)
-    geometry = plot3_geometry(mesh, SurfaceState(), SurfaceStyle())
+    geometry = plot3_geometry(mesh, Plot3State(), Plot3Style())
     @test geometry.positions[1] == Point3f(5, 0, 2)
 end
 
-@testset "A placed pattern" begin
+@testset "A pattern placed in a scene" begin
     values = fill(0.0f0, 19, 37)              # an isotropic hemisphere at the outer limit
-    pattern = PlacedPatternElement(values; theta_range=(0, π / 2), size=2, r_min=-10, r_max=0,
+    pattern = PatternElement(values; theta_range=(0, π / 2), size=2, r_min=-10, r_max=0,
         frame=Frame3(; position=(0, 0, 1)))
     low_x, high_x, _, _ = get_element_bounds(pattern)
     @test isapprox(low_x, -2; atol=1e-4) && isapprox(high_x, 2; atol=1e-4)
     @test all(isapprox.(plot3_value_range(pattern), (1, 3); atol=1e-4))
 
-    geometry = plot3_geometry(pattern, SurfaceState(; show_mesh=false), SurfaceStyle())
+    geometry = plot3_geometry(pattern, Plot3State(; show_mesh=false), Plot3Style())
     shell = 2 * 18 * 36
     # The open rim at θ = π/2 is closed by a fan of one triangle per φ step.
     @test length(geometry.colors) == shell + 36
@@ -66,16 +66,16 @@ end
 
 @testset "Geometry is keyed by content, not identity" begin
     values = rand(Float32, 40, 40)
-    a = PlacedPatternElement(values)
-    b = PlacedPatternElement(copy(values))
-    state, style = SurfaceState(), SurfaceStyle()
+    a = PatternElement(values)
+    b = PatternElement(copy(values))
+    state, style = Plot3State(), Plot3Style()
     @test plot3_geometry_key(a, state, style) == plot3_geometry_key(b, state, style)
     # A change anywhere is seen — `Base.hash` on an array samples only a few entries.
     changed = copy(values)
     changed[17, 23] += 1
-    @test plot3_content_hash(PlacedPatternElement(changed)) != plot3_content_hash(a)
+    @test plot3_content_hash(PatternElement(changed)) != plot3_content_hash(a)
     # The camera is not part of it.
-    @test plot3_geometry_key(a, SurfaceState(; azimuth=1.0f0), style) == plot3_geometry_key(a, state, style)
+    @test plot3_geometry_key(a, Plot3State(; azimuth=1.0f0), style) == plot3_geometry_key(a, state, style)
 end
 
 @testset "The CPU projection culls by winding" begin
@@ -98,9 +98,9 @@ end
     faces = [(1, 3, 2), (1, 2, 4), (1, 4, 3), (2, 3, 4)]
     elements = [
         Mesh3Element(vertices, faces; cull_back_faces=true),
-        PlacedPatternElement(rand(Float32, 10, 20); frame=Frame3(; position=(0, 0, 1)), size=0.5),
+        PatternElement(rand(Float32, 10, 20); frame=Frame3(; position=(0, 0, 1)), size=0.5),
     ]
-    ui() = SurfacePlot(elements, SurfaceStyle(), SurfaceState(; equal_axes=true))
+    ui() = Plot3(elements, Plot3Style(), Plot3State(; axes=BoxAxes(; equal_axes=true)))
     @test (render_headless(ui; width=400.0f0, height=300.0f0); true)
     svg = render_svg(ui; width=400.0f0, height=300.0f0)
     @test occursin("<polygon", svg) || occursin("<path", svg)
@@ -127,7 +127,7 @@ function sphere_mesh(n_theta, n_phi)
 end
 
 @testset "Decimation lands near its target and keeps the shape" begin
-    geometry = plot3_geometry(sphere_mesh(100, 100), SurfaceState(; show_mesh=true), SurfaceStyle())
+    geometry = plot3_geometry(sphere_mesh(100, 100), Plot3State(; show_mesh=true), Plot3Style())
     @test length(geometry.colors) == 20_000
     reduced = Fugl.decimate_plot3_geometry(geometry, 2_000)
     kept = length(reduced.colors)
@@ -142,7 +142,7 @@ end
 
 @testset "An export over the triangle budget is reduced, with a warning" begin
     mesh = sphere_mesh(60, 60)                  # 7 200 triangles
-    ui() = SurfacePlot([mesh], SurfaceStyle(), SurfaceState(; equal_axes=true))
+    ui() = Plot3([mesh], Plot3Style(), Plot3State(; axes=BoxAxes(; equal_axes=true)))
     full = render_svg(ui; width=400.0f0, height=300.0f0)
     budget = Fugl.PLOT3_VECTOR_TRIANGLE_BUDGET[]
     Fugl.PLOT3_VECTOR_TRIANGLE_BUDGET[] = 1_000
@@ -158,7 +158,7 @@ end
     vertices = Point3f[(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1)]
     small = Mesh3Element(vertices, [(1, 3, 2), (1, 2, 4), (1, 4, 3), (2, 3, 4)])
     large = sphere_mesh(60, 60)                 # 7 200 triangles
-    state, style = SurfaceState(; show_mesh=false), SurfaceStyle()
+    state, style = Plot3State(; show_mesh=false), Plot3Style()
     budget = Fugl.PLOT3_VECTOR_TRIANGLE_BUDGET[]
     Fugl.PLOT3_VECTOR_TRIANGLE_BUDGET[] = 1_004
     try
@@ -175,7 +175,7 @@ end
     z = Float32[x + y for x in 1:5, y in 1:4]
     z[3, 2] = NaN                              # a gap: the four cells around it are dropped
     surface = Fugl.SurfaceElement(z; x_range=(0, 4), y_range=(0, 3))
-    geometry = plot3_geometry(surface, SurfaceState(; show_mesh=true), SurfaceStyle())
+    geometry = plot3_geometry(surface, Plot3State(; show_mesh=true), Plot3Style())
     cells = 4 * 3 - 4
     @test length(geometry.colors) == 2 * cells
     @test length(geometry.edge_anchors) == 4 * cells
@@ -198,15 +198,15 @@ end
           [Fugl.NgonFace{3,UInt32}((3, 4, 5)), Fugl.NgonFace{3,UInt32}((0, 1, 2))]
 end
 
-@testset "A placed pattern's alpha reaches its facets and its key" begin
+@testset "A pattern's alpha reaches its facets and its key" begin
     values = Float32[cos(t)^2 for t in range(0, π / 2, length=5), p in range(0, 2π, length=9)]
-    solid = PlacedPatternElement(values; theta_range=(0, π / 2))
-    clear = PlacedPatternElement(values; theta_range=(0, π / 2), alpha=0.4)
-    state, style = SurfaceState(; show_mesh=false), SurfaceStyle()
+    solid = PatternElement(values; theta_range=(0, π / 2))
+    clear = PatternElement(values; theta_range=(0, π / 2), alpha=0.4)
+    state, style = Plot3State(; show_mesh=false), Plot3Style()
     @test all(color -> color[4] == 1.0f0, plot3_geometry(solid, state, style).colors)
     @test all(color -> color[4] ≈ 0.4f0, plot3_geometry(clear, state, style).colors)
     @test plot3_content_hash(solid) != plot3_content_hash(clear)
-    @test PlacedPatternElement(clear; label="x").alpha ≈ 0.4f0
+    @test PatternElement(clear; label="x").alpha ≈ 0.4f0
 end
 
 import GLFW
@@ -230,10 +230,10 @@ if plot3_gl_available()
         square(z, color) = Mesh3Element(Point3f[(0, 0, z), (1, 0, z), (1, 1, z), (0, 1, z)],
             [(1, 2, 3), (1, 3, 4)]; color=color)
         elements = [square(1.0f0, Vec4{Float32}(0, 0, 1, 0.5)), square(0.0f0, Vec4{Float32}(1, 0, 0, 1))]
-        state = SurfaceState(; show_mesh=false, elevation=Float32(π / 2 - 0.01), azimuth=0.0f0)
-        style = SurfaceStyle(; shading=0.0f0)
+        state = Plot3State(; show_mesh=false, elevation=Float32(π / 2 - 0.01), azimuth=0.0f0)
+        style = Plot3Style(; shading=0.0f0)
         file = joinpath(mktempdir(), "translucent.png")
-        Fugl.screenshot(() -> SurfacePlot(elements, style, state), file, 200, 200)
+        Fugl.screenshot(() -> Plot3(elements, style, state), file, 200, 200)
         pixel = load(file)[100, 100]
         @test red(pixel) > 0.3      # the opaque square, seen through
         @test blue(pixel) > 0.3     # the translucent one, over it
@@ -241,7 +241,7 @@ if plot3_gl_available()
 
         # The other way up, the opaque square hides the translucent one behind it.
         elements = [square(0.0f0, Vec4{Float32}(0, 0, 1, 0.5)), square(1.0f0, Vec4{Float32}(1, 0, 0, 1))]
-        Fugl.screenshot(() -> SurfacePlot(elements, style, state), file, 200, 200)
+        Fugl.screenshot(() -> Plot3(elements, style, state), file, 200, 200)
         pixel = load(file)[100, 100]
         @test red(pixel) > 0.9
         @test blue(pixel) < 0.1
@@ -254,11 +254,11 @@ if plot3_gl_available()
         quad(corners, color) = Mesh3Element(Point3f.(corners), [(1, 2, 3), (1, 3, 4)]; color=color)
         level = quad([(0, 0, 0.5), (1, 0, 0.5), (1, 1, 0.5), (0, 1, 0.5)], Vec4{Float32}(1, 0, 0, 0.95))
         tilted = quad([(0, 0, 0), (1, 0, 1), (1, 1, 1), (0, 1, 0)], Vec4{Float32}(0, 0, 1, 0.95))
-        state = SurfaceState(; show_mesh=false, elevation=Float32(π / 2 - 0.01), azimuth=0.0f0)
-        style = SurfaceStyle(; shading=0.0f0)
+        state = Plot3State(; show_mesh=false, elevation=Float32(π / 2 - 0.01), azimuth=0.0f0)
+        style = Plot3Style(; shading=0.0f0)
         file = joinpath(mktempdir(), "crossing.png")
         for elements in ([level, tilted], [tilted, level])
-            Fugl.screenshot(() -> SurfacePlot(elements, style, state), file, 200, 200)
+            Fugl.screenshot(() -> Plot3(elements, style, state), file, 200, 200)
             image = load(file)
             # Which side of the picture is x = 1 depends on the camera; one side is each colour.
             left, right = image[100, 60], image[100, 140]

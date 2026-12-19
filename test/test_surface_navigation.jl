@@ -1,7 +1,7 @@
 using Test
 using Fugl
 using Fugl: surface_project_cube, remember_surface_projection!, surface_scroll_rotation,
-    pattern_display_range, Point2f, Point3f, Vec4, detect_click
+    Point2f, Point3f, Vec4, detect_click
 
 const NAV_W = 400.0f0
 const NAV_H = 300.0f0
@@ -9,7 +9,7 @@ const NAV_H = 300.0f0
 nav_fit(azimuth, elevation, zoom) = fit_surface_projection(Rectangle(0.0f0, 0.0f0, NAV_W, NAV_H);
     azimuth=azimuth, elevation=elevation, zoom=zoom,
     x_range=(0.0f0, 1.0f0), y_range=(0.0f0, 1.0f0), z_range=(0.0f0, 1.0f0))
-nav_projection(state::SurfaceState) = surface_targeted(nav_fit(state.azimuth, state.elevation, state.zoom), state.target)
+nav_projection(state::Plot3State) = surface_targeted(nav_fit(state.azimuth, state.elevation, state.zoom), state.target)
 
 """The box point the cursor is over, in the screen plane through the target."""
 function nav_point_under(projection::SurfaceProjection, target, cursor_x, cursor_y)
@@ -40,15 +40,15 @@ navigate(state, input; pick=(_...) -> nothing) =
     surface_navigation(state, input, 0.0f0, 0.0f0, NAV_W, NAV_H; pick=pick)
 
 @testset "The target is where the box's middle was" begin
-    state = SurfaceState()
+    state = Plot3State()
     fitted = nav_projection(state)
     @test surface_targeted(fitted, (0.0f0, 0.0f0, 0.0f0)) === fitted
-    moved = nav_projection(SurfaceState(state; target=(0.2f0, -0.1f0, 0.3f0)))
+    moved = nav_projection(Plot3State(state; target=(0.2f0, -0.1f0, 0.3f0)))
     @test surface_project_cube(moved, (0.2f0, -0.1f0, 0.3f0)) ≈ surface_project_cube(fitted, (0.0f0, 0.0f0, 0.0f0))
 end
 
 @testset "Pan moves the picture by as many points" begin
-    state = SurfaceState()
+    state = Plot3State()
     projection = nav_projection(state)
     panned = surface_pan(state, projection, 30.0f0, -20.0f0)
     point = (0.3f0, 0.1f0, -0.2f0)
@@ -56,7 +56,7 @@ end
 end
 
 @testset "Zoom keeps the point under the cursor" begin
-    for state in (SurfaceState(), SurfaceState(; target=(0.1f0, 0.2f0, -0.1f0), zoom=2.0f0))
+    for state in (Plot3State(), Plot3State(; target=(0.1f0, 0.2f0, -0.1f0), zoom=2.0f0))
         projection = nav_projection(state)
         cursor = (310.0f0, 70.0f0)
         point = nav_point_under(projection, state.target, cursor...)
@@ -67,7 +67,7 @@ end
 end
 
 @testset "Fit and standard views" begin
-    state = SurfaceState(; zoom=3.0f0, target=(0.3f0, 0.0f0, 0.0f0))
+    state = Plot3State(; zoom=3.0f0, target=(0.3f0, 0.0f0, 0.0f0))
     fitted = fit_surface_view(state)
     @test fitted.zoom == 1.0f0 && fitted.target == (0.0f0, 0.0f0, 0.0f0)
     @test fitted.azimuth == state.azimuth
@@ -80,7 +80,7 @@ end
 end
 
 @testset "The gestures" begin
-    state = SurfaceState()
+    state = Plot3State()
     remember_surface_projection!(state.cache_id, nav_projection(state), 0.0f0, 0.0f0, nav_fit)
 
     # Trackpad: two fingers pan, Shift + two fingers orbit, a pinch zooms.
@@ -124,7 +124,7 @@ end
 end
 
 @testset "An orbit turns about the point under the press" begin
-    state = SurfaceState(; zoom=1.5f0, target=(0.1f0, 0.0f0, 0.05f0))
+    state = Plot3State(; zoom=1.5f0, target=(0.1f0, 0.0f0, 0.05f0))
     remember_surface_projection!(state.cache_id, nav_projection(state), 0.0f0, 0.0f0, nav_fit)
     pivot = (0.3f0, -0.2f0, 0.1f0)
     press = Tuple(surface_project_cube(nav_projection(state), pivot))
@@ -144,28 +144,70 @@ end
     @test plain.target == state.target && plain.azimuth != state.azimuth
 end
 
-@testset "A pattern plot: the scale before the camera" begin
+@testset "Radial axes: the scale before the camera" begin
     values = Float32[cos(t)^2 for t in range(0, π, length=19), p in range(0, 2π, length=37)]
     elements = [PatternElement(values)]
-    state = PatternState(; r_min=0, r_max=1, auto_scale=false)
+    for state in (spherical_state(; r_min=0, r_max=1, auto_scale=false),
+        cylindrical_state(; r_min=0, r_max=1, auto_scale=false))
+        latest = Ref(state)
+        frame(input) = begin
+            result = detect_click(Plot3(elements, Plot3Style(), latest[], s -> latest[] = s),
+                input, 0.0f0, 0.0f0, NAV_W, NAV_H, Int32(0))
+            result === nothing || result.action()
+            latest[]
+        end
+        # Ctrl/Cmd + scroll: the outer limit, not the camera.
+        after = frame(nav_input(; scroll=(0, 1), control=true))
+        @test after.axes.r_max > state.axes.r_max && after.axes.r_min == state.axes.r_min
+        @test after.zoom == state.zoom
+        # Ctrl/Cmd + Shift + scroll: the inner limit — also as the horizontal scroll macOS makes
+        # of Shift + wheel.
+        for scroll in ((0, 1), (1, 0))
+            latest[] = state
+            after = frame(nav_input(; scroll=scroll, control=true, shift=true))
+            @test after.axes.r_min > state.axes.r_min && after.axes.r_max == state.axes.r_max
+        end
+        # Alt is nobody's: neither the scale nor the camera.
+        latest[] = state
+        @test frame(nav_input(; scroll=(0, 1), alt=true)) == state
+        # The wheel and a pinch are the camera's.
+        latest[] = state
+        after = frame(nav_input(; pinch=0.2))
+        @test after.zoom > state.zoom && after.axes == state.axes
+        latest[] = state
+        after = frame(nav_input(; scroll=(0, 1)))
+        @test after.zoom > state.zoom && after.axes == state.axes
+        # A double-click fits the camera and hands the scale back to auto-scaling.
+        latest[] = Plot3State(state; zoom=2.0f0)
+        after = frame(nav_input(; double=true))
+        @test after.zoom == 1.0f0 && after.axes.auto_scale
+    end
+end
+
+@testset "Box axes: Ctrl/Cmd + scroll is still the camera's zoom" begin
+    state = Plot3State()
     latest = Ref(state)
+    result = detect_click(Plot3(AbstractPlotElement[], Plot3Style(), state, s -> latest[] = s),
+        nav_input(; scroll=(0, 1), control=true), 0.0f0, 0.0f0, NAV_W, NAV_H, Int32(0))
+    result.action()
+    @test latest[].zoom > state.zoom && latest[].axes == state.axes
+end
+
+@testset "PolarPlot takes the same radial gestures" begin
+    polar = PolarState(; r_min=0.0f0, r_max=1.0f0, auto_scale_r=false)
+    latest = Ref(polar)
     frame(input) = begin
-        result = detect_click(PatternPlot(elements, PatternStyle(), latest[], s -> latest[] = s),
+        latest[] = polar
+        result = detect_click(PolarPlot(AbstractPlotElement[], PolarStyle(), polar, s -> latest[] = s),
             input, 0.0f0, 0.0f0, NAV_W, NAV_H, Int32(0))
         result === nothing || result.action()
         latest[]
     end
-    after = frame(nav_input(; scroll=(0, 1), control=true))
-    @test after.r_max != state.r_max && after.camera.zoom == state.camera.zoom
-    latest[] = state
-    after = frame(nav_input(; scroll=(0, 1), alt=true))
-    @test after.r_min != state.r_min && after.r_max == state.r_max
-    latest[] = state
-    after = frame(nav_input(; pinch=0.2))
-    @test after.camera.zoom > state.camera.zoom && after.r_max == state.r_max
-    latest[] = state
-    after = frame(nav_input(; scroll=(0, 1)))
-    @test after.camera.zoom > state.camera.zoom
+    @test frame(nav_input(; scroll=(0, 1), control=true)).r_max > 1.0f0
+    after = frame(nav_input(; scroll=(0, 1), control=true, shift=true))
+    @test after.r_min > 0.0f0 && after.r_max == 1.0f0
+    # Shift alone no longer moves the inner limit: a page scrolls past.
+    @test frame(nav_input(; scroll=(0, 1), shift=true)) == polar
 end
 
 import GLFW
@@ -186,7 +228,7 @@ if navigation_gl_available()
         # middle, at box z = z_aspect / 2.
         square(low, high, z) = Mesh3Element(Point3f[(low, low, z), (high, low, z), (high, high, z), (low, high, z)],
             [(1, 2, 3), (1, 3, 4)]; color=Vec4{Float32}(1, 0, 0, 1))
-        state = SurfaceState(; show_mesh=false, azimuth=-Float32(π) / 2, elevation=SURFACE_MAX_ELEVATION)
+        state = Plot3State(; show_mesh=false, azimuth=-Float32(π) / 2, elevation=SURFACE_MAX_ELEVATION)
         picks = Ref{Any}(nothing)
         probe = CustomDraw() do _
             remembered = Fugl.SURFACE_LAST_PROJECTIONS[state.cache_id]
@@ -196,11 +238,11 @@ if navigation_gl_available()
                 Fugl.surface_pick_point(state.cache_id, remembered, 1.0f0, 1.0f0))
             nothing
         end
-        plot = SurfacePlot([square(0.0f0, 1.0f0, 1.0f0), square(0.0f0, 0.01f0, 0.0f0)], SurfaceStyle(), state)
+        plot = Plot3([square(0.0f0, 1.0f0, 1.0f0), square(0.0f0, 0.01f0, 0.0f0)], Plot3Style(), state)
         Fugl.screenshot(() -> Column(AbstractView[plot, probe]), joinpath(mktempdir(), "pick.png"), 300, 600)
         under_middle, under_corner = picks[]
         @test under_middle !== nothing
-        @test collect(under_middle) ≈ [0, 0, state.z_aspect / 2] atol = 0.02
+        @test collect(under_middle) ≈ [0, 0, state.axes.z_aspect / 2] atol = 0.02
         @test under_corner === nothing       # the background: nothing drawn, nothing to turn about
     end
 end

@@ -42,11 +42,11 @@ function component_zoo()::AbstractView
         FixedHeight(Plot(AbstractPlotElement[BusPlotElement([0, 8, 16], [8, 16, 24], ["7E", "A5", "0F"])]), 60.0f0),
         # A tiny surface, so the 3D path — the projection, the facet sort and the batched mesh —
         # is compiled and exercised by every backend the zoo is rendered through.
-        FixedHeight(SurfacePlot(AbstractPlotElement[SurfaceElement(surface_z)]), 120.0f0),
+        FixedHeight(Plot3(AbstractPlotElement[SurfaceElement(surface_z)]), 120.0f0),
         # The other half of the 3D family: the same projection and mesh over a polar quantity, with
         # its own culling and graticule to compile and exercise.
-        FixedHeight(PatternPlot(AbstractPlotElement[PatternElement(pattern_values; theta_range=(0, π / 2))],
-                PatternStyle(; label="dBi")), 120.0f0),
+        FixedHeight(SphericalPlot(AbstractPlotElement[PatternElement(pattern_values; theta_range=(0, π / 2))],
+                spherical_style(; label="dBi")), 120.0f0),
     ])
 
     body = Row(AbstractView[

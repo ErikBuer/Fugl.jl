@@ -1,7 +1,7 @@
 """
-A pattern's shell as `Plot3Geometry`: the one builder behind both `PatternPlot` and
-`PlacedPatternElement`, which differ only in where a sample lands (`place`) — a unit shell in the
-pattern plot's own box, or `size` world units out in a frame in a scene.
+A pattern's shell as `Plot3Geometry`: the one builder behind `PatternElement`, wherever it is drawn.
+Where a sample lands is `place` — a unit shell in a `SphericalPlot`'s box, or `size` world units out
+in a frame in a scene — so the rules below live in one place.
 
 # Culling, by winding
 

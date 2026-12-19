@@ -84,7 +84,7 @@ function interpret_view(
     # A vector backend has no texture to cache or blit, and content rendered into the cache's
     # framebuffer would land at that framebuffer's origin. Draw straight to the destination
     # instead (see `vector_output`).
-    if vector_output(current_backend())
+    if vector_output(current_backend()) || !PLOT_RENDER_CACHE[]
         draw_plot_background(view.style.background_color, x_points, y_points, width_points, height_points, projection_matrix)
         render_polar_content(view, x_points, y_points, width_points, height_points, projection_matrix)
         return
@@ -104,7 +104,7 @@ function interpret_view(
     cache = get_render_cache(view.state.cache_id)
 
     # Generate content hash
-    content_hash = hash((view.elements, view.state, view.style))
+    content_hash = hash((plot_elements_hash(view.elements), view.state, view.style))
     bounds_points = (x_points, y_points, width_points, height_points)
     bounds_pixels = (Float32(x_points) * scale_factor, Float32(y_points) * scale_factor, Float32(cache_width_pixels), Float32(cache_height_pixels))
 
@@ -570,14 +570,11 @@ function detect_click(
         return ClickResult(z, () -> handle_scroll_zoom(view, step, true, false))
     end
 
-    # Ctrl/Cmd + scroll moves r_max, Shift + scroll r_min: scrolling up raises the limit.
-    if mouse_state.scroll_y != 0.0f0 && over_plot
-        is_ctrl = is_command_key(mouse_state.modifier_keys)
-        is_shift = mouse_state.modifier_keys.shift
-        if is_ctrl || is_shift
-            step = 1.0f0 - scroll_zoom_factor(mouse_state)
-            return ClickResult(z, () -> handle_scroll_zoom(view, step, is_ctrl, is_shift))
-        end
+    # Ctrl/Cmd + scroll moves r_max, Ctrl/Cmd + Shift + scroll r_min — the radial-scale gesture
+    # every plot with a radial axis shares (`radial_scale_gesture`).
+    gesture = over_plot ? radial_scale_gesture(mouse_state) : nothing
+    if gesture !== nothing
+        return ClickResult(z, () -> handle_scroll_zoom(view, gesture.step, !gesture.inner, gesture.inner))
     end
 
     # A double-click hands the radial range back to auto-scaling, undoing every zoom and pan.
@@ -621,25 +618,8 @@ function handle_scroll_zoom(
 )
 
     current_state = view.state
-    r_range = current_state.r_max - current_state.r_min
-    delta = r_range * delta_factor
-
-    new_r_min = current_state.r_min
-    new_r_max = current_state.r_max
-
-    if adjust_r_max
-        # Ctrl/Cmd + scroll: adjust r_max (outer limit)
-        new_r_max = current_state.r_max + delta
-        # Ensure r_max stays above r_min
-        new_r_max = max(new_r_max, current_state.r_min + 0.01f0)
-    end
-
-    if adjust_r_min
-        # Shift + scroll: adjust r_min (inner limit)
-        new_r_min = current_state.r_min + delta
-        # Ensure r_min stays below r_max
-        new_r_min = min(new_r_min, current_state.r_max - 0.01f0)
-    end
+    new_r_min, new_r_max = radial_scale_zoom(current_state.r_min, current_state.r_max,
+        delta_factor, adjust_r_max, adjust_r_min)
 
     # Create new state with updated radial bounds
     new_state = PolarState(current_state;

@@ -276,7 +276,7 @@ one quad per cell facing the camera, coloured from level 0 of the tiles, each at
 globe along its line of sight. Every corner of the grid is projected once.
 """
 function collect_plot3_primitives!(primitives::Vector{Plot3Primitive}, element::GlobeElement,
-    projection::SurfaceProjection, state::SurfaceState, style::SurfaceStyle,
+    projection::SurfaceProjection, state::Plot3State, style::Plot3Style,
     light::NTuple{3,Float32})
 
     vector_output(current_backend()) || return primitives
@@ -317,7 +317,7 @@ function collect_plot3_primitives!(primitives::Vector{Plot3Primitive}, element::
             globe_sunlit_color((day_color[1], day_color[2], day_color[3]),
                 (night_color[1], night_color[2], night_color[3]), sun_cosine)
         end
-        push!(primitives, plot3_quad(globe_chord_middle_depth(projection, cell_center, cube_center, cube_radii),
+        push!(primitives, Plot3Quad(globe_chord_middle_depth(projection, cell_center, cube_center, cube_radii),
             screen[a...], screen[b...], screen[c...], screen[d...], Vec4{Float32}(rgb..., alpha)))
     end
     return primitives
@@ -443,7 +443,7 @@ On a backend with textures, the globe as one `GlobeLayer`: every tile of the lev
 that faces the camera on screen. On SVG and PDF nothing — it is facets there.
 """
 function collect_plot3_layers!(layers::Vector{AbstractPlot3Layer}, element::GlobeElement,
-    projection::SurfaceProjection, state::SurfaceState, style::SurfaceStyle,
+    projection::SurfaceProjection, state::Plot3State, style::Plot3Style,
     light::NTuple{3,Float32})
 
     vector_output(current_backend()) && return layers

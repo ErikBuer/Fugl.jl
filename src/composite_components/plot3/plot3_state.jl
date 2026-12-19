@@ -36,24 +36,33 @@ const SURFACE_MIN_ZOOM = 0.05f0
 const SURFACE_MAX_ZOOM = 20.0f0
 
 """
-Where the viewer stands, and how much of the data is drawn.
+    Plot3State(; azimuth, elevation, zoom, target, show_mesh, max_cells, axes, cache_id)
 
-Separate from `SurfaceStyle` for the reason every other plot here splits the two: this is what a
-user changes and an application stores, the style is how the application looks.
+Where the viewer stands, how finely the data is drawn, and the plot's axes — everything a user of a
+3D plot changes and an application stores.
+
+The camera is an orthographic view from `azimuth` (radians, counter-clockwise about +z from +x) and
+`elevation` (radians above the xy plane), `zoom` times the fitted size, looking at `target` (box
+space; the origin is the fitted view's middle). `show_mesh` outlines facets; `max_cells` caps a
+surface's facets per side.
+
+`axes` decide what the box is and how it is ruled: `BoxAxes` (the default), `SphericalAxes` or
+`CylindricalAxes`. They live here rather than in the style because their scale is something the
+user zooms — see `axes_types.jl`.
+
+Separate from `Plot3Style` for the reason every other plot here splits the two: this is what a user
+changes and an application stores, the style is how the application looks.
 """
-struct SurfaceState
+struct Plot3State
     azimuth::Float32        # Radians, counter-clockwise about +z from the +x axis
     elevation::Float32      # Radians above the xy plane; clamped short of straight down
     zoom::Float32           # 1 fits the box in the frame
     # The point, in box space, the camera looks at and turns about: drawn where the fitted box's
     # middle would be. Panning moves it (`surface_pan`); the origin is the fitted view.
     target::NTuple{3,Float32}
-    z_aspect::Float32       # Box height as a fraction of its footprint
     show_mesh::Bool         # Facet outlines on the surface
-    # One unit is the same length along all three axes, so a direction is drawn as the direction it
-    # is (`surface_equal_axis_ranges`); otherwise each axis fills the box on its own.
-    equal_axes::Bool
     max_cells::Int          # Facets per side after decimation — see `surface_sample_indices`
+    axes::AbstractAxes3     # What the box is: `BoxAxes`, `SphericalAxes`, `CylindricalAxes`
     drag_anchor::Union{Nothing,SurfaceDragAnchor}   # Set while a turn is in progress
     cache_id::UInt64
 end
@@ -78,39 +87,36 @@ keeps the extremes of the sampled rows rather than averaging a ridge away into i
 """
 const SURFACE_DEFAULT_MAX_CELLS = 48
 
-function SurfaceState(;
-    azimuth::Float32=Float32(-1.05),          # ~-60°, the classic three-quarter view
-    elevation::Float32=Float32(0.45),         # ~26° above the plane
-    zoom::Float32=1.0f0,
+function Plot3State(;
+    azimuth::Real=-1.05f0,          # ~-60°, the classic three-quarter view
+    elevation::Real=0.45f0,         # ~26° above the plane
+    zoom::Real=1.0f0,
     target::NTuple{3,<:Real}=(0.0f0, 0.0f0, 0.0f0),
-    z_aspect::Float32=0.7f0,
     show_mesh::Bool=true,
-    equal_axes::Bool=false,
-    max_cells::Int=SURFACE_DEFAULT_MAX_CELLS,
+    max_cells::Integer=SURFACE_DEFAULT_MAX_CELLS,
+    axes::AbstractAxes3=BoxAxes(),
     drag_anchor::Union{Nothing,SurfaceDragAnchor}=nothing,
     cache_id::UInt64=rand(UInt64)
-)::SurfaceState
-    return SurfaceState(azimuth, clamp(elevation, -SURFACE_MAX_ELEVATION, SURFACE_MAX_ELEVATION),
-        max(zoom, SURFACE_MIN_ZOOM), Float32.(target), max(z_aspect, 0.0f0), show_mesh, equal_axes, max(max_cells, 2),
-        drag_anchor, cache_id)
+)::Plot3State
+    return Plot3State(Float32(azimuth),
+        clamp(Float32(elevation), -SURFACE_MAX_ELEVATION, SURFACE_MAX_ELEVATION),
+        max(Float32(zoom), SURFACE_MIN_ZOOM), Float32.(target), show_mesh, max(Int(max_cells), 2),
+        axes, drag_anchor, cache_id)
 end
 
 """
 Copy-constructor: rebuild with selected fields replaced.
 """
-function SurfaceState(base::SurfaceState;
+function Plot3State(base::Plot3State;
     azimuth=base.azimuth,
     elevation=base.elevation,
     zoom=base.zoom,
     target=base.target,
-    z_aspect=base.z_aspect,
     show_mesh=base.show_mesh,
-    equal_axes=base.equal_axes,
     max_cells=base.max_cells,
+    axes=base.axes,
     drag_anchor=base.drag_anchor,
     cache_id=base.cache_id
-)::SurfaceState
-    return SurfaceState(; azimuth=Float32(azimuth), elevation=Float32(elevation),
-        zoom=Float32(zoom), target=target, z_aspect=Float32(z_aspect), show_mesh=show_mesh, equal_axes=equal_axes,
-        max_cells=Int(max_cells), drag_anchor=drag_anchor, cache_id=cache_id)
+)::Plot3State
+    return Plot3State(; azimuth, elevation, zoom, target, show_mesh, max_cells, axes, drag_anchor, cache_id)
 end

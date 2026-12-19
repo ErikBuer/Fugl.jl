@@ -13,6 +13,10 @@ resumes at the next finite point. A gap in the data is a gap, as it is on a 2D l
 (`push_plot3_line!`), so a densely sampled curve is still visibly dashed.
 
 `frame` (a `Frame3`, the identity by default) places points given in a body's own coordinates.
+`coords` says what the points are: `:cartesian` (x, y, z), `:spherical` (r, θ, φ) or `:cylindrical`
+(ρ, φ, z) — see `coordinates.jl`. Only the points are converted, so a curve in angles follows its
+arc as closely as it is sampled; on axes whose radius is a scale, a radius in their own system is a
+value read on it — a pattern cut traced on the pattern, polar cuts stacked in a `CylindricalPlot`.
 """
 struct Line3Element <: AbstractPlot3Element
     points::Vector{Point3f}
@@ -20,6 +24,7 @@ struct Line3Element <: AbstractPlot3Element
     width::Float32                   # Screen points
     line_style::LinePattern
     frame::Frame3                    # Where the points are given: the plot's, by default
+    coords::Symbol                   # :cartesian, :spherical or :cylindrical
     label::String
     muted::Bool
     hovered::Bool
@@ -32,11 +37,13 @@ function Line3Element(points::AbstractVector{<:Point3};
     width::Real=LINE3_DEFAULT_WIDTH,
     line_style::LinePattern=SOLID,
     frame::Frame3=IDENTITY_FRAME,
+    coords::Symbol=:cartesian,
     label::String="",
     muted::Bool=false,
     hovered::Bool=false
 )::Line3Element
-    return Line3Element(Vector{Point3f}(points), color, Float32(width), line_style, frame, label, muted, hovered)
+    return Line3Element(Vector{Point3f}(points), color, Float32(width), line_style, frame,
+        plot3_check_coordinates(coords), label, muted, hovered)
 end
 
 """
@@ -48,18 +55,27 @@ function Line3Element(elem::Line3Element;
     width=elem.width,
     line_style=elem.line_style,
     frame=elem.frame,
+    coords=elem.coords,
     label=elem.label,
     muted=elem.muted,
     hovered=elem.hovered
 )::Line3Element
-    return Line3Element(points, color, Float32(width), line_style, frame, label, muted, hovered)
+    return Line3Element(points, color, Float32(width), line_style, frame, plot3_check_coordinates(coords),
+        label, muted, hovered)
 end
 
 toggle_mute(elem::Line3Element) = Line3Element(elem; muted=(!elem.muted))
 toggle_hover(elem::Line3Element) = Line3Element(elem; hovered=(!elem.hovered))
 
-"""The points in the plot's coordinates: through `frame` unless it is the identity."""
-line3_world_points(element::Line3Element)::Vector{Point3f} = frame_points(element.frame, element.points)
+"""
+The points in the plot's coordinates: converted from `coords` (the radius through `map`), then
+through `frame`. The points themselves when there is nothing to do.
+"""
+line3_world_points(element::Line3Element, map::Plot3RadialMap=PLOT3_LENGTH_RADIUS)::Vector{Point3f} =
+    plot3_world_points(element.coords, element.frame, element.points, map)
+
+plot3_radial_range(element::Line3Element, coords::Symbol)::Union{Nothing,Tuple{Float32,Float32}} =
+    plot3_radial_extent(coords, element.coords, element.points)
 
 function get_element_bounds(element::Line3Element)::Tuple{Float32,Float32,Float32,Float32}
     points = line3_world_points(element)
@@ -76,7 +92,7 @@ plot3_value_range(element::Line3Element)::Union{Nothing,Tuple{Float32,Float32}} 
 A segment per pair of consecutive finite points, each at its own midpoint's depth.
 """
 function collect_plot3_primitives!(primitives::Vector{Plot3Primitive}, element::Line3Element,
-    projection::SurfaceProjection, ::SurfaceState, ::SurfaceStyle, ::NTuple{3,Float32})
+    projection::SurfaceProjection, state::Plot3State, ::Plot3Style, ::NTuple{3,Float32})
 
     color = element.muted ?
             Vec4{Float32}(element.color[1], element.color[2], element.color[3], element.color[4] * 0.4f0) :
@@ -84,7 +100,7 @@ function collect_plot3_primitives!(primitives::Vector{Plot3Primitive}, element::
 
     phase = 0.0f0
     previous = nothing
-    for point in line3_world_points(element)
+    for point in line3_world_points(element, plot3_radial_map(state.axes, element.coords))
         if !all(isfinite, (point[1], point[2], point[3]))
             previous = nothing
             continue

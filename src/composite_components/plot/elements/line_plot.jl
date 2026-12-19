@@ -29,8 +29,8 @@ function LinePlotElement(
     muted::Bool=false,
     hovered::Bool=false
 )
-    y_f32 = Float32.(y_data)
-    x_f32 = x_data === nothing ? Float32.(1:length(y_data)) : Float32.(x_data)
+    y_f32 = float32_data(y_data)
+    x_f32 = x_data === nothing ? Float32.(1:length(y_data)) : float32_data(x_data)
     hw = hover_width === nothing ? width : hover_width
     return LinePlotElement(x_f32, y_f32, color, width, hw, line_style, line_cap, label, muted, hovered)
 end

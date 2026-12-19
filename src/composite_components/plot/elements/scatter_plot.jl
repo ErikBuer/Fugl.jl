@@ -28,8 +28,8 @@ function ScatterPlotElement(
     muted::Bool=false,
     hovered::Bool=false
 )
-    y_f32 = Float32.(y_data)
-    x_f32 = x_data === nothing ? Float32.(1:length(y_data)) : Float32.(x_data)
+    y_f32 = float32_data(y_data)
+    x_f32 = x_data === nothing ? Float32.(1:length(y_data)) : float32_data(x_data)
     hms = hover_marker_size === nothing ? marker_size : hover_marker_size
     hbw = hover_border_width === nothing ? border_width : hover_border_width
     return ScatterPlotElement(x_f32, y_f32, fill_color, border_color, marker_size, hms, border_width, hbw, marker_type, label, muted, hovered)
