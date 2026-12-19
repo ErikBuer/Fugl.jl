@@ -16,13 +16,13 @@
 </defs>
 <rect x="0.5" y="0.5" width="811" height="349" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
 <rect x="20.5" y="20.5" width="771" height="309" rx="4.5" ry="4.5" fill="rgb(38,38,38)" stroke="rgb(128,128,128)" stroke-width="1"/>
-<text x="50" y="61" font-family="JuliaMono, monospace" font-size="20" fill="rgb(153,179,204)" xml:space="preserve" clip-path="url(#clip1)"></text>
+<text x="50" y="61" font-family="JuliaMono, monospace" font-size="20" fill="rgb(153,179,204)" xml:space="preserve" clip-path="url(#clip1)"></text>
 <text x="83" y="59" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="144" lengthAdjust="spacing" clip-path="url(#clip2)">Spinner  (default)</text>
 <text x="50" y="101" font-family="JuliaMono, monospace" font-size="20" fill="rgb(153,179,204)" xml:space="preserve" clip-path="url(#clip3)">⣟</text>
 <text x="83" y="99" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="88" lengthAdjust="spacing" clip-path="url(#clip4)">DotsSpinner</text>
-<text x="50" y="141" font-family="JuliaMono, monospace" font-size="20" fill="rgb(153,179,204)" xml:space="preserve" clip-path="url(#clip5)">⠙</text>
+<text x="50" y="141" font-family="JuliaMono, monospace" font-size="20" fill="rgb(153,179,204)" xml:space="preserve" clip-path="url(#clip5)">⠴</text>
 <text x="83" y="139" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="120" lengthAdjust="spacing" clip-path="url(#clip6)">DotsLongSpinner</text>
-<text x="50" y="181" font-family="JuliaMono, monospace" font-size="20" fill="rgb(153,179,204)" xml:space="preserve" clip-path="url(#clip7)"></text>
+<text x="50" y="181" font-family="JuliaMono, monospace" font-size="20" fill="rgb(153,179,204)" xml:space="preserve" clip-path="url(#clip7)"></text>
 <text x="83" y="179" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="104" lengthAdjust="spacing" clip-path="url(#clip8)">CircleSpinner</text>
 <text x="50" y="221" font-family="JuliaMono, monospace" font-size="20" fill="rgb(153,179,204)" xml:space="preserve" clip-path="url(#clip9)">↘</text>
 <text x="83" y="219" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="104" lengthAdjust="spacing" clip-path="url(#clip10)">ArrowsSpinner</text>
