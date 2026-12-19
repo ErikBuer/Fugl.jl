@@ -248,9 +248,10 @@ function render_pattern_content(
         width - 2.0f0 * inset_x, height - 2.0f0 * spoke_room)
     (area.width > 0.0f0 && area.height > 0.0f0) || return
 
-    projection = fit_pattern_projection(area;
-        azimuth=camera.azimuth, elevation=camera.elevation, zoom=camera.zoom,
-        theta_limits=theta_limits, phi_limits=phi_limits)
+    projection = surface_targeted(fit_pattern_projection(area;
+            azimuth=camera.azimuth, elevation=camera.elevation, zoom=camera.zoom,
+            theta_limits=theta_limits, phi_limits=phi_limits), camera.target)
+    remember_surface_projection!(camera.cache_id, projection, x, y)
     light = surface_light_direction(projection)
 
     primitives = Plot3Primitive[]
@@ -675,15 +676,15 @@ end
 # ── Turning it with the mouse ─────────────────────────────────────────────────
 
 """
-Left-press and drag turns the pattern; Ctrl/Cmd or Shift with the wheel zooms its dB scale.
+The camera moves as `SurfacePlot`'s does (`surface_navigation`) — orbit, pan, zoom about the cursor,
+a CAD program's gestures — because a reader who has turned one 3D plot in this application has
+learned how to turn the other. Only the camera inside the state is replaced; the scale rides along.
 
-The turn is `SurfacePlot`'s entire — same camera, same anchored (not accumulated) drag, same
-directions — because a reader who has turned one 3D plot in this application has learned how to
-turn the other. Only the camera inside the state is replaced; the scale rides along untouched.
-
-The wheel follows `PolarPlot` just as exactly, and deliberately: **Ctrl/Cmd** moves the outer limit
-and **Shift** the inner one, on the plot whose radius is also a scale rather than a distance. Plain
-scroll is left for whatever the plot is sitting in.
+The scale is moved as `PolarPlot`'s, on the plot whose radius is also a scale rather than a
+distance: **Ctrl/Cmd + scroll** moves the outer limit, **Shift + wheel** the inner one. A trackpad's
+Shift + two fingers orbits, so there **Alt/Option + scroll** moves the inner limit (Alt does on a
+wheel too). These come before the camera's: Ctrl/Cmd + scroll, which zooms a `SurfacePlot`'s
+camera, is the scale here, and the wheel, a pinch and the trackpad's Ctrl-less swipe are the camera.
 """
 function detect_click(
     view::PatternPlotView,
@@ -696,20 +697,13 @@ function detect_click(
 )::Union{ClickResult,Nothing}
 
     z = Int32(parent_z + 1)
-
     over_plot = hit_test(x, y, width, height, Float32(mouse_state.x), Float32(mouse_state.y))
 
-    # A pinch moves the ceiling: spreading the fingers brings it in, so the pattern grows.
-    if is_pinching(mouse_state) && over_plot
-        step = pinch_zoom_factor(mouse_state) - 1.0f0
-        return ClickResult(z, () -> view.on_state_change(pattern_zoom(view.state, view.elements, step, true, false)))
-    end
-
-    if mouse_state.scroll_y != 0.0f0
-        adjust_ceiling = is_command_key(mouse_state.modifier_keys)
-        adjust_floor = mouse_state.modifier_keys.shift
-
-        if (adjust_ceiling || adjust_floor) && over_plot
+    if mouse_state.scroll_y != 0.0f0 && over_plot
+        modifiers = mouse_state.modifier_keys
+        adjust_ceiling = is_command_key(modifiers)
+        adjust_floor = modifiers.alt || (modifiers.shift && !mouse_state.scroll_precise)
+        if adjust_ceiling || adjust_floor
             step = 1.0f0 - scroll_zoom_factor(mouse_state)
             zoom_action() = view.on_state_change(
                 pattern_zoom(view.state, view.elements, step, adjust_ceiling, adjust_floor))
@@ -717,40 +711,11 @@ function detect_click(
         end
     end
 
-    if !mouse_state.is_dragging[LeftButton]
-        view.state.camera.drag_anchor === nothing ||
-            view.on_state_change(PatternState(view.state; camera=end_surface_drag(view.state.camera)))
-        return nothing
-    end
-
-    drag_start = mouse_state.drag_start_position[LeftButton]
-    drag_start === nothing && return nothing
-    start_x = Float32(drag_start[1]) - x
-    start_y = Float32(drag_start[2]) - y
-    (0.0f0 <= start_x <= width && 0.0f0 <= start_y <= height) || return nothing
-
-    rotate_action() = handle_pattern_rotate_drag(view, mouse_state, width, height)
-    return ClickResult(z, rotate_action)
-end
-
-"""
-Apply one frame of a rotate drag. See `handle_surface_rotate_drag`, whose arithmetic this is.
-"""
-function handle_pattern_rotate_drag(view::PatternPlotView, mouse_state::InputState,
-    width::Float32, height::Float32)
-
-    cursor_x = Float32(mouse_state.x)
-    cursor_y = Float32(mouse_state.y)
     camera = view.state.camera
+    released = surface_navigation_released(camera, mouse_state)
+    released === nothing || view.on_state_change(PatternState(view.state; camera=released))
 
-    anchored = begin_surface_drag(camera, cursor_x, cursor_y)
-    turned = surface_drag_rotation(anchored, cursor_x, cursor_y, width, height)
-
-    unchanged = turned.azimuth == camera.azimuth &&
-                turned.elevation == camera.elevation &&
-                camera.drag_anchor !== nothing
-    unchanged && return nothing
-
-    view.on_state_change(PatternState(view.state; camera=turned))
-    return nothing
+    moved = surface_navigation(something(released, camera), mouse_state, x, y, width, height)
+    moved === nothing && return nothing
+    return ClickResult(z, () -> view.on_state_change(PatternState(view.state; camera=moved)))
 end

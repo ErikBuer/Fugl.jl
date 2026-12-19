@@ -241,6 +241,8 @@ export surface_view_axes, surface_sample_indices, surface_value_range, surface_a
 export surface_equal_axis_ranges, push_plot3_line!
 export surface_drag_rotation, begin_surface_drag, end_surface_drag
 export SurfaceDragAnchor, SURFACE_DRAG_TURN
+export surface_navigation, surface_navigation_released, surface_pan, surface_zoom_at
+export fit_surface_view, surface_standard_view, SURFACE_STANDARD_VIEWS, surface_targeted
 
 include("composite_components/pattern_plot/PatternPlot.jl")
 # A pattern placed in a `SurfacePlot`'s scene, beside the model carrying it.

@@ -1,6 +1,7 @@
 include("surface_projection.jl")
 include("surface_style.jl")
 include("surface_state.jl")
+include("surface_navigation.jl")
 include("frame3.jl")
 # The shared 3D element interface, then the element types that implement it. A surface is one of
 # them rather than the thing this plot is for — see `plot3_element.jl`.
@@ -305,9 +306,10 @@ function render_surface_content(
     area = Rectangle(x + inset_x, y + inset_y, width - 2.0f0 * inset_x, height - 2.0f0 * inset_y)
     (area.width > 0.0f0 && area.height > 0.0f0) || return
 
-    projection = fit_surface_projection(area;
-        azimuth=state.azimuth, elevation=state.elevation, zoom=state.zoom,
-        z_aspect=z_aspect, x_range=x_range, y_range=y_range, z_range=z_range)
+    projection = surface_targeted(fit_surface_projection(area;
+            azimuth=state.azimuth, elevation=state.elevation, zoom=state.zoom,
+            z_aspect=z_aspect, x_range=x_range, y_range=y_range, z_range=z_range), state.target)
+    remember_surface_projection!(state.cache_id, projection, x, y)
 
     # Back walls first: they are the thing the surface is seen against, and the only faces of the
     # box a viewer outside it can see the inside of.
@@ -868,11 +870,13 @@ function surface_drag_rotation(state::SurfaceState, cursor_x::Float32, cursor_y:
 end
 
 """
-Left-press and drag turns the surface, and Ctrl/Cmd + scroll or a pinch zooms it.
+The camera moves as in a CAD program (`surface_navigation`): left drag or Shift + middle drag
+orbits, middle drag pans, the wheel, a pinch and Ctrl/Cmd + scroll zoom about the cursor; on a
+trackpad two fingers pan and Shift + two fingers orbit. A double-click fits the view again.
 
-The drag has to *start* inside the plot to count, which is what keeps a drag that began on a
+A drag has to *start* inside the plot to count, which is what keeps a drag that began on a
 neighbouring control from turning the surface as it passes over — and, once it has started, the
-cursor may leave the plot without letting go of it, as a rotate drag should.
+cursor may leave the plot without letting go of it.
 """
 function detect_click(
     view::SurfacePlotView,
@@ -884,53 +888,11 @@ function detect_click(
     parent_z::Int32
 )::Union{ClickResult,Nothing}
 
-    # Ctrl/Cmd + scroll and a pinch zoom the camera, as every plot zooms. Plain scroll is left to
-    # whatever the plot sits in.
-    zooming_scroll = mouse_state.scroll_y != 0.0f0 && is_command_key(mouse_state.modifier_keys)
-    if (zooming_scroll || is_pinching(mouse_state)) &&
-       hit_test(x, y, width, height, Float32(mouse_state.x), Float32(mouse_state.y))
-        factor = is_pinching(mouse_state) ? pinch_zoom_factor(mouse_state) : scroll_zoom_factor(mouse_state)
-        zoom = clamp(view.state.zoom / factor, SURFACE_MIN_ZOOM, SURFACE_MAX_ZOOM)
-        return ClickResult(Int32(parent_z + 1), () -> view.on_state_change(SurfaceState(view.state; zoom=zoom)))
-    end
+    released = surface_navigation_released(view.state, mouse_state)
+    # Released: drop the anchor, so the next press starts from where this one left off.
+    released === nothing || view.on_state_change(released)
 
-    if !mouse_state.is_dragging[LeftButton]
-        # Released: drop the anchor, so the next press turns from where this one left off.
-        view.state.drag_anchor === nothing || view.on_state_change(end_surface_drag(view.state))
-        return nothing
-    end
-
-    drag_start = mouse_state.drag_start_position[LeftButton]
-    drag_start === nothing && return nothing
-    start_x = Float32(drag_start[1]) - x
-    start_y = Float32(drag_start[2]) - y
-    (0.0f0 <= start_x <= width && 0.0f0 <= start_y <= height) || return nothing
-
-    rotate_action() = handle_surface_rotate_drag(view, mouse_state, width, height)
-    return ClickResult(Int32(parent_z + 1), rotate_action)
-end
-
-"""
-Apply one frame of a rotate drag: anchor the turn if this is its first frame, then put the camera
-where the cursor's total travel says it should be.
-
-Nothing is reported when that leaves the state as it was, so a press without motion — and a hand
-resting mid-drag — costs neither a state change nor a redraw.
-"""
-function handle_surface_rotate_drag(view::SurfacePlotView, mouse_state::InputState,
-    width::Float32, height::Float32)
-
-    cursor_x = Float32(mouse_state.x)
-    cursor_y = Float32(mouse_state.y)
-
-    anchored = begin_surface_drag(view.state, cursor_x, cursor_y)
-    turned = surface_drag_rotation(anchored, cursor_x, cursor_y, width, height)
-
-    unchanged = turned.azimuth == view.state.azimuth &&
-                turned.elevation == view.state.elevation &&
-                view.state.drag_anchor !== nothing
-    unchanged && return nothing
-
-    view.on_state_change(turned)
-    return nothing
+    moved = surface_navigation(something(released, view.state), mouse_state, x, y, width, height)
+    moved === nothing && return nothing
+    return ClickResult(Int32(parent_z + 1), () -> view.on_state_change(moved))
 end

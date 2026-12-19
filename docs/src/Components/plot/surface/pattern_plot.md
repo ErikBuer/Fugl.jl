@@ -2,6 +2,9 @@
 
 A value in every direction, drawn as a radius: a radiation pattern. `values[θ, φ]`.
 
+The camera moves as a [Surface Plot](surface_plot.md)'s does. The scale moves as a polar plot's:
+Ctrl/Cmd + scroll moves the outer limit, Shift + wheel or Alt/Option + scroll the inner one.
+
 ```@example PatternPlot
 using Fugl
 using Main.DocsPalette

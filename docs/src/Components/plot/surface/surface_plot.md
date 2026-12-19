@@ -1,6 +1,19 @@
 # Surface Plot
 
-A matrix as relief, `z[x, y]`. Drag to turn it.
+A matrix as relief, `z[x, y]`.
+
+The camera moves as in a CAD program, in both 3D plots:
+
+| | mouse | trackpad |
+|---|---|---|
+| orbit | left drag, or Shift + middle drag | Shift + two fingers |
+| pan | middle drag | two fingers |
+| zoom, about the cursor | wheel, or Ctrl/Cmd + wheel | pinch, or Ctrl/Cmd + two fingers |
+| fit | double-click | double-click |
+
+`fit_surface_view(state)` and `surface_standard_view(state, :top)` (`:front`, `:back`, `:left`,
+`:right`, `:bottom`, `:iso`) give the same from code. Off macOS a trackpad's two-finger swipe cannot
+be told from a wheel, so it zooms.
 
 ```@example SurfacePlot
 using Fugl

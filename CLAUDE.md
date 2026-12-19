@@ -242,11 +242,11 @@ scatter some edges behind their own fills — an intermittent, camera-angle-depe
   what makes absolute units readable: a 14.3 dBi peak gets rings at 10, 0, −10, not 14.3, 4.3,
   −5.7. While `auto_scale` is set the limits follow the data's extent, and the first zoom clears
   it.
-- **Zoom is `PolarPlot`'s, gesture for gesture**: Ctrl/Cmd + scroll moves `r_max`, Shift + scroll
-  moves `r_min`, a tenth of the current span per notch. Plain scroll is left alone so a plot inside
-  a scrolling page does not eat the page's wheel. `PatternState` composes a whole `SurfaceState`
-  for the camera rather than copying its fields, which is what lets one drag implementation turn
-  both plots.
+- **The scale's gestures are `PolarPlot`'s**: Ctrl/Cmd + scroll moves `r_max`, Shift + wheel (or
+  Alt/Option + scroll, since a trackpad's Shift orbits) moves `r_min`, a tenth of the current span
+  per notch. They are checked before the camera's. `PatternState` composes a whole `SurfaceState`
+  for the camera rather than copying its fields, which is what lets one navigation implementation
+  move both plots.
 - **Part of a sphere is the normal case.** Most arrays and anything over a ground plane are only
   defined over a hemisphere: an element says so in its own `theta_range`/`phi_range`, and the
   state's `theta_limits`/`phi_limits` restrict the *view* further. The graticule follows whatever
@@ -257,6 +257,21 @@ scatter some edges behind their own fills — an intermittent, camera-angle-depe
 - **A pattern wants more facets.** `PATTERN_DEFAULT_MAX_CELLS` (via `pattern_camera()`) is well
   above the surface's cap, because lobes are narrow: at the surface default a main lobe comes out
   with a flat top. Visible, not academic.
+
+### Moving the camera (`surface_plot/surface_navigation.jl`)
+
+Both 3D plots move as a CAD program does (Fusion 360's, SolidCraft's bindings), through
+`surface_navigation`: left drag or Shift + middle drag orbits, middle drag pans, the wheel, a pinch
+and Ctrl/Cmd + scroll zoom about the cursor, a double-click fits; on a macOS trackpad two fingers
+pan and Shift + two fingers orbit. Off macOS a trackpad cannot be told from a wheel
+(`scroll_precise` is false), so its swipe zooms. **The wheel is taken**: a 3D plot inside a
+scrolling page eats the page's wheel while the pointer is over it. Pan and the cursor zoom move
+`SurfaceState.target` (box space, drawn where the fitted box's middle was — `surface_targeted`
+applies it to a fitted projection), and need the scale and axes last drawn with: each plot hands
+its projection to `remember_surface_projection!`, keyed by `cache_id`, with the corner it drew at
+(zero inside its framebuffer). Drags are anchored (`SurfaceDragAnchor.mode` is `:orbit` or `:pan`),
+at the cursor of the first frame the drag is seen, not at the press. `fit_surface_view` and
+`surface_standard_view` are the same from code.
 
 ### Scenes: frames, camera-independent geometry, the GPU path (`surface_plot/plot3_geometry.jl`, `plot3_gpu_draw.jl`)
 

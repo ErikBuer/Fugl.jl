@@ -8,6 +8,9 @@ re-writes the value it is integrating, so every rounding of a Float32 angle stay
 "still" hand that trembles by a pixel a frame walks the picture. `PlotState`'s pan anchors itself
 for the same reason.
 
+A pan is anchored the same way: `mode` says which the press began (`:orbit` or `:pan`), and
+`target` is where the camera's target was at the press.
+
 `nothing` when no turn is in progress, which is also what a release restores.
 """
 struct SurfaceDragAnchor
@@ -15,7 +18,13 @@ struct SurfaceDragAnchor
     cursor_y::Float32
     azimuth::Float32
     elevation::Float32
+    mode::Symbol
+    target::NTuple{3,Float32}
 end
+
+SurfaceDragAnchor(cursor_x::Real, cursor_y::Real, azimuth::Real, elevation::Real) =
+    SurfaceDragAnchor(Float32(cursor_x), Float32(cursor_y), Float32(azimuth), Float32(elevation),
+        :orbit, (0.0f0, 0.0f0, 0.0f0))
 
 # How far a zoom gesture may take the camera: 1 fits the box in the frame.
 const SURFACE_MIN_ZOOM = 0.05f0
@@ -31,6 +40,9 @@ struct SurfaceState
     azimuth::Float32        # Radians, counter-clockwise about +z from the +x axis
     elevation::Float32      # Radians above the xy plane; clamped short of straight down
     zoom::Float32           # 1 fits the box in the frame
+    # The point, in box space, the camera looks at and turns about: drawn where the fitted box's
+    # middle would be. Panning moves it (`surface_pan`); the origin is the fitted view.
+    target::NTuple{3,Float32}
     z_aspect::Float32       # Box height as a fraction of its footprint
     show_mesh::Bool         # Facet outlines on the surface
     # One unit is the same length along all three axes, so a direction is drawn as the direction it
@@ -65,6 +77,7 @@ function SurfaceState(;
     azimuth::Float32=Float32(-1.05),          # ~-60°, the classic three-quarter view
     elevation::Float32=Float32(0.45),         # ~26° above the plane
     zoom::Float32=1.0f0,
+    target::NTuple{3,<:Real}=(0.0f0, 0.0f0, 0.0f0),
     z_aspect::Float32=0.7f0,
     show_mesh::Bool=true,
     equal_axes::Bool=false,
@@ -73,7 +86,7 @@ function SurfaceState(;
     cache_id::UInt64=rand(UInt64)
 )::SurfaceState
     return SurfaceState(azimuth, clamp(elevation, -SURFACE_MAX_ELEVATION, SURFACE_MAX_ELEVATION),
-        max(zoom, SURFACE_MIN_ZOOM), max(z_aspect, 0.0f0), show_mesh, equal_axes, max(max_cells, 2),
+        max(zoom, SURFACE_MIN_ZOOM), Float32.(target), max(z_aspect, 0.0f0), show_mesh, equal_axes, max(max_cells, 2),
         drag_anchor, cache_id)
 end
 
@@ -84,6 +97,7 @@ function SurfaceState(base::SurfaceState;
     azimuth=base.azimuth,
     elevation=base.elevation,
     zoom=base.zoom,
+    target=base.target,
     z_aspect=base.z_aspect,
     show_mesh=base.show_mesh,
     equal_axes=base.equal_axes,
@@ -92,6 +106,6 @@ function SurfaceState(base::SurfaceState;
     cache_id=base.cache_id
 )::SurfaceState
     return SurfaceState(; azimuth=Float32(azimuth), elevation=Float32(elevation),
-        zoom=Float32(zoom), z_aspect=Float32(z_aspect), show_mesh=show_mesh, equal_axes=equal_axes,
+        zoom=Float32(zoom), target=target, z_aspect=Float32(z_aspect), show_mesh=show_mesh, equal_axes=equal_axes,
         max_cells=Int(max_cells), drag_anchor=drag_anchor, cache_id=cache_id)
 end
