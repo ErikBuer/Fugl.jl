@@ -64,11 +64,14 @@ frequency = collect(range(0.05f0, 4.0f0; length=200))
 gain_db(order) = Float32[-10 * log10(1 + f^(2order)) for f in frequency]
 
 function MyApp()
-    Container(Plot(
+    Card("Formula in Plot Axes",
+        Plot(
             AbstractPlotElement[LinePlotElement(gain_db(n); x_data=frequency, color=TRACE_COLORS[n], width=2.5f0) for n in 1:4],
             demo_plot_style(x_label=raw"Frequency $\omega / \omega_c$", y_label=raw"$|H(j\omega)|^2$ [dB]",
                 show_x_label=true, show_y_label=true)),
-        style=demo_page())
+        style=demo_card(),
+        title_style=demo_title()
+        )
 end
 
 screenshot(MyApp, "formula_axes.svg", 640, 360);
