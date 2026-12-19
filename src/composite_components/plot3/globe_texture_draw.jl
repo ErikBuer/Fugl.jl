@@ -3,14 +3,18 @@ const globe_vertex_shader = GL.vert"""
 layout(location = 0) in vec2 position;
 layout(location = 1) in vec2 texcoord;   // (s, t) in the tile: s down its rows, t along its columns
 layout(location = 2) in vec2 light;      // the plot's light, and the cosine of the Sun's angle
+layout(location = 3) in float depth;     // toward the viewer, as `surface_depth_cube` (0 on a flat map)
 
 out vec2 v_texcoord;
 out vec2 v_light;
 
 uniform mat4 projection;
+uniform float depth_range;
 
 void main() {
     gl_Position = projection * vec4(position, 0.0, 1.0);
+    // The 3D plot's depth pass tests against this (`draw_plot3_gpu`); without a depth test it is unused.
+    gl_Position.z = -depth / depth_range * gl_Position.w;
     v_texcoord = texcoord;
     v_light = light;
 }
@@ -223,11 +227,13 @@ function draw_plot3_layer(::GLBackend, layer::GlobeLayer, projection_matrix::Mat
         night = layer.sunlit && layer.night !== nothing ?
                 globe_resolve_texture(globe_night_key(batch.key, layer.night), batch.key) : nothing
 
-        buffers = GL.generate_buffers(program, position=batch.positions, texcoord=batch.texcoords, light=batch.lights)
+        buffers = GL.generate_buffers(program, position=batch.positions, texcoord=batch.texcoords,
+            light=batch.lights, depth=batch.depths)
         vao = GL.VertexArray(buffers, batch.indices)
         GL.bind(program)
         with_vao(vao) do
             GL.gluniform(program, :projection, projection_matrix)
+            GL.gluniform(program, :depth_range, PLOT3_DEPTH_RANGE)
             GL.gluniform(program, :day_image, 0, day[1])
             GL.gluniform(program, :day_window, day[2])
             if night !== nothing

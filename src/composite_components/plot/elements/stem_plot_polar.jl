@@ -45,8 +45,8 @@ function PolarStem(
     muted::Bool=false
 )::StemPlotElement
     return StemPlotElement(
-        Float32.(r_data);              # y = r (radius)
-        x_data=Float32.(theta_data),   # x = theta (angle)
+        float32_data(r_data);         # y = r (radius)
+        x_data=float32_data(theta_data),   # x = theta (angle)
         line_color=line_color,
         fill_color=fill_color,
         border_color=border_color,

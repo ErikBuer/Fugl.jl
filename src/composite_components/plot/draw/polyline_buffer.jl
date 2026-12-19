@@ -83,24 +83,86 @@ see `RENDER_CACHE_MAX_IDLE_FRAMES` for why it is deliberately generous.
 const POLYLINE_BUFFER_MAX_IDLE_FRAMES = Ref{Int64}(600)
 
 """
-FNV-1a over the raw bits of both coordinate arrays.
+    polyline_data_hash(x_data, y_data) -> UInt
+
+A hash of the raw bits of both coordinate arrays, every one of them.
 
 Full-pass and exact, unlike `Base.hash` on a large array, which samples O(log n) entries — a
 sampled hash that misses a changed point leaves a stale trace on screen, which is a rendering
-bug rather than a performance one. Reading the bits with `reinterpret` rather than the value keeps
-NaN gap markers distinguishable and avoids `-0.0 == 0.0` folding two different buffers together.
+bug rather than a performance one. Reading the bits rather than the value keeps NaN gap markers
+distinguishable and avoids `-0.0 == 0.0` folding two different buffers together.
+
+It runs on every frame for every trace drawn, so it is built for speed (`words_hash`): two
+coordinates per 64-bit word, eight independent lanes, the lanes mixed together at the end.
 """
 function polyline_data_hash(x_data::Vector{Float32}, y_data::Vector{Float32})::UInt
-    h = 0xcbf29ce484222325
-    prime = 0x00000100000001b3
-    h = (h ⊻ UInt64(length(x_data))) * prime
-    @inbounds for i in eachindex(x_data)
-        h = (h ⊻ UInt64(reinterpret(UInt32, x_data[i]))) * prime
+    h = words_hash(y_data, words_hash(x_data, 0xcbf29ce484222325))
+    return hash_finalize(h ⊻ UInt64(length(x_data))) % UInt  # the native width; the low half on a 32-bit system
+end
+
+# One FNV-1a step on a 64-bit word, with a shift so the high bits reach the low ones before the
+# next word: a multiply only carries bits upward.
+@inline hash_step(h::UInt64, word::UInt64)::UInt64 = (h = (h ⊻ word) * 0x00000100000001b3; h ⊻ (h >>> 29))
+
+# MurmurHash3's finalizer: every input bit reaches every output bit.
+@inline function hash_finalize(h::UInt64)::UInt64
+    h ⊻= h >>> 33
+    h *= 0xff51afd7ed558ccd
+    h ⊻= h >>> 33
+    h *= 0xc4ceb9fe1a85ec53
+    return h ⊻ (h >>> 33)
+end
+
+"""
+    plot_elements_hash(elements) -> UInt
+
+A hash of plot elements **by content**, for a plot's render-cache key. `Base.hash` will not do: an
+element is a struct holding arrays, which it hashes by identity, so data the caller edits in place
+hashes the same and the cache goes on showing the old picture (elements share the caller's arrays —
+see `float32_data`). Every `Float32` array field is hashed through `words_hash`, every point of it;
+anything else through `hash`.
+"""
+function plot_elements_hash(elements::AbstractVector)::UInt
+    h = UInt64(length(elements))
+    for element in elements
+        h = hash_step(h, UInt64(objectid(typeof(element))))
+        for name in fieldnames(typeof(element))
+            value = getfield(element, name)
+            h = value isa Array{Float32} ? words_hash(vec(value), h) : hash_step(h, UInt64(hash(value)))
+        end
     end
-    @inbounds for i in eachindex(y_data)
-        h = (h ⊻ UInt64(reinterpret(UInt32, y_data[i]))) * prime
+    return hash_finalize(h) % UInt
+end
+
+"""
+    words_hash(values, seed) -> UInt64
+
+`values`' bits, read two `Float32`s to a 64-bit word, through eight hash lanes that do not wait on
+each other — one lane is a chain of multiplies, each waiting for the last, at about a quarter of
+what the processor could do. Seven times faster than one lane over single values on a million
+points. Not a stable format: only equality within one process means anything.
+"""
+function words_hash(values::Vector{Float32}, seed::UInt64)::UInt64
+    n = length(values)
+    words = n >>> 1
+    Base.Cartesian.@nexprs 8 k -> (h_k = seed ⊻ (UInt64(k) * 0x9e3779b97f4a7c15))
+    GC.@preserve values begin
+        # Julia's array storage is at least 16-byte aligned, so whole words load aligned.
+        p = Ptr{UInt64}(pointer(values))
+        i = 1
+        while i + 7 <= words
+            Base.Cartesian.@nexprs 8 k -> (h_k = hash_step(h_k, unsafe_load(p, i + k - 1)))
+            i += 8
+        end
+        while i <= words
+            h_1 = hash_step(h_1, unsafe_load(p, i))
+            i += 1
+        end
     end
-    return h % UInt  # the native width, as `hash` gives; the low half on a 32-bit system
+    isodd(n) && (h_2 = hash_step(h_2, UInt64(reinterpret(UInt32, @inbounds values[n]))))
+    h = hash_finalize(h_1 ⊻ UInt64(n))
+    Base.Cartesian.@nexprs 7 k -> (h = hash_step(h, h_{k + 1}))
+    return hash_finalize(h)
 end
 
 """

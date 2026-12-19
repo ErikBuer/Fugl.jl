@@ -13,7 +13,7 @@ and is worth setting explicitly whenever several surfaces are to be compared, si
 one's colours mean something different.
 
 `show_mesh` is this surface's own say in whether its facets are outlined; the plot's
-`SurfaceState.show_mesh` still turns every surface's off at once, so a facet is outlined only when
+`Plot3State.show_mesh` still turns every surface's off at once, so a facet is outlined only when
 both say so.
 """
 struct SurfaceElement <: AbstractPlot3Element

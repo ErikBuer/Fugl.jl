@@ -13,17 +13,17 @@ cloud = [Point3f(randn(), randn(), 0.5 + 0.2randn()) .* Point3f(0.4, 0.4, 1) for
 origins = [Point3f(0, 0, 0), Point3f(0, 0, 0), Point3f(0, 0, 0)]
 axes = [Point3f(1, 0, 0), Point3f(0, 1, 0), Point3f(0, 0, 1)]
 
-state = Ref(SurfaceState(; equal_axes=true))
+state = Ref(Plot3State(; axes=BoxAxes(; equal_axes=true)))
 
 function MyApp()
     return Card("Points, Lines and Arrows",
-        SurfacePlot(
+        Plot3(
             [
                 Line3Element(helix; width=2.0, color=SECONDARY),
                 Scatter3Element(cloud; values=[p[3] for p in cloud]),
                 Vector3Element(origins, axes; color=DANGER),
             ],
-            demo_surface_style(),
+            demo_plot3_style(),
             state[],
             (s) -> state[] = s
         ),
@@ -55,13 +55,13 @@ for i in 0:n-1, j in 0:m-1
     push!(faces, (index(i, j), index(i + 1, j + 1), index(i, j + 1)))
 end
 
-mesh_state = Ref(SurfaceState(; equal_axes=true))
+mesh_state = Ref(Plot3State(; axes=BoxAxes(; equal_axes=true)))
 
 function MyApp()
     return Card("Mesh",
-        SurfacePlot(
+        Plot3(
             [Mesh3Element(vertices, faces; color=PRIMARY_LIGHT)],
-            demo_surface_style(),
+            demo_plot3_style(),
             mesh_state[],
             (s) -> mesh_state[] = s
         ),

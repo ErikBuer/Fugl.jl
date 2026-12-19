@@ -207,5 +207,5 @@ symbol to write it with, and `TurnTicks()` is the ready-made one for an axis rea
 a unit axis is written all one way: the moment one tick needs decimals, every tick on that axis gets
 them.
 
-Surfaces take the same formats, one per axis: `SurfaceStyle(x_tick_format=…, y_tick_format=…,
-z_tick_format=…)`.
+A 3D plot's box takes the same formats, one per axis: `BoxAxesStyle(x_tick_format=…,
+y_tick_format=…, z_tick_format=…)`.

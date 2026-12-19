@@ -222,6 +222,14 @@ function initialize_shaders()
     # A new context: the streamed quads' buffers (`quad_stream.jl`) are made again on first use.
     reset_quad_streams!()
     prog[] = GL.Program(vertex_shader, fragment_shader)
+    # Each sampler on its own unit from the start. Both default to unit 0, and a draw with a
+    # `sampler2D` and a `samplerBuffer` on one unit is GL_INVALID_OPERATION on macOS — dropped. The
+    # flat batch sets `shape_data` as it flushes shapes, but a draw through `prog[]` before that
+    # (`draw_triangle_mesh` as the first thing in a fresh context, a screenshot of a SphericalPlot)
+    # drew nothing at all.
+    GL.bind(prog[])
+    GL.gluniform(prog[], :image, Int32(0))
+    GL.gluniform(prog[], :shape_data, Int32(1))
     reset_flat_batch!()
 
     # Initialize external shaders

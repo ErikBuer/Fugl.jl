@@ -141,6 +141,8 @@ function clear_color_buffer(::GLBackend, red::Float32, green::Float32, blue::Flo
     GL.flush_pending!()  # recorded quads are drawn with the state they were recorded under
     ModernGL.glClearColor(red * alpha, green * alpha, blue * alpha, alpha)
     buffer_bits = depth ? (ModernGL.GL_COLOR_BUFFER_BIT | ModernGL.GL_DEPTH_BUFFER_BIT) : ModernGL.GL_COLOR_BUFFER_BIT
+    # glClear honours the write masks: with depth writes off, the depth buffer is silently kept.
+    depth && ModernGL.glDepthMask(ModernGL.GL_TRUE)
     ModernGL.glClear(buffer_bits)
     return nothing
 end

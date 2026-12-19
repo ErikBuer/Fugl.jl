@@ -41,8 +41,8 @@ function PolarScatter(
     hms = hover_marker_size === nothing ? marker_size : hover_marker_size
     hbw = hover_border_width === nothing ? border_width : hover_border_width
     return ScatterPlotElement(
-        Float32.(theta_data),  # x = theta (angle)
-        Float32.(r_data),      # y = r (radius)
+        float32_data(theta_data),  # x = theta (angle)
+        float32_data(r_data),      # y = r (radius)
         fill_color,
         border_color,
         marker_size,

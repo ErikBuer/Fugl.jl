@@ -219,32 +219,42 @@ export PolarPlot, PolarPlotView, PolarStyle, PolarState, reset_polar_view
 export PolarLine, PolarScatter, PolarStem
 export AbstractPolarElement
 
-include("composite_components/surface_plot/SurfacePlot.jl")
-# A flat map in a `Plot`, from the globe's tiles — after the surface plot, whose tile machinery it uses.
+include("composite_components/plot3/Plot3.jl")
+# A flat map in a `Plot`, from the globe's tiles — after the 3D plot, whose tile machinery it uses.
 include("composite_components/map/map_tiles_element.jl")
-export SurfacePlot, SurfacePlotView, SurfaceStyle, SurfaceState, SurfaceElement
+export Plot3, Plot3View, Plot3Style, Plot3State, SurfaceElement
+# The axes that make a `Plot3` a box, spherical or cylindrical plot, and the wrappers for the last two.
+export AbstractAxes3, AbstractAxes3Style, AbstractRadialAxes3
+export BoxAxes, BoxAxesStyle, scene_axes_style
+export SphericalAxes, SphericalAxesStyle, SphericalPlot, spherical_state, spherical_style
+export CylindricalAxes, CylindricalAxesStyle, CylindricalPlot, cylindrical_state, cylindrical_style
+export PLOT3_FULL_THETA, PLOT3_FULL_PHI, PLOT3_COORDINATES
+export resolve_plot3_axes, reset_plot3_axes, plot3_axes_gesture, plot3_radial_limits, plot3_ring_levels
+export fit_pattern_projection, plot3_angular_extent
 # A 3D plot draws any of these, sorted against each other in one pass — see `plot3_element.jl`.
 export AbstractPlot3Element, Scatter3Element, Vector3Element, Line3Element, Mesh3Element, GlobeElement
 export equirectangular_cells, globe_surface_point
 export GlobeTileSet, GlobeTileKey, globe_tile_path, globe_tile_grid, globe_tile_span, globe_tile_level
 export AbstractPlot3Layer, collect_plot3_layers!, build_surface_draws
+# Placing things in the scene, and the camera-independent geometry the GPU draws.
+export Frame3, IDENTITY_FRAME, frame_point, frame_direction
+export PLOT3_VECTOR_TRIANGLE_BUDGET, decimate_plot3_geometry
+export Plot3Geometry, plot3_geometry, has_plot3_geometry, push_plot3_triangle!, push_plot3_edge!
 export MapTilesElement
 export Plot3Primitive, collect_plot3_primitives!, plot3_value_range
-export plot3_quad, plot3_triangle, plot3_segment, plot3_disc
+export AbstractPlot3Primitive, Plot3Quad, Plot3Triangle, Plot3Segment, Plot3Disc
 export SurfaceProjection, fit_surface_projection, surface_project, surface_depth
 export SURFACE_MAX_ELEVATION, SURFACE_DEFAULT_MAX_CELLS
 export surface_view_axes, surface_sample_indices, surface_value_range, surface_axis_ranges
 export surface_equal_axis_ranges, push_plot3_line!
 export surface_drag_rotation, begin_surface_drag, end_surface_drag
 export SurfaceDragAnchor, SURFACE_DRAG_TURN
+export surface_navigation, surface_navigation_released, surface_pan, surface_zoom_at
+export fit_surface_view, surface_standard_view, SURFACE_STANDARD_VIEWS, surface_targeted
 
-include("composite_components/pattern_plot/PatternPlot.jl")
-export PatternPlot, PatternPlotView, PatternStyle, PatternElement, PatternState
-export PATTERN_RADIUS, PATTERN_DEFAULT_MAX_CELLS, PATTERN_MIN_SCALE_FRACTION
-export PATTERN_FULL_THETA, PATTERN_FULL_PHI
-export pattern_radius, pattern_direction, pattern_cube_point, pattern_data_range
-export pattern_sample_angles, pattern_angular_extent, pattern_display_range, pattern_display_angles
-export pattern_zoom, fit_pattern_projection, pattern_ring_levels
+# Radiation patterns, drawn by any `Plot3` — a `SphericalPlot` above all.
+export PatternElement, PATTERN_RADIUS, PATTERN_DEFAULT_MAX_CELLS
+export pattern_radius, pattern_direction, pattern_cube_point, pattern_sample_angles, pattern_limits
 
 include("composite_components/smith_plot/smith_plot.jl")
 export SmithPlot, SmithPlotView, SmithStyle, SmithState, SmithTrace, reset_smith_view, smith_view_is_zoomed

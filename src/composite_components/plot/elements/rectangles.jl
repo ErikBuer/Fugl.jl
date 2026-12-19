@@ -26,7 +26,7 @@ function RectanglesPlotElement(x_min::AbstractVector{<:Real}, x_max::AbstractVec
         throw(DimensionMismatch("every box needs both its x and both its y edges"))
     filled = colors isa Vec4 ? fill(Vec4{Float32}(colors), n) : Vec4{Float32}[Vec4{Float32}(c) for c in colors]
     length(filled) == n || throw(DimensionMismatch("$(length(filled)) colours for $n boxes"))
-    return RectanglesPlotElement(Float32.(x_min), Float32.(x_max), Float32.(y_min), Float32.(y_max), filled,
+    return RectanglesPlotElement(float32_data(x_min), float32_data(x_max), float32_data(y_min), float32_data(y_max), filled,
         label, muted, hovered)
 end
 

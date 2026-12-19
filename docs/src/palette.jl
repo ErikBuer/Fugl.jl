@@ -5,7 +5,7 @@ using Fugl: Vec4f, TextStyle, ContainerStyle, TextBoxStyle, CodeEditorStyle, Che
     DropdownStyle, SliderStyle, TableStyle, TreeStyle, TabStyle, TabsStyle, MultiSelectListStyle,
     ScrollAreaStyle, SplitContainerStyle, SeparatorStyle, TooltipStyle, PopoverStyle, ModalStyle,
     DialogStyle, FloatingMenuStyle, FileExplorerStyle, ColorPickerStyle, ColorFieldStyle,
-    MarkdownStyle, PlotStyle, PolarStyle, SmithStyle, SurfaceStyle, PatternStyle
+    MarkdownStyle, PlotStyle, PolarStyle, SmithStyle, Plot3Style, BoxAxesStyle, spherical_style, cylindrical_style
 
 export BACKGROUND, SURFACE, RAISED, BORDER, TEXT, MUTED, PRIMARY, PRIMARY_LIGHT, ACTIVE, SECONDARY, SUCCESS, DANGER,
     TRACE_COLORS, with_alpha,
@@ -15,7 +15,7 @@ export BACKGROUND, SURFACE, RAISED, BORDER, TEXT, MUTED, PRIMARY, PRIMARY_LIGHT,
     demo_tree, demo_tab, demo_selected_tab, demo_tabs, demo_multi_select, demo_scroll_area,
     demo_split, demo_separator, demo_tooltip, demo_popover, demo_modal, demo_dialog, demo_menu,
     demo_file_explorer, demo_color_picker, demo_color_field, demo_markdown,
-    demo_plot_style, demo_polar_style, demo_smith_style, demo_surface_style, demo_pattern_style
+    demo_plot_style, demo_polar_style, demo_smith_style, demo_plot3_style, demo_spherical_style, demo_cylindrical_style
 
 rgb(hex::UInt32) = Vec4f(((hex >> 16) & 0xff) / 255, ((hex >> 8) & 0xff) / 255, (hex & 0xff) / 255, 1.0)
 with_alpha(color::Vec4f, alpha::Real) = Vec4f(color[1], color[2], color[3], alpha)
@@ -127,9 +127,13 @@ demo_polar_style(; kw...) = PolarStyle(; background_color=SURFACE, radial_grid_c
 demo_smith_style(; kw...) = SmithStyle(; background_color=SURFACE, grid_color=RAISED, axis_color=MUTED,
     outer_circle_color=MUTED, trace_color=SECONDARY, label_color=TEXT, marker_fill_color=SECONDARY,
     marker_border_color=TEXT, kw...)
-demo_surface_style(; kw...) = SurfaceStyle(; background_color=SURFACE, pane_color=RAISED, grid_color=BORDER,
-    axis_color=MUTED, mesh_color=with_alpha(BACKGROUND, 0.5f0), label_color=TEXT, kw...)
-demo_pattern_style(; kw...) = PatternStyle(; background_color=SURFACE, shell_color=BORDER, ring_color=PRIMARY,
+# A box-axes 3D plot; the keywords are the box's look (`BoxAxesStyle`: axis names, panes).
+demo_plot3_style(; kw...) = Plot3Style(; background_color=SURFACE, mesh_color=with_alpha(BACKGROUND, 0.5f0),
+    label_color=TEXT, axes_style=BoxAxesStyle(; pane_color=RAISED, grid_color=BORDER, axis_color=MUTED, kw...))
+demo_spherical_style(; kw...) = spherical_style(; background_color=SURFACE, shell_color=BORDER, ring_color=PRIMARY,
     spoke_color=MUTED, mesh_color=with_alpha(BACKGROUND, 0.4f0), label_color=TEXT, kw...)
+demo_cylindrical_style(; kw...) = cylindrical_style(; background_color=SURFACE, shell_color=BORDER,
+    ring_color=PRIMARY, spoke_color=MUTED, axis_color=MUTED, mesh_color=with_alpha(BACKGROUND, 0.4f0),
+    label_color=TEXT, kw...)
 
 end

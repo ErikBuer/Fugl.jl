@@ -71,7 +71,7 @@ without input must ask** — otherwise it waits for that safety net.
 ### Component organization
 
 - `src/components/` — primitives: layout (Row, Column, Align*, Padding, Fixed*/Intrinsic*/Flexible* sizing wrappers), Container/BaseContainer, text, text_editor, table, scroll_area, slider, image, etc. Registered and exported via `src/components.jl` (include order matters — files depend on earlier ones).
-- `src/composite_components/` — built from primitives: buttons, TextField, NumberField, dropdown, modal, tooltip, tree, file_explorer, and the plot family (cartesian `plot/`, `polar_plot/`, `smith_plot/`, `surface_plot/` for surfaces, point clouds and vector fields in three dimensions, and `pattern_plot/` for a radiation pattern and the like).
+- `src/composite_components/` — built from primitives: buttons, TextField, NumberField, dropdown, modal, tooltip, tree, file_explorer, and the plot family (cartesian `plot/`, `polar_plot/`, `smith_plot/`, and `plot3/` — the one 3D plot, `Plot3`, whose axes (`plot3/axes/`) make it a box, spherical or cylindrical plot).
 - **A one-line control is `control_height(style)` tall** (`text_editor_style.jl`): text size, padding above and below, and a point. `TextField`, `FormattedTextField` and the dropdown's button all measure through it, so controls given the same text size and padding line up in a row; a new one-line control measures through it too, never through its own sum.
 - Interactive components follow the Container pattern: a base style plus optional `hover_style`/`pressed_style`/`disabled_style`, selected per-frame from an `InteractionState` (an immutable struct with copy-with-modifications constructors).
 
@@ -129,20 +129,53 @@ started a drag keeps requesting its shape until release, wherever the pointer is
 `…Pointer`, not `…Cursor`, because "cursor" is the text editor's caret here (`MoveCursor` is an
 editor action). Shapes GLFW cannot make fall back through `POINTER_FALLBACKS`.
 
-### The two 3D plots (`surface_plot/`, `pattern_plot/`)
+### One 3D plot, three kinds of axes (`plot3/`)
 
-`SurfacePlot` draws things in a box with three ticked axes; `PatternPlot` draws a radiation
-pattern, gain as a radius in every direction. They are one machine over two geometries, and the
-split is worth knowing before touching either.
+There is one 3D plot, `Plot3` (`plot3/Plot3.jl`). What kind of plot it is comes from its **axes**,
+`Plot3State.axes` (`plot3/axes/`): `BoxAxes` (three ticked axes around a box — the default),
+`SphericalAxes` (a shell, rings and spokes whose radius is a scale — a radiation pattern) or
+`CylindricalAxes` (a polar plot extruded along z). `SphericalPlot` and `CylindricalPlot` are
+`Plot3` with those axes and suitable defaults (`spherical_state`/`spherical_style`, the cylindrical
+pair) — nothing else; the scale behaviour belongs to the axes type, so a `Plot3` built with
+`SphericalAxes` behaves the same. The 2D/3D names pair up: `Plot`/`Plot3`, `PolarPlot`/`SphericalPlot`.
 
-**Shared**: `surface_projection.jl` entire (the orthographic camera from azimuth/elevation, the box
-fit, `surface_project_cube`, `surface_depth_cube`), `SurfaceState` as the camera type, the anchored
-drag (`surface_drag_rotation`), `surface_facet_shade`, `Plot3Primitive` and
+**The axes are two types.** The axes themselves live in the *state*, because their scale is what the
+user zooms (`r_max`), and their look in `Plot3Style.axes_style` (`BoxAxesStyle`,
+`SphericalAxesStyle`, `CylindricalAxesStyle`); `plot3_axes_style` falls back to the kind's default
+look when the style is for another kind, so switching axes is only a state change. Everything every
+kind shares (background, mesh, labels, shading) is on `Plot3Style`.
+
+**The interface** (`axes/axes.jl`) is what `render_plot3_content` calls, in order:
+`resolve_plot3_axes` (an auto-scaled radial scale replaced by the data's extent — the elements are
+drawn with a state holding the *resolved* axes, so nothing downstream asks "auto or not"),
+`plot3_axes_layout` (area less label room, plus whatever the axes rule with, as a layout type of
+their own) and `plot3_axes_fit` (the projection at an angle — also the pick-orbit's `refit`),
+`draw_plot3_axes_backdrop` (a box's panes), `collect_plot3_axes_primitives!` (decoration sorted *with*
+the data — shell, rings, spokes), `draw_plot3_axes_labels`, and in `detect_click`
+`plot3_axes_gesture` (before the camera) and `reset_plot3_axes` (double-click). A new kind of axes
+defines a layout type and these methods; nothing in the pipeline changes.
+
+**Radial axes share one gesture and one code path** (`axes/radial_axes.jl`, `src/radial_scale.jl`):
+`radial_scale_gesture` reads Ctrl/Cmd + scroll as the outer limit and Ctrl/Cmd + Shift + scroll as the
+inner one (with Shift, macOS sends a wheel as `scroll_x`, which is read too), and `radial_scale_zoom`
+moves the limits — `PolarPlot` calls the same two, so the three plots cannot drift apart. Ctrl/Cmd
+because it means the same on macOS and Linux; Alt is taken by Linux window managers. On radial axes
+the camera zooms with the wheel and a pinch only.
+
+**Shared by every kind**: `surface_projection.jl` entire (the orthographic camera from
+azimuth/elevation, the box fit, `surface_project_cube`, `surface_depth_cube`), `Plot3State` as the
+camera, the anchored drag (`surface_drag_rotation`), `surface_facet_shade`, `Plot3Primitive` and
 `emit_plot3_primitive!`, and the pipeline — primitives with a depth → one global sort → one
-`TriangleMesh` → one draw call. (`PatternPrimitive` is an alias for `Plot3Primitive`; the pattern
-code keeps "facet" and "segment" as its own vocabulary over the shared constructors.)
+`TriangleMesh` → one draw call on the CPU, `Plot3Geometry` and `draw_plot3_gpu` on screen. The GPU
+vertex shader does only the linear per-axis box mapping, and that is enough for every kind: spherical
+axes hand it (−1, 1)³ and a cube, so data space is the unit shell; cylindrical axes the unit disc
+across and the data's z up. The radial scale is nonlinear in a *value*, so it is applied on the CPU
+where a value becomes a point — the pattern's shell (keyed by its limits), a point in
+`coords=:spherical` — never in the shader. **One shell builder** (`plot3/pattern_geometry.jl`,
+`push_pattern_shell!`) makes a `PatternElement`'s triangles wherever it is drawn: the cull, the colour
+of nulls (`pattern_value_color`) and the cut faces live there and only there.
 
-**A 3D plot draws several kinds of thing** (`surface_plot/plot3_element.jl`). `SurfaceElement` is
+**A 3D plot draws several kinds of thing** (`plot3/plot3_element.jl`). `SurfaceElement` is
 one `AbstractPlot3Element` among others — `Scatter3Element` is a cloud of points, `Vector3Element`
 a field of arrows, `Line3Element` a curve through points, and `Mesh3Element` a triangle mesh (a
 model read from a file), each facet lit by `plot3_facet_shade` and optionally back-face culled.
@@ -150,15 +183,17 @@ model read from a file), each facet lit by `plot3_facet_shade` and optionally ba
 wrapped in an equirectangular picture cut into a **tile pyramid** (`GlobeTileSet`, `globe_tiles.jl`:
 level ℓ is 2^ℓ × 2^(ℓ+1) square tiles, row 0 north, column 0 at 180° W, `L<ℓ>/<row>_<col>.jpg`).
 It is the one element that does not go into the shared mesh: on a textured backend it is a **layer**
-(`AbstractPlot3Layer`, `collect_plot3_layers!`), drawn in a call of its own between the mesh of what
-is behind it and the mesh of what is in front (`build_surface_draws`) — exact for a convex body,
-which everything outside is either in front of or behind. It asks for the level its on-screen size
+(`AbstractPlot3Layer`, `collect_plot3_layers!`), drawn in a call of its own: first in the GPU depth
+pass, writing a depth per vertex (`GlobeTileBatch.depths`, which the globe shader turns into clip z —
+zero on the flat map, which draws without a depth test). The CPU path's `build_surface_draws` still
+knows how to slot a layer between the meshes of what is behind and in front, though no backend
+there draws one. It asks for the level its on-screen size
 needs (`globe_tile_level`) and only the tiles facing the camera and on screen (the projection now
 carries its `area`); a tile is read in the background (`globe_texture_draw.jl`, GC-safe) and the
 nearest coarser loaded tile stands in, its texture window narrowed to the part covering it
 (`globe_tile_window` — chosen by the tile *drawn*, not the one loaded: a day tile finer than the
 night set goes sampled the whole night tile, and zoomed in every tile repeated its neighbours). A
-tile landing bumps `PLOT_ASYNC_GENERATION`, part of a `SurfacePlot`'s cache key. Textures are
+tile landing bumps `PLOT_ASYNC_GENERATION`, part of a `Plot3`'s cache key. Textures are
 mipmapped, kept up to `GLOBE_MAX_TEXTURES` (level 0 for good) and cleared with the texture cache.
 With a `sun` direction the side facing it is the day set lit by it and the far side the `night`
 set, across a ±6° twilight (`globe_sunlit_color`, which the fragment shader repeats — change both).
@@ -183,21 +218,23 @@ plot's element list that is not an `AbstractPlot3Element` is ignored rather than
 Two things about that are load-bearing. **An element never draws itself**: it appends to a shared
 list that the plot sorts once, because a scatter drawn after a surface would float in front of
 relief it is behind — one list, one sort, one mesh, one draw call is the whole hidden-surface
-algorithm. And **the sort is stable** (`alg=MergeSort`) in both plots: a facet's mesh lines are
+algorithm. And **the sort is stable** (`alg=MergeSort`): a facet's mesh lines are
 pushed straight after the fill they outline and carry its exact depth, so an unstable sort would
 scatter some edges behind their own fills — an intermittent, camera-angle-dependent flicker.
 
-**Different**, and only this:
+**What the axes change**, and only this:
 
 - **The cube mapping.** `surface_cube_point` stretches each axis onto its own data range, which is
   right for a height field and wrong for a pattern: three axes of one physical space scaled
-  separately turn a sphere into an ellipsoid. `pattern_cube_point` is isotropic. A `SurfacePlot`
-  can be made so too: `SurfaceState.equal_axes` grows every range to the longest span and draws a
-  cube (`surface_equal_axis_ranges`), which is what arrows in one physical space need.
+  separately turn a sphere into an ellipsoid. `SphericalAxes` are isotropic (`pattern_cube_point`).
+  Box axes can be made so too: `BoxAxes(; equal_axes=true)` grows every range to the longest span and
+  draws a cube (`surface_equal_axis_ranges`), which is what a scene or arrows in one physical space
+  need.
 - **Hidden surfaces.** A height field seen from outside its box has an *exact* back-to-front order,
-  which is why there is no depth buffer and must not be one. A closed shell does not, so the
-  pattern **culls back faces first** and sorts what is left. Still no depth buffer — the vector
-  backends have none, and a depth-buffered screen picture would not match the exported PDF.
+  which is why the CPU path (vector exports) has no depth buffer. A closed shell does not, so the
+  pattern **culls back faces first** and sorts what is left. On screen every kind draws its
+  geometry depth-buffered (see "Scenes" below), the graticule and arrows in the same pass as screen
+  primitives; for opaque facets the two agree.
 
   The outward direction comes from the **winding**, in the corner order the (θ, φ) loop builds
   them — which is the parametrisation's orientation and so is the same sign everywhere on the
@@ -216,48 +253,115 @@ scatter some edges behind their own fills — an intermittent, camera-angle-depe
   corner, which is what a null *is*; only the colour must not be invented.
 - **A pattern that stops has to be closed.** Where the angular range ends with the value still
   above `r_min` — a measured hemisphere, a truncated scan — the surface is an open shell, and the
-  culled inside lets the eye straight through it. `collect_pattern_cut_faces!` closes each open
+  culled inside lets the eye straight through it. `push_pattern_cut_faces!` closes each open
   edge with the face the cut makes: a fan from the origin to the rim, one plane, one normal, one
   shade. Nothing is drawn when the rim has collapsed to the origin, which is the usual case for an
   antenna whose element pattern nulls at the horizon.
 - **The graticule.** A box with three ticked axes against a polar shell of meridians, parallels and
-  constant-gain rings. The rings' segments go into the *same* sorted list as the facets, so the
+  constant-gain rings (or, on cylindrical axes, the wall, floor rings and spokes, and a z axis ticked
+  up the wall's silhouette). The rings' segments go into the *same* sorted list as the facets, so the
   pattern occludes the graticule behind it; only the ring labels sit outside the depth order, as
   the surface's tick labels do.
 - **The radius is a scale, and the unit is the caller's.** `r = (value − r_min)/(r_max − r_min)`,
   clipped. Nothing in the component is decibels or gain: `PatternElement` holds values,
-  `PatternState` holds the limits, `PatternStyle.label` names the unit — the division `PolarPlot`
+  `SphericalAxes` hold the limits, `SphericalAxesStyle.label` names the unit — the division `PolarPlot`
   makes with its own `r_min`/`r_max`. (Whether to plot dB or volts per metre is a decision about
   the data: on a linear radius a sidelobe 20 dB down is invisible, which is why antenna work picks
   a dB scale. The component does not pick for you.)
 - **The scale lives in the state, not on the element.** It is what the user zooms, it is what two
-  patterns on one plot must share to be comparable, and it changes without the data changing. Ring
+  patterns on one plot must share to be comparable, and it changes without the data changing. A
+  `PatternElement` reads it from `SphericalAxes` unless it gives `r_min`/`r_max` of its own; on any
+  other axes it reads its own or its data's extent, `size` world units out (`pattern_limits`) — one
+  element, where there used to be a plot's and a "placed" one. Ring
   levels sit on round multiples of `ring_step` rather than stepping down from `r_max`, which is
   what makes absolute units readable: a 14.3 dBi peak gets rings at 10, 0, −10, not 14.3, 4.3,
   −5.7. While `auto_scale` is set the limits follow the data's extent, and the first zoom clears
   it.
-- **Zoom is `PolarPlot`'s, gesture for gesture**: Ctrl/Cmd + scroll moves `r_max`, Shift + scroll
-  moves `r_min`, a tenth of the current span per notch. Plain scroll is left alone so a plot inside
-  a scrolling page does not eat the page's wheel. `PatternState` composes a whole `SurfaceState`
-  for the camera rather than copying its fields, which is what lets one drag implementation turn
-  both plots.
+- **The scale's gestures are `PolarPlot`'s**, from the one handler: Ctrl/Cmd + scroll moves `r_max`,
+  Ctrl/Cmd + Shift + scroll `r_min`, a tenth of the current span per notch, checked before the
+  camera's. The axes ride in the same `Plot3State` as the camera, which is what lets one navigation
+  implementation move every kind.
 - **Part of a sphere is the normal case.** Most arrays and anything over a ground plane are only
   defined over a hemisphere: an element says so in its own `theta_range`/`phi_range`, and the
-  state's `theta_limits`/`phi_limits` restrict the *view* further. The graticule follows whatever
+  axes' `theta_limits`/`phi_limits` restrict the *view* further. The graticule follows whatever
   is shown — half a pattern inside a whole wireframe reads as a pattern with its bottom missing —
   and so does the fit, which measures the drawn patch's projected extent rather than assuming a
   whole ball (`fit_pattern_projection`). Spokes through the centre at `spoke_angles` name the
   principal planes.
-- **A pattern wants more facets.** `PATTERN_DEFAULT_MAX_CELLS` (via `pattern_camera()`) is well
+- **Coordinates are the element's** (`plot3/coordinates.jl`). `Scatter3Element`, `Line3Element` and
+  `Vector3Element` take `coords` — `:cartesian`, `:spherical` (r, θ, φ) or `:cylindrical` (ρ, φ, z);
+  an arrow's vector is then in the local basis at its origin. The radius goes through the axes'
+  scale when the element's system is the axes' own (`plot3_radial_map`), and is a length otherwise.
+  That is why it cannot be a conversion the caller does: a radius in dBi is a *value*, and only the
+  plot knows where a value is drawn. Auto-scaling follows those radii too (`plot3_radial_range`).
+  Only points are converted; a segment is straight in the world.
+- **A pattern wants more facets.** `PATTERN_DEFAULT_MAX_CELLS`, the element's own `max_cells`, is well
   above the surface's cap, because lobes are narrow: at the surface default a main lobe comes out
   with a flat top. Visible, not academic.
+
+### Moving the camera (`plot3/surface_navigation.jl`)
+
+Every 3D plot moves as a CAD program does (Fusion 360's, SolidCraft's bindings), through
+`surface_navigation`: left drag or Shift + middle drag orbits, middle drag pans, the wheel, a pinch
+and Ctrl/Cmd + scroll zoom about the cursor, a double-click fits; on a macOS trackpad two fingers
+pan and Shift + two fingers orbit. Off macOS a trackpad cannot be told from a wheel
+(`scroll_precise` is false), so its swipe zooms. **The wheel is taken**: a 3D plot inside a
+scrolling page eats the page's wheel while the pointer is over it. Pan and the cursor zoom move
+`Plot3State.target` (box space, drawn where the fitted box's middle was — `surface_targeted`
+applies it to a fitted projection), and need the scale and axes last drawn with: each plot hands
+its projection to `remember_surface_projection!`, keyed by `cache_id`, with the corner it drew at
+(zero inside its framebuffer). Drags are anchored (`SurfaceDragAnchor.mode` is `:orbit` or `:pan`),
+at the cursor of the first frame the drag is seen, not at the press. **An orbit turns about what is
+under the press**: `surface_pick_point` reads one depth back from the plot's cache framebuffer and
+undoes the 3D shaders' depth (`−dot(box, view)/PLOT3_DEPTH_RANGE`) into a box point; each frame the
+target is set so that point stays where it was on screen (`surface_pivot_target`), which needs the
+plot's fit at the new angle — the `refit` it remembered beside its projection. Translucent things
+write no depth and are picked through; over nothing, the orbit turns about the target.
+`fit_surface_view` and `surface_standard_view` are the same from code.
+
+### Scenes: frames, camera-independent geometry, the GPU path (`plot3/plot3_geometry.jl`, `plot3_gpu_draw.jl`)
+
+A `Plot3` is also a scene. `Frame3` (`frame3.jl`) places things — origin plus rotation, composed
+with `*` (`vehicle * mount`), `Frame3(; position, yaw, pitch, roll)` z-up, body x forward. `Mesh3Element`,
+`Scatter3Element`, `Line3Element` and `Vector3Element` take a `frame` (an arrow's origin is moved, its
+vector only turned — `vector3_origin`/`vector3_tip`; the identity frame copies nothing, `frame_points`); a `PatternElement` with a `frame` is a pattern's shell in a frame, `size` world units
+out at `r_max` — drawn with `BoxAxes(; equal_axes=true)`. `test/vehicle_pattern_demo.jl`.
+
+An element can answer `plot3_geometry(element, state, style)` (and `has_plot3_geometry` → true): its
+triangles and edges in **data** space, with no camera in it — built once per `plot3_geometry_key` and
+cached. That key hashes content via `plot3_content_hash` (FNV over the arrays' bits), **not**
+`Base.hash`, which for a struct holding arrays goes by identity — a UI rebuilding its elements every
+frame would miss every frame. A new geometry element defines all three methods.
+
+On GL the plot uploads geometry once per key and draws it with a depth buffer through `custom_draw`,
+after the layers (a globe) and before what the rest project: an element without geometry (scatter,
+line, arrows) still projects its `Plot3Primitive`s each frame, drawn in the same depth pass each flat
+at its sort depth pulled toward the viewer by its own radius — a disc's, half a line's width — so a
+marker sitting on a curved surface is not cut into by it (`plot3_screen_vertex_array`). For the geometry: the camera is uniforms, the vertex shader repeats
+`surface_cube_point`/`surface_project_cube`/`surface_depth_cube`, the fragment shader repeats
+`plot3_facet_shade` and the winding cull — change both sides together. Edges are screen-widened quads,
+anti-aliased in the shader (widened by `anti_aliasing_width_points()` beyond their half-width and faded
+across it), whose corners take their facet's plane depth (else they dash on slanted facets) and which test but do
+not write depth (an edge two facets share is drawn twice, translucent). A vector export goes the CPU way, the geometry projected
+by `project_plot3_geometry!` into the same stable sort. **Translucency** (alpha < 1, per triangle and
+per screen primitive) is a second pass on the GPU: everything opaque first, writing depth, then — depth
+written no more — the translucent triangles of *every* element together, in one indexed array per
+combination of elements (`plot3_translucent_scene`), re-sorted far to near every draw
+(`plot3_translucent_depths`, `GL.update_indices!`) and drawn in runs (`GL.draw(vao, range)`), tested
+per pixel against the opaque depth. One sort, not one per element: sorted as wholes, two shells
+that pass through each other showed one drawn over the other, the seam where they cross gone. An
+element's edges and the translucent screen primitives are slotted into that run by depth
+(`plot3_translucent_events`). Two triangles that themselves cross are still in one order or the other
+(weighted blended OIT would be the fix if that shows up). The surface and pattern plots' cache framebuffers have a depth attachment for this. A vector export over
+`PLOT3_VECTOR_TRIANGLE_BUDGET` caps each element's triangles (water-filling, so small ones stay whole)
+and reduces the rest by vertex clustering (`plot3_decimate.jl`), with a warning; the screen never is.
 
 ### Batched meshes (`composite_components/plot/draw/mesh_draw.jl`)
 
 `TriangleMesh` + `draw_triangle_mesh` is the one fill primitive that draws many shapes per call.
 Rectangles and texture blits are one quad each, streamed through a buffer that lives as long as the
 context (`components/common/quad_stream.jl`) rather than given buffers and a VAO per draw; that is
-right for a rectangle and ruinous for the few thousand facets of a `SurfacePlot`. It rests on submission order being
+right for a rectangle and ruinous for the few thousand facets of a `Plot3`. It rests on submission order being
 composition order: with the depth test off, one indexed `GL_TRIANGLES` draw composites its triangles
 in index order, so a mesh appended far-to-near draws exactly as one call per facet would. Facets
 share edge vertices exactly and are not anti-aliased, so they tile without a seam; the vector
@@ -301,7 +405,9 @@ projection and texture; the rest is GL state, so **whatever changes GL state a p
 on must flush first**. `GL.bind` of a program or texture, texture writes, `GL.free!` and every raw
 draw call do already, as do the framebuffer, viewport, scissor, blend and clear functions in
 `gl_context_state.jl`; a new state change or read-back (`glReadPixels`) outside them needs a
-`flush_draws!()`. The frame loop flushes before the swap. ArrayApp draws through `Fugl.prog[]` with
+`flush_draws!()`. The frame loop flushes before the swap. The base program's two samplers (`image`,
+`shape_data`) are put on units 0 and 1 as it links: on one unit, a `sampler2D` beside a `samplerBuffer`
+makes every draw through it a `GL_INVALID_OPERATION` on macOS. ArrayApp draws through `Fugl.prog[]` with
 its own buffers and the `mode` uniform, which a vertex without the `kind` attribute falls back to.
 `GL.DRAW_STATS` counts draws, binds and flushes; `test/draw_call_benchmark.jl` prints them per frame.
 
@@ -309,7 +415,7 @@ its own buffers and the `mode` uniform, which a vertex without the `kind` attrib
 the `CustomDraw` view wraps it). It flushes the batch, calls `draw(area::CustomDrawArea)` (the rectangle
 in points, the projection, the same rectangle in framebuffer pixels for `glViewport`/`glScissor`),
 then restores everything Fugl draws with (framebuffer, viewport and scissor from the tracker, blend
-rule, depth test, culling, colour mask, program, vertex array, texture unit 0). That is the place for
+rule, depth test and depth writes, culling, colour mask, program, vertex array, texture unit 0). That is the place for
 3D work with its own depth buffer and shaders. Fugl primitives called inside are recorded and land on
 top afterwards; vector backends draw nothing for it.
 

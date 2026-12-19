@@ -23,7 +23,7 @@ function HeatmapElement(
     muted::Bool=false,
     hovered::Bool=false
 )
-    data_f32 = Float32.(data)
+    data_f32 = float32_data(data)
     x_range_f32 = (Float32(x_range[1]), Float32(x_range[2]))
     y_range_f32 = (Float32(y_range[1]), Float32(y_range[2]))
     nan_color_f32 = (Float32(nan_color[1]), Float32(nan_color[2]), Float32(nan_color[3]), Float32(nan_color[4]))

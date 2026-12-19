@@ -1,4 +1,20 @@
 """
+    float32_data(values) -> Array{Float32}
+
+Plot data as an element stores it: `values` itself when it is already a `Float32` array, a
+`Float32` copy otherwise.
+
+Not copied, because an element is rebuilt on every frame: copying a million-point trace each time
+was tens of megabytes a frame, and handed the element a new array every frame, which the plot's
+render-cache hash, going by array identity, took for new data every time. The element shares the
+caller's array, so a change the caller makes to it in place is drawn on the next frame — the
+buffers it uploads are keyed on the data's contents (`polyline_data_hash`), not its identity. Fugl
+never writes into an element's data.
+"""
+float32_data(values::Array{Float32}) = values
+float32_data(values::AbstractArray{<:Real}) = Float32.(values)
+
+"""
     finite_extrema(values) -> (min, max)
 
 Smallest and largest finite value, ignoring NaN and Inf. Returns `(NaN32, NaN32)` when there is
@@ -14,7 +30,9 @@ the trace off-screen.
 Infinities are excluded on the same reasoning: they cannot be plotted, and letting one into the
 bounds collapses every finite point onto one pixel.
 """
-function finite_extrema(values::AbstractVector{<:Real})::Tuple{Float32,Float32}
+finite_extrema(values::AbstractVector{<:Real})::Tuple{Float32,Float32} = finite_extrema_exact(values)
+
+function finite_extrema_exact(values::AbstractVector{<:Real})::Tuple{Float32,Float32}
     min_value = Inf32
     max_value = -Inf32
     @inbounds for value in values
@@ -25,6 +43,35 @@ function finite_extrema(values::AbstractVector{<:Real})::Tuple{Float32,Float32}
     end
     min_value > max_value && return (NaN32, NaN32)
     return (min_value, max_value)
+end
+
+# A plot trace: sixteen running minima and maxima, which the compiler turns into vector
+# instructions, about twenty times faster than `finite_extrema_exact` on a million points — this runs on
+# every frame for every auto-scaled trace. It leans on NaN comparing false, so a NaN is never
+# taken; an infinity would be, so a result touching one is worked out again, exactly, by
+# `finite_extrema_exact`. Data holding an infinity is rare enough to pay for both passes.
+function finite_extrema(values::Vector{Float32})::Tuple{Float32,Float32}
+    n = length(values)
+    i = 0
+    Base.Cartesian.@nexprs 16 k -> (low_k = Inf32; high_k = -Inf32)
+    @inbounds while i + 16 <= n
+        Base.Cartesian.@nexprs 16 k -> begin
+            value = values[i+k]
+            low_k = ifelse(value < low_k, value, low_k)
+            high_k = ifelse(value > high_k, value, high_k)
+        end
+        i += 16
+    end
+    low = min(Base.Cartesian.@ntuple(16, k -> low_k)...)
+    high = max(Base.Cartesian.@ntuple(16, k -> high_k)...)
+    @inbounds for j in (i+1):n
+        value = values[j]
+        value < low && (low = value)
+        value > high && (high = value)
+    end
+    (isinf(low) || isinf(high)) && return finite_extrema_exact(values)
+    low > high && return (NaN32, NaN32)
+    return (low, high)
 end
 
 """
