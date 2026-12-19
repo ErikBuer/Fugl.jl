@@ -112,6 +112,37 @@ learning a word bumps `spelling_generation()`, which is in the editors' cache ke
 prose only (`spelling_words`): no single letters, capitals, words touching digits or `_`, LaTeX names,
 backtick spans or addresses; a `CodeEditor` skips lines inside a construct (a Markdown fence).
 
+### Mathematics (`src/Math/`, `components/text/Formula.jl`)
+
+The **`Math` submodule** (`Fugl.Math`) is LaTeX math with no views and no font format in it:
+`parse_latex` → a tree of `MathNode`s, `layout_math` → a `MathBox` of glyphs, rules and strokes in
+**em**, from the left end of the baseline, y down. The parser refuses nothing — an unknown command
+is a `MathError` drawn as written in the error colour, a missing `}` closes at the end — because a
+formula is redrawn at every keystroke. Layout is TeX's: atom classes and the spacing table
+(`MATH_SPACING`, with the Bin→Ord rule), styles display/text/script/scriptscript with cramping,
+scripts, fractions and radicals by The TeXbook's rules 15–18. Fonts are reached through `MathFont`
+(`glyph_extent`, `has_glyph`, `math_constants`); `ApproximateMathFont` lets the tests run without
+FreeType. Letters become Unicode mathematical alphanumerics at layout time (`styled_char`), falling back
+to the plain letter where the font has none. **Stretchy pieces are strokes, not glyphs**: radicals,
+brackets taller than the font's glyph, accents and horizontal braces are `MathStroke`s, so no font's
+OpenType MATH table is needed and the vector backends export them as paths.
+
+Fugl's side (`Formula.jl`): `FuglMathFont` measures each glyph as it is *drawn*, from one rendering
+at `REFERENCE_METRIC_SIZE` (`MATH_GLYPH_EXTENTS`) — JuliaMono's unscaled outline metrics put its `∑`
+a fifth of an em lower than it is drawn; the extents and layouts are emptied with the glyph atlas;
+`formula_layout` caches boxes by (source, font, display) — em-sized, so one serves every size;
+`draw_formula` draws glyphs with `draw_text`, bars as rectangles snapped to device pixels, strokes
+through `draw_line` (on screen each segment runs half a width into the next, so corners don't notch).
+The font is `MATH_FONT_PATH` (`MATH_FONT_CACHE_KEY`); empty, as it is by default, it is the default
+font (JuliaMono, whose mathematical alphabets give the italics). One-line labels with formulas —
+plot and 3D-box axis names — go through `MathLabel.jl`: `draw_label_anchored` anchors as
+`draw_text_anchored` does and hands it a label with no `$…$` untouched, `label_metrics` gives the room
+(a plot's axis-title band grows for a tall formula), and the `MathLabel` view is what `Rotate` turns
+for the y axis. In
+`Markdown`, `$…$` is a `MarkdownSpan` with `math` (Pandoc's rules, so `$5` stays prose; its text keeps
+the `$`, which is what a copy gives), and a line holding one grows its row pitch to fit it;
+`$$…$$` and ```` ```math ```` are a `MarkdownMathBlock`, centred.
+
 ### Dialogs and pointer shapes
 
 `Modal` places a view over another and is dragged by anywhere on it — right for a floating legend.

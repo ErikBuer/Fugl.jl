@@ -19,6 +19,9 @@ import LinearAlgebra
 # Reading SVG documents into shapes and rasterizing them (`src/SVG/`), for `components/image/svg_picture.jl`.
 include("SVG/SVG.jl")
 import .SVG
+# Parsing LaTeX mathematics and setting it in boxes (`src/Math/`), for `components/text/Formula.jl`.
+include("Math/Math.jl")
+import .Math
 
 const OPENGL_LOCK = ReentrantLock()
 

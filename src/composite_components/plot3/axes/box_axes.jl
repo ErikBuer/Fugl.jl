@@ -29,7 +29,7 @@ function surface_label_margin(axes_style::BoxAxesStyle, style::Plot3Style,
     axes_style.show_tick_labels || return (horizontal=0.0f0, vertical=0.0f0)
 
     font = get_default_font()
-    half_width(text) = measure_word_width_cached(font, text, style.label_size_points) / 2.0f0
+    half_width(text) = label_width(font, text, style.label_size_points) / 2.0f0
 
     # The two offsets labels are pushed out by, which are the ones `draw_surface_tick_labels` uses —
     # the two must agree, or a name is placed outside the space set aside for it.
@@ -366,7 +366,7 @@ function draw_surface_tick_labels(projection::SurfaceProjection, axes_style::Box
         # is placed outside the space set aside for it.
         offset = SURFACE_TICK_LENGTH + SURFACE_TICK_LABEL_GAP + style.label_size_points +
                  SURFACE_AXIS_NAME_GAP_FACTOR * style.label_size_points
-        draw_text_anchored(font, name,
+        draw_label_anchored(font, name,
             projected_middle[1] + away_x * offset, projected_middle[2] + away_y * offset,
             style.label_size_points, projection_matrix, style.label_color;
             anchor_x=:center, anchor_y=:middle)

@@ -109,9 +109,17 @@ export Image
 
 # After the editor: a Markdown code block is drawn with its style and its syntax highlighting.
 # After the image: a Markdown image is a picture, a `RasterPicture` or an `SvgPicture`.
+# Before Markdown: `$…$` in a document is a formula.
+include("components/text/Formula.jl")
+export Formula, FormulaStyle
+
 include("components/text/Markdown.jl")
 include("components/text/markdown_selection.jl")
 export Markdown, MarkdownStyle, MarkdownSelection
+
+# After Markdown: a label's formulas are found by Markdown's rules.
+include("components/text/MathLabel.jl")
+export MathLabel, draw_label_anchored
 
 # Export the unified style structure
 export TextEditorStyle

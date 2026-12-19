@@ -16,6 +16,7 @@ markdown_row_last_char(row::MarkdownTextRow)::Int = row.first_char + length(row.
 markdown_block_text(line::MarkdownLine)::String = line.text
 markdown_block_text(block::MarkdownCodeBlock)::String = block.code
 markdown_block_text(::MarkdownImageBlock)::String = ""
+markdown_block_text(block::MarkdownMathBlock)::String = "\$\$" * block.latex * "\$\$"  # Copied as it was written
 
 """Push the right edge of each character of `text`, drawn from `x`; return where the text ends."""
 function push_markdown_char_edges!(edges::Vector{Float32}, font, size_points::Real, text::AbstractString, x::Float32)::Float32
@@ -24,6 +25,13 @@ function push_markdown_char_edges!(edges::Vector{Float32}, font, size_points::Re
         push!(edges, x)
     end
     return x
+end
+
+"""Push the right edges of `count` characters sharing `width` from `x` evenly."""
+function push_markdown_even_edges!(edges::Vector{Float32}, count::Int, x::Float32, width::Float32)
+    for k in 1:count
+        push!(edges, x + width * k / count)
+    end
 end
 
 """A line without `code` spans, cut into rows as `Text` wraps it."""
@@ -104,7 +112,10 @@ function markdown_inline_code_rows(view::MarkdownView, line::MarkdownLine, x::Fl
                     next_char += 1
                 end
                 span_width = markdown_span_width(line, code_style, span)
-                if span.code
+                if span.math
+                    # A formula is not its source's characters side by side: they share its width.
+                    push_markdown_even_edges!(edges, length(span.text), span_x, span_width)
+                elseif span.code
                     push_markdown_char_edges!(edges, code_font, code_style.size_points, span.text, span_x + padding)
                     isempty(span.text) || (edges[end] = span_x + span_width)  # The pill's end
                 else
@@ -138,6 +149,14 @@ function markdown_text_rows(view::MarkdownView, block::MarkdownCodeBlock, x::Flo
         offset += length(code_line) + 1
     end
     return rows
+end
+
+"""A displayed formula: one row, its source's characters spread across the formula."""
+function markdown_text_rows(view::MarkdownView, block::MarkdownMathBlock, x::Float32, y::Float32, width::Float32)::Vector{MarkdownTextRow}
+    left, _ = markdown_display_formula_origin(view, block, x, y, width)
+    edges = Float32[left]
+    push_markdown_even_edges!(edges, length(markdown_block_text(block)), left, markdown_block_width(view, block))
+    return [MarkdownTextRow(0, edges, y, markdown_block_height(view, block, width))]
 end
 
 """An image: one row with nothing to select in it, so a selection passes over it as a line break."""

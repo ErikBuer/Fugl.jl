@@ -377,14 +377,14 @@ function draw_axes_with_labels(
         # Below the tick labels
         x_label_y = bottom_edge_screen_y + tick_length_px + label_offset_px + Float32(label_size_points) + label_offset_px
 
-        draw_text_anchored(font, x_label, bottom_edge_screen_x, x_label_y, axis_label_size, projection_matrix_points, label_color;
+        draw_label_anchored(font, x_label, bottom_edge_screen_x, x_label_y, axis_label_size, projection_matrix_points, label_color;
             anchor_x=:center, anchor_y=:top)
     end
 
     if show_y_label && !isempty(y_label)
-        # Create Text component for y-axis label (rotated -90 degrees using Rotate component)
+        # The y-axis label, turned a quarter to read upwards; it may hold `$…$` formulas.
         y_label_style = TextStyle(size_points=label_size_points + 4, color=label_color)  # Style without rotation
-        y_label_text = Rotate(Text(y_label, style=y_label_style, horizontal_align=:center, vertical_align=:middle), rotation_degrees=-90.0f0)  # Use Rotate component
+        y_label_text = Rotate(MathLabel(y_label; style=y_label_style), rotation_degrees=-90.0f0)
         y_label_width, y_label_height = measure(y_label_text)
 
         # Position y-axis label centered to the left of the plot, left of tick labels
