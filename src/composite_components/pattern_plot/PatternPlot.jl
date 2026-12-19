@@ -1,6 +1,7 @@
 include("pattern_element.jl")
 include("pattern_style.jl")
 include("pattern_state.jl")
+include("pattern_geometry.jl")
 
 struct PatternPlotView <: AbstractView
     elements::Vector{AbstractPlotElement}
@@ -108,8 +109,10 @@ function interpret_view(
         Float32(cache_width_pixels), Float32(cache_height_pixels))
 
     if should_invalidate_cache(cache, content_hash, bounds_pixels) || !cache.is_valid
-        if cache.framebuffer === nothing || cache.cache_width != cache_width_pixels || cache.cache_height != cache_height_pixels
-            (framebuffer, color_texture, depth_texture) = create_render_framebuffer(cache_width_pixels, cache_height_pixels; with_depth=false)
+        # With a depth buffer, which the shell is drawn against (`draw_plot3_gpu`).
+        if cache.framebuffer === nothing || cache.depth_texture === nothing ||
+           cache.cache_width != cache_width_pixels || cache.cache_height != cache_height_pixels
+            (framebuffer, color_texture, depth_texture) = create_render_framebuffer(cache_width_pixels, cache_height_pixels; with_depth=true)
             update_cache!(cache, framebuffer, color_texture, depth_texture, content_hash, bounds_pixels)
         else
             update_cache!(cache, cache.framebuffer, cache.color_texture, cache.depth_texture, content_hash, bounds_pixels)
@@ -138,7 +141,8 @@ function render_pattern_plot_to_framebuffer(
         clear_color_buffer(background[1], background[2], background[3], background[4]; depth=true)
 
         framebuffer_projection = get_orthographic_matrix(0.0f0, width_points, height_points, 0.0f0, -1.0f0, 1.0f0)
-        render_pattern_content(view, 0.0f0, 0.0f0, width_points, height_points, framebuffer_projection)
+        render_pattern_content(view, 0.0f0, 0.0f0, width_points, height_points, framebuffer_projection;
+            gpu=cache.depth_texture !== nothing)
     finally
         pop_viewport!()
         pop_framebuffer!()
@@ -209,25 +213,30 @@ under a pixel.
 const PATTERN_FIT_SAMPLES = 24
 
 
-const PatternPrimitive = Plot3Primitive
+"""
+    render_pattern_content(view, x, y, width, height, projection_matrix; gpu=false)
 
-pattern_facet(depth::Float32, corners::NTuple{4,Point2f}, color::Vec4{Float32}) =
-    plot3_quad(depth, corners[1], corners[2], corners[3], corners[4], color)
+The plot drawn at its place: the shell of every pattern from geometry built once per content and
+scale (`pattern_plot_geometry`), the graticule and any arrows projected each frame, then the labels.
 
-pattern_segment(depth::Float32, from::Point2f, to::Point2f, width::Float32, color::Vec4{Float32}) =
-    plot3_segment(depth, from, to, width, color)
-
+On the GPU (`gpu`, the cache framebuffer having a depth buffer) the shells are uploaded and drawn
+depth-buffered with the graticule and arrows in the same pass (`draw_plot3_gpu`), so turning the
+plot projects nothing per facet on the CPU. Otherwise — a vector export — the shells are projected
+into the same list as the graticule and sorted with it, stable, which is the CPU's hidden-surface
+algorithm (see `build_surface_mesh`).
+"""
 function render_pattern_content(
     view::PatternPlotView,
     x::Float32,
     y::Float32,
     width::Float32,
     height::Float32,
-    projection_matrix::Mat4{Float32}
+    projection_matrix::Mat4{Float32};
+    gpu::Bool=false
 )
     style = view.style
     camera = view.state.camera
-    r_min, r_max = pattern_display_range(view.state, view.elements)
+    scale = pattern_display_range(view.state, view.elements)
     theta_limits, phi_limits = pattern_display_angles(view.state, view.elements)
 
     # Room for the ring labels, written just outside the shell on the right, and for the spoke
@@ -242,36 +251,45 @@ function render_pattern_content(
     projection = fit_pattern_projection(area;
         azimuth=camera.azimuth, elevation=camera.elevation, zoom=camera.zoom,
         theta_limits=theta_limits, phi_limits=phi_limits)
-
-    primitives = PatternPrimitive[]
-    collect_pattern_graticule!(primitives, projection, style, (r_min, r_max), theta_limits, phi_limits)
     light = surface_light_direction(projection)
-    for element in view.elements
-        element isa PatternElement || continue
-        element.muted && continue
-        collect_pattern_facets!(primitives, element, projection, camera, style, light,
-            r_min, r_max, theta_limits, phi_limits)
-    end
 
-    # Arrows last into the list and, being sorted with everything else, occluded by whatever is in
-    # front of them.
+    primitives = Plot3Primitive[]
+    collect_pattern_graticule!(primitives, projection, style, scale, theta_limits, phi_limits)
     for element in view.elements
         element isa Vector3Element || continue
         collect_vector3_arrows!(primitives, element, projection, light, style.shading, pattern_vector_cube)
     end
 
-    # Stable, for the same reason `build_surface_mesh`'s is: a facet's mesh lines are pushed after
-    # the facet they outline and at its depth, and an unstable sort would drop some of them behind
-    # their own fills.
-    sort!(primitives; by=primitive -> primitive.depth, alg=MergeSort)
-
-    mesh = TriangleMesh()
-    for primitive in primitives
-        emit_plot3_primitive!(mesh, primitive)
+    geometries = Tuple{UInt,Plot3Geometry}[]
+    for element in view.elements
+        element isa PatternElement || continue
+        element.muted && continue
+        key = pattern_plot_geometry_key(element, camera, style, scale, theta_limits, phi_limits)
+        geometry = cached_plot3_geometry(key) do
+            pattern_plot_geometry(element, camera, style, scale, theta_limits, phi_limits)
+        end
+        push!(geometries, (key, geometry))
     end
-    draw_triangle_mesh(current_backend(), mesh, projection_matrix)
 
-    draw_pattern_ring_labels(view, projection, projection_matrix, (r_min, r_max))
+    if gpu
+        sort!(primitives; by=primitive -> primitive.depth, alg=MergeSort)
+        draw_plot3_gpu(geometries, primitives, projection, light, style.shading,
+            x, y, width, height, projection_matrix)
+    else
+        for (_, geometry) in geometries
+            project_plot3_geometry!(primitives, geometry, projection, light, style.shading)
+        end
+        # Stable, for the reason `build_surface_mesh` gives: a facet's mesh lines carry its depth
+        # and must stay after it.
+        sort!(primitives; by=primitive -> primitive.depth, alg=MergeSort)
+        mesh = TriangleMesh()
+        for primitive in primitives
+            emit_plot3_primitive!(mesh, primitive)
+        end
+        draw_triangle_mesh(current_backend(), mesh, projection_matrix)
+    end
+
+    draw_pattern_ring_labels(view, projection, projection_matrix, scale)
     draw_pattern_spoke_labels(view, projection, projection_matrix, phi_limits)
     draw_pattern_direction_labels(view, projection, projection_matrix)
     return
@@ -286,293 +304,60 @@ pattern_label_margin(style::PatternStyle)::Float32 = 4.0f0 * style.label_size_po
 # ── The pattern itself ────────────────────────────────────────────────────────
 
 """
-The facets of one pattern, projected, coloured, shaded and culled.
+    pattern_plot_geometry(element, camera, style, (r_min, r_max), theta_limits, phi_limits) -> Plot3Geometry
 
-**Back faces are dropped before anything else.** A height field seen from outside its box has an
-exact back-to-front order and needs no culling; a closed shell does not — half of it is the inside,
-facing away, and drawing that half is both wasted work and, wherever the depth sort is approximate,
-the wrong answer painted over the right one. What is left is sorted with everything else, which
-handles the rest: a sidelobe in front of the main lobe.
+One pattern's shell in the plot's data space, which is the shell's own: radius 1 at `r_max`, so
+`fit_pattern_projection`'s ranges of (-1, 1) carry it onto `pattern_cube_point` exactly. Built by
+`push_pattern_shell!` (the culling, the colours of nulls and the cut faces are explained there),
+over the samples the view shows.
 
-The outward direction is taken from the facet's own centre rather than from the winding of its
-corners, because the surface is star-shaped about the origin — every ray from the origin leaves it
-exactly once — so "away from the origin" *is* "outward", whichever way round the parametrisation
-happens to run. A facet whose centre sits on the origin (a null) has no outward direction to speak
-of and is kept rather than guessed at.
+Samples outside `theta_limits`/`phi_limits` are dropped whole rather than clipped: at the sampling a
+pattern is drawn with a cell is a degree or so, and a ragged edge a cell wide is a better trade than
+clipping arithmetic on every facet. The cut faces close the rims of what is left.
 """
-function collect_pattern_facets!(primitives::Vector{PatternPrimitive}, element::PatternElement,
-    projection::SurfaceProjection, camera::SurfaceState, style::PatternStyle,
-    light::NTuple{3,Float32}, r_min::Float32, r_max::Float32,
-    theta_limits::Tuple{Float32,Float32}, phi_limits::Tuple{Float32,Float32})
+function pattern_plot_geometry(element::PatternElement, camera::SurfaceState, style::PatternStyle,
+    scale::Tuple{Float32,Float32}, theta_limits::Tuple{Float32,Float32},
+    phi_limits::Tuple{Float32,Float32})::Plot3Geometry
 
+    geometry = Plot3Geometry()
     theta_count, phi_count = size(element.values)
-    (theta_count >= 2 && phi_count >= 2) || return primitives
+    (theta_count >= 2 && phi_count >= 2) || return geometry
+    r_min, r_max = scale
 
-    theta_indices, theta_angles = pattern_sample_angles(element.theta_range, theta_count, camera.max_cells)
-    phi_indices, phi_angles = pattern_sample_angles(element.phi_range, phi_count, camera.max_cells)
-
-    # The samples the view actually shows. Dropped whole rather than clipped: at the sampling a
-    # pattern is drawn with, a cell is a degree or so, and a ragged edge a cell wide is a better
-    # trade than clipping arithmetic on every facet. Kept as a list because the boundary of *this*
-    # list is what the cut faces below close.
-    theta_kept = [i for i in eachindex(theta_indices) if pattern_angle_in_limits(theta_angles[i], theta_limits)]
-    phi_kept = [i for i in eachindex(phi_indices) if pattern_angle_in_limits(phi_angles[i], phi_limits)]
-    (length(theta_kept) >= 2 && length(phi_kept) >= 2) || return primitives
-
-    span = r_max - r_min
-    span > 0.0f0 || (span = 1.0f0)
-
-    sample_point(theta_slot, phi_slot) = pattern_cube_point(
-        pattern_radius(element.values[theta_indices[theta_slot], phi_indices[phi_slot]], r_min, r_max),
-        theta_angles[theta_slot], phi_angles[phi_slot])
-
-    for theta_cell in 1:(length(theta_kept)-1), phi_cell in 1:(length(phi_kept)-1)
-        theta_slot_low = theta_kept[theta_cell]
-        theta_slot_high = theta_kept[theta_cell+1]
-        phi_slot_low = phi_kept[phi_cell]
-        phi_slot_high = phi_kept[phi_cell+1]
-
-        theta_low_index = theta_indices[theta_slot_low]
-        theta_high_index = theta_indices[theta_slot_high]
-        phi_low_index = phi_indices[phi_slot_low]
-        phi_high_index = phi_indices[phi_slot_high]
-
-        theta_low = theta_angles[theta_slot_low]
-        theta_high = theta_angles[theta_slot_high]
-        phi_low = phi_angles[phi_slot_low]
-        phi_high = phi_angles[phi_slot_high]
-
-        values = (element.values[theta_low_index, phi_low_index],
-            element.values[theta_high_index, phi_low_index],
-            element.values[theta_high_index, phi_high_index],
-            element.values[theta_low_index, phi_high_index])
-
-        cube_corners = (
-            pattern_cube_point(pattern_radius(values[1], r_min, r_max), theta_low, phi_low),
-            pattern_cube_point(pattern_radius(values[2], r_min, r_max), theta_high, phi_low),
-            pattern_cube_point(pattern_radius(values[3], r_min, r_max), theta_high, phi_high),
-            pattern_cube_point(pattern_radius(values[4], r_min, r_max), theta_low, phi_high)
-        )
-
-        # Culled a triangle at a time, split along the diagonal `add_quad!` draws (1–3). A cell
-        # pinching into a null is far from planar, and one of its halves can face the camera while
-        # the other faces away; culling the cell whole dropped the visible half too, which is what
-        # showed the background through the side of a lobe.
-        first_visible = pattern_triangle_faces_viewer(cube_corners[1], cube_corners[2], cube_corners[3], projection.view)
-        second_visible = pattern_triangle_faces_viewer(cube_corners[3], cube_corners[4], cube_corners[1], projection.view)
-        (first_visible || second_visible) || continue
-
-        # Coloured by value, not by radius: the same ordering, but the colour is something a
-        # reader takes off the colormap and it has to mean the data's own unit.
-        #
-        # Averaged over the corners that *have* a value. A true null is `-Inf` — a dipole's axis,
-        # the space behind a half-space element — and one such corner counted as the floor drags
-        # the whole facet to the darkest colour the map has, so the ring of facets around a null
-        # comes out as a dark blade rather than as the shading of the values actually there. The
-        # geometry still pinches to the origin at that corner, which is what a null *is*; it is
-        # only the colour that must not be invented.
-        finite_count = count(isfinite, values)
-        mean_value = finite_count == 0 ? r_min :
-                     sum(value -> isfinite(value) ? value : 0.0f0, values) / finite_count
-        normalized = clamp((mean_value - r_min) / span, 0.0f0, 1.0f0)
-        red, green, blue = colormap_color(element.colormap, normalized)
-
-        shade = surface_facet_shade(cube_corners, light, style.shading)
-        color = Vec4{Float32}(red * shade, green * shade, blue * shade, 1.0f0)
-
-        depths = (surface_depth_cube(projection, cube_corners[1]),
-            surface_depth_cube(projection, cube_corners[2]),
-            surface_depth_cube(projection, cube_corners[3]),
-            surface_depth_cube(projection, cube_corners[4]))
-        depth = sum(depths) / 4.0f0
-
-        corners = (
-            surface_project_cube(projection, cube_corners[1]),
-            surface_project_cube(projection, cube_corners[2]),
-            surface_project_cube(projection, cube_corners[3]),
-            surface_project_cube(projection, cube_corners[4])
-        )
-        # Each half sorted at its own centre: a cell running from a null out to a lobe spans a
-        # long way in depth, and its halves need not lie together in the order.
-        first_visible && push!(primitives, plot3_triangle((depths[1] + depths[2] + depths[3]) / 3.0f0,
-            corners[1], corners[2], corners[3], color))
-        second_visible && push!(primitives, plot3_triangle((depths[3] + depths[4] + depths[1]) / 3.0f0,
-            corners[3], corners[4], corners[1], color))
-
-        # Outlines go in at the facet's own depth, so an edge is hidden by whatever hides its
-        # facet. Off by default for a pattern (see `PatternState`): at the facet count a lobe needs
-        # to keep its shape, every outline drawn is a grey wash over the colour.
-        if camera.show_mesh
-            for index in 1:4
-                push!(primitives, pattern_segment(depth, corners[index], corners[mod1(index + 1, 4)],
-                    style.mesh_width, style.mesh_color))
-            end
-        end
+    function shown(range, count, limits)
+        indices, angles = pattern_sample_angles(range, count, camera.max_cells)
+        kept = [pattern_angle_in_limits(angle, limits) for angle in angles]
+        return (indices[kept], angles[kept])
     end
+    theta = shown(element.theta_range, theta_count, theta_limits)
+    phi = shown(element.phi_range, phi_count, phi_limits)
 
-    collect_pattern_cut_faces!(primitives, element, projection, style, light, r_min, r_max,
-        theta_kept, phi_kept, theta_indices, phi_indices, theta_angles, phi_angles, sample_point)
-    return primitives
+    return push_pattern_shell!(geometry, element.values, theta, phi,
+        (value, theta, phi) -> Point3f(pattern_radius(value, r_min, r_max) .* pattern_direction(theta, phi)),
+        Point3f(0.0f0, 0.0f0, 0.0f0),
+        direction -> Vec3f(direction...),
+        values -> pattern_value_color(element.colormap, values, r_min, r_max);
+        mesh_color=camera.show_mesh ? style.mesh_color : nothing, mesh_width=style.mesh_width,
+        cut_faces=style.show_cut_faces)
 end
+
+"""
+What a pattern's shell in a `PatternPlot` is built from: its content, by value
+(`plot3_bits_hash` — a UI rebuilding its elements every frame must not rebuild the shell), and the
+scale, view limits and parts of the camera and style that change it. Not the camera's angles.
+"""
+pattern_plot_geometry_key(element::PatternElement, camera::SurfaceState, style::PatternStyle,
+    scale::Tuple{Float32,Float32}, theta_limits::Tuple{Float32,Float32},
+    phi_limits::Tuple{Float32,Float32})::UInt =
+    hash((:pattern_plot, plot3_bits_hash(element.values), element.theta_range, element.phi_range,
+        element.colormap, scale, theta_limits, phi_limits, camera.max_cells, camera.show_mesh,
+        style.mesh_color, style.mesh_width, style.show_cut_faces))
 
 """
 Whether a sampled angle is one of the directions the view shows.
 """
 pattern_angle_in_limits(angle::Float32, limits::Tuple{Float32,Float32})::Bool =
     angle >= limits[1] - 1.0f-4 && angle <= limits[2] + 1.0f-4
-
-"""
-Close the pattern where it stops.
-
-A pattern over part of a sphere is an open shell: at the edge of the data — most often θ = π/2, the
-horizon of anything mounted over a ground plane — the surface simply ends, and since the facets
-facing away from the viewer are culled, the eye looks straight in through the opening and out the
-far side. What that reads as is lobes sliced off and hollow, which is the one thing in the picture
-that is an artefact of the drawing rather than a fact about the antenna.
-
-So every open edge is closed with the face the cut actually makes: a fan of triangles from the
-origin out to the rim, in the plane of the boundary. The pattern then reads as a solid body cut by
-that plane — which is what it is, since the pattern volume is everything from the origin out to
-`r(θ, φ)`.
-
-Four edges can be open — the two ends of each angular range — and each is skipped when that range
-runs to its natural limit (θ to a pole, φ around a full turn), because there is nothing open there
-to close.
-"""
-function collect_pattern_cut_faces!(primitives::Vector{PatternPrimitive}, element::PatternElement,
-    projection::SurfaceProjection, style::PatternStyle, light::NTuple{3,Float32},
-    r_min::Float32, r_max::Float32,
-    theta_kept::Vector{Int}, phi_kept::Vector{Int},
-    theta_indices::Vector{Int}, phi_indices::Vector{Int},
-    theta_angles::Vector{Float32}, phi_angles::Vector{Float32},
-    sample_point::Function)
-
-    style.show_cut_faces || return primitives
-
-    theta_low = theta_angles[first(theta_kept)]
-    theta_high = theta_angles[last(theta_kept)]
-    phi_low = phi_angles[first(phi_kept)]
-    phi_high = phi_angles[last(phi_kept)]
-    full_turn = abs((phi_high - phi_low) - 2.0f0 * Float32(π)) < 1.0f-3
-
-    # A θ edge: the rim runs around φ at fixed θ, and the face lies in the cone of that θ. Its
-    # outward normal is the direction θ increases in (or its negation at the low edge) — *not* the
-    # radial direction the surface's own culling uses, which lies inside this face rather than
-    # across it.
-    function theta_edge(slot::Int, outward_sign::Float32)
-        theta = theta_angles[slot]
-        sin_theta, cos_theta = sincos(theta)
-        phi_mid = (phi_low + phi_high) / 2.0f0
-        normal = outward_sign .* (cos_theta * cos(phi_mid), cos_theta * sin(phi_mid), -sin_theta)
-        rim = [sample_point(slot, phi_slot) for phi_slot in phi_kept]
-        rim_values = [element.values[theta_indices[slot], phi_indices[phi_slot]] for phi_slot in phi_kept]
-        push_pattern_cut_face!(primitives, element, projection, style, light,
-            Float32.(normal), rim, rim_values, r_min, r_max)
-    end
-
-    # A φ edge: the rim runs along θ at fixed φ, and the face is the meridional half-plane there.
-    function phi_edge(slot::Int, outward_sign::Float32)
-        phi = phi_angles[slot]
-        sin_phi, cos_phi = sincos(phi)
-        normal = outward_sign .* (-sin_phi, cos_phi, 0.0f0)
-        rim = [sample_point(theta_slot, slot) for theta_slot in theta_kept]
-        rim_values = [element.values[theta_indices[theta_slot], phi_indices[slot]] for theta_slot in theta_kept]
-        push_pattern_cut_face!(primitives, element, projection, style, light,
-            Float32.(normal), rim, rim_values, r_min, r_max)
-    end
-
-    # The poles are not edges: the surface closes on itself there.
-    theta_low > 1.0f-3 && theta_edge(first(theta_kept), -1.0f0)
-    theta_high < Float32(π) - 1.0f-3 && theta_edge(last(theta_kept), 1.0f0)
-
-    if !full_turn
-        phi_edge(first(phi_kept), -1.0f0)
-        phi_edge(last(phi_kept), 1.0f0)
-    end
-    return primitives
-end
-
-"""
-One cut face: a fan from the origin to a rim, in one plane.
-
-Planar, so the whole face shares an outward normal — which means one culling decision and one
-shade for all of it, and it reads as the flat cross-section it is rather than as more curved
-surface. Coloured from the rim's own values, so the cut is visibly part of the same pattern.
-"""
-function push_pattern_cut_face!(primitives::Vector{PatternPrimitive}, element::PatternElement,
-    projection::SurfaceProjection, style::PatternStyle, light::NTuple{3,Float32},
-    outward::NTuple{3,Float32}, rim::Vector{NTuple{3,Float32}}, rim_values::Vector{Float32},
-    r_min::Float32, r_max::Float32)
-
-    length(rim) >= 2 || return primitives
-
-    view_dot = outward[1] * projection.view[1] + outward[2] * projection.view[2] +
-               outward[3] * projection.view[3]
-    view_dot > 0.0f0 || return primitives
-
-    span = r_max - r_min
-    span > 0.0f0 || (span = 1.0f0)
-
-    lambert = abs(outward[1] * light[1] + outward[2] * light[2] + outward[3] * light[3])
-    shade = (1.0f0 - style.shading) + style.shading * clamp(lambert, 0.0f0, 1.0f0)
-
-    origin = (0.0f0, 0.0f0, 0.0f0)
-    origin_point = surface_project_cube(projection, origin)
-    origin_depth = surface_depth_cube(projection, origin)
-
-    for index in 1:(length(rim)-1)
-        near, far = rim[index], rim[index+1]
-
-        mean_value = (isfinite(rim_values[index]) ? rim_values[index] : r_min) / 2.0f0 +
-                     (isfinite(rim_values[index+1]) ? rim_values[index+1] : r_min) / 2.0f0
-        normalized = clamp((mean_value - r_min) / span, 0.0f0, 1.0f0)
-        red, green, blue = colormap_color(element.colormap, normalized)
-
-        near_point = surface_project_cube(projection, near)
-        far_point = surface_project_cube(projection, far)
-        depth = (origin_depth + surface_depth_cube(projection, near) +
-                 surface_depth_cube(projection, far)) / 3.0f0
-
-        # A quad with its last corner on its first is the triangle the fan wants; the degenerate
-        # half costs nothing and keeps one primitive type in the sorted list.
-        push!(primitives, pattern_facet(depth, (origin_point, near_point, far_point, origin_point),
-            Vec4{Float32}(red * shade, green * shade, blue * shade, 1.0f0)))
-    end
-    return primitives
-end
-
-"""
-Whether a triangle's outer side is the one the camera can see.
-
-The normal comes from the triangle's own winding, with the corner order `collect_pattern_facets!`
-builds them in — and that order is the parametrisation's, so the sign is the *same for every
-triangle on the surface*. `r(θ, φ)` is a radial graph, so the patch is consistently oriented and one
-convention settles the whole shell.
-
-It is asked of a triangle, not a cell: a cell is planar only where the pattern is smooth, and the
-two halves of one pinching into a null can face opposite ways. Culling the cell on its diagonals'
-normal dropped the visible half with the hidden one, and the pattern could be seen through.
-
-An earlier version took the outward direction from the facet's centre instead, reasoning that a
-star-shaped surface points away from the origin. True, and useless precisely where it matters: in a
-deep null the surface *is* at the origin, the centre is a few thousandths of nothing, and its
-direction is rounding noise. A triangle whose normal is exactly zero is degenerate and kept, since
-it covers no pixels either way.
-"""
-function pattern_triangle_faces_viewer(a::NTuple{3,Float32}, b::NTuple{3,Float32},
-    c::NTuple{3,Float32}, view::NTuple{3,Float32})::Bool
-    edge_a = ntuple(index -> b[index] - a[index], 3)
-    edge_b = ntuple(index -> c[index] - a[index], 3)
-    normal = (
-        edge_a[2] * edge_b[3] - edge_a[3] * edge_b[2],
-        edge_a[3] * edge_b[1] - edge_a[1] * edge_b[3],
-        edge_a[1] * edge_b[2] - edge_a[2] * edge_b[1]
-    )
-
-    facing = normal[1] * view[1] + normal[2] * view[2] + normal[3] * view[3]
-    facing == 0.0f0 && return true
-    return facing > 0.0f0
-end
 
 # ── The graticule ─────────────────────────────────────────────────────────────
 
@@ -582,15 +367,6 @@ sorted into the depth order on its own, so this is both the smoothness of the ci
 resolution at which the pattern can cut through it.
 """
 const PATTERN_CURVE_SEGMENTS = 72
-
-"""
-Whether a cell spans directions the view is showing.
-
-Tested on the whole cell, not its midpoint: a cell half outside the limit would otherwise be drawn
-whole and stick out past the edge it is supposed to stop at.
-"""
-pattern_cell_within(low::Float32, high::Float32, limits::Tuple{Float32,Float32})::Bool =
-    min(low, high) >= limits[1] - 1.0f-4 && max(low, high) <= limits[2] + 1.0f-4
 
 """
 The graticule: a shell of meridians and parallels for orientation, rings of constant value in the
@@ -603,7 +379,7 @@ half a sphere of each reads as a hemisphere, which is what it is.
 Everything is pushed as segments carrying their own depth, so the graticule is occluded by the
 pattern wherever the pattern is in front of it.
 """
-function collect_pattern_graticule!(primitives::Vector{PatternPrimitive},
+function collect_pattern_graticule!(primitives::Vector{Plot3Primitive},
     projection::SurfaceProjection, style::PatternStyle, scale::Tuple{Float32,Float32},
     theta_limits::Tuple{Float32,Float32}, phi_limits::Tuple{Float32,Float32})
 
@@ -675,7 +451,7 @@ end
 Chain a curve sampled at `PATTERN_CURVE_SEGMENTS` steps into depth-carrying segments. `point(step)`
 takes a parameter in `[0, 1]` and answers a point in box coordinates.
 """
-function push_pattern_curve!(primitives::Vector{PatternPrimitive}, projection::SurfaceProjection,
+function push_pattern_curve!(primitives::Vector{Plot3Primitive}, projection::SurfaceProjection,
     color::Vec4{Float32}, width::Float32, point::Function)
 
     previous_cube = point(0.0f0)
@@ -687,7 +463,7 @@ function push_pattern_curve!(primitives::Vector{PatternPrimitive}, projection::S
         projected = surface_project_cube(projection, cube)
         depth = surface_depth_cube(projection, cube)
 
-        push!(primitives, pattern_segment((previous_depth + depth) / 2.0f0, previous, projected, width, color))
+        push!(primitives, plot3_segment((previous_depth + depth) / 2.0f0, previous, projected, width, color))
 
         previous, previous_depth = projected, depth
     end

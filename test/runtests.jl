@@ -31,6 +31,7 @@ if FULL_TESTS
     include("test_text_history.jl")
     include("test_spelling.jl")
     include("test_pattern_plot.jl")
+    include("test_plot3_scene.jl")
 end
 
 include("doctest.jl")

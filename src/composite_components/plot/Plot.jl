@@ -22,6 +22,8 @@ function initialize_plot_shaders()
     plot_image_prog[] = GL.Program(image_plot_vertex_shader, image_plot_fragment_shader)
     # A 3D plot's textured globe (`surface_plot/globe_texture_draw.jl`).
     initialize_globe_shader()
+    # A 3D plot's depth-buffered geometry (`surface_plot/plot3_gpu_draw.jl`).
+    initialize_plot3_shaders()
 end
 
 

@@ -14,6 +14,9 @@ geometry is.
 
 The third axis is the points' own z extent, which is what a plot with nothing but a scatter in it
 scales its height by.
+
+`frame` (a `Frame3`, the identity by default) places points given in a body's own coordinates — an
+array's element positions on a vehicle, say.
 """
 struct Scatter3Element <: AbstractPlot3Element
     points::Vector{Point3f}
@@ -22,6 +25,7 @@ struct Scatter3Element <: AbstractPlot3Element
     color::Vec4{Float32}
     colormap::Symbol
     marker_size::Float32             # Screen points, diameter
+    frame::Frame3                    # Where the points are given: the plot's, by default
     label::String
     muted::Bool
     hovered::Bool
@@ -36,6 +40,7 @@ function Scatter3Element(points::AbstractVector{<:Point3};
     color::Vec4{Float32}=Vec4{Float32}(0.35f0, 0.68f0, 0.95f0, 1.0f0),
     colormap::Symbol=:viridis,
     marker_size::Real=SCATTER3_DEFAULT_MARKER_SIZE,
+    frame::Frame3=IDENTITY_FRAME,
     label::String="",
     muted::Bool=false,
     hovered::Bool=false
@@ -56,7 +61,7 @@ function Scatter3Element(points::AbstractVector{<:Point3};
     end
 
     return Scatter3Element(data, measurements, resolved_range, color, colormap,
-        Float32(marker_size), label, muted, hovered)
+        Float32(marker_size), frame, label, muted, hovered)
 end
 
 """
@@ -69,16 +74,20 @@ function Scatter3Element(elem::Scatter3Element;
     color=elem.color,
     colormap=elem.colormap,
     marker_size=elem.marker_size,
+    frame=elem.frame,
     label=elem.label,
     muted=elem.muted,
     hovered=elem.hovered
 )::Scatter3Element
     return Scatter3Element(points, values, value_range, color, colormap, marker_size,
-        label, muted, hovered)
+        frame, label, muted, hovered)
 end
 
 toggle_mute(elem::Scatter3Element) = Scatter3Element(elem; muted=(!elem.muted))
 toggle_hover(elem::Scatter3Element) = Scatter3Element(elem; hovered=(!elem.hovered))
+
+"""The points in the plot's coordinates: through `frame` unless it is the identity."""
+scatter3_world_points(element::Scatter3Element)::Vector{Point3f} = frame_points(element.frame, element.points)
 
 """
 The x/y footprint of the cloud. A cloud of one point, or one that is flat in x or y — a linear
@@ -86,15 +95,16 @@ array along x is exactly that — still needs a box with width, so a degenerate 
 the shared `plot3_finite_range`.
 """
 function get_element_bounds(element::Scatter3Element)::Tuple{Float32,Float32,Float32,Float32}
-    x_range = plot3_finite_range(point[1] for point in element.points)
-    y_range = plot3_finite_range(point[2] for point in element.points)
+    points = scatter3_world_points(element)
+    x_range = plot3_finite_range(point[1] for point in points)
+    y_range = plot3_finite_range(point[2] for point in points)
     x_range === nothing && return (0.0f0, 1.0f0, 0.0f0, 1.0f0)
     return (x_range[1], x_range[2], y_range[1], y_range[2])
 end
 
 """The heights the cloud occupies — its own z extent."""
 plot3_value_range(element::Scatter3Element)::Union{Nothing,Tuple{Float32,Float32}} =
-    plot3_finite_range(point[3] for point in element.points)
+    plot3_finite_range(point[3] for point in scatter3_world_points(element))
 
 """
 One disc per point, each at its own depth.
@@ -112,7 +122,7 @@ function collect_plot3_primitives!(primitives::Vector{Plot3Primitive}, element::
     value_span = value_high - value_low
     value_span > 0.0f0 || (value_span = 1.0f0)
 
-    for (index, point) in enumerate(element.points)
+    for (index, point) in enumerate(scatter3_world_points(element))
         (isfinite(point[1]) && isfinite(point[2]) && isfinite(point[3])) || continue
 
         cube_point = surface_cube_point(projection, point[1], point[2], point[3])

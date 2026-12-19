@@ -26,7 +26,7 @@ Draw with OpenGL directly: a shader of your own, a depth buffer, anything Fugl's
 do. Fugl first draws everything it has recorded (`flush_draws!`), so what `draw` draws lands on top
 of what came before it; then calls `draw(area::CustomDrawArea)`; then puts back the GL state Fugl
 draws with, whatever `draw` changed: framebuffer, viewport and scissor (as the state tracker has
-them), blend rule, depth test, face culling and colour mask, and leaves no program, vertex array or
+them), blend rule, depth test and depth writes, face culling and colour mask, and leaves no program, vertex array or
 texture bound.
 
 On entry the framebuffer, viewport, scissor and blend rule are the ones Fugl set for this place.
@@ -91,6 +91,9 @@ function restore_gl_after_custom_draw!()
     end
     enable_alpha_blending!()
     ModernGL.glDisable(ModernGL.GL_DEPTH_TEST)
+    # Writes back on: a clear does not touch the depth buffer while they are off, so a draw that
+    # left them off had the next frame tested against this frame's depth.
+    ModernGL.glDepthMask(ModernGL.GL_TRUE)
     ModernGL.glDisable(ModernGL.GL_CULL_FACE)
     ModernGL.glColorMask(ModernGL.GL_TRUE, ModernGL.GL_TRUE, ModernGL.GL_TRUE, ModernGL.GL_TRUE)
     ModernGL.glUseProgram(0)

@@ -1,9 +1,13 @@
 include("surface_projection.jl")
 include("surface_style.jl")
 include("surface_state.jl")
+include("frame3.jl")
 # The shared 3D element interface, then the element types that implement it. A surface is one of
 # them rather than the thing this plot is for — see `plot3_element.jl`.
 include("plot3_element.jl")
+include("plot3_geometry.jl")
+include("plot3_decimate.jl")
+include("plot3_gpu_draw.jl")
 include("surface_element.jl")
 include("scatter3_element.jl")
 include("vector3_element.jl")
@@ -86,8 +90,10 @@ function interpret_view(
         Float32(cache_width_pixels), Float32(cache_height_pixels))
 
     if should_invalidate_cache(cache, content_hash, bounds_pixels) || !cache.is_valid
-        if cache.framebuffer === nothing || cache.cache_width != cache_width_pixels || cache.cache_height != cache_height_pixels
-            (framebuffer, color_texture, depth_texture) = create_render_framebuffer(cache_width_pixels, cache_height_pixels; with_depth=false)
+        # With a depth buffer, which the GPU path draws against (`plot3_gpu_draw.jl`).
+        if cache.framebuffer === nothing || cache.depth_texture === nothing ||
+           cache.cache_width != cache_width_pixels || cache.cache_height != cache_height_pixels
+            (framebuffer, color_texture, depth_texture) = create_render_framebuffer(cache_width_pixels, cache_height_pixels; with_depth=true)
             update_cache!(cache, framebuffer, color_texture, depth_texture, content_hash, bounds_pixels)
         else
             update_cache!(cache, cache.framebuffer, cache.color_texture, cache.depth_texture, content_hash, bounds_pixels)
@@ -116,7 +122,8 @@ function render_surface_plot_to_framebuffer(
         clear_color_buffer(background[1], background[2], background[3], background[4]; depth=true)
 
         framebuffer_projection = get_orthographic_matrix(0.0f0, width_points, height_points, 0.0f0, -1.0f0, 1.0f0)
-        render_surface_content(view, 0.0f0, 0.0f0, width_points, height_points, framebuffer_projection)
+        render_surface_content(view, 0.0f0, 0.0f0, width_points, height_points, framebuffer_projection;
+            gpu=cache.depth_texture !== nothing)
     finally
         pop_viewport!()
         pop_framebuffer!()
@@ -270,7 +277,8 @@ function render_surface_content(
     y::Float32,
     width::Float32,
     height::Float32,
-    projection_matrix::Mat4{Float32}
+    projection_matrix::Mat4{Float32};
+    gpu::Bool=false
 )
     style = view.style
     state = view.state
@@ -305,8 +313,18 @@ function render_surface_content(
     # box a viewer outside it can see the inside of.
     draw_surface_panes(projection, style, ticks, projection_matrix)
 
-    # Then the surface itself, one mesh, far facets first — split around a layer (a textured globe)
-    # where there is one.
+    # Then the elements. On the GPU: a depth-buffered draw of geometry kept between frames, of the
+    # layers (a textured globe), and of what the rest project.
+    if gpu
+        geometries, layers, primitives = surface_gpu_parts(view.elements, projection, state, style)
+        draw_plot3_gpu(geometries, primitives, projection, surface_light_direction(projection),
+            style.shading, x, y, width, height, projection_matrix; layers=layers)
+        draw_surface_tick_labels(projection, style, ticks, projection_matrix)
+        return
+    end
+
+    # Otherwise (a vector export) one mesh, far facets first — split around a layer where there is
+    # one, which on SVG and PDF there is not: a globe is facets there.
     for draw in build_surface_draws(view.elements, projection, state, style)
         draw isa TriangleMesh ? draw_triangle_mesh(current_backend(), draw, projection_matrix) :
         draw_plot3_layer(current_backend(), draw, projection_matrix)
@@ -468,11 +486,12 @@ function build_surface_mesh(elements::Vector{<:AbstractPlotElement}, projection:
 
     primitives = Plot3Primitive[]
     light = surface_light_direction(projection)
+    cap = surface_export_cap(elements, state, style)
 
     for element in elements
         element isa AbstractPlot3Element || continue
         element.muted && continue
-        collect_plot3_primitives!(primitives, element, projection, state, style, light)
+        collect_plot3_element!(primitives, element, projection, state, style, light; cap=cap)
     end
 
     # **Stable**, and that is load-bearing. A surface contributes each facet's fill and then its
@@ -490,6 +509,43 @@ function build_surface_mesh(elements::Vector{<:AbstractPlotElement}, projection:
 end
 
 """
+    surface_gpu_parts(elements, projection, state, style) -> (geometries, layers, screen_primitives)
+
+What the GPU pass draws: the geometry of every element that has it, keyed for the GPU's buffers,
+the layers (a textured globe, which writes its own depth), and the projected primitives of every
+element without geometry, sorted far to near (stable, as on the CPU).
+"""
+function surface_gpu_parts(elements::Vector{<:AbstractPlotElement}, projection::SurfaceProjection,
+    state::SurfaceState, style::SurfaceStyle)
+    geometries = Tuple{UInt,Plot3Geometry}[]
+    primitives = Plot3Primitive[]
+    layers = AbstractPlot3Layer[]
+    light = surface_light_direction(projection)
+    for element in elements
+        element isa AbstractPlot3Element || continue
+        element.muted && continue
+        count = length(layers)
+        collect_plot3_layers!(layers, element, projection, state, style, light)
+        length(layers) > count && continue
+        geometry = cached_plot3_geometry(element, state, style)
+        if geometry === nothing
+            collect_plot3_primitives!(primitives, element, projection, state, style, light)
+        else
+            push!(geometries, (plot3_geometry_key(element, state, style), geometry))
+        end
+    end
+    sort!(primitives; by=primitive -> primitive.depth, alg=MergeSort)
+    return (geometries, layers, primitives)
+end
+
+"""
+The most triangles an element keeps: limited only in a vector export over
+`PLOT3_VECTOR_TRIANGLE_BUDGET`.
+"""
+surface_export_cap(elements::Vector{<:AbstractPlotElement}, state::SurfaceState, style::SurfaceStyle)::Int =
+    vector_output(current_backend()) ? plot3_vector_cap(elements, state, style) : typemax(Int)
+
+"""
     build_surface_draws(elements, projection, state, style) -> Vector{Union{TriangleMesh,AbstractPlot3Layer}}
 
 What `build_surface_mesh` builds, cut where the elements' layers sort into it: the mesh of everything
@@ -502,10 +558,11 @@ function build_surface_draws(elements::Vector{<:AbstractPlotElement}, projection
     primitives = Plot3Primitive[]
     layers = AbstractPlot3Layer[]
     light = surface_light_direction(projection)
+    cap = surface_export_cap(elements, state, style)
     for element in elements
         element isa AbstractPlot3Element || continue
         element.muted && continue
-        collect_plot3_primitives!(primitives, element, projection, state, style, light)
+        collect_plot3_element!(primitives, element, projection, state, style, light; cap=cap)
         collect_plot3_layers!(layers, element, projection, state, style, light)
     end
     # Stable, for the reason `build_surface_mesh` gives.
@@ -531,81 +588,65 @@ function build_surface_draws(elements::Vector{<:AbstractPlotElement}, projection
     return draws
 end
 
-"""
-The facets of one surface, as a fill per cell plus its mesh lines when the plot is showing them.
+has_plot3_geometry(::SurfaceElement)::Bool = true
 
-A facet with a non-finite corner is dropped rather than drawn at some invented height: a gap in a
+plot3_content_hash(element::SurfaceElement)::UInt =
+    hash((plot3_bits_hash(element.z), element.x_range, element.y_range, element.value_range,
+        element.colormap, element.show_mesh))
+
+"""
+The facets of one surface: each cell two triangles, split along its 1–3 diagonal, coloured by the
+cell's mean height, never culled (a height field has no inside); its outline after it when the plot
+and the surface both show the mesh.
+
+A cell with a non-finite corner is dropped rather than drawn at some invented height: a gap in a
 surface is a gap, and filling it in is inventing data.
 
-Each facet's mesh lines are pushed **immediately after** its own fill and carry the **same depth**,
-so the stable sort in `build_surface_mesh` keeps them together and on top of it. They cannot be a
-`LineBatch`: a batched line pass would draw the edges of hidden facets over the facets in front of
-them.
+The outline belongs to the second triangle (`push_plot3_edge!`), so on the CPU it is drawn straight
+after the cell at that triangle's depth, and on the GPU against the cell's own plane — never over a
+facet in front of it.
 """
-function collect_plot3_primitives!(primitives::Vector{Plot3Primitive}, element::SurfaceElement,
-    projection::SurfaceProjection, state::SurfaceState, style::SurfaceStyle,
-    light::NTuple{3,Float32})
-
+function plot3_geometry(element::SurfaceElement, state::SurfaceState, style::SurfaceStyle)::Plot3Geometry
+    geometry = Plot3Geometry()
     x_count, y_count = size(element.z)
-    (x_count >= 2 && y_count >= 2) || return primitives
+    (x_count >= 2 && y_count >= 2) || return geometry
 
     x_indices = surface_sample_indices(x_count, state.max_cells)
     y_indices = surface_sample_indices(y_count, state.max_cells)
+    x_positions = [surface_sample_position(element.x_range, index, x_count) for index in x_indices]
+    y_positions = [surface_sample_position(element.y_range, index, y_count) for index in y_indices]
 
     value_low, value_high = element.value_range
     value_span = value_high - value_low
     value_span > 0.0f0 || (value_span = 1.0f0)
+    show_mesh = state.show_mesh && element.show_mesh
 
     for x_cell in 1:(length(x_indices)-1), y_cell in 1:(length(y_indices)-1)
-        x_index_low = x_indices[x_cell]
-        x_index_high = x_indices[x_cell+1]
-        y_index_low = y_indices[y_cell]
-        y_index_high = y_indices[y_cell+1]
-
+        x_index_low, x_index_high = x_indices[x_cell], x_indices[x_cell+1]
+        y_index_low, y_index_high = y_indices[y_cell], y_indices[y_cell+1]
         heights = (element.z[x_index_low, y_index_low], element.z[x_index_high, y_index_low],
             element.z[x_index_high, y_index_high], element.z[x_index_low, y_index_high])
         all(isfinite, heights) || continue
 
-        x_low = surface_sample_position(element.x_range, x_index_low, x_count)
-        x_high = surface_sample_position(element.x_range, x_index_high, x_count)
-        y_low = surface_sample_position(element.y_range, y_index_low, y_count)
-        y_high = surface_sample_position(element.y_range, y_index_high, y_count)
-
-        cube_corners = (
-            surface_cube_point(projection, x_low, y_low, heights[1]),
-            surface_cube_point(projection, x_high, y_low, heights[2]),
-            surface_cube_point(projection, x_high, y_high, heights[3]),
-            surface_cube_point(projection, x_low, y_high, heights[4])
-        )
+        x_low, x_high = x_positions[x_cell], x_positions[x_cell+1]
+        y_low, y_high = y_positions[y_cell], y_positions[y_cell+1]
+        corners = (Point3f(x_low, y_low, heights[1]), Point3f(x_high, y_low, heights[2]),
+            Point3f(x_high, y_high, heights[3]), Point3f(x_low, y_high, heights[4]))
 
         mean_height = (heights[1] + heights[2] + heights[3] + heights[4]) / 4.0f0
-        normalized = clamp((mean_height - value_low) / value_span, 0.0f0, 1.0f0)
-        red, green, blue = colormap_color(element.colormap, normalized)
+        red, green, blue = colormap_color(element.colormap, clamp((mean_height - value_low) / value_span, 0.0f0, 1.0f0))
+        color = Vec4{Float32}(red, green, blue, 1.0f0)
 
-        shade = surface_facet_shade(cube_corners, light, style.shading)
-        alpha = element.muted ? 0.4f0 : 1.0f0
-        color = Vec4{Float32}(red * shade, green * shade, blue * shade, alpha)
-
-        depth = (surface_depth_cube(projection, cube_corners[1]) +
-                 surface_depth_cube(projection, cube_corners[2]) +
-                 surface_depth_cube(projection, cube_corners[3]) +
-                 surface_depth_cube(projection, cube_corners[4])) / 4.0f0
-
-        corners = (surface_project_cube(projection, cube_corners[1]),
-            surface_project_cube(projection, cube_corners[2]),
-            surface_project_cube(projection, cube_corners[3]),
-            surface_project_cube(projection, cube_corners[4]))
-
-        push!(primitives, plot3_quad(depth, corners[1], corners[2], corners[3], corners[4], color))
-
-        if state.show_mesh && element.show_mesh
+        push_plot3_triangle!(geometry, corners[1], corners[2], corners[3], color, false)
+        push_plot3_triangle!(geometry, corners[3], corners[4], corners[1], color, false)
+        if show_mesh
             for index in 1:4
-                push!(primitives, plot3_segment(depth, corners[index], corners[mod1(index + 1, 4)],
-                    style.mesh_width, style.mesh_color))
+                push_plot3_edge!(geometry, corners[index], corners[mod1(index + 1, 4)],
+                    style.mesh_color, style.mesh_width)
             end
         end
     end
-    return primitives
+    return geometry
 end
 
 """

@@ -228,6 +228,10 @@ export AbstractPlot3Element, Scatter3Element, Vector3Element, Line3Element, Mesh
 export equirectangular_cells, globe_surface_point
 export GlobeTileSet, GlobeTileKey, globe_tile_path, globe_tile_grid, globe_tile_span, globe_tile_level
 export AbstractPlot3Layer, collect_plot3_layers!, build_surface_draws
+# Placing things in the scene, and the camera-independent geometry the GPU draws.
+export Frame3, IDENTITY_FRAME, frame_point, frame_direction
+export PLOT3_VECTOR_TRIANGLE_BUDGET, decimate_plot3_geometry
+export Plot3Geometry, plot3_geometry, has_plot3_geometry, push_plot3_triangle!, push_plot3_edge!
 export MapTilesElement
 export Plot3Primitive, collect_plot3_primitives!, plot3_value_range
 export plot3_quad, plot3_triangle, plot3_segment, plot3_disc
@@ -239,6 +243,9 @@ export surface_drag_rotation, begin_surface_drag, end_surface_drag
 export SurfaceDragAnchor, SURFACE_DRAG_TURN
 
 include("composite_components/pattern_plot/PatternPlot.jl")
+# A pattern placed in a `SurfacePlot`'s scene, beside the model carrying it.
+include("composite_components/pattern_plot/placed_pattern_element.jl")
+export PlacedPatternElement
 export PatternPlot, PatternPlotView, PatternStyle, PatternElement, PatternState
 export PATTERN_RADIUS, PATTERN_DEFAULT_MAX_CELLS, PATTERN_MIN_SCALE_FRACTION
 export PATTERN_FULL_THETA, PATTERN_FULL_PHI

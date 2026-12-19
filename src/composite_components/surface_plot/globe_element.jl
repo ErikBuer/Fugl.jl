@@ -15,9 +15,8 @@ and between them a twilight band of about ±6° (`globe_sunlit_color`).
 
 **How it is drawn.** On screen, as a layer of textured tiles (`GlobeLayer`, `globe_texture_draw.jl`):
 the level the view's resolution calls for, only the tiles in view and facing the camera, each loaded
-in the background while the coarser tile above it stands in. The layer sorts at the depth of the
-globe's centre, which is exact for anything outside the globe: on any line of sight it is either in
-front of the near surface or behind the far one. An SVG or PDF has no textures, so there it is drawn
+in the background while the coarser tile above it stands in. It is drawn first in the plot's depth
+pass, each corner carrying its own depth, so the depth buffer decides what it hides. An SVG or PDF has no textures, so there it is drawn
 as one coloured facet per degree (`GLOBE_FACET_CELLS`), each sorted at the middle of the globe along
 its own line of sight (`globe_chord_middle_depth`) — the same rule, per facet.
 """
@@ -337,7 +336,8 @@ const GLOBE_GRID_STEP = deg2rad(2.0)
 One tile of the globe as it is drawn: the tile, its grid's corners on screen, where each corner is in
 the tile's picture (`(s, t)`: `s` down its rows from the north edge, `t` along its columns from the
 west edge — a Julia image matrix is uploaded rows first), how each corner is lit (the plot's light,
-and the cosine of the Sun's angle from the surface normal), and the triangles of the cells that face
+and the cosine of the Sun's angle from the surface normal), how near the viewer it is (as
+`surface_depth_cube`, for the 3D plot's depth buffer; zero on a flat map), and the triangles of the cells that face
 the camera and are on screen.
 """
 struct GlobeTileBatch
@@ -345,6 +345,7 @@ struct GlobeTileBatch
     positions::Vector{Point2f}
     texcoords::Vector{Vec2f}
     lights::Vector{Vec2f}
+    depths::Vector{Float32}
     indices::Vector{NgonFace{3,UInt32}}
 end
 
@@ -401,6 +402,7 @@ function globe_tile_batch(element::GlobeElement, projection::SurfaceProjection, 
     positions = Vector{Point2f}(undef, side * side)
     texcoords = Vector{Vec2f}(undef, side * side)
     lights = Vector{Vec2f}(undef, side * side)
+    depths = Vector{Float32}(undef, side * side)
     sun = element.sun
     for i in 0:steps, j in 0:steps
         index = i * side + j + 1
@@ -409,6 +411,7 @@ function globe_tile_batch(element::GlobeElement, projection::SurfaceProjection, 
         point = globe_cube_point(element, projection, longitude, latitude)
         cube[index] = point
         positions[index] = surface_project_cube(projection, point)
+        depths[index] = surface_depth_cube(projection, point)
         texcoords[index] = Vec2f(i / steps, j / steps)
         shade = plot3_facet_shade(globe_cube_normal(point, cube_center, cube_radii), light, shading)
         sun_cosine = if sun === nothing
@@ -432,7 +435,7 @@ function globe_tile_batch(element::GlobeElement, projection::SurfaceProjection, 
         push!(indices, NgonFace{3,UInt32}((a, b, c)), NgonFace{3,UInt32}((c, d, a)))
     end
     isempty(indices) && return nothing
-    return GlobeTileBatch(key, positions, texcoords, lights, indices)
+    return GlobeTileBatch(key, positions, texcoords, lights, depths, indices)
 end
 
 """

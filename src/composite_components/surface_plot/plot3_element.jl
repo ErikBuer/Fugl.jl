@@ -180,10 +180,10 @@ collect_plot3_primitives!(primitives::Vector{Plot3Primitive}, ::AbstractPlotElem
 Something a 3D plot draws in a call of its own rather than as triangles of the shared mesh — a
 textured globe, whose picture is a texture the one-colour-per-vertex mesh cannot carry.
 
-A layer sorts as a whole, at `plot3_layer_depth`: the plot draws the mesh of everything behind it,
-then the layer, then everything in front (`build_surface_draws`). That is exact only for something
-convex that anything else is either in front of or behind — a planet, seen from outside — which is
-the one thing a layer is for. Anything a layer draws must also have a way to be drawn as primitives,
+On screen a layer is drawn first in the plot's depth pass (`draw_plot3_gpu`) and must write its own
+depth there, per vertex, as `surface_depth_cube` measures it. Without a depth buffer it would sort as
+a whole, at `plot3_layer_depth` (`build_surface_draws`), which is exact only for something convex — a
+planet, seen from outside. Anything a layer draws must also have a way to be drawn as primitives,
 for the SVG and PDF backends, which have no textures (`collect_plot3_primitives!` under
 `vector_output`).
 """

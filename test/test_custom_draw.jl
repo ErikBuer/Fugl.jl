@@ -51,6 +51,17 @@ rgb(pixel) = (Float32(red(pixel)), Float32(green(pixel)), Float32(blue(pixel)))
             ModernGL.glViewport(0, 0, 1, 1)
             ModernGL.glBlendFunc(GL_ONE, GL_ZERO)
             ModernGL.glEnable(GL_DEPTH_TEST)
+            ModernGL.glDepthMask(ModernGL.GL_FALSE)
+            return nothing
+        end
+
+        # What the next custom draw finds: depth writes left off would keep every later clear from
+        # clearing the depth buffer (a 3D plot then tested each frame against the last one's depth).
+        depth_writes_after = Ref{Union{Nothing,Bool}}(nothing)
+        function read_depth_writes(::CustomDrawArea)
+            mask = Ref{ModernGL.GLboolean}(0)
+            ModernGL.glGetBooleanv(ModernGL.GL_DEPTH_WRITEMASK, mask)
+            depth_writes_after[] = mask[] != 0
             return nothing
         end
 
@@ -59,7 +70,7 @@ rgb(pixel) = (Float32(red(pixel)), Float32(green(pixel)), Float32(blue(pixel)))
         ui() = Container(
             Row(AbstractView[
                 CustomDraw(paint_and_break_state),
-                Container(Empty(); style=flat(Vec4f(0.0, 1.0, 0.0, 0.5))),
+                Container(CustomDraw(read_depth_writes); style=flat(Vec4f(0.0, 1.0, 0.0, 0.5))),
             ]);
             style=flat(Vec4f(0.0, 0.0, 1.0, 1.0)))
 
@@ -82,6 +93,10 @@ rgb(pixel) = (Float32(red(pixel)), Float32(green(pixel)), Float32(blue(pixel)))
             # Blue would mean the background was drawn after the callback: the batch not flushed.
             r, g, b = rgb(image[50, 50])
             @test r > 0.95 && g < 0.05 && b < 0.05
+        end
+
+        @testset "depth writes are back on after it" begin
+            @test depth_writes_after[] === true
         end
 
         @testset "what comes after draws with Fugl's state again" begin

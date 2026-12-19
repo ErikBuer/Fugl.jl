@@ -13,9 +13,13 @@ for a closed model, and fewer facets the painter's sort can get wrong. A model t
 (a plate, a reflector) or whose winding is inconsistent loses faces with it, so it is off unless
 asked for.
 
-The sort is by each facet's centre (see `plot3_element.jl`), exact for a convex model and close for
-most others: long thin facets and parts that interlock can come out in the wrong order. A model
-of a few hundred thousand facets is reduced before it gets here — the cost of a frame is its facets.
+`frame` places the model in the scene (`Frame3`): vertices are in the model's own coordinates, and
+the frame moves and turns them — a vehicle, and with `vehicle * mount` what is mounted on it.
+
+On screen the model is drawn by the GPU with a depth buffer (`plot3_gpu_draw.jl`), so interlocking
+parts are exact and turning it costs no work per facet. In a vector export, or beside an element
+that has no `plot3_geometry`, it is sorted by each facet's centre (see `plot3_element.jl`): exact for
+a convex model and close for most others, and long thin facets can come out in the wrong order.
 """
 struct Mesh3Element <: AbstractPlot3Element
     vertices::Vector{Point3f}
@@ -23,6 +27,7 @@ struct Mesh3Element <: AbstractPlot3Element
     color::Vec4{Float32}
     show_edges::Bool
     cull_back_faces::Bool
+    frame::Frame3
     label::String
     muted::Bool
     hovered::Bool
@@ -32,6 +37,7 @@ function Mesh3Element(vertices::AbstractVector{<:Point3}, faces::AbstractVector{
     color::Vec4{Float32}=Vec4{Float32}(0.72f0, 0.74f0, 0.78f0, 1.0f0),
     show_edges::Bool=false,
     cull_back_faces::Bool=false,
+    frame::Frame3=IDENTITY_FRAME,
     label::String="",
     muted::Bool=false,
     hovered::Bool=false
@@ -43,7 +49,7 @@ function Mesh3Element(vertices::AbstractVector{<:Point3}, faces::AbstractVector{
             throw(ArgumentError("a mesh face indexes vertex $(face) of $(vertex_count)"))
     end
     return Mesh3Element(Vector{Point3f}(vertices), Vector{NTuple{3,Int32}}(faces), color,
-        show_edges, cull_back_faces, label, muted, hovered)
+        show_edges, cull_back_faces, frame, label, muted, hovered)
 end
 
 """
@@ -55,75 +61,63 @@ function Mesh3Element(elem::Mesh3Element;
     color=elem.color,
     show_edges=elem.show_edges,
     cull_back_faces=elem.cull_back_faces,
+    frame=elem.frame,
     label=elem.label,
     muted=elem.muted,
     hovered=elem.hovered
 )::Mesh3Element
-    return Mesh3Element(vertices, faces, color, show_edges, cull_back_faces, label, muted, hovered)
+    return Mesh3Element(vertices, faces, color, show_edges, cull_back_faces, frame, label, muted, hovered)
 end
 
 toggle_mute(elem::Mesh3Element) = Mesh3Element(elem; muted=(!elem.muted))
 toggle_hover(elem::Mesh3Element) = Mesh3Element(elem; hovered=(!elem.hovered))
 
-"""The x/y footprint of the model's vertices."""
+"""The model's vertices where its `frame` puts them."""
+mesh3_world_vertices(element::Mesh3Element) =
+    is_identity(element.frame) ? element.vertices :
+    (frame_point(element.frame, vertex) for vertex in element.vertices)
+
+"""The x/y footprint of the model's vertices, placed by its frame."""
 function get_element_bounds(element::Mesh3Element)::Tuple{Float32,Float32,Float32,Float32}
-    x_range = plot3_finite_range(vertex[1] for vertex in element.vertices)
-    y_range = plot3_finite_range(vertex[2] for vertex in element.vertices)
-    (x_range === nothing || y_range === nothing) && return (0.0f0, 1.0f0, 0.0f0, 1.0f0)
-    return (x_range[1], x_range[2], y_range[1], y_range[2])
+    extent = plot3_point_extent(mesh3_world_vertices(element))
+    extent === nothing && return (0.0f0, 1.0f0, 0.0f0, 1.0f0)
+    return (extent[1][1], extent[2][1], extent[1][2], extent[2][2])
 end
 
-"""The model's own z extent."""
-plot3_value_range(element::Mesh3Element)::Union{Nothing,Tuple{Float32,Float32}} =
-    plot3_finite_range(vertex[3] for vertex in element.vertices)
+"""The model's own z extent, placed by its frame."""
+function plot3_value_range(element::Mesh3Element)::Union{Nothing,Tuple{Float32,Float32}}
+    extent = plot3_point_extent(mesh3_world_vertices(element))
+    extent === nothing && return nothing
+    return (extent[1][3], extent[2][3])
+end
+
+has_plot3_geometry(::Mesh3Element)::Bool = true
+
+plot3_content_hash(element::Mesh3Element)::UInt =
+    hash((plot3_bits_hash(element.faces, plot3_bits_hash(element.vertices)), element.color,
+        element.show_edges, element.cull_back_faces, element.frame))
 
 """
-One lit triangle per face, each at the depth of its centre, its edges after it at the same depth
-when they are shown — the order a surface's facets and mesh lines keep (`build_surface_mesh`).
-
-Every vertex is projected once, not once per face it belongs to. A face with a non-finite corner is
-dropped, as a surface's facet is.
+One triangle per face, placed by the frame, in the model's flat colour; its three edges after it
+when they are shown. A face with a non-finite corner is dropped, as a surface's facet is.
 """
-function collect_plot3_primitives!(primitives::Vector{Plot3Primitive}, element::Mesh3Element,
-    projection::SurfaceProjection, state::SurfaceState, style::SurfaceStyle,
-    light::NTuple{3,Float32})
-
-    vertex_count = length(element.vertices)
-    cube = Vector{NTuple{3,Float32}}(undef, vertex_count)
-    screen = Vector{Point2f}(undef, vertex_count)
-    depth = Vector{Float32}(undef, vertex_count)
-    for (index, vertex) in enumerate(element.vertices)
-        point = surface_cube_point(projection, vertex[1], vertex[2], vertex[3])
-        cube[index] = point
-        screen[index] = surface_project_cube(projection, point)
-        depth[index] = surface_depth_cube(projection, point)
-    end
-
-    alpha = element.color[4] * (element.muted ? 0.4f0 : 1.0f0)
+function plot3_geometry(element::Mesh3Element, state::SurfaceState, style::SurfaceStyle)::Plot3Geometry
+    world = collect(Point3f, mesh3_world_vertices(element))
+    geometry = Plot3Geometry()
+    sizehint!(geometry.positions, 3 * length(element.faces))
     show_edges = state.show_mesh && element.show_edges
-    view = projection.view
 
     for (a, b, c) in element.faces
-        (isfinite(depth[a]) && isfinite(depth[b]) && isfinite(depth[c])) || continue
-
-        normal = plot3_triangle_normal(cube[a], cube[b], cube[c])
-        if element.cull_back_faces
-            normal[1] * view[1] + normal[2] * view[2] + normal[3] * view[3] > 0.0f0 || continue
-        end
-
-        shade = plot3_facet_shade(normal, light, style.shading)
-        color = Vec4{Float32}(element.color[1] * shade, element.color[2] * shade,
-            element.color[3] * shade, alpha)
-        face_depth = (depth[a] + depth[b] + depth[c]) / 3.0f0
-
-        push!(primitives, plot3_triangle(face_depth, screen[a], screen[b], screen[c], color))
+        corner_a, corner_b, corner_c = world[a], world[b], world[c]
+        (all(isfinite, corner_a) && all(isfinite, corner_b) && all(isfinite, corner_c)) || continue
+        push_plot3_triangle!(geometry, corner_a, corner_b, corner_c, element.color, element.cull_back_faces)
         if show_edges
-            push!(primitives, plot3_segment(face_depth, screen[a], screen[b], style.mesh_width, style.mesh_color))
-            push!(primitives, plot3_segment(face_depth, screen[b], screen[c], style.mesh_width, style.mesh_color))
-            push!(primitives, plot3_segment(face_depth, screen[c], screen[a], style.mesh_width, style.mesh_color))
+            push_plot3_edge!(geometry, corner_a, corner_b, style.mesh_color, style.mesh_width)
+            push_plot3_edge!(geometry, corner_b, corner_c, style.mesh_color, style.mesh_width)
+            push_plot3_edge!(geometry, corner_c, corner_a, style.mesh_color, style.mesh_width)
         end
     end
-    return primitives
+    return geometry
 end
 
 """

@@ -70,7 +70,7 @@ function map_tile_batch(element::MapTilesElement, key::GlobeTileKey, data_to_scr
         push!(indices, NgonFace{3,UInt32}((south_west, south_west + 1, north_west + 1)),
             NgonFace{3,UInt32}((north_west + 1, north_west, south_west)))
     end
-    return GlobeTileBatch(key, positions, texcoords, lights, indices)
+    return GlobeTileBatch(key, positions, texcoords, lights, zeros(Float32, side * side), indices)
 end
 
 """

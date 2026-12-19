@@ -130,6 +130,25 @@ function vertex_array(attributes::Vector{VertexAttribute}, indices::Union{Buffer
     return owned!(VertexArray(id[], CONTEXT_GENERATION[], attributes, indices, count, mode))
 end
 
+"""
+    update_indices!(vao, triangles)
+
+Replace an indexed vertex array's triangles, in place: for an order that changes from draw to draw,
+such as translucent triangles sorted back to front. Leaves no vertex array bound.
+"""
+function update_indices!(vao::VertexArray, triangles::Vector{NgonFace{3,UInt32}})
+    indices = vao.indices
+    indices === nothing && throw(ArgumentError("this vertex array draws its vertices in order, not by index"))
+    flush_pending!()
+    # The element buffer binding is the vertex array's state: bound, it is the one written.
+    glBindVertexArray(vao.id)
+    GC.@preserve triangles glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(triangles), pointer(triangles), GL_DYNAMIC_DRAW)
+    glBindVertexArray(0)
+    indices.length = length(triangles)
+    vao.count = GLint(3 * length(triangles))
+    return vao
+end
+
 bind(vao::VertexArray) = glBindVertexArray(vao.id)
 unbind(::VertexArray) = glBindVertexArray(0)
 
@@ -142,6 +161,20 @@ function draw(vao::VertexArray)
     else
         glDrawElements(vao.mode, vao.count, GL_UNSIGNED_INT, C_NULL)
     end
+    return nothing
+end
+
+"""
+Draw the bound indexed vertex array's `triangles` (a range of its index buffer, in triangles), so
+one array sorted once can be drawn in runs with other things between them.
+"""
+function draw(vao::VertexArray, triangles::UnitRange{Int})
+    vao.indices === nothing && throw(ArgumentError("only an indexed vertex array draws a range of triangles"))
+    isempty(triangles) && return nothing
+    flush_pending_before_draw!()
+    count_draw!()
+    offset = Ptr{Cvoid}(3 * (first(triangles) - 1) * sizeof(UInt32))
+    glDrawElements(vao.mode, GLint(3 * length(triangles)), GL_UNSIGNED_INT, offset)
     return nothing
 end
 

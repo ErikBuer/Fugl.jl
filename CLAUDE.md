@@ -139,8 +139,11 @@ split is worth knowing before touching either.
 fit, `surface_project_cube`, `surface_depth_cube`), `SurfaceState` as the camera type, the anchored
 drag (`surface_drag_rotation`), `surface_facet_shade`, `Plot3Primitive` and
 `emit_plot3_primitive!`, and the pipeline — primitives with a depth → one global sort → one
-`TriangleMesh` → one draw call. (`PatternPrimitive` is an alias for `Plot3Primitive`; the pattern
-code keeps "facet" and "segment" as its own vocabulary over the shared constructors.)
+`TriangleMesh` → one draw call on the CPU, `Plot3Geometry` and `draw_plot3_gpu` on screen. **One
+shell builder** (`pattern_plot/pattern_geometry.jl`, `push_pattern_shell!`) makes the pattern's
+triangles for both `PatternPlot` (a unit shell in its own box, keyed by scale and view limits,
+`pattern_plot_geometry`) and `PlacedPatternElement` (in a frame, in a scene): the cull, the colour of
+nulls (`pattern_value_color`) and the cut faces live there and only there.
 
 **A 3D plot draws several kinds of thing** (`surface_plot/plot3_element.jl`). `SurfaceElement` is
 one `AbstractPlot3Element` among others — `Scatter3Element` is a cloud of points, `Vector3Element`
@@ -150,9 +153,11 @@ model read from a file), each facet lit by `plot3_facet_shade` and optionally ba
 wrapped in an equirectangular picture cut into a **tile pyramid** (`GlobeTileSet`, `globe_tiles.jl`:
 level ℓ is 2^ℓ × 2^(ℓ+1) square tiles, row 0 north, column 0 at 180° W, `L<ℓ>/<row>_<col>.jpg`).
 It is the one element that does not go into the shared mesh: on a textured backend it is a **layer**
-(`AbstractPlot3Layer`, `collect_plot3_layers!`), drawn in a call of its own between the mesh of what
-is behind it and the mesh of what is in front (`build_surface_draws`) — exact for a convex body,
-which everything outside is either in front of or behind. It asks for the level its on-screen size
+(`AbstractPlot3Layer`, `collect_plot3_layers!`), drawn in a call of its own: first in the GPU depth
+pass, writing a depth per vertex (`GlobeTileBatch.depths`, which the globe shader turns into clip z —
+zero on the flat map, which draws without a depth test). The CPU path's `build_surface_draws` still
+knows how to slot a layer between the meshes of what is behind and in front, though no backend
+there draws one. It asks for the level its on-screen size
 needs (`globe_tile_level`) and only the tiles facing the camera and on screen (the projection now
 carries its `area`); a tile is read in the background (`globe_texture_draw.jl`, GC-safe) and the
 nearest coarser loaded tile stands in, its texture window narrowed to the part covering it
@@ -195,9 +200,10 @@ scatter some edges behind their own fills — an intermittent, camera-angle-depe
   can be made so too: `SurfaceState.equal_axes` grows every range to the longest span and draws a
   cube (`surface_equal_axis_ranges`), which is what arrows in one physical space need.
 - **Hidden surfaces.** A height field seen from outside its box has an *exact* back-to-front order,
-  which is why there is no depth buffer and must not be one. A closed shell does not, so the
-  pattern **culls back faces first** and sorts what is left. Still no depth buffer — the vector
-  backends have none, and a depth-buffered screen picture would not match the exported PDF.
+  which is why the CPU path (vector exports) has no depth buffer. A closed shell does not, so the
+  pattern **culls back faces first** and sorts what is left. On screen both plots draw their
+  geometry depth-buffered (see "Scenes" below), the graticule and arrows in the same pass as screen
+  primitives; for opaque facets the two agree.
 
   The outward direction comes from the **winding**, in the corner order the (θ, φ) loop builds
   them — which is the parametrisation's orientation and so is the same sign everywhere on the
@@ -216,7 +222,7 @@ scatter some edges behind their own fills — an intermittent, camera-angle-depe
   corner, which is what a null *is*; only the colour must not be invented.
 - **A pattern that stops has to be closed.** Where the angular range ends with the value still
   above `r_min` — a measured hemisphere, a truncated scan — the surface is an open shell, and the
-  culled inside lets the eye straight through it. `collect_pattern_cut_faces!` closes each open
+  culled inside lets the eye straight through it. `push_pattern_cut_faces!` closes each open
   edge with the face the cut makes: a fan from the origin to the rim, one plane, one normal, one
   shade. Nothing is drawn when the rim has collapsed to the origin, which is the usual case for an
   antenna whose element pattern nulls at the horizon.
@@ -251,6 +257,43 @@ scatter some edges behind their own fills — an intermittent, camera-angle-depe
 - **A pattern wants more facets.** `PATTERN_DEFAULT_MAX_CELLS` (via `pattern_camera()`) is well
   above the surface's cap, because lobes are narrow: at the surface default a main lobe comes out
   with a flat top. Visible, not academic.
+
+### Scenes: frames, camera-independent geometry, the GPU path (`surface_plot/plot3_geometry.jl`, `plot3_gpu_draw.jl`)
+
+A `SurfacePlot` is also a scene. `Frame3` (`frame3.jl`) places things — origin plus rotation, composed
+with `*` (`vehicle * mount`), `Frame3(; position, yaw, pitch, roll)` z-up, body x forward. `Mesh3Element`,
+`Scatter3Element`, `Line3Element` and `Vector3Element` take a `frame` (an arrow's origin is moved, its
+vector only turned — `vector3_origin`/`vector3_tip`; the identity frame copies nothing, `frame_points`); `PlacedPatternElement` (`pattern_plot/placed_pattern_element.jl`) is a pattern's shell in
+a frame, `size` world units out at `r_max` — drawn with `equal_axes=true`. `test/vehicle_pattern_demo.jl`.
+
+An element can answer `plot3_geometry(element, state, style)` (and `has_plot3_geometry` → true): its
+triangles and edges in **data** space, with no camera in it — built once per `plot3_geometry_key` and
+cached. That key hashes content via `plot3_content_hash` (FNV over the arrays' bits), **not**
+`Base.hash`, which for a struct holding arrays goes by identity — a UI rebuilding its elements every
+frame would miss every frame. A new geometry element defines all three methods.
+
+On GL the plot uploads geometry once per key and draws it with a depth buffer through `custom_draw`,
+after the layers (a globe) and before what the rest project: an element without geometry (scatter,
+line, arrows) still projects its `Plot3Primitive`s each frame, drawn in the same depth pass each flat
+at its sort depth pulled toward the viewer by its own radius — a disc's, half a line's width — so a
+marker sitting on a curved surface is not cut into by it (`plot3_screen_vertex_array`). For the geometry: the camera is uniforms, the vertex shader repeats
+`surface_cube_point`/`surface_project_cube`/`surface_depth_cube`, the fragment shader repeats
+`plot3_facet_shade` and the winding cull — change both sides together. Edges are screen-widened quads,
+anti-aliased in the shader (widened by `anti_aliasing_width_points()` beyond their half-width and faded
+across it), whose corners take their facet's plane depth (else they dash on slanted facets) and which test but do
+not write depth (an edge two facets share is drawn twice, translucent). A vector export goes the CPU way, the geometry projected
+by `project_plot3_geometry!` into the same stable sort. **Translucency** (alpha < 1, per triangle and
+per screen primitive) is a second pass on the GPU: everything opaque first, writing depth, then — depth
+written no more — the translucent triangles of *every* element together, in one indexed array per
+combination of elements (`plot3_translucent_scene`), re-sorted far to near every draw
+(`plot3_translucent_depths`, `GL.update_indices!`) and drawn in runs (`GL.draw(vao, range)`), tested
+per pixel against the opaque depth. One sort, not one per element: sorted as wholes, two shells
+that pass through each other showed one drawn over the other, the seam where they cross gone. An
+element's edges and the translucent screen primitives are slotted into that run by depth
+(`plot3_translucent_events`). Two triangles that themselves cross are still in one order or the other
+(weighted blended OIT would be the fix if that shows up). The surface and pattern plots' cache framebuffers have a depth attachment for this. A vector export over
+`PLOT3_VECTOR_TRIANGLE_BUDGET` caps each element's triangles (water-filling, so small ones stay whole)
+and reduces the rest by vertex clustering (`plot3_decimate.jl`), with a warning; the screen never is.
 
 ### Batched meshes (`composite_components/plot/draw/mesh_draw.jl`)
 
@@ -301,7 +344,9 @@ projection and texture; the rest is GL state, so **whatever changes GL state a p
 on must flush first**. `GL.bind` of a program or texture, texture writes, `GL.free!` and every raw
 draw call do already, as do the framebuffer, viewport, scissor, blend and clear functions in
 `gl_context_state.jl`; a new state change or read-back (`glReadPixels`) outside them needs a
-`flush_draws!()`. The frame loop flushes before the swap. ArrayApp draws through `Fugl.prog[]` with
+`flush_draws!()`. The frame loop flushes before the swap. The base program's two samplers (`image`,
+`shape_data`) are put on units 0 and 1 as it links: on one unit, a `sampler2D` beside a `samplerBuffer`
+makes every draw through it a `GL_INVALID_OPERATION` on macOS. ArrayApp draws through `Fugl.prog[]` with
 its own buffers and the `mode` uniform, which a vertex without the `kind` attribute falls back to.
 `GL.DRAW_STATS` counts draws, binds and flushes; `test/draw_call_benchmark.jl` prints them per frame.
 
@@ -309,7 +354,7 @@ its own buffers and the `mode` uniform, which a vertex without the `kind` attrib
 the `CustomDraw` view wraps it). It flushes the batch, calls `draw(area::CustomDrawArea)` (the rectangle
 in points, the projection, the same rectangle in framebuffer pixels for `glViewport`/`glScissor`),
 then restores everything Fugl draws with (framebuffer, viewport and scissor from the tracker, blend
-rule, depth test, culling, colour mask, program, vertex array, texture unit 0). That is the place for
+rule, depth test and depth writes, culling, colour mask, program, vertex array, texture unit 0). That is the place for
 3D work with its own depth buffer and shaders. Fugl primitives called inside are recorded and land on
 top afterwards; vector backends draw nothing for it.
 

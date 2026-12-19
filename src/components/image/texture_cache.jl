@@ -12,6 +12,8 @@ function clear_texture_cache!()
     empty!(SVG_PICTURE_CACHE)
     # A globe's tiles are textures of the same context.
     clear_globe_textures!()
+    # So are a 3D plot's vertex arrays.
+    clear_plot3_gpu_meshes!()
 end
 
 """Anything an image file decodes to, as the pixels a `RasterPicture` holds."""
