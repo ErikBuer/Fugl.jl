@@ -89,17 +89,24 @@ MarkdownSelection(selection::MarkdownSelection; anchor=selection.anchor, head=se
 const _BULLET_GLYPHS = ("•", "◦", "▪", "▫", "‧")
 
 """
-A run of a line: prose (emphasis already applied), the literal text of a `` `code` `` span, or a
-`[[link]]` — prose that names something else, `link` being what it names (empty for the other two).
+A run of a line: prose (emphasis already applied), the literal text of a `` `code` `` span, a
+`[[link]]` — prose that names something else, `link` being what it names (empty for the others) —
+or a formula, `math`, whose text is its source with the `\$` either side (what a copy gives).
 """
 struct MarkdownSpan
     text::String
     code::Bool
     offset::Int  # Characters of its line's text before it; set by `markdown_words`, 0 before
     link::String
+    math::Bool
 end
 
-MarkdownSpan(text::AbstractString, code::Bool, offset::Int=0) = MarkdownSpan(String(text), code, offset, "")
+MarkdownSpan(text::AbstractString, code::Bool, offset::Int=0) = MarkdownSpan(String(text), code, offset, "", false)
+MarkdownSpan(text::AbstractString, code::Bool, offset::Int, link::AbstractString) =
+    MarkdownSpan(String(text), code, offset, String(link), false)
+
+"""A formula span's LaTeX: its text without the `\$` either side."""
+markdown_span_latex(span::MarkdownSpan)::String = chop(span.text; head=1, tail=1)
 
 is_markdown_link(span::MarkdownSpan)::Bool = !isempty(span.link)
 
@@ -113,8 +120,8 @@ end
 MarkdownLine(spans::Vector{MarkdownSpan}, style::TextStyle, indent_level::Int) =
     MarkdownLine(join(span.text for span in spans), style, indent_level, spans)
 
-"""Whether `line` is laid out span by span: it holds a `code` span or a link."""
-has_inline_code(line::MarkdownLine)::Bool = any(span -> span.code || is_markdown_link(span), line.spans)
+"""Whether `line` is laid out span by span: it holds a `code` span, a link or a formula."""
+has_inline_code(line::MarkdownLine)::Bool = any(span -> span.code || span.math || is_markdown_link(span), line.spans)
 
 """
 A fenced code block — ```` ```language ```` … ```` ``` ```` (or `~~~`) — drawn as written, in a
@@ -137,7 +144,15 @@ struct MarkdownImageBlock
     picture::AbstractPicture
 end
 
-const MarkdownBlock = Union{MarkdownLine,MarkdownCodeBlock,MarkdownImageBlock}
+"""
+A displayed formula — `\$\$ … \$\$` (on one line or several) or a ```` ```math ```` fence — set in
+display style, centred, at the size of body text.
+"""
+struct MarkdownMathBlock
+    latex::String
+end
+
+const MarkdownBlock = Union{MarkdownLine,MarkdownCodeBlock,MarkdownImageBlock,MarkdownMathBlock}
 
 """What a hovered `[[link]]` shows: the view for its target, or `nothing` for no card."""
 const LinkCardCallback = FunctionWrapper{Union{Nothing,AbstractView},Tuple{String}}
@@ -256,6 +271,56 @@ function markdown_link_spans(text::String, prose::Function)::Vector{MarkdownSpan
 end
 
 """
+`text` cut into prose and `\$formula\$` spans, as Pandoc reads them: a `\$` opens one when a
+character other than a space follows it, and the next `\$` with no space before it and no digit
+after it closes it — so `costs \$5 and \$6` is prose. `\\\$` is a dollar sign, and `\$\$` is not
+inline math. The prose between goes on to `markdown_link_spans`.
+"""
+function markdown_math_spans(text::String, prose::Function)::Vector{MarkdownSpan}
+    occursin('$', text) || return markdown_link_spans(text, prose)
+    chars = collect(text)
+    spans = MarkdownSpan[]
+    pending = IOBuffer()
+    flush_prose() = (position(pending) > 0 && append!(spans, markdown_link_spans(String(take!(pending)), prose)))
+    n = length(chars)
+    i = 1
+    while i <= n
+        c = chars[i]
+        if c == '\\' && i < n && chars[i+1] == '$'
+            print(pending, '$')
+            i += 2
+            continue
+        end
+        opens = c == '$' && i < n && chars[i+1] != '$' && !isspace(chars[i+1]) && (i == 1 || chars[i-1] != '$')
+        if opens
+            closing = 0
+            j = i + 1
+            while j <= n
+                if chars[j] == '\\'
+                    j += 2
+                    continue
+                end
+                if chars[j] == '$' && !isspace(chars[j-1]) && (j == n || !isdigit(chars[j+1]))
+                    closing = j
+                    break
+                end
+                j += 1
+            end
+            if closing > 0
+                flush_prose()
+                push!(spans, MarkdownSpan(String(chars[i:closing]), false, 0, "", true))
+                i = closing + 1
+                continue
+            end
+        end
+        print(pending, c)
+        i += 1
+    end
+    flush_prose()
+    return spans
+end
+
+"""
 `text` cut into prose and `` `code` `` spans, as CommonMark reads them: a span opens at a run of
 backticks and closes at the next run of exactly as many, so ``` `` a`b `` ``` holds a backtick; a run
 nothing closes is literal text. One space is taken off each end of a span that has one on both, so
@@ -266,7 +331,7 @@ function markdown_inline_spans(text::AbstractString, prose::Function)::Vector{Ma
     s = String(text)
     spans = MarkdownSpan[]
     pending = IOBuffer()
-    flush_prose() = (position(pending) > 0 && append!(spans, markdown_link_spans(String(take!(pending)), prose)))
+    flush_prose() = (position(pending) > 0 && append!(spans, markdown_math_spans(String(take!(pending)), prose)))
     i = firstindex(s)
     while i <= ncodeunits(s)
         opening = findnext(r"`+", s, i)
@@ -443,6 +508,32 @@ const MARKDOWN_FENCE_OPEN = r"^( {0,3})(`{3,}|~{3,})(.*)$"
 const MARKDOWN_FENCE_CLOSE = r"^ {0,3}(`{3,}|~{3,})\s*$"
 
 """
+A displayed formula starting at line `i`: `\$\$ … \$\$` alone on its line, or opened by a line
+starting `\$\$` and closed by the first line ending `\$\$` (an unclosed one runs to the end of the
+text). Its source and the line after it, or `nothing` when line `i` opens none.
+"""
+function markdown_display_math(raw_lines::Vector{<:AbstractString}, i::Int)::Union{Nothing,Tuple{String,Int}}
+    first_line = strip(raw_lines[i])
+    startswith(first_line, "\$\$") || return nothing
+    rest = first_line[3:end]
+    if endswith(rest, "\$\$")
+        return (String(strip(rest[1:end-2])), i + 1)
+    end
+    parts = [rest]
+    j = i + 1
+    while j <= length(raw_lines)
+        line = strip(raw_lines[j])
+        if endswith(line, "\$\$")
+            push!(parts, line[1:end-2])
+            return (String(strip(join(parts, '\n'))), j + 1)
+        end
+        push!(parts, line)
+        j += 1
+    end
+    return (String(strip(join(parts, '\n'))), j)
+end
+
+"""
 The text as blocks: a `MarkdownLine` per line of prose, a `MarkdownCodeBlock` per fenced block.
 A block closes at a fence of the same character at least as long as the one that opened it, or at
 the end of the text. Each code line loses as much indentation as its opening fence had.
@@ -456,6 +547,12 @@ function parse_markdown_blocks(view::MarkdownView)::Vector{MarkdownBlock}
         if image !== nothing
             push!(blocks, markdown_image_block(view, image))
             i += 1
+            continue
+        end
+        display_math = markdown_display_math(raw_lines, i)
+        if display_math !== nothing
+            latex, i = display_math
+            push!(blocks, MarkdownMathBlock(latex))
             continue
         end
         fence = match(MARKDOWN_FENCE_OPEN, raw_lines[i])
@@ -476,7 +573,11 @@ function parse_markdown_blocks(view::MarkdownView)::Vector{MarkdownBlock}
             push!(code_lines, SubString(line, nextind(line, 0, removable + 1)))
             i += 1
         end
-        push!(blocks, MarkdownCodeBlock(join(code_lines, '\n'), code_language(fence[3])))
+        if lowercase(strip(fence[3])) == "math"
+            push!(blocks, MarkdownMathBlock(join(code_lines, '\n')))
+        else
+            push!(blocks, MarkdownCodeBlock(join(code_lines, '\n'), code_language(fence[3])))
+        end
         i += 1  # past the closing fence
     end
     return blocks
@@ -542,6 +643,43 @@ function draw_markdown_block(view::MarkdownView, block::MarkdownImageBlock, x::F
     draw_picture(current_backend(), block.picture, image_x, y, image_width, image_height, projection_matrix)
 end
 
+# ── Displayed formulas ───────────────────────────────────────────────────────
+
+"""A displayed formula, laid out in display style, in em of body text."""
+markdown_display_formula(block::MarkdownMathBlock)::Math.MathBox = formula_layout(block.latex, get_math_font(), true)
+
+"""Room above and below a displayed formula, as a fraction of body text's size."""
+const MARKDOWN_DISPLAY_MATH_MARGIN = 0.3f0
+
+function markdown_block_height(view::MarkdownView, block::MarkdownMathBlock, ::Float32)::Float32
+    box = markdown_display_formula(block)
+    size = view.style.normal.size_points
+    return (box.height + box.depth + 2MARKDOWN_DISPLAY_MATH_MARGIN) * size
+end
+
+markdown_block_natural_height(view::MarkdownView, block::MarkdownMathBlock)::Float32 =
+    markdown_block_height(view, block, 0.0f0)
+
+markdown_block_width(view::MarkdownView, block::MarkdownMathBlock)::Float32 =
+    markdown_display_formula(block).width * view.style.normal.size_points
+
+"""Where a displayed formula's left end and baseline are, centred across `width`."""
+function markdown_display_formula_origin(view::MarkdownView, block::MarkdownMathBlock, x::Float32, y::Float32,
+    width::Float32)::Tuple{Float32,Float32}
+    box = markdown_display_formula(block)
+    size = view.style.normal.size_points
+    left = x + max(0.0f0, (width - box.width * size) / 2)
+    return (left, y + (MARKDOWN_DISPLAY_MATH_MARGIN + box.height) * size)
+end
+
+function draw_markdown_block(view::MarkdownView, block::MarkdownMathBlock, x::Float32, y::Float32,
+    width::Float32, height::Float32, projection_matrix::Mat4{Float32}, ::Point2f, ::Size)
+    left, baseline = markdown_display_formula_origin(view, block, x, y, width)
+    style = view.style.normal
+    draw_formula(markdown_display_formula(block), get_math_font(), left, baseline, style.size_points, style.color,
+        FORMULA_ERROR_COLOR, projection_matrix; clip_bounds_points=Rectangle(x, y, width, height))
+end
+
 """A block's height laid out on one line, as `measure` reports it."""
 markdown_block_natural_height(view::MarkdownView, block::MarkdownCodeBlock)::Float32 = markdown_block_height(view, block, 0.0f0)
 markdown_block_natural_height(view::MarkdownView, line::MarkdownLine)::Float32 =
@@ -576,7 +714,27 @@ a row is the pill plus a gap of a tenth, so the pills of wrapped rows never touc
 const MARKDOWN_INLINE_CODE_PILL_GROWTH = 0.1f0
 const MARKDOWN_INLINE_CODE_PITCH = 1.0f0 + 2 * MARKDOWN_INLINE_CODE_PILL_GROWTH + 0.1f0
 
-markdown_inline_code_pitch(line::MarkdownLine)::Float32 = MARKDOWN_INLINE_CODE_PITCH * line.style.size_points
+"""
+The pitch of `line`'s rows: room for code pills (and links, laid out with them), or prose's own for a
+line holding only formulas — and more where a formula reaches further above or below its baseline
+than that leaves room for, a tenth of the size clear of the next row. Every row of the line gets it.
+"""
+function markdown_inline_code_pitch(line::MarkdownLine)::Float32
+    size = Float32(line.style.size_points)
+    pills = any(span -> span.code || is_markdown_link(span), line.spans)
+    pitch = pills ? MARKDOWN_INLINE_CODE_PITCH * size : size
+    gap = 0.1f0 * size
+    for span in line.spans
+        span.math || continue
+        box = markdown_inline_formula(span)
+        # The baseline sits (pitch + size) / 2 below a row's top and (pitch − size) / 2 above its bottom.
+        pitch = max(pitch, 2 * (box.height * size + gap) - size, 2 * (box.depth * size + gap) + size)
+    end
+    return pitch
+end
+
+"""A formula span laid out inline (text style), in em of its line's size."""
+markdown_inline_formula(span::MarkdownSpan)::Math.MathBox = formula_layout(markdown_span_latex(span), get_math_font(), false)
 
 """The baseline of row `k` of a line holding code laid out from `y`: half the extra pitch above its text."""
 markdown_inline_code_baseline(line::MarkdownLine, y::Float32, k::Int)::Float32 =
@@ -591,8 +749,8 @@ function markdown_words(line::MarkdownLine)::Vector{MarkdownWord}
     word = MarkdownSpan[]
     offset = 0  # Characters of `line.text` before the piece in hand
     for span in line.spans
-        if span.code
-            push!(word, MarkdownSpan(span.text, true, offset))
+        if span.code || span.math
+            push!(word, MarkdownSpan(span.text, span.code, offset, "", span.math))
             offset += length(span.text)
             continue
         end
@@ -611,6 +769,7 @@ function markdown_words(line::MarkdownLine)::Vector{MarkdownWord}
 end
 
 function markdown_span_width(line::MarkdownLine, code_style::TextStyle, span::MarkdownSpan)::Float32
+    span.math && return markdown_inline_formula(span).width * line.style.size_points
     span.code || return measure_word_width_cached(get_font(line.style), span.text, line.style.size_points)
     return measure_word_width_cached(get_font(code_style), span.text, code_style.size_points) +
            2 * markdown_inline_code_padding(code_style)
@@ -679,6 +838,9 @@ function draw_markdown_inline_code_line(view::MarkdownView, line::MarkdownLine, 
                     end
                     text && draw_text(code_font, span.text, span_x + padding, baseline, code_style.size_points,
                         projection_matrix, code_style.color; clip_bounds_points=clip)
+                elseif text && span.math
+                    draw_formula(markdown_inline_formula(span), get_math_font(), span_x, baseline, size_points,
+                        line.style.color, FORMULA_ERROR_COLOR, projection_matrix; clip_bounds_points=clip)
                 elseif text && is_markdown_link(span)
                     draw_text(font, span.text, span_x, baseline, size_points, projection_matrix, view.style.link_color;
                         clip_bounds_points=clip)

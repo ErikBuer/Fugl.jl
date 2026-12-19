@@ -425,4 +425,7 @@ function clear_glyph_atlas!()
     GLYPH_ATLAS[] = nothing
     empty!(GLYPH_METRICS_CACHE)
     lock(() -> empty!(GLYPH_ADVANCE_MEMO), GLYPH_ADVANCE_LOCK)
+    # Formulas are measured from the same glyphs, keyed the same way (`Formula.jl`).
+    empty!(MATH_GLYPH_EXTENTS)
+    empty!(FORMULA_LAYOUT_CACHE)
 end

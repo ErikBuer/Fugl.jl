@@ -73,6 +73,7 @@ function get_font(cache_key::Symbol)::FontHandle
     if cache_key === DEFAULT_FONT_CACHE_KEY
         return get_default_font()
     end
+    cache_key === MATH_FONT_CACHE_KEY && return get_math_font()
 
     font = get(font_cache, cache_key, nothing)
     if font === nothing
@@ -147,6 +148,39 @@ function get_font_by_name(cache_key::Symbol, font_name::String)::FontHandle
     end
 
     font_cache[cache_key] = font
+    return font
+end
+
+"""
+    MATH_FONT_PATH
+
+The font formulas are set in (`Formula`, `MathLabel`, and `\$…\$` in `Markdown`). Empty, the
+default: the default font (JuliaMono), whose mathematical alphabets give italic variables. A math
+font — STIX Two Math, Latin Modern Math — sets them better. Set it before the first formula is
+drawn, or call `clear_font_cache!()` after.
+
+# Example
+```julia
+Fugl.MATH_FONT_PATH[] = "/path/to/STIXTwoMath-Regular.otf"
+```
+"""
+const MATH_FONT_PATH = Ref("")
+
+const MATH_FONT_CACHE_KEY = :__math_font__
+
+"""
+    get_math_font()::FontHandle
+
+The font at `MATH_FONT_PATH`, loaded once; the default font when the path is empty or holds no font.
+"""
+function get_math_font()::FontHandle
+    freetype_active() || return STUB_FONT
+    font = get(font_cache, MATH_FONT_CACHE_KEY, nothing)
+    font === nothing || return font
+    path = MATH_FONT_PATH[]
+    loaded = isfile(path) ? Abstraction.try_load(path) : nothing
+    font = loaded === nothing ? get_default_font() : loaded
+    font_cache[MATH_FONT_CACHE_KEY] = font
     return font
 end
 

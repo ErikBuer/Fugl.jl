@@ -21,6 +21,10 @@ function component_zoo()::AbstractView
         HLine(),
         Text("Wrapped body text that is long enough to need more than a single line."),
         Markdown("# Title\n\nSome *emphasis* and `code`.\n"),
+        # Mathematics: inline and displayed, and a formula of its own — the parser, the box layout
+        # and every kind of stroke (radical, stretched brackets, accents, a fraction's bar).
+        Markdown("Inline \$x^2 + \\frac{a}{b}\$ math.\n\n\$\$\\sum_{k=1}^{n} \\sqrt[3]{x_k}\$\$\n"),
+        Formula(raw"\left( \begin{bmatrix} a & b \\ c & d \end{bmatrix} \right) \hat{x} \vec{v} \overbrace{ab}^{2} \unknown"),
         CheckBox(true; label="Checked"),
         CheckBox(false; label="Unchecked"),
         HorizontalSlider(SliderState(0.4f0, 0.0f0, 1.0f0)),

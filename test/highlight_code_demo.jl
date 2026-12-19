@@ -1,8 +1,8 @@
 using Fugl
 using Fugl: Point3f, SurfaceElement
 
-# A code editor beside a 3D vector field: the companion to highlight_demo.jl, the same width, so
-# their pictures stack.
+# A code editor beside a 3D vector field, and below them typeset mathematics in a document and on a
+# plot's axes: the companion to highlight_demo.jl, the same width, so their pictures stack.
 
 # The docs examples' palette, so this looks like the docs.
 include(joinpath(@__DIR__, "..", "docs", "src", "palette.jl"))
@@ -66,21 +66,62 @@ CodePanel() = CodeEditor(code_editor_state[];
     style=demo_code_editor(),
     on_state_change=(s) -> code_editor_state[] = s)
 
-# --- Side by side ---
+# --- Below left: Markdown with formulas (docs/src/Components/formula.md) ---
+
+const filter_text = raw"""
+## Butterworth low-pass
+
+The gain of an order-$n$ filter falls off past its cutoff $\omega_c$ as
+
+$$
+|H(j\omega)|^2 = \frac{1}{1 + \left( \frac{\omega}{\omega_c} \right)^{2n}}
+$$
+
+so every order meets at $-3$ dB at $\omega = \omega_c$, and far above it the slope is $-20n$ dB per decade.
+"""
+
+markdown_selection = Ref(MarkdownSelection())
+
+MarkdownPanel() = Markdown(filter_text; style=demo_markdown(), selection=markdown_selection[],
+    on_selection_change=(s) -> markdown_selection[] = s)
+
+# --- Below right: that gain, its axes named with formulas ---
+
+frequency = collect(range(0.05f0, 4.0f0; length=400))
+gain_db(order) = Float32[-10 * log10(1 + f^(2order)) for f in frequency]
+
+gain_state = Ref(PlotState())
+
+GainPanel() = Plot(
+    AbstractPlotElement[LinePlotElement(gain_db(order); x_data=frequency, color=TRACE_COLORS[order], width=2.5f0)
+                        for order in 1:4],
+    demo_plot_style(show_grid=true, x_label=raw"Frequency $\omega / \omega_c$", y_label=raw"$|H(j\omega)|^2$ [dB]",
+        show_x_label=true, show_y_label=true),
+    gain_state[],
+    (s) -> gain_state[] = s
+)
+
+# --- Two rows, side by side ---
 
 panel(title, content) = Card(title, content; style=demo_card(), title_style=demo_title())
 
 function MyApp()
     Container(
-        Row([
-                panel("Code Editor", CodePanel()),
-                panel("Surface Normals", NormalsPanel()),
+        Column([
+                Row([
+                        panel("Code Editor", CodePanel()),
+                        panel("Surface Normals", NormalsPanel()),
+                    ], spacing=20.0),
+                Row([
+                        panel("Markdown", MarkdownPanel()),
+                        panel("Formulas on the Axes", GainPanel()),
+                    ], spacing=20.0),
             ], spacing=20.0),
         style=demo_page()
     )
 end
 
 # Save a picture of it instead of opening a window:
-# screenshot(MyApp, "highlight_code_demo.png", 1500, 480)
+# screenshot(MyApp, "highlight_code_demo.png", 1500, 960)
 
-Fugl.run(MyApp, title="Fugl Highlights: Code and 3D", window_width_points=1500, window_height_points=480)
+Fugl.run(MyApp, title="Fugl Highlights: Code and 3D", window_width_points=1500, window_height_points=960)

@@ -234,14 +234,18 @@ function plot_layout(view::PlotView, width::Float32, height::Float32)
     font = get_default_font()
     line_height = Float32(style.label_size_points)
     tick_text_height = line_height * 1.3f0 + 2.0f0
-    axis_title_height = Float32(style.label_size_points + 4) * 1.3f0
+    # An axis name is a line of text, or more where a formula in it reaches further (`MathLabel.jl`).
+    title_height(name) = max(Float32(style.label_size_points + 4) * 1.3f0,
+        label_height(label_metrics(font, name, style.label_size_points + 4)))
+    x_title_height = title_height(style.x_label)
+    y_title_height = title_height(style.y_label)
 
     effective_bounds = get_effective_bounds(view.state, view.elements)
 
     # The y axis spans the height less the x labels' rows, known before any tick is chosen.
     y_low, y_high = effective_bounds.y, effective_bounds.y + effective_bounds.height
     x_rows = (style.show_x_tick_labels ? TICK_LENGTH_PX + TICK_LABEL_OFFSET_PX + tick_text_height : 0.0f0) +
-             (style.show_x_label && !isempty(style.x_label) ? axis_title_height + TICK_LABEL_OFFSET_PX : 0.0f0)
+             (style.show_x_label && !isempty(style.x_label) ? x_title_height + TICK_LABEL_OFFSET_PX : 0.0f0)
     y_span = height - x_rows - tick_text_height / 2.0f0
     y_tick_count = style.show_y_tick_labels ?
         fitted_tick_count(style.y_tick_format, y_low, y_high, y_span, _ -> line_height * 1.3f0) : 8
@@ -255,7 +259,7 @@ function plot_layout(view::PlotView, width::Float32, height::Float32)
         left += TICK_LENGTH_PX + TICK_LABEL_OFFSET_PX + widest
     end
     if style.show_y_label && !isempty(style.y_label)
-        left += axis_title_height + TICK_LABEL_OFFSET_PX
+        left += y_title_height + TICK_LABEL_OFFSET_PX
     end
 
     bottom = 0.0f0
@@ -263,7 +267,7 @@ function plot_layout(view::PlotView, width::Float32, height::Float32)
         bottom += TICK_LENGTH_PX + TICK_LABEL_OFFSET_PX + tick_text_height
     end
     if style.show_x_label && !isempty(style.x_label)
-        bottom += axis_title_height + TICK_LABEL_OFFSET_PX
+        bottom += x_title_height + TICK_LABEL_OFFSET_PX
     end
 
     # Keep the topmost y tick label and the outermost x tick labels from clipping: x labels are
