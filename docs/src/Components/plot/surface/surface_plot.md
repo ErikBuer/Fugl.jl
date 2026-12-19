@@ -6,7 +6,7 @@ The camera moves as in a CAD program, in both 3D plots:
 
 | | mouse | trackpad |
 |---|---|---|
-| orbit | left drag, or Shift + middle drag | Shift + two fingers |
+| orbit, about the point under the press | left drag, or Shift + middle drag | Shift + two fingers |
 | pan | middle drag | two fingers |
 | zoom, about the cursor | wheel, or Ctrl/Cmd + wheel | pinch, or Ctrl/Cmd + two fingers |
 | fit | double-click | double-click |

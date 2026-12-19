@@ -9,7 +9,9 @@ re-writes the value it is integrating, so every rounding of a Float32 angle stay
 for the same reason.
 
 A pan is anchored the same way: `mode` says which the press began (`:orbit` or `:pan`), and
-`target` is where the camera's target was at the press.
+`target` is where the camera's target was at the press. An orbit that began over something drawn
+turns about it: `pivot` is that point (box space) and `pivot_screen` where it was on screen, which
+the orbit keeps it at (`surface_pivot_target`). `nothing` turns about the target, as before.
 
 `nothing` when no turn is in progress, which is also what a release restores.
 """
@@ -20,11 +22,14 @@ struct SurfaceDragAnchor
     elevation::Float32
     mode::Symbol
     target::NTuple{3,Float32}
+    pivot::Union{Nothing,NTuple{3,Float32}}
+    pivot_screen::NTuple{2,Float32}
 end
 
-SurfaceDragAnchor(cursor_x::Real, cursor_y::Real, azimuth::Real, elevation::Real) =
+SurfaceDragAnchor(cursor_x::Real, cursor_y::Real, azimuth::Real, elevation::Real,
+    mode::Symbol=:orbit, target::NTuple{3,Float32}=(0.0f0, 0.0f0, 0.0f0)) =
     SurfaceDragAnchor(Float32(cursor_x), Float32(cursor_y), Float32(azimuth), Float32(elevation),
-        :orbit, (0.0f0, 0.0f0, 0.0f0))
+        mode, target, nothing, (0.0f0, 0.0f0))
 
 # How far a zoom gesture may take the camera: 1 fits the box in the frame.
 const SURFACE_MIN_ZOOM = 0.05f0

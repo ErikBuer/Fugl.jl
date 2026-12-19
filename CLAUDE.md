@@ -270,8 +270,13 @@ scrolling page eats the page's wheel while the pointer is over it. Pan and the c
 applies it to a fitted projection), and need the scale and axes last drawn with: each plot hands
 its projection to `remember_surface_projection!`, keyed by `cache_id`, with the corner it drew at
 (zero inside its framebuffer). Drags are anchored (`SurfaceDragAnchor.mode` is `:orbit` or `:pan`),
-at the cursor of the first frame the drag is seen, not at the press. `fit_surface_view` and
-`surface_standard_view` are the same from code.
+at the cursor of the first frame the drag is seen, not at the press. **An orbit turns about what is
+under the press**: `surface_pick_point` reads one depth back from the plot's cache framebuffer and
+undoes the 3D shaders' depth (`−dot(box, view)/PLOT3_DEPTH_RANGE`) into a box point; each frame the
+target is set so that point stays where it was on screen (`surface_pivot_target`), which needs the
+plot's fit at the new angle — the `refit` it remembered beside its projection. Translucent things
+write no depth and are picked through; over nothing, the orbit turns about the target.
+`fit_surface_view` and `surface_standard_view` are the same from code.
 
 ### Scenes: frames, camera-independent geometry, the GPU path (`surface_plot/plot3_geometry.jl`, `plot3_gpu_draw.jl`)
 

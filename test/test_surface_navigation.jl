@@ -1,14 +1,15 @@
 using Test
 using Fugl
 using Fugl: surface_project_cube, remember_surface_projection!, surface_scroll_rotation,
-    pattern_display_range, Point2f, detect_click
+    pattern_display_range, Point2f, Point3f, Vec4, detect_click
 
 const NAV_W = 400.0f0
 const NAV_H = 300.0f0
 
-nav_projection(state::SurfaceState) = surface_targeted(fit_surface_projection(Rectangle(0.0f0, 0.0f0, NAV_W, NAV_H);
-        azimuth=state.azimuth, elevation=state.elevation, zoom=state.zoom,
-        x_range=(0.0f0, 1.0f0), y_range=(0.0f0, 1.0f0), z_range=(0.0f0, 1.0f0)), state.target)
+nav_fit(azimuth, elevation, zoom) = fit_surface_projection(Rectangle(0.0f0, 0.0f0, NAV_W, NAV_H);
+    azimuth=azimuth, elevation=elevation, zoom=zoom,
+    x_range=(0.0f0, 1.0f0), y_range=(0.0f0, 1.0f0), z_range=(0.0f0, 1.0f0))
+nav_projection(state::SurfaceState) = surface_targeted(nav_fit(state.azimuth, state.elevation, state.zoom), state.target)
 
 """The box point the cursor is over, in the screen plane through the target."""
 function nav_point_under(projection::SurfaceProjection, target, cursor_x, cursor_y)
@@ -35,7 +36,8 @@ function nav_input(; x=200, y=150, scroll=(0, 0), precise=false, pinch=0,
     return input
 end
 
-navigate(state, input) = surface_navigation(state, input, 0.0f0, 0.0f0, NAV_W, NAV_H)
+navigate(state, input; pick=(_...) -> nothing) =
+    surface_navigation(state, input, 0.0f0, 0.0f0, NAV_W, NAV_H; pick=pick)
 
 @testset "The target is where the box's middle was" begin
     state = SurfaceState()
@@ -79,7 +81,7 @@ end
 
 @testset "The gestures" begin
     state = SurfaceState()
-    remember_surface_projection!(state.cache_id, nav_projection(state), 0.0f0, 0.0f0)
+    remember_surface_projection!(state.cache_id, nav_projection(state), 0.0f0, 0.0f0, nav_fit)
 
     # Trackpad: two fingers pan, Shift + two fingers orbit, a pinch zooms.
     panned = navigate(state, nav_input(; scroll=(1, 0), precise=true))
@@ -121,6 +123,27 @@ end
     @test navigate(state, nav_input(; double=true)) === nothing
 end
 
+@testset "An orbit turns about the point under the press" begin
+    state = SurfaceState(; zoom=1.5f0, target=(0.1f0, 0.0f0, 0.05f0))
+    remember_surface_projection!(state.cache_id, nav_projection(state), 0.0f0, 0.0f0, nav_fit)
+    pivot = (0.3f0, -0.2f0, 0.1f0)
+    press = Tuple(surface_project_cube(nav_projection(state), pivot))
+    picked = Ref{Any}(nothing)
+    pick(cache_id, remembered, local_x, local_y) = (picked[] = (local_x, local_y); pivot)
+
+    first = navigate(state, nav_input(; x=press[1] + 5, y=press[2], drag=LeftButton, drag_start=press); pick=pick)
+    @test picked[] == (press[1], press[2])          # asked at the press, not where the drag is seen
+    @test first.drag_anchor.pivot == pivot
+    turned = navigate(first, nav_input(; x=press[1] + 90, y=press[2] + 40, drag=LeftButton, drag_start=press); pick=pick)
+    @test turned.azimuth != state.azimuth && turned.elevation != state.elevation
+    @test collect(surface_project_cube(nav_projection(turned), pivot)) ≈ collect(press) atol = 1.0e-3
+
+    # Over nothing, it turns about the target, which stays put.
+    plain = navigate(state, nav_input(; x=205, drag=LeftButton))
+    plain = navigate(plain, nav_input(; x=290, drag=LeftButton))
+    @test plain.target == state.target && plain.azimuth != state.azimuth
+end
+
 @testset "A pattern plot: the scale before the camera" begin
     values = Float32[cos(t)^2 for t in range(0, π, length=19), p in range(0, 2π, length=37)]
     elements = [PatternElement(values)]
@@ -143,4 +166,41 @@ end
     latest[] = state
     after = frame(nav_input(; scroll=(0, 1)))
     @test after.camera.zoom > state.camera.zoom
+end
+
+import GLFW
+
+function navigation_gl_available()
+    try
+        GLFW.DestroyWindow(GLFW.Window(name="Fugl navigation probe", resolution=(16, 16), visible=false))
+        return true
+    catch
+        return false
+    end
+end
+
+if navigation_gl_available()
+    @testset "On the GPU, the point under the cursor is read back from the depth" begin
+        # Seen from straight above: a red square at the top of the z range, a small one at the
+        # bottom only to give the range its floor. The middle of the picture is the top square's
+        # middle, at box z = z_aspect / 2.
+        square(low, high, z) = Mesh3Element(Point3f[(low, low, z), (high, low, z), (high, high, z), (low, high, z)],
+            [(1, 2, 3), (1, 3, 4)]; color=Vec4{Float32}(1, 0, 0, 1))
+        state = SurfaceState(; show_mesh=false, azimuth=-Float32(π) / 2, elevation=SURFACE_MAX_ELEVATION)
+        picks = Ref{Any}(nothing)
+        probe = CustomDraw() do _
+            remembered = Fugl.SURFACE_LAST_PROJECTIONS[state.cache_id]
+            middle = surface_project_cube(remembered.projection, (0.0f0, 0.0f0, 0.0f0))
+            local_x, local_y = middle[1] - remembered.origin_x, middle[2] - remembered.origin_y
+            picks[] = (Fugl.surface_pick_point(state.cache_id, remembered, local_x, local_y),
+                Fugl.surface_pick_point(state.cache_id, remembered, 1.0f0, 1.0f0))
+            nothing
+        end
+        plot = SurfacePlot([square(0.0f0, 1.0f0, 1.0f0), square(0.0f0, 0.01f0, 0.0f0)], SurfaceStyle(), state)
+        Fugl.screenshot(() -> Column(AbstractView[plot, probe]), joinpath(mktempdir(), "pick.png"), 300, 600)
+        under_middle, under_corner = picks[]
+        @test under_middle !== nothing
+        @test collect(under_middle) ≈ [0, 0, state.z_aspect / 2] atol = 0.02
+        @test under_corner === nothing       # the background: nothing drawn, nothing to turn about
+    end
 end

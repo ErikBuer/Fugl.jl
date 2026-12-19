@@ -4,7 +4,7 @@
 #
 # | gesture                                  | does                                   |
 # |------------------------------------------|----------------------------------------|
-# | left drag, Shift + middle drag           | orbit                                  |
+# | left drag, Shift + middle drag           | orbit, about the point under the press |
 # | middle drag                              | pan                                    |
 # | trackpad two fingers                     | pan                                    |
 # | trackpad Shift + two fingers             | orbit                                  |
@@ -17,7 +17,9 @@
 #
 # Pan and the zoom about the cursor move the camera's `target` (`SurfaceState.target`, box space),
 # which needs the scale and axes of the picture last drawn: each plot hands the projection it drew
-# with to `remember_surface_projection!`, keyed by its state's `cache_id`.
+# with to `remember_surface_projection!`, keyed by its state's `cache_id`, with the way to fit it
+# again at another angle. An orbit pressed over something drawn turns about that point, read back
+# from the depth the plot drew into its framebuffer (`surface_pick_point`).
 
 """
     surface_targeted(projection, target) -> SurfaceProjection
@@ -34,35 +36,99 @@ function surface_targeted(projection::SurfaceProjection, target::NTuple{3,Float3
         projection.x_range, projection.y_range, projection.z_range, projection.z_aspect, projection.area)
 end
 
-"""The projection each plot last drew with, and the corner of the plot it was drawn at."""
-const SURFACE_LAST_PROJECTIONS = Dict{UInt64,Tuple{SurfaceProjection,Float32,Float32}}()
+"""
+What a plot last drew with: its projection, the corner of the plot it was drawn at (in the
+projection's coordinates: zero inside its own framebuffer), and `refit(azimuth, elevation, zoom)`,
+its fit at another angle — before the target is applied (`surface_targeted`).
+"""
+struct RememberedSurfaceView
+    projection::SurfaceProjection
+    origin_x::Float32
+    origin_y::Float32
+    refit::FunctionWrapper{SurfaceProjection,Tuple{Float32,Float32,Float32}}
+end
+
+const SURFACE_LAST_PROJECTIONS = Dict{UInt64,RememberedSurfaceView}()
 const SURFACE_MAX_REMEMBERED_PROJECTIONS = 256
 
 """
-Keep the projection a plot drew with — `origin_x`, `origin_y` the plot's top-left corner in the
-projection's coordinates (zero for a plot drawn into its own framebuffer) — for the gestures of the
-next frames.
+Keep the projection a plot drew with for the gestures of the next frames (see
+`RememberedSurfaceView`).
 """
 function remember_surface_projection!(cache_id::UInt64, projection::SurfaceProjection,
-    origin_x::Float32, origin_y::Float32)
+    origin_x::Float32, origin_y::Float32, refit)
     if length(SURFACE_LAST_PROJECTIONS) >= SURFACE_MAX_REMEMBERED_PROJECTIONS &&
        !haskey(SURFACE_LAST_PROJECTIONS, cache_id)
         empty!(SURFACE_LAST_PROJECTIONS)
     end
-    SURFACE_LAST_PROJECTIONS[cache_id] = (projection, origin_x, origin_y)
+    SURFACE_LAST_PROJECTIONS[cache_id] = RememberedSurfaceView(projection, origin_x, origin_y,
+        FunctionWrapper{SurfaceProjection,Tuple{Float32,Float32,Float32}}(refit))
     return nothing
 end
 
 """
-The projection a plot last drew with, and where a cursor at `(cursor_x, cursor_y)` falls in its
+What a plot last drew with, and where a cursor at `(cursor_x, cursor_y)` falls in its projection's
 coordinates, for a plot whose top-left is at `(plot_x, plot_y)`. `nothing` before the first draw.
 """
 function remembered_surface_projection(cache_id::UInt64, plot_x::Float32, plot_y::Float32,
     cursor_x::Float32, cursor_y::Float32)
     remembered = get(SURFACE_LAST_PROJECTIONS, cache_id, nothing)
     remembered === nothing && return nothing
-    projection, origin_x, origin_y = remembered
-    return (projection, cursor_x - plot_x + origin_x, cursor_y - plot_y + origin_y)
+    return (remembered, cursor_x - plot_x + remembered.origin_x, cursor_y - plot_y + remembered.origin_y)
+end
+
+"""
+    surface_pick_point(cache_id, remembered, local_x, local_y) -> Union{Nothing,NTuple{3,Float32}}
+
+The point (box space) drawn at `(local_x, local_y)` — points from the plot's top-left — read back
+from the depth buffer of the plot's cache framebuffer, which `remembered` drew. `nothing` where
+nothing opaque was drawn (the depth is the cleared far plane), off the GPU path, or without one.
+
+The 3D shaders write `−dot(box, view) / PLOT3_DEPTH_RANGE` as normalized depth, so a window depth
+`d` is `dot(box, view) = (1 − 2d) PLOT3_DEPTH_RANGE`; the other two components are the screen
+position undone. What is translucent writes no depth, so it is picked through.
+"""
+function surface_pick_point(cache_id::UInt64, remembered::RememberedSurfaceView,
+    local_x::Float32, local_y::Float32)::Union{Nothing,NTuple{3,Float32}}
+    gl_active() || return nothing
+    cache = get(_render_caches, cache_id, nothing)
+    (cache === nothing || !cache.is_valid || cache.framebuffer === nothing ||
+     cache.depth_texture === nothing) && return nothing
+    scale_factor = render_scale()
+    column = floor(Int32, local_x * scale_factor)
+    row = cache.cache_height - 1 - floor(Int32, local_y * scale_factor)
+    (0 <= column < cache.cache_width && 0 <= row < cache.cache_height) || return nothing
+
+    depth = Ref{Float32}(1.0f0)
+    push_framebuffer!(cache.framebuffer)
+    try
+        ModernGL.glReadPixels(column, row, 1, 1, ModernGL.GL_DEPTH_COMPONENT, ModernGL.GL_FLOAT, depth)
+    finally
+        pop_framebuffer!()
+    end
+    (isfinite(depth[]) && depth[] < 1.0f0) || return nothing
+
+    projection = remembered.projection
+    along_view = (1.0f0 - 2.0f0 * depth[]) * PLOT3_DEPTH_RANGE
+    along_right = (local_x + remembered.origin_x - projection.center_x) / projection.scale
+    along_up = -(local_y + remembered.origin_y - projection.center_y) / projection.scale
+    return ntuple(axis -> along_right * projection.right[axis] + along_up * projection.up[axis] +
+                          along_view * projection.view[axis], 3)
+end
+
+"""
+    surface_pivot_target(fitted, pivot, screen_x, screen_y) -> target
+
+The target that puts `pivot` (box space) at `(screen_x, screen_y)` under `fitted`, a projection
+before its target is applied: what an orbit about a picked point sets each frame, so the point
+stays under the cursor while the picture turns around it. The target lies in the pivot's plane
+across the line of sight.
+"""
+function surface_pivot_target(fitted::SurfaceProjection, pivot::NTuple{3,Float32},
+    screen_x::Float32, screen_y::Float32)::NTuple{3,Float32}
+    a = (screen_x - fitted.center_x) / fitted.scale
+    b = (fitted.center_y - screen_y) / fitted.scale
+    return ntuple(axis -> pivot[axis] - a * fitted.right[axis] - b * fitted.up[axis], 3)
 end
 
 """
@@ -166,7 +232,8 @@ when it does not concern the camera. A drag counts when it began inside the plot
 outside it. The release is `surface_navigation_released`.
 """
 function surface_navigation(state::SurfaceState, mouse_state::InputState,
-    x::Float32, y::Float32, width::Float32, height::Float32)::Union{Nothing,SurfaceState}
+    x::Float32, y::Float32, width::Float32, height::Float32;
+    pick::Function=surface_pick_point)::Union{Nothing,SurfaceState}
 
     cursor_x = Float32(mouse_state.x)
     cursor_y = Float32(mouse_state.y)
@@ -176,7 +243,7 @@ function surface_navigation(state::SurfaceState, mouse_state::InputState,
 
     zoom_by(factor) = remembered === nothing ?
                       SurfaceState(state; zoom=clamp(state.zoom / factor, SURFACE_MIN_ZOOM, SURFACE_MAX_ZOOM)) :
-                      surface_zoom_at(state, remembered[1], factor, remembered[2], remembered[3])
+                      surface_zoom_at(state, remembered[1].projection, factor, remembered[2], remembered[3])
 
     if over_plot && is_pinching(mouse_state)
         return zoom_by(pinch_zoom_factor(mouse_state))
@@ -193,7 +260,7 @@ function surface_navigation(state::SurfaceState, mouse_state::InputState,
             modifiers.shift && return surface_scroll_rotation(state, right, down, width, height)
             has_any_modifier(modifiers) && return nothing
             remembered === nothing && return nothing
-            return surface_pan(state, remembered[1], right, down)
+            return surface_pan(state, remembered[1].projection, right, down)
         elseif !has_any_modifier(modifiers) && mouse_state.scroll_y != 0.0f0
             return zoom_by(scroll_zoom_factor(mouse_state))
         end
@@ -215,7 +282,17 @@ function surface_navigation(state::SurfaceState, mouse_state::InputState,
     anchor = state.drag_anchor
     if anchor === nothing
         mode = button == MiddleButton && !modifiers.shift ? :pan : :orbit
-        anchor = SurfaceDragAnchor(cursor_x, cursor_y, state.azimuth, state.elevation, mode, state.target)
+        pivot = nothing
+        pivot_screen = (0.0f0, 0.0f0)
+        if mode === :orbit && remembered !== nothing
+            # Turn about what is under the press, kept where it is on screen.
+            local_x = Float32(drag_start[1]) - x
+            local_y = Float32(drag_start[2]) - y
+            pivot = pick(state.cache_id, remembered[1], local_x, local_y)
+            pivot_screen = (local_x + remembered[1].origin_x, local_y + remembered[1].origin_y)
+        end
+        anchor = SurfaceDragAnchor(cursor_x, cursor_y, state.azimuth, state.elevation, mode, state.target,
+            pivot, pivot_screen)
         anchored = SurfaceState(state; drag_anchor=anchor)
     else
         anchored = state
@@ -223,10 +300,16 @@ function surface_navigation(state::SurfaceState, mouse_state::InputState,
 
     moved = if anchor.mode === :pan
         remembered === nothing ? anchored :
-        surface_pan(anchored, remembered[1], cursor_x - anchor.cursor_x, cursor_y - anchor.cursor_y;
+        surface_pan(anchored, remembered[1].projection, cursor_x - anchor.cursor_x, cursor_y - anchor.cursor_y;
             from=anchor.target)
     else
-        surface_drag_rotation(anchored, cursor_x, cursor_y, width, height)
+        turned = surface_drag_rotation(anchored, cursor_x, cursor_y, width, height)
+        if anchor.pivot === nothing || remembered === nothing
+            turned
+        else
+            fitted = remembered[1].refit(turned.azimuth, turned.elevation, turned.zoom)
+            SurfaceState(turned; target=surface_pivot_target(fitted, anchor.pivot, anchor.pivot_screen...))
+        end
     end
     # A press without motion, or a hand resting mid-drag, costs neither a state change nor a redraw.
     moved == state && return nothing

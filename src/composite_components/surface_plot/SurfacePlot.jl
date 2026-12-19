@@ -309,7 +309,9 @@ function render_surface_content(
     projection = surface_targeted(fit_surface_projection(area;
             azimuth=state.azimuth, elevation=state.elevation, zoom=state.zoom,
             z_aspect=z_aspect, x_range=x_range, y_range=y_range, z_range=z_range), state.target)
-    remember_surface_projection!(state.cache_id, projection, x, y)
+    remember_surface_projection!(state.cache_id, projection, x, y,
+        (azimuth, elevation, zoom) -> fit_surface_projection(area; azimuth=azimuth, elevation=elevation,
+            zoom=zoom, z_aspect=z_aspect, x_range=x_range, y_range=y_range, z_range=z_range))
 
     # Back walls first: they are the thing the surface is seen against, and the only faces of the
     # box a viewer outside it can see the inside of.
@@ -871,8 +873,9 @@ end
 
 """
 The camera moves as in a CAD program (`surface_navigation`): left drag or Shift + middle drag
-orbits, middle drag pans, the wheel, a pinch and Ctrl/Cmd + scroll zoom about the cursor; on a
-trackpad two fingers pan and Shift + two fingers orbit. A double-click fits the view again.
+orbits — about the point under the press, when something is drawn there — middle drag pans, the
+wheel, a pinch and Ctrl/Cmd + scroll zoom about the cursor; on a trackpad two fingers pan and
+Shift + two fingers orbit. A double-click fits the view again.
 
 A drag has to *start* inside the plot to count, which is what keeps a drag that began on a
 neighbouring control from turning the surface as it passes over — and, once it has started, the

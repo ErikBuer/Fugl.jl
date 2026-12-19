@@ -251,7 +251,9 @@ function render_pattern_content(
     projection = surface_targeted(fit_pattern_projection(area;
             azimuth=camera.azimuth, elevation=camera.elevation, zoom=camera.zoom,
             theta_limits=theta_limits, phi_limits=phi_limits), camera.target)
-    remember_surface_projection!(camera.cache_id, projection, x, y)
+    remember_surface_projection!(camera.cache_id, projection, x, y,
+        (azimuth, elevation, zoom) -> fit_pattern_projection(area; azimuth=azimuth, elevation=elevation,
+            zoom=zoom, theta_limits=theta_limits, phi_limits=phi_limits))
     light = surface_light_direction(projection)
 
     primitives = Plot3Primitive[]
