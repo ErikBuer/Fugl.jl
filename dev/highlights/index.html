@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Highlights · Fugl.jl</title><meta name="title" content="Highlights · Fugl.jl"/><meta property="og:title" content="Highlights · Fugl.jl"/><meta property="twitter:title" content="Highlights · Fugl.jl"/><meta name="description" content="Documentation for Fugl.jl."/><meta property="og:description" content="Documentation for Fugl.jl."/><meta property="twitter:description" content="Documentation for Fugl.jl."/><script data-outdated-warner src="../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL=".."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../assets/documenter.js"></script><script src="../search_index.js"></script><script src="../siteinfo.js"></script><script src="../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../">Fugl.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../">Fugl.jl</a></li><li><a class="tocitem" href="../running_apps/">Running Applications</a></li><li><a class="tocitem" href="../palette/">Palette</a></li><li class="is-active"><a class="tocitem" href>Highlights</a></li><li><span class="tocitem">Components</span><ul><li><a class="tocitem" href="../Components/container/">Container</a></li><li><a class="tocitem" href="../Components/card/">Card</a></li><li><a class="tocitem" href="../Components/modal/">Modal</a></li><li><a class="tocitem" href="../Components/dialog/">Dialog</a></li><li><a class="tocitem" href="../Components/tabs/">Tabs</a></li><li><a class="tocitem" href="../Components/row_col/">Row/Column</a></li><li><a class="tocitem" href="../Components/align/">Align</a></li><li><a class="tocitem" href="../Components/padding/">Padding</a></li><li><a class="tocitem" href="../Components/outset/">Outset</a></li><li><a class="tocitem" href="../Components/sizing/">Sizing</a></li><li><a class="tocitem" href="../Components/scroll_area/">ScrollArea</a></li><li><a class="tocitem" href="../Components/split_container/">SplitContainer</a></li><li><a class="tocitem" href="../Components/Rotate/">Rotate</a></li><li><a class="tocitem" href="../Components/vline_hline/">Separator Lines</a></li><li><a class="tocitem" href="../Components/text/">Text</a></li><li><a class="tocitem" href="../Components/markdown/">Markdown</a></li><li><a class="tocitem" href="../Components/text_box/">TextBox</a></li><li><a class="tocitem" href="../Components/code_editor/">CodeEditor</a></li><li><a class="tocitem" href="../Components/text_field/">TextField</a></li><li><a class="tocitem" href="../Components/formatted_textfield/">FormattedTextField</a></li><li><a class="tocitem" href="../Components/number_field/">NumberField</a></li><li><a class="tocitem" href="../Components/text_button/">TextButton</a></li><li><a class="tocitem" href="../Components/icon_button/">IconButton</a></li><li><a class="tocitem" href="../Components/tooltip/">Tooltip</a></li><li><a class="tocitem" href="../Components/popover/">Popover</a></li><li><a class="tocitem" href="../Components/dropdown/">Dropdown</a></li><li><a class="tocitem" href="../Components/context_menu/">ContextMenu</a></li><li><a class="tocitem" href="../Components/popup_menu/">Popup Menu</a></li><li><a class="tocitem" href="../Components/checkbox/">CheckBox</a></li><li><a class="tocitem" href="../Components/color_picker/">Color Picker</a></li><li><a class="tocitem" href="../Components/pill/">Pill</a></li><li><a class="tocitem" href="../Components/multi_select_list/">MultiSelectList</a></li><li><a class="tocitem" href="../Components/spinner/">Spinner</a></li><li><a class="tocitem" href="../Components/slider/">HorizontalSlider</a></li><li><a class="tocitem" href="../Components/keylistener/">KeyListener</a></li><li><a class="tocitem" href="../Components/focus/">Focus</a></li><li><a class="tocitem" href="../Components/drop_area/">DropArea</a></li><li><a class="tocitem" href="../Components/image/">Image</a></li><li><a class="tocitem" href="../Components/table/">Table</a></li><li><a class="tocitem" href="../Components/tree/">Tree</a></li><li><a class="tocitem" href="../Components/file_explorer/">FileExplorer</a></li><li><input class="collapse-toggle" id="menuitem-5-42" type="checkbox"/><label class="tocitem" for="menuitem-5-42"><span class="docs-label">Plot</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><input class="collapse-toggle" id="menuitem-5-42-1" type="checkbox"/><label class="tocitem" for="menuitem-5-42-1"><span class="docs-label">Cartesian</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../Components/plot/cartesian/line_plot/">Line Plot</a></li><li><a class="tocitem" href="../Components/plot/cartesian/stem_plot/">Stem Plot</a></li><li><a class="tocitem" href="../Components/plot/cartesian/scatter_plot/">Scatter Plot</a></li><li><a class="tocitem" href="../Components/plot/cartesian/heatmap/">Heatmap</a></li><li><a class="tocitem" href="../Components/plot/cartesian/colorbar/">Colorbar</a></li><li><a class="tocitem" href="../Components/plot/cartesian/area_elements/">Area Elements</a></li><li><a class="tocitem" href="../Components/plot/cartesian/rectangles/">Rectangles</a></li><li><a class="tocitem" href="../Components/plot/cartesian/bus_plot/">Bus Plot</a></li><li><a class="tocitem" href="../Components/plot/cartesian/text_annotation/">Text Annotation</a></li><li><a class="tocitem" href="../Components/plot/cartesian/plot_style/">PlotStyle</a></li><li><a class="tocitem" href="../Components/plot/cartesian/legend/">Legend</a></li><li><a class="tocitem" href="../Components/plot/cartesian/legend_interactive/">Interactive Legend</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-5-42-2" type="checkbox"/><label class="tocitem" for="menuitem-5-42-2"><span class="docs-label">Polar</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../Components/plot/polar/polar_plot/">Polar Plot</a></li><li><a class="tocitem" href="../Components/plot/polar/polar_scatter/">Polar Scatter Plot</a></li><li><a class="tocitem" href="../Components/plot/polar/polar_stem/">Polar Stem Plot</a></li><li><a class="tocitem" href="../Components/plot/polar/polar_legend/">Polar Plot Legend</a></li><li><a class="tocitem" href="../Components/plot/polar/polar_legend_interactive/">Interactive Polar Legend</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-5-42-3" type="checkbox"/><label class="tocitem" for="menuitem-5-42-3"><span class="docs-label">Smith</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../Components/plot/smith_plot/">Smith Plot</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-5-42-4" type="checkbox"/><label class="tocitem" for="menuitem-5-42-4"><span class="docs-label">3D</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../Components/plot/surface/surface_plot/">Surface Plot</a></li><li><a class="tocitem" href="../Components/plot/surface/plot3_elements/">Points, Lines and Arrows</a></li><li><a class="tocitem" href="../Components/plot/surface/pattern_plot/">Pattern Plot</a></li></ul></li></ul></li></ul></li><li><a class="tocitem" href="../exporting/">Exporting</a></li><li><a class="tocitem" href="../adding_shaders/">Adding your own shaders</a></li><li><a class="tocitem" href="../interaction/">User interaction</a></li><li><a class="tocitem" href="../api_reference/">API Reference</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li class="is-active"><a href>Highlights</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Highlights</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ErikBuer/Fugl.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ErikBuer/Fugl.jl/blob/master/docs/src/highlights.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Highlights"><a class="docs-heading-anchor" href="#Highlights">Highlights</a><a id="Highlights-1"></a><a class="docs-heading-anchor-permalink" href="#Highlights" title="Permalink"></a></h1><p>Several components working together in one window: Markdown with a link and an image, sliders, a 3D plot of points, lines and arrows, and a line plot with its own settings panel (style, colour and width per line), a marked peak, a shaded x-range and buttons exporting it to PDF, PNG and SVG.</p><pre><code class="language-julia hljs">screenshot(MyApp, &quot;highlights.svg&quot;, 1500, 760);</code></pre><p><img src="../highlights.svg" alt="Highlights"/></p><p>Run it with <code>julia --project test/highlight_demo.jl</code>. The whole of it:</p><pre><code class="language-julia hljs">using Fugl
+using Fugl: Text, Point3f, Point2f, LinePlotElement, XAreaElement, SOLID, DASH, DOT, CIRCLE
+
+# The docs examples&#39; palette, so this looks like the docs.
+include(joinpath(@__DIR__, &quot;..&quot;, &quot;docs&quot;, &quot;src&quot;, &quot;palette.jl&quot;))
+using .DocsPalette
+
+# --- Left: Markdown (docs/src/Components/markdown.md) ---
+
+const ASSETS = joinpath(@__DIR__, &quot;images&quot;)
+
+markdown_text = &quot;&quot;&quot;
+# Heading
+
+A paragraph with **bold**, *italic*, `inline code` and a [[https://example.com/fugl|link]].
+
+- A list
+- of items
+
+![Julia logo](julia_logo_small.png)
+&quot;&quot;&quot;
+
+# --- Middle: sliders (docs/src/Components/slider.md) ---
+
+continuous_state = Ref(SliderState(0.5, 0.0, 1.0))
+discrete_state = Ref(SliderState(50, 0, 100))
+stepped_state = Ref(SliderState(0.2, 0.0, 1.0))
+
+slider_style = demo_slider()
+focused_slider_style = demo_slider(border_width=1.5f0, fill_color=with_alpha(PRIMARY_LIGHT, 0.8), marker_color=TEXT)
+dragging_slider_style = demo_slider(border_color=PRIMARY_LIGHT, border_width=2.0f0,
+    fill_color=with_alpha(PRIMARY_LIGHT, 0.8), marker_color=TEXT)
+
+value_style = demo_muted_text(size_points=13)
+
+function slider_section(title, slider, value_text)
+    IntrinsicColumn([
+        IntrinsicHeight(Text(title; style=demo_text(size_points=14), horizontal_align=:left)),
+        slider,
+        IntrinsicHeight(Text(value_text; style=value_style, horizontal_align=:left)),
+    ], spacing=6.0)
+end
+
+function SliderPanel()
+    IntrinsicColumn([
+        slider_section(&quot;Continuous&quot;,
+            HorizontalSlider(continuous_state[];
+                style=slider_style,
+                focused_style=focused_slider_style,
+                dragging_style=dragging_slider_style,
+                on_state_change=(s) -&gt; continuous_state[] = s),
+            &quot;Value: $(round(continuous_state[].value, digits=3))&quot;),
+        slider_section(&quot;Discrete steps (10 steps)&quot;,
+            HorizontalSlider(discrete_state[];
+                steps=11,  # 11 positions = 10 intervals
+                style=slider_style,
+                focused_style=focused_slider_style,
+                dragging_style=dragging_slider_style,
+                on_state_change=(s) -&gt; discrete_state[] = s),
+            &quot;Value: $(Int(discrete_state[].value))&quot;),
+        slider_section(&quot;Fixed step size (0.1)&quot;,
+            HorizontalSlider(stepped_state[];
+                steps=0.1,
+                style=slider_style,
+                focused_style=focused_slider_style,
+                dragging_style=dragging_slider_style,
+                on_state_change=(s) -&gt; stepped_state[] = s),
+            &quot;Value: $(round(stepped_state[].value, digits=1))&quot;),
+    ], spacing=16.0)
+end
+
+# --- Right: points, lines and arrows (docs/src/Components/plot/surface/plot3_elements.md) ---
+
+t = range(0, 4π, length=200)
+helix = [Point3f(cos(s), sin(s), s / 4π) for s in t]
+
+cloud = [Point3f(randn(), randn(), 0.5 + 0.2randn()) .* Point3f(0.4, 0.4, 1) for _ in 1:300]
+
+origins = [Point3f(0, 0, 0), Point3f(0, 0, 0), Point3f(0, 0, 0)]
+arrow_axes = [Point3f(1, 0, 0), Point3f(0, 1, 0), Point3f(0, 0, 1)]
+
+plot_state = Ref(SurfaceState(; equal_axes=true))
+
+Plot3Panel() = SurfacePlot(
+    [
+        Line3Element(helix; width=2.0, color=SECONDARY),
+        Scatter3Element(cloud; values=[p[3] for p in cloud]),
+        Vector3Element(origins, arrow_axes; color=DANGER),
+    ],
+    demo_surface_style(),
+    plot_state[],
+    (s) -&gt; plot_state[] = s
+)
+
+# --- Below: a line plot (docs/src/Components/plot/cartesian/line_plot.md) and its settings ---
+
+x_data = collect(0.0:0.1:10.0)
+
+struct LineSettings
+    name::String
+    y_data::Vector{Float64}
+    style::Base.RefValue{DropdownState}
+    color::Base.RefValue{ColorFieldState}
+    width_text::Base.RefValue{EditorState}  # What the width field shows
+    width::Base.RefValue{Float64}           # Its last value that parsed, used by the plot
+end
+
+line_settings(name, y_data, pattern, color, width) = LineSettings(name, y_data,
+    Ref(DropdownState(Fugl.line_pattern_names(); selected_index=Fugl.line_pattern_index(pattern))),
+    Ref(ColorFieldState(color)),
+    Ref(EditorState(string(width))),
+    Ref(width))
+
+lines = [
+    line_settings(&quot;sin(x)&quot;, sin.(x_data), SOLID, PRIMARY_LIGHT, 3.0),
+    line_settings(&quot;cos(x)&quot;, cos.(x_data), DASH, DANGER, 2.5),
+    line_settings(&quot;0.5 sin(2x)&quot;, sin.(x_data .* 2) .* 0.5, DOT, PRIMARY, 2.0),
+]
+
+line_plot_state = Ref(PlotState())
+
+line_pattern(line::LineSettings) = Fugl.line_pattern_values()[line.style[].selected_index]
+
+line_element(line::LineSettings) = LinePlotElement(line.y_data; x_data=x_data,
+    color=current_color(line.color[]),
+    width=Float32(line.width[]),
+    line_style=line_pattern(line),
+    label=line.name)
+
+# A band marking x from 6 to 8, first so it lies behind the lines.
+window_band = XAreaElement(6.0, 8.0; color=with_alpha(PRIMARY_LIGHT, 0.15), label=&quot;Window&quot;)
+
+# The sine&#39;s first peak, marked and named.
+peak_marker = ScatterPlotElement(Float32[1]; x_data=Float32[π/2],
+    marker_type=CIRCLE, fill_color=SECONDARY, border_color=SECONDARY)
+peak_label = PlotTextElement(π / 2, 1, &quot;Peak&quot;; anchor_x=:left, offset=Point2f(10, 0), color=TEXT)
+
+function LinePlot()
+    Plot(
+        AbstractPlotElement[window_band, (line_element(line) for line in lines)..., peak_marker, peak_label],
+        demo_plot_style(
+            background_color=SURFACE,
+            grid_color=BORDER,
+            axis_color=TEXT,
+            show_grid=true,
+            x_label=&quot;Time (seconds)&quot;,
+            y_label=&quot;Amplitude&quot;,
+            show_x_label=true,
+            show_y_label=true,
+        ),
+        line_plot_state[],
+        (s) -&gt; line_plot_state[] = s
+    )
+end
+
+# One line&#39;s settings on one row: style, colour (a swatch opening the picker), width in points.
+function line_controls(line::LineSettings)
+    IntrinsicColumn([
+        IntrinsicHeight(Text(line.name; style=demo_text(size_points=14), horizontal_align=:left)),
+        IntrinsicHeight(IntrinsicRow([
+            Dropdown(line.style[]; style=demo_dropdown(), on_state_change=(s) -&gt; line.style[] = s),
+            IntrinsicWidth(ColorField(line.color[];
+                show_hex=false,
+                style=demo_color_field(),
+                picker_style=demo_color_picker(),
+                on_state_change=(s) -&gt; line.color[] = s)),
+            # Parsed when it loses focus; only a positive width is taken.
+            NumberField(line.width_text[];
+                style=demo_text_field(),
+                on_state_change=(s) -&gt; line.width_text[] = s,
+                on_change=(w) -&gt; (w &gt; 0 &amp;&amp; (line.width[] = w); nothing)),
+        ], spacing=10.0)),
+    ], spacing=6.0)
+end
+
+SettingsPanel() = IntrinsicColumn([line_controls(line) for line in lines], spacing=18.0)
+
+# What the export buttons write: the plot alone, at this size, into the working directory.
+const EXPORT_WIDTH = 900
+const EXPORT_HEIGHT = 450
+export_view() = Container(LinePlot(), style=demo_page(corner_radius=0.0f0, border_width=0.0f0))
+export_message = Ref(&quot;&quot;)
+
+function export_plot(format)
+    path = abspath(&quot;fugl_plot.$format&quot;)
+    if format == &quot;pdf&quot;
+        save_pdf(path, export_view; width=Float32(EXPORT_WIDTH), height=Float32(EXPORT_HEIGHT))
+    elseif format == &quot;svg&quot;
+        save_svg(path, export_view; width=Float32(EXPORT_WIDTH), height=Float32(EXPORT_HEIGHT))
+    else
+        png = render_png(export_view; width=EXPORT_WIDTH, height=EXPORT_HEIGHT)
+        png === nothing &amp;&amp; (export_message[]=&quot;PNG needs a window to render in&quot;; return)
+        write(path, png)
+    end
+    export_message[] = &quot;Saved $path&quot;
+    println(export_message[])
+end
+
+# A button clicks only with an interaction state: the press and the release are separate frames.
+export_formats = [&quot;pdf&quot;, &quot;png&quot;, &quot;svg&quot;]
+export_interactions = Dict(f =&gt; Ref(InteractionState()) for f in export_formats)
+
+export_button(format) = TextButton(&quot;Export to $(uppercase(format))&quot;;
+    on_click=() -&gt; export_plot(format),
+    text_style=demo_text(size_points=14),
+    container_style=demo_button(),
+    hover_style=demo_button_hover(),
+    pressed_style=demo_button_pressed(),
+    interaction_state=export_interactions[format][],
+    on_interaction_state_change=(s) -&gt; export_interactions[format][] = s)
+
+# The plot takes the height the buttons leave.
+function PlotPanel()
+    IntrinsicColumn([
+        LinePlot(),
+        IntrinsicHeight(IntrinsicRow([
+            [export_button(f) for f in export_formats]...,
+            Text(export_message[]; style=value_style, horizontal_align=:left),
+        ], spacing=10.0)),
+    ], spacing=10.0)
+end
+
+# --- All of it ---
+
+panel(title, content) = Card(title, content; style=demo_card(), title_style=demo_title())
+
+function MyApp()
+    Container(
+        Column([
+            FlexibleHeight(Row([
+                panel(&quot;Markdown&quot;, Markdown(markdown_text; style=demo_markdown(), base_directory=ASSETS)),
+                panel(&quot;Sliders&quot;, SliderPanel()),
+                panel(&quot;Points, Lines and Arrows&quot;, Plot3Panel()),
+            ], spacing=20.0); weight=1.5),
+            FlexibleHeight(Row([
+                panel(&quot;Line Settings&quot;, SettingsPanel()),
+                FlexibleWidth(panel(&quot;Line Plot&quot;, PlotPanel()); weight=2),
+            ], spacing=20.0); weight=1.15),
+        ], spacing=20.0),
+        style=demo_page()
+    )
+end
+
+# Save a picture of it instead of opening a window:
+screenshot(MyApp, &quot;highlight_demo.svg&quot;, 1500, 760)
+
+#Fugl.run(MyApp, title=&quot;Fugl Highlights&quot;, window_width_points=1500, window_height_points=760)
+</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../palette/">« Palette</a><a class="docs-footer-nextpage" href="../Components/container/">Container »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Thursday 17 December 2026 17:06">Thursday 17 December 2026</span>. Using Julia version 1.12.7.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

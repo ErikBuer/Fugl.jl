@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="160" viewBox="0 0 812 160">
+<defs>
+<clipPath id="clip1"><rect x="40" y="40" width="732" height="20.2"/></clipPath>
+<clipPath id="clip2"><rect x="40" y="70.2" width="732" height="37"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="159" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="771" height="119" rx="4.5" ry="4.5" fill="rgb(38,38,38)" stroke="rgb(128,128,128)" stroke-width="1"/>
+<text x="302" y="55" font-family="JuliaMono, monospace" font-size="14" fill="rgb(153,179,204)" xml:space="preserve" textLength="208" lengthAdjust="spacing" clip-path="url(#clip1)">Status: Field is unfocused</text>
+<rect x="40.5" y="70.7" width="731" height="36" rx="7.5" ry="7.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="50" y="96.2" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip2)">Click to focus</text>
+</svg>

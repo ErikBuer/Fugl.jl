@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="200" viewBox="0 0 600 200">
+<defs>
+<clipPath id="clip1"><rect x="20" y="20" width="186.667" height="45"/></clipPath>
+<clipPath id="clip2"><rect x="206.667" y="20" width="186.667" height="45"/></clipPath>
+<clipPath id="clip3"><rect x="393.333" y="20" width="186.667" height="45"/></clipPath>
+<clipPath id="clip4"><rect x="20" y="65" width="560" height="115"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="599" height="199" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<path d="M28,20 L198.667,20 A8,8 0 0 1 206.667,28 L206.667,65 L206.667,65 L20,65 L20,65 L20,28 A8,8 0 0 1 28,20 Z" fill="rgb(51,51,51)" stroke="none"/>
+<polygon points="206.667,65 206.667,20 207.667,20 207.667,65" fill="rgb(102,102,102)"/>
+<text x="93.333" y="50.5" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip1)">Home</text>
+<path d="M214.667,20 L385.333,20 A8,8 0 0 1 393.333,28 L393.333,65 L393.333,65 L206.667,65 L206.667,65 L206.667,28 A8,8 0 0 1 214.667,20 Z" fill="rgb(51,51,51)" stroke="none"/>
+<polygon points="393.333,65 393.333,20 394.333,20 394.333,65" fill="rgb(102,102,102)"/>
+<text x="265" y="50.5" font-family="JuliaMono, monospace" font-size="16" fill="rgb(204,153,102)" xml:space="preserve" textLength="70" lengthAdjust="spacing" clip-path="url(#clip2)">Profile</text>
+<path d="M401.333,20 L572,20 A8,8 0 0 1 580,28 L580,65 L580,65 L393.333,65 L393.333,65 L393.333,28 A8,8 0 0 1 401.333,20 Z" fill="rgb(51,51,51)" stroke="none"/>
+<text x="446.667" y="50.5" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip3)">Settings</text>
+<text x="240" y="128" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="120" lengthAdjust="spacing" clip-path="url(#clip4)">User profile</text>
+</svg>

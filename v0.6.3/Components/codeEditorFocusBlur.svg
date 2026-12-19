@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="350" viewBox="0 0 812 350">
+<defs>
+<clipPath id="clip1"><rect x="15" y="15" width="782" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="27" y="48.8" width="770" height="286.2"/></clipPath>
+<clipPath id="clip3"><rect x="27" y="48.8" width="770" height="286.2"/></clipPath>
+<clipPath id="clip4"><rect x="27" y="48.8" width="770" height="286.2"/></clipPath>
+<clipPath id="clip5"><rect x="27" y="48.8" width="770" height="286.2"/></clipPath>
+<clipPath id="clip6"><rect x="27" y="48.8" width="770" height="286.2"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="349" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="15" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="270" lengthAdjust="spacing" clip-path="url(#clip1)">Click the code editor below</text>
+<polygon points="1,42.8 811,42.8 811,43.8 1,43.8" fill="rgb(102,102,102)"/>
+<rect x="15.75" y="49.55" width="780.5" height="284.7" rx="5.25" ry="5.25" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<text x="27" y="76.8" font-family="JuliaMono, monospace" font-size="16" fill="rgb(153,153,153)" xml:space="preserve" textLength="210" lengthAdjust="spacing" clip-path="url(#clip2)"># Click here to focus</text>
+<text x="27" y="96" font-family="JuliaMono, monospace" font-size="16" fill="rgb(219,219,110)" xml:space="preserve" textLength="50" lengthAdjust="spacing" clip-path="url(#clip3)">print</text>
+<text x="77" y="96" font-family="JuliaMono, monospace" font-size="16" fill="rgb(229,229,229)" xml:space="preserve" clip-path="url(#clip4)">(</text>
+<text x="87" y="96" font-family="JuliaMono, monospace" font-size="16" fill="rgb(102,204,102)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip5)">&quot;Hello World!&quot;</text>
+<text x="227" y="96" font-family="JuliaMono, monospace" font-size="16" fill="rgb(229,229,229)" xml:space="preserve" clip-path="url(#clip6)">)</text>
+</svg>

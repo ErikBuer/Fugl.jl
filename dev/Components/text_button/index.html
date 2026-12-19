@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>TextButton · Fugl.jl</title><meta name="title" content="TextButton · Fugl.jl"/><meta property="og:title" content="TextButton · Fugl.jl"/><meta property="twitter:title" content="TextButton · Fugl.jl"/><meta name="description" content="Documentation for Fugl.jl."/><meta property="og:description" content="Documentation for Fugl.jl."/><meta property="twitter:description" content="Documentation for Fugl.jl."/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">Fugl.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Fugl.jl</a></li><li><a class="tocitem" href="../../running_apps/">Running Applications</a></li><li><a class="tocitem" href="../../palette/">Palette</a></li><li><a class="tocitem" href="../../highlights/">Highlights</a></li><li><span class="tocitem">Components</span><ul><li><a class="tocitem" href="../container/">Container</a></li><li><a class="tocitem" href="../card/">Card</a></li><li><a class="tocitem" href="../modal/">Modal</a></li><li><a class="tocitem" href="../dialog/">Dialog</a></li><li><a class="tocitem" href="../tabs/">Tabs</a></li><li><a class="tocitem" href="../row_col/">Row/Column</a></li><li><a class="tocitem" href="../align/">Align</a></li><li><a class="tocitem" href="../padding/">Padding</a></li><li><a class="tocitem" href="../outset/">Outset</a></li><li><a class="tocitem" href="../sizing/">Sizing</a></li><li><a class="tocitem" href="../scroll_area/">ScrollArea</a></li><li><a class="tocitem" href="../split_container/">SplitContainer</a></li><li><a class="tocitem" href="../Rotate/">Rotate</a></li><li><a class="tocitem" href="../vline_hline/">Separator Lines</a></li><li><a class="tocitem" href="../text/">Text</a></li><li><a class="tocitem" href="../markdown/">Markdown</a></li><li><a class="tocitem" href="../text_box/">TextBox</a></li><li><a class="tocitem" href="../code_editor/">CodeEditor</a></li><li><a class="tocitem" href="../text_field/">TextField</a></li><li><a class="tocitem" href="../formatted_textfield/">FormattedTextField</a></li><li><a class="tocitem" href="../number_field/">NumberField</a></li><li class="is-active"><a class="tocitem" href>TextButton</a><ul class="internal"><li><a class="tocitem" href="#Basic-TextButton-(No-Interaction-Styling)"><span>Basic TextButton (No Interaction Styling)</span></a></li><li><a class="tocitem" href="#TextButton-with-InteractionState"><span>TextButton with InteractionState</span></a></li><li><a class="tocitem" href="#Interaction-States"><span>Interaction States</span></a></li><li><a class="tocitem" href="#Disabled-Button"><span>Disabled Button</span></a></li><li><a class="tocitem" href="#Hover-and-Press-States"><span>Hover and Press States</span></a></li></ul></li><li><a class="tocitem" href="../icon_button/">IconButton</a></li><li><a class="tocitem" href="../tooltip/">Tooltip</a></li><li><a class="tocitem" href="../popover/">Popover</a></li><li><a class="tocitem" href="../dropdown/">Dropdown</a></li><li><a class="tocitem" href="../context_menu/">ContextMenu</a></li><li><a class="tocitem" href="../popup_menu/">Popup Menu</a></li><li><a class="tocitem" href="../checkbox/">CheckBox</a></li><li><a class="tocitem" href="../color_picker/">Color Picker</a></li><li><a class="tocitem" href="../pill/">Pill</a></li><li><a class="tocitem" href="../multi_select_list/">MultiSelectList</a></li><li><a class="tocitem" href="../spinner/">Spinner</a></li><li><a class="tocitem" href="../slider/">HorizontalSlider</a></li><li><a class="tocitem" href="../keylistener/">KeyListener</a></li><li><a class="tocitem" href="../focus/">Focus</a></li><li><a class="tocitem" href="../drop_area/">DropArea</a></li><li><a class="tocitem" href="../image/">Image</a></li><li><a class="tocitem" href="../table/">Table</a></li><li><a class="tocitem" href="../tree/">Tree</a></li><li><a class="tocitem" href="../file_explorer/">FileExplorer</a></li><li><input class="collapse-toggle" id="menuitem-5-42" type="checkbox"/><label class="tocitem" for="menuitem-5-42"><span class="docs-label">Plot</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><input class="collapse-toggle" id="menuitem-5-42-1" type="checkbox"/><label class="tocitem" for="menuitem-5-42-1"><span class="docs-label">Cartesian</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../plot/cartesian/line_plot/">Line Plot</a></li><li><a class="tocitem" href="../plot/cartesian/stem_plot/">Stem Plot</a></li><li><a class="tocitem" href="../plot/cartesian/scatter_plot/">Scatter Plot</a></li><li><a class="tocitem" href="../plot/cartesian/heatmap/">Heatmap</a></li><li><a class="tocitem" href="../plot/cartesian/colorbar/">Colorbar</a></li><li><a class="tocitem" href="../plot/cartesian/area_elements/">Area Elements</a></li><li><a class="tocitem" href="../plot/cartesian/rectangles/">Rectangles</a></li><li><a class="tocitem" href="../plot/cartesian/bus_plot/">Bus Plot</a></li><li><a class="tocitem" href="../plot/cartesian/text_annotation/">Text Annotation</a></li><li><a class="tocitem" href="../plot/cartesian/plot_style/">PlotStyle</a></li><li><a class="tocitem" href="../plot/cartesian/legend/">Legend</a></li><li><a class="tocitem" href="../plot/cartesian/legend_interactive/">Interactive Legend</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-5-42-2" type="checkbox"/><label class="tocitem" for="menuitem-5-42-2"><span class="docs-label">Polar</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../plot/polar/polar_plot/">Polar Plot</a></li><li><a class="tocitem" href="../plot/polar/polar_scatter/">Polar Scatter Plot</a></li><li><a class="tocitem" href="../plot/polar/polar_stem/">Polar Stem Plot</a></li><li><a class="tocitem" href="../plot/polar/polar_legend/">Polar Plot Legend</a></li><li><a class="tocitem" href="../plot/polar/polar_legend_interactive/">Interactive Polar Legend</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-5-42-3" type="checkbox"/><label class="tocitem" for="menuitem-5-42-3"><span class="docs-label">Smith</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../plot/smith_plot/">Smith Plot</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-5-42-4" type="checkbox"/><label class="tocitem" for="menuitem-5-42-4"><span class="docs-label">3D</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../plot/surface/surface_plot/">Surface Plot</a></li><li><a class="tocitem" href="../plot/surface/plot3_elements/">Points, Lines and Arrows</a></li><li><a class="tocitem" href="../plot/surface/pattern_plot/">Pattern Plot</a></li></ul></li></ul></li></ul></li><li><a class="tocitem" href="../../exporting/">Exporting</a></li><li><a class="tocitem" href="../../adding_shaders/">Adding your own shaders</a></li><li><a class="tocitem" href="../../interaction/">User interaction</a></li><li><a class="tocitem" href="../../api_reference/">API Reference</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Components</a></li><li class="is-active"><a href>TextButton</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>TextButton</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ErikBuer/Fugl.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ErikBuer/Fugl.jl/blob/master/docs/src/Components/text_button.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="TextButton"><a class="docs-heading-anchor" href="#TextButton">TextButton</a><a id="TextButton-1"></a><a class="docs-heading-anchor-permalink" href="#TextButton" title="Permalink"></a></h1><h2 id="Basic-TextButton-(No-Interaction-Styling)"><a class="docs-heading-anchor" href="#Basic-TextButton-(No-Interaction-Styling)">Basic TextButton (No Interaction Styling)</a><a id="Basic-TextButton-(No-Interaction-Styling)-1"></a><a class="docs-heading-anchor-permalink" href="#Basic-TextButton-(No-Interaction-Styling)" title="Permalink"></a></h2><pre><code class="language-julia hljs">using Fugl
+using Main.DocsPalette
+
+function MyApp()
+    Container(
+        TextButton(&quot;Basic Button&quot;,
+            on_click=() -&gt; println(&quot;Basic button clicked&quot;),
+            text_style = TextStyle(size_points=16, color=TEXT),
+            container_style = demo_button(padding = 12.0f0, corner_radius = 4.0f0)
+        ),
+        style = ContainerStyle(
+            background_color = BACKGROUND,
+            padding = 20.0f0
+        )
+    )
+end
+
+screenshot(MyApp, &quot;textButton.svg&quot;, 812, 150);</code></pre><p><img src="../textButton.svg" alt="Text Button"/></p><p><em>Note: This example doesn&#39;t use InteractionState, so hover and pressed styling won&#39;t work.</em></p><h2 id="TextButton-with-InteractionState"><a class="docs-heading-anchor" href="#TextButton-with-InteractionState">TextButton with InteractionState</a><a id="TextButton-with-InteractionState-1"></a><a class="docs-heading-anchor-permalink" href="#TextButton-with-InteractionState" title="Permalink"></a></h2><pre><code class="language-julia hljs">using Fugl
+using Main.DocsPalette
+
+# State for managing button interaction
+button_interaction = Ref(InteractionState())
+
+# Normal button style
+normal_style = demo_button(padding = 12.0f0)
+
+# Hover style
+hover_style = demo_button_hover(padding = 12.0f0)
+
+# Pressed style
+pressed_style = demo_button_pressed(padding = 12.0f0)
+
+text_style = TextStyle(
+    color = TEXT,
+    size_points = 16
+)
+
+function MyApp()
+    Container(
+        AlignCenter(
+            FixedSize(
+                TextButton(&quot;Interactive Button&quot;,
+                    on_click=() -&gt; println(&quot;Interactive button clicked!&quot;),
+                    text_style = text_style,
+                    container_style = normal_style,
+                    hover_style = hover_style,
+                    pressed_style = pressed_style,
+                    interaction_state = button_interaction[],
+                    on_interaction_state_change = (new_state) -&gt; button_interaction[] = new_state
+                ),
+                200, 50
+            )
+        ),
+        style = ContainerStyle(
+            background_color = BACKGROUND,
+            padding = 20.0f0
+        )
+    )
+end
+
+screenshot(MyApp, &quot;interactive_text_button.svg&quot;, 812, 150);</code></pre><p><img src="../interactive_text_button.svg" alt="Interactive Text Button"/></p><h2 id="Interaction-States"><a class="docs-heading-anchor" href="#Interaction-States">Interaction States</a><a id="Interaction-States-1"></a><a class="docs-heading-anchor-permalink" href="#Interaction-States" title="Permalink"></a></h2><pre><code class="language-julia hljs">using Fugl
+using Main.DocsPalette
+
+# State for managing button interactions
+button1_interaction = Ref(InteractionState())
+button2_interaction = Ref(InteractionState())
+button3_interaction = Ref(InteractionState())
+
+# Green button styles
+green_normal = ContainerStyle(
+    background_color = PRIMARY,
+    border_color = PRIMARY,
+    border_width = 2.0f0,
+    padding = 10.0f0,
+    corner_radius = 8.0f0
+)
+
+green_hover = ContainerStyle(
+    background_color = PRIMARY,
+    border_color = PRIMARY,
+    border_width = 2.0f0,
+    padding = 10.0f0,
+    corner_radius = 8.0f0
+)
+
+green_pressed = ContainerStyle(
+    background_color = PRIMARY,
+    border_color = PRIMARY,
+    border_width = 2.0f0,
+    padding = 10.0f0,
+    corner_radius = 8.0f0
+)
+
+# Orange button styles
+orange_normal = ContainerStyle(
+    background_color = SECONDARY,
+    border_color = SECONDARY,
+    border_width = 2.0f0,
+    padding = 10.0f0,
+    corner_radius = 8.0f0
+)
+
+orange_hover = ContainerStyle(
+    background_color = SECONDARY,
+    border_color = SECONDARY,
+    border_width = 2.0f0,
+    padding = 10.0f0,
+    corner_radius = 8.0f0
+)
+
+orange_pressed = ContainerStyle(
+    background_color = SECONDARY,
+    border_color = SECONDARY,
+    border_width = 2.0f0,
+    padding = 10.0f0,
+    corner_radius = 8.0f0
+)
+
+# Red button styles
+red_normal = ContainerStyle(
+    background_color = DANGER,
+    border_color = DANGER,
+    border_width = 2.0f0,
+    padding = 10.0f0,
+    corner_radius = 8.0f0
+)
+
+red_hover = ContainerStyle(
+    background_color = DANGER,
+    border_color = DANGER,
+    border_width = 2.0f0,
+    padding = 10.0f0,
+    corner_radius = 8.0f0
+)
+
+red_pressed = ContainerStyle(
+    background_color = DANGER,
+    border_color = DANGER,
+    border_width = 2.0f0,
+    padding = 10.0f0,
+    corner_radius = 8.0f0
+)
+
+button_text_style = TextStyle(
+    color = TEXT,
+    size_points = 14
+)
+
+function MyApp()
+
+    # Dark background container
+    Container(
+        IntrinsicColumn([
+            # Success button
+            AlignCenter(
+                FixedSize(
+                    TextButton(&quot;Success&quot;,
+                        on_click=() -&gt; println(&quot;Success button clicked&quot;),
+                        text_style = button_text_style,
+                        container_style = green_normal,
+                        hover_style = green_hover,
+                        pressed_style = green_pressed,
+                        interaction_state = button1_interaction[],
+                        on_interaction_state_change = (new_state) -&gt; button1_interaction[] = new_state
+                    ),
+                    120, 40
+                )
+            ),
+
+            # Warning button
+            AlignCenter(
+                FixedSize(
+                    TextButton(&quot;Warning&quot;,
+                        on_click=() -&gt; println(&quot;Warning button clicked&quot;),
+                        text_style = button_text_style,
+                        container_style = orange_normal,
+                        hover_style = orange_hover,
+                        pressed_style = orange_pressed,
+                        interaction_state = button2_interaction[],
+                        on_interaction_state_change = (new_state) -&gt; button2_interaction[] = new_state
+                    ),
+                    120, 40
+                )
+            ),
+
+            # Danger button
+            AlignCenter(
+                FixedSize(
+                    TextButton(&quot;Danger&quot;,
+                        on_click=() -&gt; println(&quot;Danger button clicked&quot;),
+                        text_style = button_text_style,
+                        container_style = red_normal,
+                        hover_style = red_hover,
+                        pressed_style = red_pressed,
+                        interaction_state = button3_interaction[],
+                        on_interaction_state_change = (new_state) -&gt; button3_interaction[] = new_state
+                    ),
+                    120, 40
+                )
+            )
+        ], spacing=15.0f0),
+        style = ContainerStyle(
+            background_color = BACKGROUND,
+            padding = 20.0f0,
+            corner_radius = 8.0f0
+        )
+    )
+end
+
+screenshot(MyApp, &quot;dark_interactive_text_buttons.svg&quot;, 812, 250);</code></pre><p><img src="../dark_interactive_text_buttons.svg" alt="Dark Interactive Text Buttons"/></p><h2 id="Disabled-Button"><a class="docs-heading-anchor" href="#Disabled-Button">Disabled Button</a><a id="Disabled-Button-1"></a><a class="docs-heading-anchor-permalink" href="#Disabled-Button" title="Permalink"></a></h2><pre><code class="language-julia hljs">using Fugl
+using Main.DocsPalette
+
+const BUTTON_STYLE = demo_button()
+
+const BUTTON_HOVER_STYLE = demo_button_hover()
+
+const BUTTON_PRESSED_STYLE = demo_button_pressed()
+
+const BUTTON_DISABLED_STYLE = demo_button_disabled()
+
+const CARD_STYLE = demo_card()
+
+const TITLE_STYLE = demo_title()
+
+# Text styles
+const LIGHT_TEXT_STYLE = TextStyle(color=TEXT)
+const DISABLED_TEXT_STYLE = demo_muted_text()
+
+# Button interaction states
+enabled_button_state = Ref(InteractionState())
+
+function MyApp()
+    Card(
+        &quot;Dark Mode Button States&quot;,
+        Column(
+            [
+                # Interactive button (enabled)
+                TextButton(&quot;Interactive Button&quot;,
+                    on_click=() -&gt; println(&quot;Interactive button clicked!&quot;),
+                    container_style=BUTTON_STYLE,
+                    hover_style=BUTTON_HOVER_STYLE,
+                    pressed_style=BUTTON_PRESSED_STYLE,
+                    text_style=LIGHT_TEXT_STYLE,
+                    interaction_state=enabled_button_state[],
+                    on_interaction_state_change=(new_state) -&gt; enabled_button_state[] = new_state
+                ),
+
+                # Disabled button
+                TextButton(&quot;Disabled Button&quot;,
+                    disabled=true,
+                    on_click=() -&gt; println(&quot;This shouldn&#39;t print - button is disabled&quot;),
+                    container_style=BUTTON_STYLE,
+                    hover_style=BUTTON_HOVER_STYLE,
+                    pressed_style=BUTTON_PRESSED_STYLE,
+                    disabled_style=BUTTON_DISABLED_STYLE,
+                    text_style=LIGHT_TEXT_STYLE,
+                    disabled_text_style=DISABLED_TEXT_STYLE
+                ),
+            ],
+            spacing=12.0f0),
+        style=CARD_STYLE,
+        title_style=TITLE_STYLE
+    )
+end
+
+screenshot(MyApp, &quot;disabled_button.svg&quot;, 812, 250);</code></pre><p><img src="../disabled_button.svg" alt="Dark Interactive Text Buttons"/></p><h2 id="Hover-and-Press-States"><a class="docs-heading-anchor" href="#Hover-and-Press-States">Hover and Press States</a><a id="Hover-and-Press-States-1"></a><a class="docs-heading-anchor-permalink" href="#Hover-and-Press-States" title="Permalink"></a></h2><p>Demonstrates all available interaction-state combinations: hover + press, hover only, press only, no effects, and custom per-state colors.</p><pre><code class="language-julia hljs">using Fugl
+using Fugl: Text
+using Main.DocsPalette
+
+const DEFAULT_BTN_STYLE = demo_button()
+const DEFAULT_HOVER_STYLE = demo_button_hover()
+const DEFAULT_PRESSED_STYLE = demo_button_pressed()
+
+# Custom button: gray → blue on hover → red on press
+const CUSTOM_BTN_STYLE = demo_button(border_width=2.0f0, padding=14.0f0, corner_radius=8.0f0)
+const CUSTOM_HOVER_STYLE = demo_button(background_color=PRIMARY, border_color=PRIMARY_LIGHT,
+    border_width=2.0f0, padding=14.0f0, corner_radius=8.0f0)
+const CUSTOM_PRESSED_STYLE = demo_button(background_color=DANGER, border_color=DANGER,
+    border_width=3.0f0, padding=14.0f0, corner_radius=8.0f0)
+
+const BTN_TEXT_STYLE    = TextStyle(color=TEXT, size_points=14)
+const CUSTOM_TEXT_STYLE = TextStyle(color=TEXT, size_points=14)
+const TITLE_TEXT_STYLE  = TextStyle(color=TEXT, size_points=16)
+const INFO_TEXT_STYLE   = TextStyle(color=TEXT, size_points=12)
+const HINT_TEXT_STYLE   = TextStyle(color=MUTED, size_points=10)
+
+const INFO_BOX_STYLE = ContainerStyle(
+    background_color=RAISED, padding=8.0f0,
+    corner_radius=4.0f0, border_color=BORDER, border_width=1.0f0
+)
+
+# Per-button interaction states
+btn1_state = Ref(InteractionState())
+btn2_state = Ref(InteractionState())
+btn3_state = Ref(InteractionState())
+btn4_state = Ref(InteractionState())
+btn5_state = Ref(InteractionState())
+
+function MyApp()
+    Card(&quot;Hover &amp; Press Demo&quot;,
+        IntrinsicColumn([
+            # Hover + press feedback
+            TextButton(&quot;Hover + Press&quot;,
+                container_style=DEFAULT_BTN_STYLE,
+                hover_style=DEFAULT_HOVER_STYLE,
+                pressed_style=DEFAULT_PRESSED_STYLE,
+                text_style=BTN_TEXT_STYLE,
+                interaction_state=btn1_state[],
+                on_interaction_state_change=(s) -&gt; btn1_state[] = s
+            ),
+
+            # Hover feedback only
+            TextButton(&quot;Hover Only&quot;,
+                container_style=DEFAULT_BTN_STYLE,
+                hover_style=DEFAULT_HOVER_STYLE,
+                text_style=BTN_TEXT_STYLE,
+                interaction_state=btn2_state[],
+                on_interaction_state_change=(s) -&gt; btn2_state[] = s
+            ),
+
+            # Press feedback only
+            TextButton(&quot;Press Only&quot;,
+                container_style=DEFAULT_BTN_STYLE,
+                pressed_style=DEFAULT_PRESSED_STYLE,
+                text_style=BTN_TEXT_STYLE,
+                interaction_state=btn3_state[],
+                on_interaction_state_change=(s) -&gt; btn3_state[] = s
+            ),
+
+            # No interaction styling
+            TextButton(&quot;No Effects&quot;, container_style=DEFAULT_BTN_STYLE, text_style=BTN_TEXT_STYLE),
+
+            # Custom per-state colors (surface → blue → red)
+            TextButton(&quot;Custom Blue/Red&quot;,
+                container_style=CUSTOM_BTN_STYLE,
+                hover_style=CUSTOM_HOVER_STYLE,
+                pressed_style=CUSTOM_PRESSED_STYLE,
+                text_style=CUSTOM_TEXT_STYLE,
+                interaction_state=btn4_state[],
+                on_interaction_state_change=(s) -&gt; btn4_state[] = s
+            ),
+
+            # on_click and on_mouse_down callbacks
+            TextButton(&quot;Click &amp; Mouse-Down Callbacks&quot;,
+                container_style=DEFAULT_BTN_STYLE,
+                hover_style=DEFAULT_HOVER_STYLE,
+                pressed_style=DEFAULT_PRESSED_STYLE,
+                text_style=BTN_TEXT_STYLE,
+                interaction_state=btn5_state[],
+                on_interaction_state_change=(s) -&gt; btn5_state[] = s,
+                on_click=() -&gt; println(&quot;Clicked!&quot;),
+                on_mouse_down=() -&gt; println(&quot;Mouse down!&quot;)
+            ),
+
+            Fugl.Text(&quot;Check the console for callback output&quot;, style=INFO_TEXT_STYLE),
+            Container(
+                Text(&quot;Pressed style activates immediately; hover activates on mouse-over&quot;,
+                    style=HINT_TEXT_STYLE),
+                style=INFO_BOX_STYLE
+            ),
+        ], spacing=12.0f0),
+        style=demo_card(),
+        title_style=TITLE_TEXT_STYLE
+    )
+end
+
+screenshot(MyApp, &quot;hover_press_demo.svg&quot;, 650, 500);</code></pre><p><img src="../hover_press_demo.svg" alt="Hover and Press Demo"/></p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../number_field/">« NumberField</a><a class="docs-footer-nextpage" href="../icon_button/">IconButton »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Thursday 17 December 2026 17:06">Thursday 17 December 2026</span>. Using Julia version 1.12.7.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

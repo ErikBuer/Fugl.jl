@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="200" viewBox="0 0 400 200">
+<defs>
+<clipPath id="clip1"><rect x="30" y="30" width="82" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="228" y="28" width="164" height="22.8"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="399" height="199" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="101" height="41.8" rx="5.5" ry="5.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="31" y="47" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip1)">Hover me</text>
+<rect x="222" y="22" width="180" height="90" rx="6" ry="6" fill="rgb(0,0,0)" fill-opacity="0.4" stroke="none"/>
+<rect x="220.5" y="20.5" width="179" height="89" rx="5.5" ry="5.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="270" y="45" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip2)">Any view</text>
+<rect x="230.75" y="63.55" width="18.5" height="18.5" rx="2.25" ry="2.25" fill="rgb(102,153,204)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<polyline points="236.4,72.8 239.4,75.8" fill="none" stroke="rgb(230,230,230)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="239.4,75.8 243.6,69.2" fill="none" stroke="rgb(230,230,230)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="258" y="80.8" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="130" lengthAdjust="spacing">Even controls</text>
+</svg>

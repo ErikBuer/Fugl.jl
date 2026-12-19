@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Palette · Fugl.jl</title><meta name="title" content="Palette · Fugl.jl"/><meta property="og:title" content="Palette · Fugl.jl"/><meta property="twitter:title" content="Palette · Fugl.jl"/><meta name="description" content="Documentation for Fugl.jl."/><meta property="og:description" content="Documentation for Fugl.jl."/><meta property="twitter:description" content="Documentation for Fugl.jl."/><script data-outdated-warner src="../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL=".."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../assets/documenter.js"></script><script src="../search_index.js"></script><script src="../siteinfo.js"></script><script src="../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../">Fugl.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../">Fugl.jl</a></li><li><a class="tocitem" href="../running_apps/">Running Applications</a></li><li class="is-active"><a class="tocitem" href>Palette</a></li><li><a class="tocitem" href="../highlights/">Highlights</a></li><li><span class="tocitem">Components</span><ul><li><a class="tocitem" href="../Components/container/">Container</a></li><li><a class="tocitem" href="../Components/card/">Card</a></li><li><a class="tocitem" href="../Components/modal/">Modal</a></li><li><a class="tocitem" href="../Components/dialog/">Dialog</a></li><li><a class="tocitem" href="../Components/tabs/">Tabs</a></li><li><a class="tocitem" href="../Components/row_col/">Row/Column</a></li><li><a class="tocitem" href="../Components/align/">Align</a></li><li><a class="tocitem" href="../Components/padding/">Padding</a></li><li><a class="tocitem" href="../Components/outset/">Outset</a></li><li><a class="tocitem" href="../Components/sizing/">Sizing</a></li><li><a class="tocitem" href="../Components/scroll_area/">ScrollArea</a></li><li><a class="tocitem" href="../Components/split_container/">SplitContainer</a></li><li><a class="tocitem" href="../Components/Rotate/">Rotate</a></li><li><a class="tocitem" href="../Components/vline_hline/">Separator Lines</a></li><li><a class="tocitem" href="../Components/text/">Text</a></li><li><a class="tocitem" href="../Components/markdown/">Markdown</a></li><li><a class="tocitem" href="../Components/text_box/">TextBox</a></li><li><a class="tocitem" href="../Components/code_editor/">CodeEditor</a></li><li><a class="tocitem" href="../Components/text_field/">TextField</a></li><li><a class="tocitem" href="../Components/formatted_textfield/">FormattedTextField</a></li><li><a class="tocitem" href="../Components/number_field/">NumberField</a></li><li><a class="tocitem" href="../Components/text_button/">TextButton</a></li><li><a class="tocitem" href="../Components/icon_button/">IconButton</a></li><li><a class="tocitem" href="../Components/tooltip/">Tooltip</a></li><li><a class="tocitem" href="../Components/popover/">Popover</a></li><li><a class="tocitem" href="../Components/dropdown/">Dropdown</a></li><li><a class="tocitem" href="../Components/context_menu/">ContextMenu</a></li><li><a class="tocitem" href="../Components/popup_menu/">Popup Menu</a></li><li><a class="tocitem" href="../Components/checkbox/">CheckBox</a></li><li><a class="tocitem" href="../Components/color_picker/">Color Picker</a></li><li><a class="tocitem" href="../Components/pill/">Pill</a></li><li><a class="tocitem" href="../Components/multi_select_list/">MultiSelectList</a></li><li><a class="tocitem" href="../Components/spinner/">Spinner</a></li><li><a class="tocitem" href="../Components/slider/">HorizontalSlider</a></li><li><a class="tocitem" href="../Components/keylistener/">KeyListener</a></li><li><a class="tocitem" href="../Components/focus/">Focus</a></li><li><a class="tocitem" href="../Components/drop_area/">DropArea</a></li><li><a class="tocitem" href="../Components/image/">Image</a></li><li><a class="tocitem" href="../Components/table/">Table</a></li><li><a class="tocitem" href="../Components/tree/">Tree</a></li><li><a class="tocitem" href="../Components/file_explorer/">FileExplorer</a></li><li><input class="collapse-toggle" id="menuitem-5-42" type="checkbox"/><label class="tocitem" for="menuitem-5-42"><span class="docs-label">Plot</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><input class="collapse-toggle" id="menuitem-5-42-1" type="checkbox"/><label class="tocitem" for="menuitem-5-42-1"><span class="docs-label">Cartesian</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../Components/plot/cartesian/line_plot/">Line Plot</a></li><li><a class="tocitem" href="../Components/plot/cartesian/stem_plot/">Stem Plot</a></li><li><a class="tocitem" href="../Components/plot/cartesian/scatter_plot/">Scatter Plot</a></li><li><a class="tocitem" href="../Components/plot/cartesian/heatmap/">Heatmap</a></li><li><a class="tocitem" href="../Components/plot/cartesian/colorbar/">Colorbar</a></li><li><a class="tocitem" href="../Components/plot/cartesian/area_elements/">Area Elements</a></li><li><a class="tocitem" href="../Components/plot/cartesian/rectangles/">Rectangles</a></li><li><a class="tocitem" href="../Components/plot/cartesian/bus_plot/">Bus Plot</a></li><li><a class="tocitem" href="../Components/plot/cartesian/text_annotation/">Text Annotation</a></li><li><a class="tocitem" href="../Components/plot/cartesian/plot_style/">PlotStyle</a></li><li><a class="tocitem" href="../Components/plot/cartesian/legend/">Legend</a></li><li><a class="tocitem" href="../Components/plot/cartesian/legend_interactive/">Interactive Legend</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-5-42-2" type="checkbox"/><label class="tocitem" for="menuitem-5-42-2"><span class="docs-label">Polar</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../Components/plot/polar/polar_plot/">Polar Plot</a></li><li><a class="tocitem" href="../Components/plot/polar/polar_scatter/">Polar Scatter Plot</a></li><li><a class="tocitem" href="../Components/plot/polar/polar_stem/">Polar Stem Plot</a></li><li><a class="tocitem" href="../Components/plot/polar/polar_legend/">Polar Plot Legend</a></li><li><a class="tocitem" href="../Components/plot/polar/polar_legend_interactive/">Interactive Polar Legend</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-5-42-3" type="checkbox"/><label class="tocitem" for="menuitem-5-42-3"><span class="docs-label">Smith</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../Components/plot/smith_plot/">Smith Plot</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-5-42-4" type="checkbox"/><label class="tocitem" for="menuitem-5-42-4"><span class="docs-label">3D</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../Components/plot/surface/surface_plot/">Surface Plot</a></li><li><a class="tocitem" href="../Components/plot/surface/plot3_elements/">Points, Lines and Arrows</a></li><li><a class="tocitem" href="../Components/plot/surface/pattern_plot/">Pattern Plot</a></li></ul></li></ul></li></ul></li><li><a class="tocitem" href="../exporting/">Exporting</a></li><li><a class="tocitem" href="../adding_shaders/">Adding your own shaders</a></li><li><a class="tocitem" href="../interaction/">User interaction</a></li><li><a class="tocitem" href="../api_reference/">API Reference</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li class="is-active"><a href>Palette</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Palette</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ErikBuer/Fugl.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ErikBuer/Fugl.jl/blob/master/docs/src/palette.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Palette"><a class="docs-heading-anchor" href="#Palette">Palette</a><a id="Palette-1"></a><a class="docs-heading-anchor-permalink" href="#Palette" title="Permalink"></a></h1><p>The examples are drawn in this palette. Save the file below as <code>palette.jl</code> and run <code>include(&quot;palette.jl&quot;)</code> once before an example, which then finds it with <code>using Main.DocsPalette</code>.</p><pre><code class="language-julia hljs">using Fugl
+using Main.DocsPalette
+
+swatch(name, color) = FixedWidth(IntrinsicColumn([
+    FixedHeight(Container(style=ContainerStyle(background_color=color, border_color=BORDER,
+        border_width=1.0f0, corner_radius=6.0f0)), 50.0f0),
+    Fugl.Text(name, style=demo_muted_text(size_points=12))
+], spacing=6.0f0), 115.0f0)
+
+function MyApp()
+    Container(
+        IntrinsicColumn([
+            IntrinsicRow([swatch(&quot;BACKGROUND&quot;, BACKGROUND), swatch(&quot;SURFACE&quot;, SURFACE), swatch(&quot;RAISED&quot;, RAISED),
+                swatch(&quot;TEXT&quot;, TEXT), swatch(&quot;MUTED&quot;, MUTED)], spacing=10.0f0),
+            IntrinsicRow([swatch(&quot;PRIMARY&quot;, PRIMARY), swatch(&quot;PRIMARY_LIGHT&quot;, PRIMARY_LIGHT), swatch(&quot;ACTIVE&quot;, ACTIVE),
+                swatch(&quot;SECONDARY&quot;, SECONDARY), swatch(&quot;SUCCESS&quot;, SUCCESS), swatch(&quot;DANGER&quot;, DANGER)], spacing=10.0f0)
+        ], spacing=16.0f0),
+        style=demo_page()
+    )
+end
+
+screenshot(MyApp, &quot;palette.svg&quot;, 812, 220);</code></pre><p><img src="../palette.svg" alt="Palette"/></p><pre><code class="language-julia hljs">module DocsPalette
+
+using Fugl
+using Fugl: Vec4f, TextStyle, ContainerStyle, TextBoxStyle, CodeEditorStyle, CheckBoxStyle,
+    DropdownStyle, SliderStyle, TableStyle, TreeStyle, TabStyle, TabsStyle, MultiSelectListStyle,
+    ScrollAreaStyle, SplitContainerStyle, SeparatorStyle, TooltipStyle, PopoverStyle, ModalStyle,
+    DialogStyle, FloatingMenuStyle, FileExplorerStyle, ColorPickerStyle, ColorFieldStyle,
+    MarkdownStyle, PlotStyle, PolarStyle, SmithStyle, SurfaceStyle, PatternStyle
+
+export BACKGROUND, SURFACE, RAISED, BORDER, TEXT, MUTED, PRIMARY, PRIMARY_LIGHT, ACTIVE, SECONDARY, SUCCESS, DANGER,
+    TRACE_COLORS, with_alpha,
+    demo_text, demo_title, demo_muted_text,
+    demo_page, demo_card, demo_button, demo_button_hover, demo_button_pressed, demo_button_disabled,
+    demo_text_field, demo_code_editor, demo_checkbox, demo_dropdown, demo_slider, demo_table,
+    demo_tree, demo_tab, demo_selected_tab, demo_tabs, demo_multi_select, demo_scroll_area,
+    demo_split, demo_separator, demo_tooltip, demo_popover, demo_modal, demo_dialog, demo_menu,
+    demo_file_explorer, demo_color_picker, demo_color_field, demo_markdown,
+    demo_plot_style, demo_polar_style, demo_smith_style, demo_surface_style, demo_pattern_style
+
+rgb(hex::UInt32) = Vec4f(((hex &gt;&gt; 16) &amp; 0xff) / 255, ((hex &gt;&gt; 8) &amp; 0xff) / 255, (hex &amp; 0xff) / 255, 1.0)
+with_alpha(color::Vec4f, alpha::Real) = Vec4f(color[1], color[2], color[3], alpha)
+
+const BACKGROUND = rgb(0x141414)
+const SURFACE = rgb(0x262626)       # Cards, panels
+const RAISED = rgb(0x333333)        # Fields, buttons, hovered rows
+const BORDER = rgb(0x666666)
+const TEXT = rgb(0xE6E6E6)
+const MUTED = rgb(0xB3B3B3)
+const PRIMARY = rgb(0x6699CC)       # The accent
+const PRIMARY_LIGHT = rgb(0x99B3CC)
+const ACTIVE = rgb(0x4D99FF)        # Something being pressed or dragged
+const SECONDARY = rgb(0xCC9966)
+const SUCCESS = rgb(0x66CC99)
+const DANGER = rgb(0xCC6666)
+
+const TRACE_COLORS = [PRIMARY, SECONDARY, SUCCESS, DANGER]
+
+const CLEAR = Vec4f(0, 0, 0, 0)
+const SHADOW = Vec4f(0, 0, 0, 0.4)
+
+demo_text(; kw...) = TextStyle(; color=TEXT, kw...)
+demo_title(; kw...) = TextStyle(; size_points=16, color=TEXT, kw...)
+demo_muted_text(; kw...) = TextStyle(; color=MUTED, kw...)
+
+demo_page(; kw...) = ContainerStyle(; background_color=BACKGROUND, border_color=with_alpha(BORDER, 0.6f0),
+    border_width=1.0f0, corner_radius=8.0f0,
+    padding=20.0f0, kw...)
+demo_card(; kw...) = ContainerStyle(; background_color=SURFACE, border_color=BORDER, border_width=1.0f0,
+    corner_radius=8.0f0, padding=15.0f0, kw...)
+
+demo_button(; kw...) = ContainerStyle(; background_color=RAISED, border_color=BORDER, border_width=1.0f0,
+    corner_radius=6.0f0, padding=10.0f0, kw...)
+demo_button_hover(; kw...) = demo_button(; background_color=rgb(0x404040), border_color=PRIMARY_LIGHT, kw...)
+demo_button_pressed(; kw...) = demo_button(; background_color=rgb(0x33404D), border_color=ACTIVE, kw...)
+demo_button_disabled(; kw...) = demo_button(; background_color=rgb(0x2D2D2D), border_color=RAISED, kw...)
+
+demo_text_field(; kw...) = TextBoxStyle(; text_style=demo_text(), background_color_focused=RAISED,
+    background_color_unfocused=RAISED, border_color=BORDER, border_color_focused=PRIMARY,
+    border_width=1.0f0, cursor_color=TEXT, selection_color=with_alpha(PRIMARY, 0.6f0),
+    line_highlight_color=Vec4f(1, 1, 1, 0.06), kw...)
+demo_code_editor(; kw...) = CodeEditorStyle(; background_color_focused=RAISED,
+    background_color_unfocused=RAISED, border_color=BORDER, border_color_focused=PRIMARY_LIGHT,
+    selection_color=with_alpha(PRIMARY, 0.6f0), kw...)
+
+demo_checkbox(; kw...) = CheckBoxStyle(; background_color=RAISED, background_color_checked=PRIMARY,
+    border_color=BORDER, check_color=TEXT, label_style=demo_text(), kw...)
+demo_dropdown(; kw...) = DropdownStyle(; text_style=demo_text(), background_color=RAISED,
+    background_color_hover=BORDER, background_color_open=RAISED, border_color=BORDER,
+    arrow_color=MUTED, tooltip_style=demo_tooltip(), kw...)
+demo_slider(; kw...) = SliderStyle(; background_color=RAISED, handle_color=PRIMARY_LIGHT,
+    border_color=BORDER, border_width=1.0f0, radius=4.0f0, fill_color=with_alpha(PRIMARY, 0.6f0),
+    marker_color=with_alpha(MUTED, 0.8f0), kw...)
+
+demo_table(; kw...) = TableStyle(; header_background_color=RAISED, header_text_style=demo_text(),
+    cell_background_color=SURFACE, cell_alternate_background_color=SURFACE,
+    cell_text_style=demo_text(), grid_color=BORDER, border_color=BORDER, kw...)
+demo_tree(; kw...) = TreeStyle(; normal_text=demo_text(), hover_text=demo_text(),
+    hover_background=BORDER, selected_text=demo_text(), selected_background=PRIMARY,
+    active_text=demo_text(), active_background=PRIMARY, kw...)
+
+demo_tab(; kw...) = TabStyle(; background_color=RAISED, border_color=BORDER,
+    text_style=demo_muted_text(size_points=14), kw...)
+demo_selected_tab(; kw...) = TabStyle(; background_color=RAISED, border_color=BORDER,
+    text_style=TextStyle(size_points=14, color=PRIMARY_LIGHT), kw...)
+demo_tabs(; kw...) = TabsStyle(; separator_color=BORDER, kw...)
+
+demo_multi_select(; kw...) = MultiSelectListStyle(; text_style=demo_text(), item_background=RAISED,
+    item_hover_color=rgb(0x404040), padding=4.0f0, item_selected_color=PRIMARY, item_selected_hover_color=PRIMARY_LIGHT,
+    border_color=BORDER, kw...)
+demo_scroll_area(; kw...) = ScrollAreaStyle(; scrollbar_color=BORDER, scrollbar_background_color=RAISED,
+    scrollbar_hover_color=PRIMARY, corner_color=SURFACE, kw...)
+demo_split(; kw...) = SplitContainerStyle(; handle_color=BORDER, handle_hover_color=PRIMARY, kw...)
+demo_separator(; kw...) = SeparatorStyle(; color=BORDER, kw...)
+
+demo_tooltip(; kw...) = TooltipStyle(; text_style=demo_text(), background_color=SURFACE,
+    border_color=BORDER, border_width=1.0f0, shadow_color=SHADOW, kw...)
+demo_popover(; kw...) = PopoverStyle(; background_color=SURFACE, border_color=BORDER, shadow_color=SHADOW, kw...)
+demo_modal(; kw...) = ModalStyle(; background_color=with_alpha(BACKGROUND, 0.7f0), kw...)
+demo_dialog(; kw...) = DialogStyle(; overlay_color=with_alpha(BACKGROUND, 0.6f0),
+    frame=demo_card(padding=10.0f0), title_style=demo_title(), separator_color=BORDER,
+    close_glyph_color=PRIMARY_LIGHT, close_hover_background=BORDER, kw...)
+demo_menu(; kw...) = FloatingMenuStyle(; text_style=demo_text(), background_color=SURFACE,
+    border_color=BORDER,
+    hover_style=ContainerStyle(background_color=BORDER, border_color=CLEAR, border_width=0.0f0,
+        padding=6.0f0, corner_radius=0.0f0), kw...)
+demo_file_explorer(; kw...) = FileExplorerStyle(; background_color=SURFACE, normal_style=demo_text(),
+    selected_style=demo_text(), dir_color=PRIMARY_LIGHT, selected_bg=PRIMARY, hover_bg=BORDER, kw...)
+
+demo_color_picker(; kw...) = ColorPickerStyle(; border_color=BORDER, checker_color_a=BACKGROUND,
+    checker_color_b=SURFACE, kw...)
+demo_color_field(; kw...) = ColorFieldStyle(; swatch_border_color=BORDER, hex_style=demo_text_field(),
+    panel_background_color=SURFACE, panel_border_color=BORDER, kw...)
+
+function demo_markdown(; kw...)
+    code = demo_code_editor(text_style=TextStyle(size_points=12.6f0), border_width=1.0f0,
+        corner_radius=4.0f0, padding=8.0f0)
+    return MarkdownStyle(; normal=demo_text(), code_block=code,
+        inline_code=demo_muted_text(size_points=12), link_color=PRIMARY_LIGHT,
+        link_card=demo_card(padding=10.0f0), kw...)
+end
+
+demo_plot_style(; kw...) = PlotStyle(; background_color=SURFACE, grid_color=RAISED,
+    axis_color=MUTED, kw...)
+demo_polar_style(; kw...) = PolarStyle(; background_color=SURFACE, radial_grid_color=RAISED,
+    angular_grid_color=RAISED, outer_circle_color=MUTED, label_color=TEXT,
+    radial_tick_color=MUTED, angular_tick_color=MUTED, kw...)
+demo_smith_style(; kw...) = SmithStyle(; background_color=SURFACE, grid_color=RAISED, axis_color=MUTED,
+    outer_circle_color=MUTED, trace_color=SECONDARY, label_color=TEXT, marker_fill_color=SECONDARY,
+    marker_border_color=TEXT, kw...)
+demo_surface_style(; kw...) = SurfaceStyle(; background_color=SURFACE, pane_color=RAISED, grid_color=BORDER,
+    axis_color=MUTED, mesh_color=with_alpha(BACKGROUND, 0.5f0), label_color=TEXT, kw...)
+demo_pattern_style(; kw...) = PatternStyle(; background_color=SURFACE, shell_color=BORDER, ring_color=PRIMARY,
+    spoke_color=MUTED, mesh_color=with_alpha(BACKGROUND, 0.4f0), label_color=TEXT, kw...)
+
+end
+</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../running_apps/">« Running Applications</a><a class="docs-footer-nextpage" href="../highlights/">Highlights »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Thursday 17 December 2026 17:06">Thursday 17 December 2026</span>. Using Julia version 1.12.7.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

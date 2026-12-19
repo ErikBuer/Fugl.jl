@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="300" viewBox="0 0 600 300">
+<defs>
+<clipPath id="clip1"><rect x="15" y="15" width="570" height="25.4"/></clipPath>
+<clipPath id="clip2"><rect x="45" y="81.4" width="510" height="22.8"/></clipPath>
+<clipPath id="clip3"><rect x="60" y="139.2" width="122" height="22.8"/></clipPath>
+<clipPath id="clip4"><rect x="262" y="139.2" width="122" height="22.8"/></clipPath>
+<clipPath id="clip5"><rect x="53" y="53.4" width="184" height="54.8"/></clipPath>
+<clipPath id="clip6"><rect x="53" y="53.4" width="184" height="54.8"/></clipPath>
+<clipPath id="clip7"><rect x="53" y="53.4" width="184" height="54.8"/></clipPath>
+<clipPath id="clip8"><rect x="255" y="37.4" width="204" height="70.8"/></clipPath>
+<clipPath id="clip9"><rect x="255" y="37.4" width="204" height="70.8"/></clipPath>
+<clipPath id="clip10"><rect x="255" y="37.4" width="204" height="70.8"/></clipPath>
+<clipPath id="clip11"><rect x="255" y="37.4" width="204" height="70.8"/></clipPath>
+</defs>
+<rect x="0.75" y="0.75" width="598.5" height="298.5" rx="0" ry="0" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<text x="15" y="34" font-family="JuliaMono, monospace" font-size="18" fill="rgb(230,230,230)" xml:space="preserve" textLength="242" lengthAdjust="spacing" clip-path="url(#clip1)">Tooltip Timing Control</text>
+<polygon points="1.5,45.4 598.5,45.4 598.5,46.4 1.5,46.4" fill="rgb(102,102,102)"/>
+<rect x="15.5" y="51.9" width="569" height="154.6" rx="4.5" ry="4.5" fill="rgb(38,38,38)" stroke="rgb(128,128,128)" stroke-width="1"/>
+<text x="65" y="98" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="470" lengthAdjust="spacing" clip-path="url(#clip2)">Tooltip show and hide delays can be customized:</text>
+<rect x="45.5" y="124.7" width="151" height="51.8" rx="5.5" ry="5.5" fill="rgb(204,153,102)" stroke="rgb(128,128,128)" stroke-width="1"/>
+<text x="61" y="156" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="120" lengthAdjust="spacing" clip-path="url(#clip3)">Fast Tooltip</text>
+<rect x="247.5" y="124.7" width="151" height="51.8" rx="5.5" ry="5.5" fill="rgb(153,179,204)" stroke="rgb(128,128,128)" stroke-width="1"/>
+<text x="263" y="156" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="120" lengthAdjust="spacing" clip-path="url(#clip4)">Slow Tooltip</text>
+<rect x="47" y="47.4" width="200" height="70.8" rx="6" ry="6" fill="rgb(0,0,0)" fill-opacity="0.2" stroke="none"/>
+<rect x="45.5" y="45.9" width="199" height="69.8" rx="5.5" ry="5.5" fill="rgb(204,153,102)" fill-opacity="0.95" stroke="rgb(153,153,153)" stroke-width="1"/>
+<text x="53" y="69" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="160" lengthAdjust="spacing" clip-path="url(#clip5)">I appear quickly</text>
+<text x="53" y="85" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="150" lengthAdjust="spacing" clip-path="url(#clip6)">(0.1s) and hide</text>
+<text x="53" y="101" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="120" lengthAdjust="spacing" clip-path="url(#clip7)">quickly too!</text>
+<rect x="249" y="31.4" width="220" height="86.8" rx="6" ry="6" fill="rgb(0,0,0)" fill-opacity="0.2" stroke="none"/>
+<rect x="247.5" y="29.9" width="219" height="85.8" rx="5.5" ry="5.5" fill="rgb(153,179,204)" fill-opacity="0.95" stroke="rgb(153,153,153)" stroke-width="1"/>
+<text x="255" y="53" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="200" lengthAdjust="spacing" clip-path="url(#clip8)">I take a full second</text>
+<text x="255" y="69" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="200" lengthAdjust="spacing" clip-path="url(#clip9)">to appear (1.0s show</text>
+<text x="255" y="85" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="150" lengthAdjust="spacing" clip-path="url(#clip10)">delay) but hide</text>
+<text x="255" y="101" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="110" lengthAdjust="spacing" clip-path="url(#clip11)">after 0.5s.</text>
+</svg>

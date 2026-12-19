@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="500" viewBox="0 0 812 500">
+<defs>
+<clipPath id="clip1"><rect x="15" y="15" width="782" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="56" y="57.6" width="734" height="396.8"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="499" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="15" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="240" lengthAdjust="spacing" clip-path="url(#clip1)">State Management Example</text>
+<polygon points="1,42.8 811,42.8 811,43.8 1,43.8" fill="rgb(102,102,102)"/>
+<polygon points="15,48.8 15,485 797,485 797,48.8" fill="rgb(38,38,38)"/>
+<polyline points="56,454.4 56,57.6" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="202.8,454.4 202.8,57.6" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="349.6,454.4 349.6,57.6" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="496.4,454.4 496.4,57.6" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="643.2,454.4 643.2,57.6" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="790,454.4 790,57.6" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="56,453.657 790,453.657" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="56,354.997 790,354.997" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="56,256.336 790,256.336" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="56,157.676 790,157.676" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="56,59.016 790,59.016" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="56,454.4 790,454.4" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="56,454.4 56,57.6" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="56,454.4 56,446.4" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="202.8,454.4 202.8,446.4" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="349.6,454.4 349.6,446.4" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="496.4,454.4 496.4,446.4" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="643.2,454.4 643.2,446.4" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="790,454.4 790,446.4" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="56,453.657 64,453.657" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="56,354.997 64,354.997" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="56,256.336 64,256.336" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="56,157.676 64,157.676" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="56,59.016 64,59.016" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="52.5" y="479.4" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve">0</text>
+<text x="199.3" y="479.4" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve">2</text>
+<text x="346.1" y="479.4" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve">4</text>
+<text x="492.9" y="479.4" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve">6</text>
+<text x="639.7" y="479.4" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve">8</text>
+<text x="783" y="479.4" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing">10</text>
+<text x="15" y="457.857" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="28" lengthAdjust="spacing">-1.0</text>
+<text x="15" y="359.197" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="28" lengthAdjust="spacing">-0.5</text>
+<text x="36" y="260.536" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve">0</text>
+<text x="22" y="161.876" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="21" lengthAdjust="spacing">0.5</text>
+<text x="22" y="63.216" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="21" lengthAdjust="spacing">1.0</text>
+<g clip-path="url(#clip2)">
+<polyline points="56,256.336 70.68,217.135 85.36,179.496 100.04,144.921 114.72,114.787 129.4,90.297 144.08,72.426 158.76,61.887 173.44,59.1 188.12,64.176 202.8,76.913 217.48,96.803 232.16,123.054 246.84,154.617 261.52,190.236 276.2,228.49 290.88,267.855 305.56,306.76 320.24,343.655 334.92,377.068 349.6,405.669 364.28,428.316 378.96,444.107 393.64,452.412 408.32,452.9 423,445.552 437.68,430.66 452.36,408.819 467.04,380.898 481.72,348.012 496.4,311.471 511.08,272.732 525.76,233.339 540.44,194.863 555.12,158.838 569.8,126.699 584.48,99.729 599.16,79.003 613.84,65.346 628.52,59.303 643.2,61.116 657.88,70.711 672.56,87.707 687.24,111.425 701.92,140.92 716.6,175.017 731.28,212.356 745.96,251.448 760.64,290.735 775.32,328.65 790,363.683" fill="none" stroke="rgb(204,102,102)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

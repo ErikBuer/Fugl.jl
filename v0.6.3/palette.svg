@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="220" viewBox="0 0 812 220">
+<defs>
+<clipPath id="clip1"><rect x="20" y="76" width="115" height="17.6"/></clipPath>
+<clipPath id="clip2"><rect x="145" y="76" width="115" height="17.6"/></clipPath>
+<clipPath id="clip3"><rect x="270" y="76" width="115" height="17.6"/></clipPath>
+<clipPath id="clip4"><rect x="395" y="76" width="115" height="17.6"/></clipPath>
+<clipPath id="clip5"><rect x="520" y="76" width="115" height="17.6"/></clipPath>
+<clipPath id="clip6"><rect x="20" y="165.6" width="115" height="17.6"/></clipPath>
+<clipPath id="clip7"><rect x="145" y="165.6" width="115" height="17.6"/></clipPath>
+<clipPath id="clip8"><rect x="270" y="165.6" width="115" height="17.6"/></clipPath>
+<clipPath id="clip9"><rect x="395" y="165.6" width="115" height="17.6"/></clipPath>
+<clipPath id="clip10"><rect x="520" y="165.6" width="115" height="17.6"/></clipPath>
+<clipPath id="clip11"><rect x="645" y="165.6" width="115" height="17.6"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="219" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="114" height="49" rx="5.5" ry="5.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="42" y="89" font-family="JuliaMono, monospace" font-size="12" fill="rgb(179,179,179)" xml:space="preserve" textLength="70" lengthAdjust="spacing" clip-path="url(#clip1)">BACKGROUND</text>
+<rect x="145.5" y="20.5" width="114" height="49" rx="5.5" ry="5.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="178" y="89" font-family="JuliaMono, monospace" font-size="12" fill="rgb(179,179,179)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip2)">SURFACE</text>
+<rect x="270.5" y="20.5" width="114" height="49" rx="5.5" ry="5.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="306" y="89" font-family="JuliaMono, monospace" font-size="12" fill="rgb(179,179,179)" xml:space="preserve" textLength="42" lengthAdjust="spacing" clip-path="url(#clip3)">RAISED</text>
+<rect x="395.5" y="20.5" width="114" height="49" rx="5.5" ry="5.5" fill="rgb(230,230,230)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="438" y="89" font-family="JuliaMono, monospace" font-size="12" fill="rgb(179,179,179)" xml:space="preserve" textLength="28" lengthAdjust="spacing" clip-path="url(#clip4)">TEXT</text>
+<rect x="520.5" y="20.5" width="114" height="49" rx="5.5" ry="5.5" fill="rgb(179,179,179)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="560" y="89" font-family="JuliaMono, monospace" font-size="12" fill="rgb(179,179,179)" xml:space="preserve" textLength="35" lengthAdjust="spacing" clip-path="url(#clip5)">MUTED</text>
+<rect x="20.5" y="110.1" width="114" height="49" rx="5.5" ry="5.5" fill="rgb(102,153,204)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="53" y="179" font-family="JuliaMono, monospace" font-size="12" fill="rgb(179,179,179)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip6)">PRIMARY</text>
+<rect x="145.5" y="110.1" width="114" height="49" rx="5.5" ry="5.5" fill="rgb(153,179,204)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="157" y="179" font-family="JuliaMono, monospace" font-size="12" fill="rgb(179,179,179)" xml:space="preserve" textLength="91" lengthAdjust="spacing" clip-path="url(#clip7)">PRIMARY_LIGHT</text>
+<rect x="270.5" y="110.1" width="114" height="49" rx="5.5" ry="5.5" fill="rgb(77,153,255)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="306" y="179" font-family="JuliaMono, monospace" font-size="12" fill="rgb(179,179,179)" xml:space="preserve" textLength="42" lengthAdjust="spacing" clip-path="url(#clip8)">ACTIVE</text>
+<rect x="395.5" y="110.1" width="114" height="49" rx="5.5" ry="5.5" fill="rgb(204,153,102)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="421" y="179" font-family="JuliaMono, monospace" font-size="12" fill="rgb(179,179,179)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip9)">SECONDARY</text>
+<rect x="520.5" y="110.1" width="114" height="49" rx="5.5" ry="5.5" fill="rgb(102,204,153)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="553" y="179" font-family="JuliaMono, monospace" font-size="12" fill="rgb(179,179,179)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip10)">SUCCESS</text>
+<rect x="645.5" y="110.1" width="114" height="49" rx="5.5" ry="5.5" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="682" y="179" font-family="JuliaMono, monospace" font-size="12" fill="rgb(179,179,179)" xml:space="preserve" textLength="42" lengthAdjust="spacing" clip-path="url(#clip11)">DANGER</text>
+</svg>

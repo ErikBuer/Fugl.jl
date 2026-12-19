@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="240" viewBox="0 0 400 240">
+<defs>
+<clipPath id="clip1"><rect x="40" y="40" width="320" height="160"/></clipPath>
+<clipPath id="clip2"><rect x="40" y="40" width="320" height="160"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="399" height="239" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="359" height="199" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="55" y="118" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="290" lengthAdjust="spacing" clip-path="url(#clip1)">Click the area to focus, then</text>
+<text x="155" y="134" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="90" lengthAdjust="spacing" clip-path="url(#clip2)">press &apos;A&apos;</text>
+</svg>
