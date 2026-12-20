@@ -63,7 +63,61 @@ function embedded_font_faces(doc::SVGDocument)::String
 end
 
 """
-Emit one line of text as a `<text>` element.
+    glyph_definition!(doc, font, character)::Union{SVGGlyph,Nothing}
+
+The outline of `character` in `font`, written into the document's `<defs>` the first time it is
+drawn; `nothing` for a face without outlines (the stub face, a bitmap font).
+"""
+function glyph_definition!(doc::SVGDocument, font::Abstraction.FTFont, character::Char)::Union{SVGGlyph,Nothing}
+    return get!(doc.glyphs, (font, font_glyph_index(font, character))) do
+        outline = SVG.svg_glyph_path_data(font, character)
+        outline === nothing && return nothing
+        path_data, units = outline
+        isempty(path_data) && return SVGGlyph("", units)
+        id = next_id!(doc, "glyph")
+        print(doc.defs, string("<path id=\"", id, "\" d=\"", path_data, "\"/>\n"))
+        return SVGGlyph(id, units)
+    end
+end
+
+glyph_definition!(::SVGDocument, ::StubFont, ::Char)::Union{SVGGlyph,Nothing} = nothing
+
+"""
+    emit_outlined_text(doc, font, text, positions, y, size_points, color, clip_attribute)::Bool
+
+Emit one line of text as a `<use>` of each glyph's outline at its place in `positions`, or emit
+nothing and return false when a glyph has no outline, so the caller writes the line as text.
+
+The run's group carries the scale from font units to points, so the glyphs inside it are placed in
+whole font units — as fine as the outlines themselves are drawn. The clip goes on a group outside
+that one, since a clip path is read in the coordinates of the element it is on.
+"""
+function emit_outlined_text(doc::SVGDocument, font::FontHandle, text::AbstractString,
+    positions::Vector{Float32}, y::Float32, size_points::Real, color::Vec4{Float32},
+    clip_attribute::AbstractString)::Bool
+
+    uses = IOBuffer()
+    scale = 0.0
+    for (position, character) in zip(positions, text)
+        glyph = glyph_definition!(doc, font, character)
+        glyph === nothing && return false
+        isempty(glyph.id) && continue
+        scale = size_points / glyph.units
+        offset = round(Int, (position - positions[1]) / scale)
+        print(uses, "<use xlink:href=\"#", glyph.id, "\"", offset == 0 ? "" : string(" x=\"", offset, "\""), "/>")
+    end
+    scale > 0 || return true  # Only spaces.
+
+    # Not `svg_number`: three decimals of a scale around 0.01 would be off by several percent.
+    group = string("<g transform=\"translate(", svg_number(positions[1]), " ", svg_number(y),
+        ") scale(", round(scale; sigdigits=7), ")\" ", paint_attributes("fill", color), ">",
+        String(take!(uses)), "</g>")
+    emit!(doc, isempty(clip_attribute) ? string(group, "\n") : string("<g", clip_attribute, ">", group, "</g>\n"))
+    return true
+end
+
+"""
+Emit one line of text as a `<text>` element, or as glyph outlines when the document asks for them.
 
 `y` is the baseline, which is also SVG's default text anchor, so it passes through unchanged.
 
@@ -93,7 +147,6 @@ function emit_text(doc::SVGDocument, font::FontHandle, text::AbstractString,
 
     positions, run_width = glyph_layout(font, text, x, size_points)
     isempty(positions) && return nothing
-    doc.embed_fonts && record_characters!(doc, font, text)
 
     clip_attribute = ""
     if clip_bounds_points !== nothing
@@ -104,6 +157,10 @@ function emit_text(doc::SVGDocument, font::FontHandle, text::AbstractString,
             "\" height=\"", svg_number(bounds.height), "\"/></clipPath>\n"))
         clip_attribute = string(" clip-path=\"url(#", clip_id, ")\"")
     end
+
+    doc.text_as_outlines &&
+        emit_outlined_text(doc, font, text, positions, y, size_points, color, clip_attribute) && return nothing
+    doc.embed_fonts && record_characters!(doc, font, text)
 
     # `textLength` on a single character does nothing (there is no inter-glyph space to adjust) and
     # some renderers dislike a zero width, so it is only emitted where it can mean something.
