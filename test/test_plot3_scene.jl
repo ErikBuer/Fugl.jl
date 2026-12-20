@@ -209,7 +209,7 @@ end
     @test PatternElement(clear; label="x").alpha ≈ 0.4f0
 end
 
-import GLFW
+using Fugl: GLFW
 using FileIO
 using ColorTypes: red, green, blue
 

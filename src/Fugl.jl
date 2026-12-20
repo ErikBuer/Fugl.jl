@@ -1,6 +1,10 @@
 module Fugl
 
-using ModernGL, GLFW # OpenGL dependencies
+using ModernGL # OpenGL dependencies
+# GLFW.jl, moved into Fugl as `Fugl.GLFW` (`src/GLFW/`, upstream copyright in its License.md):
+# windows, input and their callbacks, which are stored so that a trimmed program can call them.
+include("GLFW/GLFW.jl")
+using .GLFW
 # FreeType.jl and FreeTypeAbstraction.jl merged into one submodule: `FreeType` the raw `FT_*`
 # bindings, `FreeType.Abstraction` the font API (`src/FreeType/`, upstream copyrights in its License.md).
 include("FreeType/FreeType.jl")
@@ -88,6 +92,8 @@ export Size
 
 include("abstract_view.jl")
 export AbstractView, SizedView, interpret_view
+include("any_view.jl")
+export AnyView
 
 include("render_scale.jl")
 export content_scale, render_scale, with_content_scale

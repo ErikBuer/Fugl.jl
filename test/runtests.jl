@@ -21,6 +21,7 @@ if FULL_TESTS
     include("test_input_clip.jl")
     include("test_dialog.jl")
     include("test_content_scale.jl")
+    include("test_any_view.jl")
     include("test_headless.jl")
     include("test_svg_backend.jl")
     include("test_pdf_backend.jl")

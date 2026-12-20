@@ -1,7 +1,7 @@
 using Test
 using Fugl
 using Fugl: Vec4f
-import GLFW
+using Fugl: GLFW
 import ModernGL
 using ModernGL: GL_SCISSOR_TEST, GL_COLOR_BUFFER_BIT, GL_ONE, GL_ZERO, GL_DEPTH_TEST
 using FileIO

@@ -1,5 +1,5 @@
 struct ContainerView <: AbstractView
-    child::AbstractView  # Single child view
+    child::AnyView  # Single child view, converted from any view by the default constructor
     style::ContainerStyle
     hover_style::Union{Nothing,ContainerStyle}
     pressed_style::Union{Nothing,ContainerStyle}

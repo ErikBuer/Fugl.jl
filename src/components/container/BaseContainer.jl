@@ -1,7 +1,7 @@
 include("ContainerStyle.jl")
 
 struct BaseContainerView <: AbstractView
-    child::AbstractView
+    child::AnyView  # Converted from any view by the default constructor
     style::ContainerStyle
 end
 

@@ -1,15 +1,15 @@
 struct RowView <: AbstractView
-    children::Vector{AbstractView}
+    children::Vector{AnyView}
     spacing::Float32 # Space between children
     on_click::VoidCallback
 end
 
 function Row(children::Vector{<:AbstractView}; spacing=10.0, on_click=() -> nothing)
-    return RowView(children, spacing, wrap_callback(VoidCallback, on_click))
+    return RowView(any_views(children), spacing, wrap_callback(VoidCallback, on_click))
 end
 
 @inline function Row(children::AbstractView...; spacing=10.0, on_click=() -> nothing)
-    return RowView(collect(AbstractView, children), spacing, wrap_callback(VoidCallback, on_click))
+    return RowView(any_views(children), spacing, wrap_callback(VoidCallback, on_click))
 end
 
 """
@@ -26,7 +26,7 @@ end
 function apply_layout(view::RowView, x::Float32, y::Float32, width::Float32, height::Float32)
     # Handle the case where there are no children
     if isempty(view.children)
-        return []
+        return NTuple{4,Float32}[]
     end
 
     # Calculate the width available for each child. `Row` divides its width between children
@@ -34,7 +34,7 @@ function apply_layout(view::RowView, x::Float32, y::Float32, width::Float32, hei
     # does) — so the division is by `layout_weight`, an equal split unless a caller weighted a
     # child with `FlexibleWidth(child; weight=…)`.
     child_x = x
-    child_layouts = []
+    child_layouts = NTuple{4,Float32}[]
 
     # Calculate layout for each child
     for child_width in measure_child_widths(view, width)

@@ -1,15 +1,15 @@
 struct ColumnView <: AbstractView
-    children::Vector{AbstractView}
+    children::Vector{AnyView}
     spacing::Float32 # Space between children
     on_click::VoidCallback
 end
 
 function Column(children::Vector{<:AbstractView}; spacing=10.0, on_click=() -> nothing)
-    return ColumnView(children, spacing, wrap_callback(VoidCallback, on_click))
+    return ColumnView(any_views(children), spacing, wrap_callback(VoidCallback, on_click))
 end
 
 @inline function Column(children::AbstractView...; spacing=10.0, on_click=() -> nothing)
-    return ColumnView(collect(AbstractView, children), spacing, wrap_callback(VoidCallback, on_click))
+    return ColumnView(any_views(children), spacing, wrap_callback(VoidCallback, on_click))
 end
 
 """
@@ -26,13 +26,13 @@ end
 function apply_layout(view::ColumnView, x::Float32, y::Float32, width::Float32, height::Float32)
     # Handle the case where there are no children
     if isempty(view.children)
-        return []
+        return NTuple{4,Float32}[]
     end
 
     # Calculate the height available for each child — divided by `layout_weight`, an equal split
     # unless a caller weighted a child with `FlexibleHeight(child; weight=…)`. See `Row`.
     child_y = y
-    child_layouts = []
+    child_layouts = NTuple{4,Float32}[]
 
     # Calculate layout for each child
     for child_height in measure_child_heights(view, height)

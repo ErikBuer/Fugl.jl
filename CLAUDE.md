@@ -54,6 +54,18 @@ Every component subtypes `AbstractView` (or `SizedView` for components with intr
 - `detect_click(view, input_state, x, y, width, height, parent_z)` — returns a `ClickResult` whose `action` closure is executed *before* rendering each frame; z-order decides which handler wins
 - `measure`, `measure_height(view, available_width)`, `measure_width(view, available_height)`, `preferred_width/height` — intrinsic sizing used by `Intrinsic*` wrappers and alignment components
 
+**Children are `AnyView`s** (`src/any_view.jl`), on the way to `juliac --trim` (TODO.md). A child
+stored as `AbstractView` makes every call on it a dynamic dispatch, which trimming cannot compile.
+An `AnyView` is the view plus a `ViewTable`: `@cfunction` pointers to the interface above and
+`layout_weight`, compiled for the view's type when it is wrapped (`view_table`). Nothing registers;
+the table is filled by ordinary dispatch, so a new view only defines methods. Converted containers
+type the field `AnyView` and wrap in their constructors (`any_views`, or the default constructor's
+`convert`); `Column`, `Row`, `IntrinsicColumn`, `IntrinsicRow`, `BaseContainer` and `Container` so
+far. A function a parent calls on its child that is not in the table (`apply_layout`, `blur`,
+`detect_click` with `is_focused`) reaches the `AbstractView` fallback on an `AnyView` — add it to the
+table before converting such a parent. `test/test_any_view.jl` asserts the converted containers
+dispatch nothing at run time.
+
 ### Frame loop (src/Fugl.jl `run`)
 
 Per frame: GLFW callbacks buffer input into a mutable `InputState`; the loop snapshots it under `OPENGL_LOCK` (`collect_state!`), calls the user's `ui_function()` to build a fresh tree, runs `detect_click` (executing at most one captured action), then `interpret_view` on the whole tree, then overlays. Periodic `GC.gc` and freeze detection are built in.
@@ -576,5 +588,9 @@ the rest of the frame into a corner of the screen. They bracket themselves with
 
 Fonts come from the merged `FreeType` submodule (`src/FreeType/`, `Fugl.FreeType`; `FreeType` = raw bindings,
 `FreeType.Abstraction` = `FTFont`/`renderface`/`findfont`), not from FreeTypeAbstraction.jl.
+
+Windows and input come from the vendored `GLFW` submodule (`src/GLFW/`, `Fugl.GLFW`, GLFW.jl v4.0.1 on
+`GLFW_jll`), not from the GLFW.jl package; tests write `using Fugl: GLFW`. Its callbacks are kept in
+`CallbackSlot`s so a trimmed program can call them — `src/GLFW/README.md` says what changed and why.
 
 Text has a second seam: `freetype_active()` is false when FreeType is unavailable (notably during JuliaC image generation, which does not run module `__init__`s), and font lookups then return `STUB_FONT` with synthesized metrics of the same types. Glyph packing writes into `atlas.atlas_data` unconditionally; the GPU upload is deferred to `ensure_atlas_texture!`, which is why `measure`/layout works with no context.
