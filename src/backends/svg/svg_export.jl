@@ -165,6 +165,11 @@ component's stroke widths are specified in screen pixels — rendering a 210 mm 
 `embed_fonts` embeds the faces the text was drawn in, each as a subset of the glyphs drawn (an
 `@font-face` holding a base64 WOFF), so the file does not depend on the reader having the font
 installed. `stylesheet` is CSS dropped verbatim into the document's `<defs>`, after the faces.
+
+`text_as_outlines` writes text as shapes instead: each glyph drawn is defined once as a path and
+used wherever it stands, so every renderer draws the same letters with no font at all — including
+those that ignore an embedded one, as librsvg and macOS previews do. The text is then no longer
+selectable or searchable. A face without outlines (a bitmap font) is still written as text.
 """
 function render_svg(
     ui_function::Function;
@@ -175,7 +180,8 @@ function render_svg(
     output_width::Union{Float32,Nothing}=nothing,
     output_height::Union{Float32,Nothing}=nothing,
     stylesheet::AbstractString="",
-    embed_fonts::Bool=false
+    embed_fonts::Bool=false,
+    text_as_outlines::Bool=false
 )::String
     saved_dpi_scaling = CURRENT_DPI_SCALING[]
     saved_freetype = FREETYPE_ENABLED[]
@@ -187,7 +193,8 @@ function render_svg(
     document = SVGDocument(width, height; pixels_per_point=1.0f0, viewport_height_px=height,
         output_width=output_width === nothing ? width : output_width,
         output_height=output_height === nothing ? height : output_height,
-        units=units, stylesheet=stylesheet, embed_fonts=embed_fonts)
+        units=units, stylesheet=stylesheet, embed_fonts=embed_fonts,
+        text_as_outlines=text_as_outlines)
 
     try
         with_backend(SVGBackend(document)) do

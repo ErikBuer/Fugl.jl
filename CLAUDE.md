@@ -529,6 +529,10 @@ multi-value `x` even though it is valid SVG 1.1 — MuPDF ignores it and drops e
 an export that only survived in a browser was the result. PDF embeds the font as a Type0/Identity-H
 CIDFontType2 with a ToUnicode CMap, which is what makes the app's Greek and arrows render and the
 text searchable; SVG embeds it as a base64 WOFF `@font-face` when asked (`embed_fonts`).
+With `text_as_outlines=true` SVG text is shapes instead, for renderers that take no embedded font: each
+glyph is a path in `<defs>` once per face (`glyph_definition!`), in font units, and a run is a group scaled
+to the text size holding a `<use>` per character at `glyph_layout`'s positions. A line with a glyph that has
+no outline (the stub face, a bitmap font) falls back to `<text>`.
 
 **Only the glyphs drawn are embedded** (`backends/vector_font.jl`). Each document records the
 characters it drew per face — PDF its `glyph_ids`, SVG `record_characters!` — and `subset_truetype`

@@ -1,4 +1,13 @@
 """
+A glyph outline defined in the document's `<defs>`: its id, empty for a glyph with no ink (a space),
+and the font units in an em, which its path is written in.
+"""
+struct SVGGlyph
+    id::String
+    units::Float64
+end
+
+"""
 An SVG document under construction.
 
 Geometry is written in Fugl's *effective point* space — the same coordinates every drawing
@@ -32,6 +41,10 @@ mutable struct SVGDocument
     # characters, by family and style, so each is embedded once with exactly the glyphs it needs.
     embed_fonts::Bool
     fonts::Dict{String,Tuple{FontHandle,Dict{Char,Int}}}
+    # Whether text is written as the outlines of its glyphs, and the glyphs defined so far, by face
+    # and glyph number (see `glyph_definition!`).
+    text_as_outlines::Bool
+    glyphs::Dict{Tuple{Abstraction.FTFont,Int},Union{SVGGlyph,Nothing}}
     next_id::Int
     open_groups::Int
     # Accumulated local -> page affine, one entry per open transform group. Clip rectangles
@@ -43,11 +56,13 @@ end
 function SVGDocument(width_points::Float32, height_points::Float32;
     pixels_per_point::Float32=1.0f0, viewport_height_px::Float32=height_points * pixels_per_point,
     output_width::Float32=width_points, output_height::Float32=height_points,
-    units::AbstractString="", stylesheet::AbstractString="", embed_fonts::Bool=false)
+    units::AbstractString="", stylesheet::AbstractString="", embed_fonts::Bool=false,
+    text_as_outlines::Bool=false)
     return SVGDocument(IOBuffer(), IOBuffer(), width_points, height_points,
         pixels_per_point, viewport_height_px, output_width, output_height,
         String(units), String(stylesheet), embed_fonts,
         Dict{String,Tuple{FontHandle,Dict{Char,Int}}}(),
+        text_as_outlines, Dict{Tuple{Abstraction.FTFont,Int},Union{SVGGlyph,Nothing}}(),
         0, 0, NTuple{6,Float32}[])
 end
 

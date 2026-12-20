@@ -36,7 +36,22 @@ function svg_glyph(font::String, char::Char, bold::Bool)::Union{Nothing,Tuple{Ve
     end
 end
 
-function svg_read_glyph(ft_face, face::FTFont, char::Char, bold::Bool)
+"""
+A glyph's outline as the font holds it: contours of points in font units (y down, origin on the
+baseline) with each point's kind (see [`svg_decompose_contour`](@ref)), the units in an em, and the
+advance in font units.
+"""
+struct SvgGlyphOutline
+    contours::Vector{Tuple{Vector{Point2f},Vector{UInt8}}}
+    units::Float64
+    advance::Float64
+end
+
+"""
+Load `char`'s outline, emboldened when `bold`; `nothing` for a glyph that is not an outline (a bitmap
+font's). The caller holds the face's lock.
+"""
+function svg_load_outline(ft_face, face::FTFont, char::Char, bold::Bool)::Union{Nothing,SvgGlyphOutline}
     units = Float64(FreeType.Abstraction.record_field(ft_face, Val(:units_per_EM)))
     units > 0 || return nothing
     index = FreeType.FT_Get_Char_Index(ft_face, UInt32(char))
@@ -49,28 +64,40 @@ function svg_read_glyph(ft_face, face::FTFont, char::Char, bold::Bool)
     strength = bold ? round(Int, units / 24) : 0
     bold && FreeType.FT_Outline_Embolden(outline_pointer, strength)
     outline = unsafe_load(outline_pointer)
-    advance = (FreeType.Abstraction.record_field(slot, Val(:metrics)).horiAdvance + strength) / units
-    points = [Point2f(v.x / units, -v.y / units) for v in unsafe_wrap(Array, outline.points, Int(outline.n_points))]
+    advance = Float64(FreeType.Abstraction.record_field(slot, Val(:metrics)).horiAdvance + strength)
+    points = [Point2f(v.x, -v.y) for v in unsafe_wrap(Array, outline.points, Int(outline.n_points))]
     tags = [UInt8(t) & 0x03 for t in unsafe_wrap(Array, outline.tags, Int(outline.n_points))]
     ends = [Int(e) + 1 for e in unsafe_wrap(Array, outline.contours, Int(outline.n_contours))]
-    subpaths = SvgSubpath[]
+    contours = Tuple{Vector{Point2f},Vector{UInt8}}[]
     first = 1
     for last in ends
-        contour = svg_glyph_contour(points[first:last], tags[first:last])
-        contour === nothing || push!(subpaths, contour)
+        last > first && push!(contours, (points[first:last], tags[first:last]))
         first = last + 1
     end
-    return (subpaths, Float32(advance))
+    return SvgGlyphOutline(contours, units, advance)
+end
+
+function svg_read_glyph(ft_face, face::FTFont, char::Char, bold::Bool)
+    outline = svg_load_outline(ft_face, face, char, bold)
+    outline === nothing && return nothing
+    units = outline.units
+    subpaths = [svg_glyph_contour([Point2f(p[1] / units, p[2] / units) for p in points], tags)
+                for (points, tags) in outline.contours]
+    return (subpaths, Float32(outline.advance / units))
 end
 
 """
-One contour of a glyph as a closed subpath. A FreeType outline marks each point on the curve
-(tag 1), a quadratic control (0) or a cubic control (2); two quadratic controls in a row have an
-implied on-curve point midway between them.
+    svg_decompose_contour(move, line, quadratic, cubic, points, tags)
+
+Walk one contour of at least two points as the segments it draws: `move(start)`, then
+`line(from, to)`, `quadratic(from, control, to)` and `cubic(from, control1, control2, to)`, the last
+of which ends at the start. A FreeType outline marks each point on the curve (tag 1), a quadratic
+control (0) or a cubic control (2); two quadratic controls in a row have an implied on-curve point
+midway between them.
 """
-function svg_glyph_contour(points::Vector{Point2f}, tags::Vector{UInt8})::Union{Nothing,SvgSubpath}
+function svg_decompose_contour(move::M, line::L, quadratic::Q, cubic::C,
+    points::Vector{Point2f}, tags::Vector{UInt8}) where {M,L,Q,C}
     n = length(points)
-    n < 2 && return nothing
     # Start on the curve: at an on-curve point, or midway between two quadratic controls.
     first_on = findfirst(==(0x01), tags)
     if first_on === nothing
@@ -83,13 +110,13 @@ function svg_glyph_contour(points::Vector{Point2f}, tags::Vector{UInt8})::Union{
     tags = circshift(tags, 1 - first_on)
     at(k) = points[mod1(k, n)]
     tag(k) = tags[mod1(k, n)]
-    path = [points[1]]
+    move(points[1])
     current = points[1]
     k = 2
     while k <= n + 1
         if tag(k) == 0x01
-            append!(path, svg_line_controls(current, at(k)))
-            current = at(k)
+            target = at(k)
+            line(current, target)
             k += 1
         elseif tag(k) == 0x00
             control = at(k)
@@ -100,17 +127,70 @@ function svg_glyph_contour(points::Vector{Point2f}, tags::Vector{UInt8})::Union{
                 target = at(k + 1)
                 k += 2
             end
-            append!(path, svg_quadratic_controls(current, control, target))
-            current = target
+            quadratic(current, control, target)
         else
             target = at(k + 2)
-            push!(path, at(k), at(k + 1), target)
-            current = target
+            cubic(current, at(k), at(k + 1), target)
             k += 3
         end
+        current = target
     end
+    return nothing
+end
+
+"""
+One contour of a glyph as a closed subpath, every segment a cubic.
+"""
+function svg_glyph_contour(points::Vector{Point2f}, tags::Vector{UInt8})::SvgSubpath
+    path = Point2f[]
+    svg_decompose_contour(
+        start -> push!(path, start),
+        (from, to) -> append!(path, svg_line_controls(from, to)),
+        (from, control, to) -> append!(path, svg_quadratic_controls(from, control, to)),
+        (_, control1, control2, to) -> push!(path, control1, control2, to),
+        points, tags)
     return SvgSubpath(path, true)
 end
+
+"""
+    svg_glyph_path_data(face, char)::Union{Nothing,Tuple{String,Float64}}
+
+`char`'s outline as path data (`d`) in font units, y down from the origin on the baseline, and the
+units in an em; `nothing` for a glyph that is not an outline. The data is empty for one with no ink.
+
+The font's own curves are written — quadratics as quadratics, relative to the point before — which
+is exact and far shorter than the cubics in ems that [`svg_glyph`](@ref) reads for drawing.
+"""
+function svg_glyph_path_data(face::FTFont, char::Char)::Union{Nothing,Tuple{String,Float64}}
+    outline = @lock getfield(face, :lock) svg_load_outline(getfield(face, :ft_ptr), face, char, false)
+    outline === nothing && return nothing
+    data = IOBuffer()
+    for (points, tags) in outline.contours
+        segments = String[]
+        ends_in_line = false
+        function segment!(command::String, from::Point2f, targets::Point2f...)
+            numbers = String[]
+            for target in targets
+                push!(numbers, svg_font_unit(target[1] - from[1]), svg_font_unit(target[2] - from[2]))
+            end
+            push!(segments, string(command, join(numbers, " ")))
+            ends_in_line = command == "l"
+        end
+        svg_decompose_contour(
+            start -> push!(segments, string("M", svg_font_unit(start[1]), " ", svg_font_unit(start[2]))),
+            (from, to) -> segment!("l", from, to),
+            (from, control, to) -> segment!("q", from, control, to),
+            (from, control1, control2, to) -> segment!("c", from, control1, control2, to),
+            points, tags)
+        ends_in_line && pop!(segments)  # `z` draws the line back to the start.
+        join(data, segments)
+        print(data, "z")
+    end
+    return (String(take!(data)), outline.units)
+end
+
+"""A font unit as text: whole, but for the implied points halfway between two controls."""
+svg_font_unit(value::Float32)::String = isinteger(value) ? string(Int(value)) : string(Float64(value))
 
 """
 Whether a `font-weight` is bold: `bold`, `bolder`, or 600 and above.

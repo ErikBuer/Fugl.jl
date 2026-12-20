@@ -6,7 +6,8 @@ include(joinpath(@__DIR__, "..", "docs", "src", "palette.jl"))
 using .DocsPalette
 
 # Typeset mathematics: a formula you edit, a gallery, Markdown with `$…$` and `$$…$$`, and plot axes
-# named with formulas. Run from the repository root: `julia --project test/formula_demo.jl`.
+# named with formulas. The buttons below save the page as SVG with its text as text or as outlines, and
+# open the file. Run from the repository root: `julia --project test/formula_demo.jl`.
 
 const TITLE = demo_muted_text(size_points=14)
 formula_style(size; padding=2) =
@@ -74,11 +75,53 @@ function plot_panel()
         plot_state[], state -> plot_state[] = state); style=demo_card())
 end
 
-function MyApp()
-    Container(Row([
+formula_page() = Container(Row([
         Column([editor_panel(), gallery_panel()]),
         Column([markdown_panel(), plot_panel()]),
     ]); style=demo_page(padding=8.0f0))
+
+# --- Saving the page as SVG, its text written in different ways ---
+
+const EXPORT_DIRECTORY = joinpath(@__DIR__, "test_output")
+const export_message = Ref("Saved into test/test_output and opened in the default viewer")
+
+open_command(path) = Sys.isapple() ? `open $path` : Sys.iswindows() ? `cmd /c start "" $path` : `xdg-open $path`
+
+function export_page(name; missing_font=false, kwargs...)
+    svg = render_svg(formula_page; width=1300.0f0, height=890.0f0, kwargs...)
+    # With the font installed, text and outlines look the same. Asking for a font nobody has shows the
+    # text as a machine without it does.
+    missing_font && (svg = replace(svg, "font-family=\"JuliaMono" => "font-family=\"NoSuchFont"))
+    path = joinpath(mkpath(EXPORT_DIRECTORY), "$name.svg")
+    write(path, svg)
+    export_message[] = "$name.svg: $(round(Int, filesize(path) / 1000)) kB"
+    run(open_command(path); wait=false)
+    return nothing
 end
 
-Fugl.run(MyApp; title="Formulas", window_width_points=1300, window_height_points=860)
+const EXPORTS = [
+    ("Text", () -> export_page("formulas_text")),
+    ("Text, font not installed", () -> export_page("formulas_text_missing_font"; missing_font=true)),
+    ("Outlines", () -> export_page("formulas_outlines"; text_as_outlines=true)),
+]
+const export_interactions = [Ref(InteractionState()) for _ in EXPORTS]
+
+export_button(index) = TextButton(EXPORTS[index][1];
+    on_click=EXPORTS[index][2],
+    text_style=demo_text(size_points=14),
+    container_style=demo_button(),
+    hover_style=demo_button_hover(),
+    pressed_style=demo_button_pressed(),
+    interaction_state=export_interactions[index][],
+    on_interaction_state_change=state -> export_interactions[index][] = state)
+
+export_bar() = Container(IntrinsicRow([
+        IntrinsicWidth(Text("Save as SVG:"; style=TITLE)),
+        [export_button(index) for index in eachindex(EXPORTS)]...,
+        Text(export_message[]; style=TITLE, horizontal_align=:left),
+    ], spacing=10.0); style=demo_card())
+
+# The page takes the height the buttons leave.
+MyApp() = IntrinsicColumn([formula_page(), IntrinsicHeight(export_bar())], spacing=0.0)
+
+Fugl.run(MyApp; title="Formulas", window_width_points=1300, window_height_points=960)
