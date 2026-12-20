@@ -127,6 +127,11 @@ A grid: a matrix, `cases`, `aligned`, `array`. `align` holds one of `:l`, `:c`, 
 (repeated if there are more columns); `column_gap` the space between columns in em, and for
 `aligned` `pairs=true` puts no gap inside a right-left pair and `column_gap` between pairs.
 `style` is the style the cells are set in: `:display` or `:text`, or `:script` for `smallmatrix`.
+
+Rows are spaced as TeX spaces lines: baselines a strut apart, or, where a row is taller than its
+strut, its bottom and the next top `ARRAY_LINESKIP` apart; `row_gap` (em) is added to both — amsmath's
+`\\jot` for `aligned`. `row_extra[i]` is the space a `\\\\[len]` asks for under row `i`, in em (empty:
+none).
 """
 struct MathArray <: MathNode
     rows::Vector{Vector{MathNode}}
@@ -134,8 +139,12 @@ struct MathArray <: MathNode
     column_gap::Float32
     pairs::Bool
     style::Symbol
-    row_gap::Float32   # Extra space between rows, in em
+    row_gap::Float32
+    row_extra::Vector{Float32}
 end
+
+MathArray(rows, align, column_gap, pairs, style, row_gap) =
+    MathArray(rows, align, column_gap, pairs, style, row_gap, Float32[])
 
 """
 The rest of a group set in another style: `\\displaystyle`, `\\textstyle`, `\\scriptstyle`,

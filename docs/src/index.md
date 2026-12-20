@@ -6,4 +6,6 @@ It is intended to be a simple library with few depencdencies, suitable for makin
 
 `Fugl.jl` has a short distance from component to shader, enabling fast and intuitive user interfaces.
 
-![Highlight Image](assets/SA_and_codeEditor_shot.png)
+![Fugl highlights demo](assets/highlight_demo.svg)
+
+![Fugl code and plot demo](assets/highlight_code_demo.svg)

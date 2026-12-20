@@ -758,6 +758,11 @@ end
 
 # ── Arrays ───────────────────────────────────────────────────────────────────
 
+"""
+TeX's `\\lineskip`, 1 pt: the least space between a row taller than its strut and the next.
+"""
+const ARRAY_LINESKIP = 0.1f0
+
 function layout(node::MathArray, ctx::MathContext)::MathBox
     style = smaller_style(node.style, ctx.style)
     cell_ctx = with_style(ctx, style, false)
@@ -772,8 +777,10 @@ function layout(node::MathArray, ctx::MathContext)::MathBox
         cells[i, j] = node.pairs && iseven(j) ? layout_row(MathNode[MathRow(), cell], cell_ctx) : layout(cell, cell_ctx)
     end
     strut_height, strut_depth = 0.84f0 * s, 0.36f0 * s
-    heights = [max(strut_height, maximum(cells[i, j].height for j in 1:ncols)) for i in axes(cells, 1)]
-    depths = [max(strut_depth, maximum(cells[i, j].depth for j in 1:ncols)) for i in axes(cells, 1)]
+    content_heights = [maximum(cells[i, j].height for j in 1:ncols) for i in axes(cells, 1)]
+    content_depths = [maximum(cells[i, j].depth for j in 1:ncols) for i in axes(cells, 1)]
+    heights = max.(strut_height, content_heights)
+    depths = max.(strut_depth, content_depths)
     widths = [maximum(cells[i, j].width for i in axes(cells, 1)) for j in 1:ncols]
     gap = node.column_gap * outer_s
 
@@ -789,7 +796,14 @@ function layout(node::MathArray, ctx::MathContext)::MathBox
     baselines = zeros(Float32, length(heights))
     y = 0.0f0
     for i in eachindex(heights)
-        y += (i == 1 ? 0.0f0 : depths[i-1] + node.row_gap * outer_s) + heights[i]
+        if i > 1
+            # Baselines a strut apart (TeX's \baselineskip), unless the rows are taller than
+            # their struts and would touch: then \lineskip between them.
+            tall = content_depths[i-1] > strut_depth || content_heights[i] > strut_height
+            extra = i - 1 <= length(node.row_extra) ? node.row_extra[i-1] : 0.0f0
+            y += depths[i-1] + (node.row_gap + (tall ? ARRAY_LINESKIP : 0.0f0) + extra) * outer_s
+        end
+        y += heights[i]
         baselines[i] = y
     end
     total = y + depths[end]

@@ -30,9 +30,9 @@ every keystroke. A formula with rows (`\\\\`) or alignment points (`&`) at its t
 """
 function parse_latex(source::AbstractString)::MathRow
     p = LatexParser(collect(source), 1, :normal)
-    rows = parse_cells!(p, :top)
+    rows, extra = parse_cells!(p, :top)
     return length(rows) == 1 && length(rows[1]) == 1 ? as_row(rows[1][1]) :
-           MathRow(MathNode[aligned_array(rows)])
+           MathRow(MathNode[aligned_array(rows, extra)])
 end
 
 as_row(node::MathNode)::MathRow = node isa MathRow ? node : MathRow(MathNode[node])
@@ -414,11 +414,13 @@ end
 # ── Environments ─────────────────────────────────────────────────────────────
 
 """
-Rows of cells up to `\\end` (or the end of the formula): `&` between cells, `\\\\` between rows.
-An empty last row — a trailing `\\\\` — is dropped.
+Rows of cells up to `\\end` (or the end of the formula): `&` between cells, `\\\\` between rows,
+and the space each row's `\\\\[len]` asks for under it, in em. An empty last row — a trailing
+`\\\\` — is dropped.
 """
-function parse_cells!(p::LatexParser, context::Symbol)::Vector{Vector{MathNode}}
+function parse_cells!(p::LatexParser, context::Symbol)::Tuple{Vector{Vector{MathNode}},Vector{Float32}}
     rows = Vector{MathNode}[]
+    extra = Float32[]
     row = MathNode[]
     while true
         items = parse_items!(p, context === :top ? :top : :cell)
@@ -430,44 +432,73 @@ function parse_cells!(p::LatexParser, context::Symbol)::Vector{Vector{MathNode}}
         end
         if peek_char(p) == '\\' && peek_char(p, 1) == '\\'
             advance!(p, 2)
-            parse_optional_length!(p)
+            push!(extra, parse_optional_length!(p))
             push!(rows, row)
             row = MathNode[]
             continue
         end
         push!(rows, row)
+        push!(extra, 0.0f0)
         break
     end
     if length(rows) > 1 && length(rows[end]) == 1 && rows[end][1] == MathRow()
         pop!(rows)
+        pop!(extra)
     end
-    return rows
+    return rows, extra
 end
 
-"""`\\\\[4pt]`: the extra space is read and ignored."""
-function parse_optional_length!(p::LatexParser)
+"""
+Lengths in em, for a 10 pt font (TeX's units; `mu` is a math unit, 1/18 em; `ex` is taken as
+0.43 em).
+"""
+const LATEX_LENGTH_UNITS = Dict{String,Float32}(
+    "pt" => 0.1f0, "em" => 1.0f0, "ex" => 0.43f0, "mu" => 1.0f0 / 18, "pc" => 1.2f0,
+    "in" => 7.227f0, "cm" => 2.8453f0, "mm" => 0.28453f0, "bp" => 0.100375f0,
+    "dd" => 0.107f0, "cc" => 1.284f0, "sp" => 0.1f0 / 65536)
+
+"""
+`\\\\[4pt]`: the space in em (`0` if there is none, or it is not a length). Read up to the `]`.
+"""
+function parse_optional_length!(p::LatexParser)::Float32
     skip_spaces!(p)
-    peek_char(p) == '[' || return
+    peek_char(p) == '[' || return 0.0f0
+    advance!(p)
+    text = Char[]
     while !at_end(p) && peek_char(p) != ']'
+        push!(text, peek_char(p))
         advance!(p)
     end
     advance!(p)
+    return latex_length_em(String(text))
 end
 
-aligned_array(rows::Vector{Vector{MathNode}})::MathArray =
-    MathArray(rows, [:r, :l], 2.0f0, true, :display, 0.25f0)
+"""`"6pt"`, `"-0.5em"`, `".2 ex"` in em; `0` for anything else."""
+function latex_length_em(text::AbstractString)::Float32
+    m = match(r"^\s*([+-]?(?:\d+\.?\d*|\.\d+))\s*([a-z]{2})\s*$", text)
+    m === nothing && return 0.0f0
+    unit = get(LATEX_LENGTH_UNITS, m.captures[2], nothing)
+    unit === nothing && return 0.0f0
+    return parse(Float32, m.captures[1]) * unit
+end
+
+"""amsmath's `\\jot`, the space `aligned` and `gathered` add between rows: 3 pt."""
+const MATH_JOT = 0.3f0
+
+aligned_array(rows::Vector{Vector{MathNode}}, extra::Vector{Float32}=Float32[])::MathArray =
+    MathArray(rows, [:r, :l], 2.0f0, true, :display, MATH_JOT, extra)
 
 """What `\\begin{name}` opens, up to its `\\end{name}`."""
 function parse_environment!(p::LatexParser, name::String)::MathNode
     spec = name == "array" ? read_braced_text!(p) : ""
-    rows = parse_cells!(p, :cell)
+    rows, extra = parse_cells!(p, :cell)
     if peek_command(p) == "end"
         read_command!(p)
         read_braced_text!(p)
     end
     base = replace(name, "*" => "")
     matrix(left, right) = begin
-        grid = MathArray(rows, [:c], 1.0f0, false, :text, 0.0f0)
+        grid = MathArray(rows, [:c], 1.0f0, false, :text, 0.0f0, extra)
         left == '\0' && right == '\0' ? grid : MathDelimited(left, MathRow(MathNode[grid]), right)
     end
     base == "matrix" && return matrix('\0', '\0')
@@ -476,20 +507,20 @@ function parse_environment!(p::LatexParser, name::String)::MathNode
     base == "Bmatrix" && return matrix('{', '}')
     base == "vmatrix" && return matrix('|', '|')
     base == "Vmatrix" && return matrix('‖', '‖')
-    base == "smallmatrix" && return MathArray(rows, [:c], 0.4f0, false, :script, 0.0f0)
+    base == "smallmatrix" && return MathArray(rows, [:c], 0.4f0, false, :script, 0.0f0, extra)
     if base in ("cases", "dcases", "rcases")
-        grid = MathArray(rows, [:l, :l], 1.0f0, false, base == "dcases" ? :display : :text, 0.0f0)
+        grid = MathArray(rows, [:l, :l], 1.0f0, false, base == "dcases" ? :display : :text, 0.0f0, extra)
         return base == "rcases" ? MathDelimited('\0', MathRow(MathNode[grid]), '}') :
                MathDelimited('{', MathRow(MathNode[grid]), '\0')
     end
-    base in ("aligned", "align", "alignat", "split", "eqnarray", "flalign") && return aligned_array(rows)
+    base in ("aligned", "align", "alignat", "split", "eqnarray", "flalign") && return aligned_array(rows, extra)
     base in ("gathered", "gather", "multline", "equation") &&
         return length(rows) == 1 && length(rows[1]) == 1 ? rows[1][1] :
-               MathArray(rows, [:c], 1.0f0, false, :display, 0.25f0)
+               MathArray(rows, [:c], 1.0f0, false, :display, MATH_JOT, extra)
     if base == "array"
         align = Symbol[Symbol(c) for c in spec if c in ('l', 'c', 'r')]
         isempty(align) && push!(align, :c)
-        return MathArray(rows, align, 1.0f0, false, :text, 0.0f0)
+        return MathArray(rows, align, 1.0f0, false, :text, 0.0f0, extra)
     end
     return MathError("\\begin{$name}")
 end

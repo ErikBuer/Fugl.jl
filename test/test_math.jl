@@ -66,6 +66,10 @@ only_node(source) = (row = parse_latex(source); @assert length(row.items) == 1; 
         # Rows at the top level are the lines of a display, aligned at `&`.
         top = only_node(raw"a &= b \\ c &= d \\")
         @test top isa MathArray && top.pairs && length(top.rows) == 2
+        # `\\[len]` is the space under its row, in em (under the last row it changes nothing).
+        @test only_node(raw"a &= b \\[6pt] c &= d \\[1em]").row_extra ≈ [0.6, 1.0]
+        @test only_node(raw"\begin{pmatrix} a \\[-2mm] b \end{pmatrix}").body.items[1].row_extra[1] ≈ -0.569 atol = 1e-3
+        @test only_node(raw"a \\[oops] b").row_extra == [0.0, 0.0]
     end
 
     @testset "nothing is refused" begin
@@ -115,6 +119,15 @@ only_node(source) = (row = parse_latex(source); @assert length(row.items) == 1; 
         # Around something short the font's own glyph is used.
         @test isempty(layout_math(raw"\left( x \right)", FONT).strokes)
         @test length(layout_math(raw"\Bigg(", FONT).strokes) == 1
+
+        # Rows of `aligned` as TeX spaces them: short lines a baseline 1.5 em apart (strut and
+        # `\jot`); tall ones 0.4 em apart, bottom to top. `\\[len]` adds to either.
+        short = layout_math(raw"a &= b \\ c &= d", FONT)
+        @test short.height + short.depth ≈ 0.84 + 1.5 + 0.36 atol = 1e-4
+        stacked = layout_math(raw"a &= \frac{x}{y} \\ c &= \frac{x}{y}", FONT)
+        @test stacked.height + stacked.depth ≈ 2 * (frac.height + frac.depth) + 0.4 atol = 1e-4
+        spread = layout_math(raw"a &= b \\[6pt] c &= d", FONT)
+        @test (spread.height + spread.depth) - (short.height + short.depth) ≈ 0.6 atol = 1e-4
 
         # Limits above and below a display sum, beside it in text.
         display_sum = layout_math(raw"\sum_{i=1}^{n}", FONT)

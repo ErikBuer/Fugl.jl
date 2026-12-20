@@ -62,10 +62,12 @@ function surface_normals(f; step=0.4)
     return origins, vectors
 end"""))
 
-CodePanel() = CodeEditor(code_editor_state[];
-    style=demo_code_editor(),
-    on_state_change=(s) -> code_editor_state[] = s)
-
+function CodePanel()
+    CodeEditor(code_editor_state[];
+        style=demo_code_editor(),
+        on_state_change=(s) -> code_editor_state[] = s
+    )
+end
 # --- Below left: Markdown with formulas (docs/src/Components/formula.md) ---
 
 const filter_text = raw"""
@@ -108,20 +110,21 @@ panel(title, content) = Card(title, content; style=demo_card(), title_style=demo
 function MyApp()
     Container(
         Column([
-                Row([
-                        panel("Code Editor", CodePanel()),
-                        panel("Surface Normals", NormalsPanel()),
-                    ], spacing=20.0),
-                Row([
-                        panel("Markdown", MarkdownPanel()),
-                        panel("Formulas on the Axes", GainPanel()),
-                    ], spacing=20.0),
+            Row([
+                panel("Code Editor", CodePanel()),
+                panel("Surface Normals", NormalsPanel()),
             ], spacing=20.0),
+            Row([
+                Card(MathLabel(raw"Markdown: $\omega_c = 2\pi f_c$"; style=demo_title(), horizontal_align=:left),
+                    MarkdownPanel(); style=demo_card()),
+                panel("Formulas on the Axes", GainPanel()),
+            ], spacing=20.0),
+        ], spacing=20.0),
         style=demo_page()
     )
 end
 
 # Save a picture of it instead of opening a window:
-# screenshot(MyApp, "highlight_code_demo.png", 1500, 960)
+#screenshot(MyApp, "highlight_code_demo.svg", 1500, 960)
 
 Fugl.run(MyApp, title="Fugl Highlights: Code and 3D", window_width_points=1500, window_height_points=960)

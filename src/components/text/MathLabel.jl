@@ -1,15 +1,11 @@
-# ── Labels with formulas in them ─────────────────────────────────────────────
-#
-# One line of prose with `$…$` formulas in it — `"Frequency $f$ [GHz]"`, `"$|S_{21}|^2$ [dB]"` — for
-# the places that draw a short string rather than lay out a document: a plot's axis names, a 3D
-# plot's, a legend. A label with no formula in it is drawn exactly as `draw_text_anchored` draws it.
-# The formulas are found by Markdown's rules (`markdown_math_spans`), so `$5` stays prose and `\$` is
-# a dollar sign.
-
-"""The prose and formula spans of a one-line label."""
+"""
+The prose and formula spans of a one-line label.
+"""
 label_spans(text::AbstractString)::Vector{MarkdownSpan} = markdown_math_spans(String(text), identity)
 
-"""Whether `text` holds a formula: what decides whether a label is laid out piece by piece."""
+"""
+Whether `text` holds a formula: what decides whether a label is laid out piece by piece.
+"""
 label_has_math(text::AbstractString)::Bool = occursin('$', text) && any(span -> span.math, label_spans(text))
 
 """
@@ -24,7 +20,9 @@ end
 
 label_height(metrics::LabelMetrics)::Float32 = metrics.ascent + metrics.descent
 
-"""A formula in a label: set inline (text style), in em of the label's size."""
+"""
+A formula in a label: set inline (text style), in em of the label's size.
+"""
 label_formula(span::MarkdownSpan)::Math.MathBox = formula_layout(markdown_span_latex(span), get_math_font(), false)
 
 function label_metrics(font::FontHandle, text::AbstractString, size_points::Real)::LabelMetrics
@@ -45,11 +43,15 @@ function label_metrics(font::FontHandle, text::AbstractString, size_points::Real
     return LabelMetrics(width, ascent, descent)
 end
 
-"""Width of a label as drawn: prose measured in `font`, formulas as they are set."""
+"""
+Width of a label as drawn: prose measured in `font`, formulas as they are set.
+"""
 label_width(font::FontHandle, text::AbstractString, size_points::Real)::Float32 =
     label_metrics(font, text, size_points).width
 
-"""A label's baseline drawn from `(x, y)` with the given anchors, and its left end."""
+"""
+A label's baseline drawn from `(x, y)` with the given anchors, and its left end.
+"""
 function label_origin(metrics::LabelMetrics, x::Float32, y::Float32, anchor_x::Symbol, anchor_y::Symbol)::Tuple{Float32,Float32}
     left = x + calculate_horizontal_offset(0.0f0, metrics.width, anchor_x)
     baseline = anchor_y === :baseline ? y :
