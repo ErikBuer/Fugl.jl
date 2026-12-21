@@ -9,7 +9,7 @@ struct LegendView <: AbstractView
     item_height::Float32
     sample_width::Float32  # Width of the visual sample (line/marker)
     on_click::Union{IntCallback,Nothing}  # Callback(index::Int) when legend item clicked
-    on_element_hover::Union{FunctionWrapper{Nothing,Tuple{Any}},Nothing}  # Callback(idx::Union{Int,Nothing}) when hover changes
+    on_element_hover::Union{Callback{Nothing,Tuple{Any}},Nothing}  # Callback(idx::Union{Int,Nothing}) when hover changes
 end
 
 function Legend(
@@ -24,7 +24,7 @@ function Legend(
 )
     return LegendView(elements, text_style, text_style_hover, spacing, item_height, sample_width,
         on_click === nothing ? nothing : wrap_callback(IntCallback, on_click),
-        on_element_hover === nothing ? nothing : wrap_callback(FunctionWrapper{Nothing,Tuple{Any}}, on_element_hover))
+        on_element_hover === nothing ? nothing : wrap_callback(Callback{Nothing,Tuple{Any}}, on_element_hover))
 end
 
 function measure(view::LegendView)::Tuple{Float32,Float32}

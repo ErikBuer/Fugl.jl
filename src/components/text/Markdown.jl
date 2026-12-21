@@ -155,7 +155,7 @@ end
 const MarkdownBlock = Union{MarkdownLine,MarkdownCodeBlock,MarkdownImageBlock,MarkdownMathBlock}
 
 """What a hovered `[[link]]` shows: the view for its target, or `nothing` for no card."""
-const LinkCardCallback = FunctionWrapper{Union{Nothing,AbstractView},Tuple{String}}
+const LinkCardCallback = Callback{Union{Nothing,AbstractView},Tuple{String}}
 
 struct MarkdownView <: AbstractView
     text::String

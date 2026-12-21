@@ -50,7 +50,7 @@ struct RememberedSurfaceView
     projection::SurfaceProjection
     origin_x::Float32
     origin_y::Float32
-    refit::FunctionWrapper{SurfaceProjection,Tuple{Float32,Float32,Float32}}
+    refit::Callback{SurfaceProjection,Tuple{Float32,Float32,Float32}}
 end
 
 const SURFACE_LAST_PROJECTIONS = Dict{UInt64,RememberedSurfaceView}()
@@ -67,7 +67,7 @@ function remember_surface_projection!(cache_id::UInt64, projection::SurfaceProje
         empty!(SURFACE_LAST_PROJECTIONS)
     end
     SURFACE_LAST_PROJECTIONS[cache_id] = RememberedSurfaceView(projection, origin_x, origin_y,
-        FunctionWrapper{SurfaceProjection,Tuple{Float32,Float32,Float32}}(refit))
+        Callback{SurfaceProjection,Tuple{Float32,Float32,Float32}}(refit))
     return nothing
 end
 

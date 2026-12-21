@@ -13,8 +13,8 @@ struct FileExplorerView <: AbstractView
     dir_icon::Char                      # Monochrome glyph between the arrow and a directory name
     file_icon::Char                     # Fallback glyph before a file name
     on_state_change::StateCallback{FileExplorerState}   # (new_state::FileExplorerState) -> nothing
-    on_select::FunctionWrapper{Nothing,Tuple{String,String,Bool}}         # (abs_path::String, name::String, is_dir::Bool) -> nothing
-    on_open::FunctionWrapper{Nothing,Tuple{String,String,Bool}}           # (abs_path::String, name::String, is_dir::Bool) -> nothing
+    on_select::Callback{Nothing,Tuple{String,String,Bool}}         # (abs_path::String, name::String, is_dir::Bool) -> nothing
+    on_open::Callback{Nothing,Tuple{String,String,Bool}}           # (abs_path::String, name::String, is_dir::Bool) -> nothing
 end
 
 """
@@ -34,8 +34,8 @@ function FileExplorer(
 )
     return FileExplorerView(state, style, extension_icons, dir_icon, file_icon,
         wrap_callback(StateCallback{FileExplorerState}, on_state_change),
-        wrap_callback(FunctionWrapper{Nothing,Tuple{String,String,Bool}}, on_select),
-        wrap_callback(FunctionWrapper{Nothing,Tuple{String,String,Bool}}, on_open))
+        wrap_callback(Callback{Nothing,Tuple{String,String,Bool}}, on_select),
+        wrap_callback(Callback{Nothing,Tuple{String,String,Bool}}, on_open))
 end
 
 function measure(view::FileExplorerView)::Tuple{Float32,Float32}

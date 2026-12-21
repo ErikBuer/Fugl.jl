@@ -2,9 +2,9 @@
 A spinner beside the pointer: the busy pointer of a desktop.
 """
 struct CursorSpinnerView <: AbstractView
-    child::AbstractView
+    child::AnyView
     active::Bool
-    spinner::AbstractView
+    spinner::AnyView
     offset::Point2f
 end
 

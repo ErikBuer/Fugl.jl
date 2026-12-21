@@ -10,8 +10,8 @@ struct TreeView <: AbstractView
     indent::Float32
     style::TreeStyle
     on_state_change::StateCallback{TreeState}  # Callback for state changes (expand/collapse/select)
-    on_select::FunctionWrapper{Nothing,Tuple{String,String}}        # Callback for file selection (path, name)
-    on_context_menu::FunctionWrapper{Nothing,Tuple{String,Bool,Float32,Float32}}  # (path, is_folder, x, y)
+    on_select::Callback{Nothing,Tuple{String,String}}        # Callback for file selection (path, name)
+    on_context_menu::Callback{Nothing,Tuple{String,Bool,Float32,Float32}}  # (path, is_folder, x, y)
     drop_target::Union{Nothing,String}  # The folder row drawn as where a drag would land ("" the root)
     menu_item::Union{Nothing,String}    # The row a context menu is open on, drawn as hovered ("" the root)
 end
@@ -37,8 +37,8 @@ function Tree(
 )
     return TreeView(state, indent, style,
         wrap_callback(StateCallback{TreeState}, on_state_change),
-        wrap_callback(FunctionWrapper{Nothing,Tuple{String,String}}, on_select),
-        wrap_callback(FunctionWrapper{Nothing,Tuple{String,Bool,Float32,Float32}}, on_context_menu),
+        wrap_callback(Callback{Nothing,Tuple{String,String}}, on_select),
+        wrap_callback(Callback{Nothing,Tuple{String,Bool,Float32,Float32}}, on_context_menu),
         drop_target, menu_item)
 end
 

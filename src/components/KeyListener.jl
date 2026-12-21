@@ -1,5 +1,5 @@
 struct KeyListenerView <: AbstractView
-    child::AbstractView  # Wrapped component
+    child::AnyView  # Wrapped component
     key_map::Dict{Tuple{Int32,Union{Nothing,Int32}},VoidCallback}  # Fast lookup: (key, modifiers) => callback
 end
 

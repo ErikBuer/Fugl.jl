@@ -79,17 +79,75 @@ Fugl.layout_weight(::Retuned) = 1.0f0
         @test Base.invokelatest(layout_weight, view) == 3.0f0
     end
 
-    # What trimming needs: no call in a container's layout whose target is only known at run time.
-    # (Drawing still dispatches on the render backend, so `interpret_view` of a `Container` is not here yet.)
+    @testset "wrappers keep their child as an AnyView" begin
+        sized = FixedSize(Swatch(10, 20), 30, 40)
+        @test sized.child isa AnyView
+        for view in (Padding(Swatch(1, 1)), Outset(Swatch(1, 1)), IntrinsicSize(Swatch(1, 1)),
+            IntrinsicWidth(Swatch(1, 1)), IntrinsicHeight(Swatch(1, 1)), FlexibleSize(Swatch(1, 1)),
+            FlexibleWidth(Swatch(1, 1)), FlexibleHeight(Swatch(1, 1)), FixedWidth(Swatch(1, 1), 5),
+            FixedHeight(Swatch(1, 1), 5), AlignCenter(sized), AlignMiddle(sized), Rotate(Swatch(1, 1)),
+            KeyListener(Swatch(1, 1), Fugl.GLFW.KEY_A, () -> nothing), DropArea(Swatch(1, 1)),
+            ContextMenu(Swatch(1, 1), ["a"]), PopupMenu(Swatch(1, 1), ["a"]),
+            Tooltip("tip", Swatch(1, 1)))
+            child = hasfield(typeof(view), :child) ? view.child : view.wrapped_component
+            @test child isa AnyView
+            @test child.view isa Union{Swatch,Fugl.FixedSizeView}  # one layer, not an AnyView in an AnyView
+        end
+        @test VerticalScrollArea(Swatch(1, 1)).content isa AnyView
+        @test HorizontalSplitContainer(Swatch(1, 1), Text("b")).right isa AnyView
+        @test Modal(Swatch(1, 1), Text("b")).child isa AnyView
+        @test Tabs([("a", Swatch(1, 1)), ("b", Text("b"))]).tabs[2][2] isa AnyView
+        @test Fugl.Pills([Swatch(1, 1), Text("b")]).pills isa Vector{AnyView}
+
+        # Measured and laid out through the table, as before.
+        @test measure(Padding(Swatch(10, 20), 5.0f0)) == (20.0f0, 30.0f0)
+        @test measure(AlignCenter(IntrinsicSize(Swatch(10, 20)))) == (10.0f0, 20.0f0)
+        @test apply_layout(AlignCenter(IntrinsicSize(Swatch(10, 20))), 0.0f0, 0.0f0, 100.0f0, 100.0f0) ==
+              (45.0f0, 40.0f0, 10.0f0, 20.0f0)
+        # `IntrinsicSize` lays out the rectangle it draws its child in, whatever the child is.
+        @test apply_layout(IntrinsicSize(Column(Swatch(10, 20); spacing=0)), 5.0f0, 6.0f0, 100.0f0, 8.0f0) ==
+              (5.0f0, 6.0f0, 10.0f0, 8.0f0)
+    end
+
+    @testset "aligners still want a sized child" begin
+        @test_throws ArgumentError AlignCenter(Swatch(1, 1))
+        @test_throws ArgumentError AlignTop(Text("a"))
+        @test AlignCenter(AnyView(IntrinsicSize(Swatch(1, 1)))).child.view isa Fugl.IntrinsicSizeView
+    end
+
+    @testset "Focus keeps its child's type" begin
+        # It hands its child `is_focused`, which is not in the table, so the call has to stay static.
+        listened = Ref(0)
+        focus = Focus(KeyListener(Swatch(10, 10), Fugl.GLFW.KEY_A, () -> listened[] += 1); is_focused=true)
+        @test focus.child isa Fugl.KeyListenerView
+        input = InputState()
+        push!(input.key_events, Fugl.KeyEvent(Int32(Fugl.GLFW.KEY_A), Int32(0), Int32(1), Int32(0)))
+        detect_click(focus, input, 0.0f0, 0.0f0, 10.0f0, 10.0f0, Int32(0))
+        @test listened[] == 1
+        unfocused = Focus(KeyListener(Swatch(10, 10), Fugl.GLFW.KEY_A, () -> listened[] += 1); is_focused=false)
+        detect_click(unfocused, input, 0.0f0, 0.0f0, 10.0f0, 10.0f0, Int32(0))
+        @test listened[] == 1
+    end
+
+    # What trimming needs: no call in a container's layout or drawing whose target is only known at
+    # run time. Drawing reaches the render backend, a closed `Union` (`SupportedBackend`), so the
+    # call on it is split into one static call per backend.
     @testset "containers dispatch nothing at run time" begin
+        interpret_types(V) = (V, Float32, Float32, Float32, Float32, Fugl.Mat4{Float32}, Fugl.Point2f, Fugl.Size)
         for V in (ColumnView, RowView, IntrinsicColumnView, IntrinsicRowView)
             @test runtime_dispatches(measure, (V,)) == String[]
             @test runtime_dispatches(measure_width, (V, Float32)) == String[]
             @test runtime_dispatches(measure_height, (V, Float32)) == String[]
             @test runtime_dispatches(apply_layout, (V, Float32, Float32, Float32, Float32)) == String[]
-            @test runtime_dispatches(interpret_view,
-                (V, Float32, Float32, Float32, Float32, Fugl.Mat4{Float32}, Fugl.Point2f, Fugl.Size)) == String[]
+            @test runtime_dispatches(interpret_view, interpret_types(V)) == String[]
         end
+        for V in (Fugl.PaddingView, Fugl.IntrinsicSizeView, Fugl.FixedSizeView, Fugl.AlignHorizontalView,
+            Fugl.FlexibleWidthView, Fugl.KeyListenerView)
+            @test runtime_dispatches(measure, (V,)) == String[]
+            @test runtime_dispatches(interpret_view, interpret_types(V)) == String[]
+        end
+        @test runtime_dispatches(interpret_view, interpret_types(Fugl.BaseContainerView)) == String[]
+        @test runtime_dispatches(interpret_view, interpret_types(Fugl.ContainerView)) == String[]
         for f in (measure, preferred_height, layout_weight)
             @test runtime_dispatches(f, (AnyView,)) == String[]
         end

@@ -18,12 +18,12 @@ rejected loudly, so a half-typed `#1A` does nothing until it becomes a color.
 """
 struct ColorFieldView <: SizedView
     state::ColorFieldState
-    hex_field::AbstractView              # `nothing`-free: an `Empty()` when `show_hex` is off
+    hex_field::AnyView              # `nothing`-free: an `Empty()` when `show_hex` is off
     show_hex::Bool
     style::ColorFieldStyle
     picker_style::ColorPickerStyle
     on_state_change::StateCallback{ColorFieldState}
-    on_change::FunctionWrapper{Nothing,Tuple{Vec4{Float32}}}
+    on_change::Callback{Nothing,Tuple{Vec4{Float32}}}
 end
 
 """
@@ -42,7 +42,7 @@ function ColorField(
     on_change=(new_color) -> nothing
 )::ColorFieldView
     wrapped_state_change = wrap_callback(StateCallback{ColorFieldState}, on_state_change)
-    wrapped_change = wrap_callback(FunctionWrapper{Nothing,Tuple{Vec4{Float32}}}, on_change)
+    wrapped_change = wrap_callback(Callback{Nothing,Tuple{Vec4{Float32}}}, on_change)
 
     hex_field = if show_hex
         TextField(

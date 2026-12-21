@@ -19,8 +19,8 @@ The radii in the order the per-corner rectangle drawing takes them (`draw_config
 corner_radii_vector(r::CornerRadii) = Vec4{Float32}(r.top_left, r.top_right, r.bottom_right, r.bottom_left)
 
 struct ContainerStyle
-    background_color::Vec4{<:Float32} #RGBA color
-    border_color::Vec4{<:Float32} #RGBA color
+    background_color::Vec4{Float32} #RGBA color
+    border_color::Vec4{Float32} #RGBA color
     border_width::Float32
     padding::Float32
     corner_radius::Float32

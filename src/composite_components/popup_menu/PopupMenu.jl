@@ -1,7 +1,7 @@
 include("popup_menu_state.jl")
 
 struct PopupMenuView <: AbstractView
-    child::AbstractView
+    child::AnyView
     options::Vector{String}
     style::FloatingMenuStyle
     width::Float32

@@ -8,9 +8,13 @@ recorded quads are drawn exactly as they would have been one by one.
 const DRAW_PENDING = Ref(false)
 
 """
-What draws the recorded work, installed by Fugl. Typed, so the call is static.
+    draw_pending()
+
+Draw the recorded work. Declared here and defined by Fugl (`flat_batch.jl`), which owns the
+batch: a function this module calls and Fugl gives a method, so the call is static and nothing
+has to be installed at run time.
 """
-const PENDING_FLUSH = Ref{FunctionWrapper{Nothing,Tuple{}}}(FunctionWrapper{Nothing,Tuple{}}(() -> nothing))
+function draw_pending end
 
 """
     flush_pending!()
@@ -22,7 +26,7 @@ by Fugl before every framebuffer, viewport, scissor, blend or clear change and e
 @inline function flush_pending!()
     DRAW_PENDING[] || return nothing
     DRAW_PENDING[] = false
-    PENDING_FLUSH[]()
+    draw_pending()
     return nothing
 end
 

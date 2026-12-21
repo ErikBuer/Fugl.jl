@@ -5,20 +5,20 @@ This replaces the separate CodeEditorStyle and TextBoxStyle structures.
 """
 struct TextEditorStyle
     text_style::TextStyle
-    background_color_focused::Vec4{<:Float32}
-    background_color_unfocused::Vec4{<:Float32}
-    border_color::Vec4{<:Float32}
+    background_color_focused::Vec4{Float32}
+    background_color_unfocused::Vec4{Float32}
+    border_color::Vec4{Float32}
     border_width::Float32
     corner_radius::Float32
     padding::Float32
-    cursor_color::Vec4{<:Float32}
-    selection_color::Vec4{<:Float32}
-    line_highlight_color::Vec4{<:Float32}  # Band behind `CodeEditor`'s `highlighted_lines`
-    border_color_focused::Vec4{<:Float32}  # The border while focused; the unfocused one by default
+    cursor_color::Vec4{Float32}
+    selection_color::Vec4{Float32}
+    line_highlight_color::Vec4{Float32}  # Band behind `CodeEditor`'s `highlighted_lines`
+    border_color_focused::Vec4{Float32}  # The border while focused; the unfocused one by default
     border_width_focused::Float32
-    line_number_color::Vec4{<:Float32}          # `CodeEditor`'s line numbers
-    current_line_number_color::Vec4{<:Float32}  # The cursor line's number while focused
-    misspelling_color::Vec4{<:Float32}          # The wavy line under a misspelled word (`spelling.jl`)
+    line_number_color::Vec4{Float32}          # `CodeEditor`'s line numbers
+    current_line_number_color::Vec4{Float32}  # The cursor line's number while focused
+    misspelling_color::Vec4{Float32}          # The wavy line under a misspelled word (`spelling.jl`)
 end
 
 """

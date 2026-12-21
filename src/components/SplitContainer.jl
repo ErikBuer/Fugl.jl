@@ -39,8 +39,8 @@ A container that allows horizontal resizing by dragging a vertical splitter hand
 Optimized version with no runtime direction checks for better performance.
 """
 struct HorizontalSplitContainerView <: AbstractView
-    left::AbstractView
-    right::AbstractView
+    left::AnyView
+    right::AnyView
     style::SplitContainerStyle  # Style configuration
     state::SplitContainerState  # External state for interactions (includes split_position)
     on_state_change::StateCallback{SplitContainerState}   # Callback for state changes (including split position)
@@ -51,8 +51,8 @@ A container that allows vertical resizing by dragging a horizontal splitter hand
 Optimized version with no runtime direction checks for better performance.
 """
 struct VerticalSplitContainerView <: AbstractView
-    top::AbstractView
-    bottom::AbstractView
+    top::AnyView
+    bottom::AnyView
     style::SplitContainerStyle  # Style configuration
     state::SplitContainerState  # External state for interactions (includes split_position)
     on_state_change::StateCallback{SplitContainerState}   # Callback for state changes (including split position)

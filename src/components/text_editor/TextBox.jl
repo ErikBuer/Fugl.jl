@@ -15,7 +15,7 @@ struct TextBoxView <: AbstractTextEditorView
     state::EditorState           # Editor state containing text, cursor, etc.
     style::TextEditorStyle       # Style for the TextBox (using unified style)
     on_state_change::StateCallback{EditorState}    # Callback for all state changes (focus, text, cursor)
-    on_change::FunctionWrapper{Nothing,Tuple{String}}  # Optional callback for text changes only
+    on_change::Callback{Nothing,Tuple{String}}  # Optional callback for text changes only
     on_focus::VoidCallback       # Optional callback for when component gains focus
     on_blur::VoidCallback        # Optional callback for when component loses focus
     cache_rendering::Bool        # Whether to use render caching for performance
@@ -38,7 +38,7 @@ function TextBox(
 )::TextBoxView
     return TextBoxView(state, style,
         wrap_callback(StateCallback{EditorState}, on_state_change),
-        wrap_callback(FunctionWrapper{Nothing,Tuple{String}}, on_change),
+        wrap_callback(Callback{Nothing,Tuple{String}}, on_change),
         wrap_callback(VoidCallback, on_focus),
         wrap_callback(VoidCallback, on_blur),
         cache_rendering, completion, completion_style, spelling)

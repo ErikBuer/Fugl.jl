@@ -33,7 +33,7 @@ const OPENGL_LOCK = ReentrantLock()
 include("gl/GL.jl")
 
 include("callbacks.jl")
-export VoidCallback, StateCallback, wrap_callback
+export Callback, VoidCallback, StateCallback, wrap_callback
 
 include("render_backend.jl")
 
@@ -127,6 +127,9 @@ include("backends/pdf/pdf_text.jl")
 include("backends/pdf/pdf_image.jl")
 include("backends/pdf/pdf_export.jl")
 export PDFBackend, PDFDocument, PDFPage, render_pdf, save_pdf, pdf_bytes
+
+# Which of the backends above is drawing
+include("backends/current_backend.jl")
 
 include("backends/raster_export.jl")
 export render_png

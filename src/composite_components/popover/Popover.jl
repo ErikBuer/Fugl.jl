@@ -12,8 +12,8 @@ hold any interactive `AbstractView` (buttons, a form, ...), similar to how `Moda
 arbitrary content, but without the click-to-open/darkened background/dragging behavior.
 """
 struct PopoverView <: AbstractView
-    wrapped_component::AbstractView  # The component being wrapped/monitored for hover
-    popover_content::AbstractView    # Arbitrary content to display in the popover panel
+    wrapped_component::AnyView  # The component being wrapped/monitored for hover
+    popover_content::AnyView    # Arbitrary content to display in the popover panel
     popover_width::Float32           # Width of the popover panel
     popover_height::Float32          # Height of the popover panel
     position::Symbol                 # Where to position the panel: :right, :left, :top, :bottom

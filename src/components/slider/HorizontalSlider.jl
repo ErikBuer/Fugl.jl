@@ -18,7 +18,7 @@ struct HorizontalSliderView{T<:Real} <: SizedView
     focused_style::Union{Nothing,SliderStyle}  # Style when focused
     dragging_style::Union{Nothing,SliderStyle} # Style when dragging
     on_state_change::StateCallback{SliderState{T}}       # Callback for state changes
-    on_change::FunctionWrapper{Nothing,Tuple{T}}         # Callback for value changes only
+    on_change::Callback{Nothing,Tuple{T}}         # Callback for value changes only
     on_interaction_state_change::StateCallback{InteractionState}  # Callback for interaction state changes
 end
 
@@ -34,7 +34,7 @@ function HorizontalSlider(
 ) where T<:Real
     return HorizontalSliderView{T}(state, steps, style, focused_style, dragging_style,
         wrap_callback(StateCallback{SliderState{T}}, on_state_change),
-        wrap_callback(FunctionWrapper{Nothing,Tuple{T}}, on_change),
+        wrap_callback(Callback{Nothing,Tuple{T}}, on_change),
         wrap_callback(StateCallback{InteractionState}, on_interaction_state_change))
 end
 

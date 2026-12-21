@@ -124,7 +124,7 @@ struct MultiSelectListView <: AbstractView
     state::MultiSelectState
     style::MultiSelectListStyle
     on_state_change::StateCallback{MultiSelectState}
-    on_change::FunctionWrapper{Nothing,Tuple{Set{Int}}}
+    on_change::Callback{Nothing,Tuple{Set{Int}}}
 end
 
 function MultiSelectList(
@@ -140,7 +140,7 @@ function MultiSelectList(
 
     return MultiSelectListView(options, initial_state, style,
         wrap_callback(StateCallback{MultiSelectState}, on_state_change),
-        wrap_callback(FunctionWrapper{Nothing,Tuple{Set{Int}}}, on_change))
+        wrap_callback(Callback{Nothing,Tuple{Set{Int}}}, on_change))
 end
 
 # DEPRECATED measure function

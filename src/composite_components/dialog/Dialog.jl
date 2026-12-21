@@ -24,8 +24,8 @@ as the drag it started lasts, wherever the pointer goes. Where it sits and how l
 a `DialogState`, handed back through `on_state_change`.
 """
 struct DialogView <: AbstractView
-    background::AbstractView
-    child::AbstractView
+    background::AnyView
+    child::AnyView
     title::String
     child_width::Float32       # The size it opens at
     child_height::Float32

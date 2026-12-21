@@ -1,5 +1,5 @@
 struct OutsetView <: AbstractView
-    child::AbstractView
+    child::AnyView
     left::Float32
     top::Float32
     right::Float32

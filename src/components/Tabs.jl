@@ -54,7 +54,7 @@ const _DEFAULT_SELECTED_TAB_STYLE = TabStyle(
 )
 
 struct TabsView <: AbstractView
-    tabs::Vector{Tuple{String,AbstractView,Float32}}  # (label, content, width); width=NaN = flexible
+    tabs::Vector{Tuple{String,AnyView,Float32}}  # (label, content, width); width=NaN = flexible
     selected_index::Int
     style::TabsStyle
     normal_style::TabStyle
@@ -76,7 +76,7 @@ function Tabs(
     if selected_index < 1 || selected_index > length(tabs)
         selected_index = 1
     end
-    converted = Vector{Tuple{String,AbstractView,Float32}}([(name, v, w) for (name, v, w) in tabs])
+    converted = Tuple{String,AnyView,Float32}[(name, AnyView(v), w) for (name, v, w) in tabs]
     return TabsView(converted, selected_index, style, normal_style, selected_style, hover_style, wrap_callback(IntCallback, on_tab_change))
 end
 
@@ -128,7 +128,7 @@ function interpret_view(
 end
 
 # Compute the width allocated to each flexible-width tab
-function _tab_flexible_width(tabs::Vector{Tuple{String,AbstractView,Float32}}, total_width::Float32)::Float32
+function _tab_flexible_width(tabs::Vector{Tuple{String,AnyView,Float32}}, total_width::Float32)::Float32
     total_fixed = sum(w for (_, _, w) in tabs if !isnan(w); init=0.0f0)
     num_flex = count(((_, _, w),) -> isnan(w), tabs)
     return num_flex > 0 ? (total_width - total_fixed) / Float32(num_flex) : 0.0f0

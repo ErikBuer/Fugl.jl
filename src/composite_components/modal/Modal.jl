@@ -2,8 +2,8 @@ include("modal_style.jl")
 include("modal_state.jl")
 
 struct ModalView <: AbstractView
-    background::AbstractView    # The background contents being covered by the modal
-    child::AbstractView         # The content to display in the modal
+    background::AnyView    # The background contents being covered by the modal
+    child::AnyView         # The content to display in the modal
     child_width::Float32        # Width of the modal content
     child_height::Float32       # Height of the modal content
     state::ModalState           # Position state

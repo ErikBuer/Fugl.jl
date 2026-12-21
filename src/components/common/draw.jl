@@ -3,41 +3,15 @@ draw_rectangle(::RenderBackend, ::Vector{Point2f}, ::Vec4{<:Float32}, ::Mat4{Flo
 """
     draw_rectangle(::GLBackend, vertices::Vector{Point2f}, color_rgba::Vec4{<:Float32}, projection_matrix::Mat4{Float32})
 
-Draw a rectangle using the provided vertices and color.
+Draw a rectangle of one colour: `vertices` are its four corners, in the order
+`generate_rectangle_vertices` gives them. Recorded into the flat batch, as one quad.
 """
 function draw_rectangle(::GLBackend, vertices::Vector{Point2f}, color_rgba::Vec4{<:Float32}, projection_matrix::Mat4{Float32})
-    if length(vertices) == 4
-        color = Vec4{Float32}(color_rgba)
-        record_flat_quad!(vertices, (color, color, color, color), projection_matrix)
-        return nothing
-    end
-
-    # Generate a uniform color array for all vertices
-    colors = Vec{4,Float32}[color_rgba for _ in 1:4]
-
-    # Define the elements (two triangles forming the rectangle)
-    elements = NgonFace{3,UInt32}[
-        (0, 1, 2),  # First triangle: bottom-left, bottom-right, top-right
-        (2, 3, 0)   # Second triangle: top-right, top-left, bottom-left
-    ]
-
-    # Generate buffers for positions and colors
-    buffers = GL.generate_buffers(prog[], position=vertices, color=colors)
-
-    # Create a Vertex Array Object (VAO) with the primitive type GL_TRIANGLES
-    vao = GL.VertexArray(buffers, elements)
-
-    # Bind the shader program and VAO
-    GL.bind(prog[])
-    with_vao(vao) do
-        GL.gluniform(prog[], :mode, QUAD_MODE_COLOR)
-        GL.gluniform(prog[], :projection, projection_matrix)
-
-        # Draw the rectangle using the VAO
-        GL.draw(vao)
-
-        # Unbind the VAO
-    end
+    length(vertices) == 4 || throw(ArgumentError(
+        "draw_rectangle takes a rectangle's four corners, not $(length(vertices)) points."))
+    color = Vec4{Float32}(color_rgba)
+    record_flat_quad!(vertices, (color, color, color, color), projection_matrix)
+    return nothing
 end
 
 draw_gradient_rectangle(::RenderBackend, ::Vector{Point2f}, ::NTuple{4,Vec4{Float32}}, ::Mat4{Float32}) = nothing
@@ -58,28 +32,10 @@ function draw_gradient_rectangle(
     corner_colors::NTuple{4,Vec4{Float32}},
     projection_matrix::Mat4{Float32}
 )
-    if length(vertices) == 4
-        record_flat_quad!(vertices, corner_colors, projection_matrix)
-        return nothing
-    end
-
-    colors = Vec{4,Float32}[corner_colors[1], corner_colors[2], corner_colors[3], corner_colors[4]]
-
-    elements = NgonFace{3,UInt32}[
-        (0, 1, 2),  # top-left, bottom-left, bottom-right
-        (2, 3, 0)   # bottom-right, top-right, top-left
-    ]
-
-    buffers = GL.generate_buffers(prog[], position=vertices, color=colors)
-    vao = GL.VertexArray(buffers, elements)
-
-    GL.bind(prog[])
-    with_vao(vao) do
-        GL.gluniform(prog[], :mode, QUAD_MODE_COLOR)
-        GL.gluniform(prog[], :projection, projection_matrix)
-
-        GL.draw(vao)
-    end
+    length(vertices) == 4 || throw(ArgumentError(
+        "draw_gradient_rectangle takes a rectangle's four corners, not $(length(vertices)) points."))
+    record_flat_quad!(vertices, corner_colors, projection_matrix)
+    return nothing
 end
 
 """

@@ -31,14 +31,8 @@ runs, so this covers the same code paths as a real render without touching OpenG
 """
 struct NullBackend <: RenderBackend end
 
-const CURRENT_BACKEND = Ref{RenderBackend}(GLBackend())
-
-"""
-    current_backend()::RenderBackend
-
-The backend that drawing primitives are currently dispatched on.
-"""
-current_backend() = CURRENT_BACKEND[]
+# `CURRENT_BACKEND` and `current_backend` are in `backends/current_backend.jl`, after the vector
+# backends: the backend is one of a closed set of types, and the set needs all of them.
 
 """
     gl_active()::Bool

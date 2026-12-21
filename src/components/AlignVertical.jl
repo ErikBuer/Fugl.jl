@@ -1,5 +1,5 @@
 struct AlignVerticalView <: AbstractView
-    child::SizedView
+    child::AnyView
     alignment::Symbol  # :top, :middle, :bottom
 end
 
@@ -22,7 +22,22 @@ function AlignVertical(child::AbstractView, alignment::Symbol=:middle)
     if alignment ∉ (:top, :middle, :bottom)
         error("Invalid vertical alignment: $alignment. Must be :top, :middle, or :bottom")
     end
+    require_sized_child(child, "AlignVertical")
     return AlignVerticalView(child, alignment)
+end
+
+"""
+    require_sized_child(child, aligner)
+
+Throw unless `child` is a `SizedView` (or an `AnyView` holding one): the aligners place
+their child at its own size, which only a sized view states. The child is kept as an `AnyView`,
+so the field no longer checks this itself.
+"""
+function require_sized_child(child::AbstractView, aligner::String)
+    wrapped = child isa AnyView ? child.view : child
+    wrapped isa SizedView && return nothing
+    throw(ArgumentError("$aligner needs a child with a size of its own, a `SizedView`; got " *
+                        "$(nameof(typeof(wrapped))). Wrap it in `IntrinsicSize`, `FixedSize` or the like."))
 end
 
 @inline AlignTop(child::AbstractView) = AlignVertical(child, :top)

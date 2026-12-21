@@ -38,7 +38,7 @@ function Table(
     on_state_change=(new_state) -> nothing
 )
     return TableView(headers, data, column_alignments, style, state,
-        wrap_callback(FunctionWrapper{Nothing,Tuple{Int,Int}}, on_cell_click),
+        wrap_callback(Callback{Nothing,Tuple{Int,Int}}, on_cell_click),
         wrap_callback(StateCallback{TableState}, on_state_change))
 end
 

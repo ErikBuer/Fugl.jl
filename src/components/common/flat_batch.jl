@@ -39,7 +39,6 @@ function reset_flat_batch!()
     batch.shape_buffer = 0
     batch.shape_texture = 0
     GL.DRAW_PENDING[] = false
-    GL.PENDING_FLUSH[] = FunctionWrapper{Nothing,Tuple{}}(flush_flat_batch!)
     return nothing
 end
 
@@ -219,3 +218,6 @@ Draw everything recorded and not yet drawn. The frame loop calls it before the f
 and anything reading pixels back must call it first.
 """
 flush_draws!() = GL.flush_pending!()
+
+# What `GL.flush_pending!` calls to draw the recorded work (`gl/pending.jl`).
+GL.draw_pending() = flush_flat_batch!()

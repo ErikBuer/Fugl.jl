@@ -35,9 +35,9 @@ The `test/` directory doubles as a collection of runnable demo scripts (`*_demo.
 
 The core rule: **all view structs must be immutable**. `test/test_view_immutability.jl` enforces this by reflecting over every `AbstractView` subtype — adding a `mutable struct` view fails CI. State lives outside the view tree (in user-held structs like `EditorState`, `SliderState`, `PlotState`) and is threaded through via constructor arguments and change callbacks (e.g. `on_interaction_state_change`, `on_state_change`). The UI function is re-invoked every frame to rebuild the whole view tree.
 
-### Callbacks are FunctionWrappers (src/callbacks.jl)
+### Callbacks are `Callback`s (src/callbacks.jl)
 
-View structs must NOT store callbacks in `::Function` fields (a test enforces this, `test/test_callback_wrappers.jl`). Type them with `VoidCallback`, `StateCallback{S}`, or an explicit `FunctionWrapper{Nothing,Tuple{...}}`, and coerce constructor input with `wrap_callback` so users keep passing plain closures. This pins each callback's signature: construction compiles the callback (no first-click JIT pause) and the call is static, which keeps the library AOT-compilable. Note `cfunction` limits: argument type positions must be `Any` or a concrete type — small unions like `Union{Int,Nothing}` are not allowed (use `Tuple{Any}`). Higher-order function *arguments* (e.g. `run`'s `ui_function`, plot `data_to_screen`) legitimately stay `::Function`.
+View structs must NOT store callbacks in `::Function` fields (a test enforces this, `test/test_callback_wrappers.jl`). Type them with `VoidCallback`, `StateCallback{S}`, or an explicit `Callback{Nothing,Tuple{...}}`, and coerce constructor input with `wrap_callback` so users keep passing plain closures. A `Callback` is the callable plus a `@cfunction` pointer compiled for its type when it is built (`callback_pointer`), so the call is static — which is what `juliac --trim` needs; FunctionWrappers.jl, used before, does not trim. Note `cfunction` limits: argument type positions must be `Any` or a concrete type — small unions like `Union{Int,Nothing}` are not allowed (use `Tuple{Any}`). **Never keep a `Callback` in a global built at load time**: package and JuliaC images zero `Ptr` fields, and calling it then throws (`null_callback_pointer`). That is why `GL` reaches Fugl's batch flush through a function Fugl extends (`GL.draw_pending`), not a stored callback. Higher-order function *arguments* (e.g. `run`'s `ui_function`, plot `data_to_screen`) legitimately stay `::Function`.
 
 ### Hashes are `UInt`, not `UInt64`
 
@@ -58,13 +58,14 @@ Every component subtypes `AbstractView` (or `SizedView` for components with intr
 stored as `AbstractView` makes every call on it a dynamic dispatch, which trimming cannot compile.
 An `AnyView` is the view plus a `ViewTable`: `@cfunction` pointers to the interface above and
 `layout_weight`, compiled for the view's type when it is wrapped (`view_table`). Nothing registers;
-the table is filled by ordinary dispatch, so a new view only defines methods. Converted containers
-type the field `AnyView` and wrap in their constructors (`any_views`, or the default constructor's
-`convert`); `Column`, `Row`, `IntrinsicColumn`, `IntrinsicRow`, `BaseContainer` and `Container` so
-far. A function a parent calls on its child that is not in the table (`apply_layout`, `blur`,
-`detect_click` with `is_focused`) reaches the `AbstractView` fallback on an `AnyView` — add it to the
-table before converting such a parent. `test/test_any_view.jl` asserts the converted containers
-dispatch nothing at run time.
+the table is filled by ordinary dispatch, so a new view only defines methods. Every view that holds
+views types the field `AnyView` (or `Vector{AnyView}`) and wraps in its constructor (`any_views`, or
+the default constructor's `convert`) — **a new one does too**; `test/test_any_view.jl` asserts they
+dispatch nothing at run time. The exception is `Focus`, `FocusView{V}`: it calls what is not in the
+table on its child (`detect_click` with `is_focused`, `apply_layout`), and a concrete child keeps that
+static. A function a parent calls on an `AnyView` child that is not in the table reaches the
+`AbstractView` fallback — add it to the table, or keep the child's type, as `Focus` does. The aligners
+still accept only a `SizedView` (`require_sized_child`), which the field no longer checks.
 
 ### Frame loop (src/Fugl.jl `run`)
 
@@ -466,7 +467,7 @@ Shaders live in `src/shaders.jl` with a registration mechanism (`register_shader
 
 ### Render backends (src/render_backend.jl)
 
-Which drawing actually happens is selected by the backend in `CURRENT_BACKEND`: `GLBackend` (the default, installed by `run` and `screenshot`), `NullBackend` (runs the whole `interpret_view` pass and drops the draw calls), or the vector backends `SVGBackend` and `PDFBackend`. A backend is added by defining methods, not by re-plumbing components.
+Which drawing actually happens is selected by the backend in `CURRENT_BACKEND`: `GLBackend` (the default, installed by `run` and `screenshot`), `NullBackend` (runs the whole `interpret_view` pass and drops the draw calls), or the vector backends `SVGBackend` and `PDFBackend`. A backend is added by defining methods, not by re-plumbing components — and by joining `SupportedBackend` (`backends/current_backend.jl`), the closed `Union` `current_backend()` returns. Closed so that each `draw_x(current_backend(), …)` is split into four static calls, which `juliac --trim` needs; four is also Julia's union-splitting limit, so a fifth backend needs another way. A call is only split when its *other* arguments are concrete: a style field typed `Vec4{<:Float32}` (not concrete) left `Container`'s background a dynamic call — type such fields `Vec4{Float32}`.
 
 Every drawing primitive is three definitions: an argument-less wrapper forwarding to `current_backend()`, a `::RenderBackend` fallback that does nothing, and a `::GLBackend` method holding the OpenGL code. **Components never mention a backend** — they keep calling the wrapper. When adding a draw primitive, follow that shape, and keep backend-independent CPU work (geometry generation, text batching) *above* the seam so it still runs under `NullBackend`; where that isn't possible, give `NullBackend` its own method that does the CPU work and discards it (see `draw_line`).
 

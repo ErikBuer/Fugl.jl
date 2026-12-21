@@ -3,7 +3,7 @@ struct CodeEditorView <: AbstractTextEditorView
     state::EditorState           # Editor state containing text, cursor, etc.
     style::TextEditorStyle       # Style for the CodeEditor (using unified style)
     on_state_change::StateCallback{EditorState}    # Callback for all state changes (focus, text, cursor)
-    on_change::FunctionWrapper{Nothing,Tuple{String}}  # Optional callback for text changes only
+    on_change::Callback{Nothing,Tuple{String}}  # Optional callback for text changes only
     on_focus::VoidCallback       # Optional callback for when component gains focus
     on_blur::VoidCallback        # Optional callback for when component loses focus
     highlighted_lines::Vector{UnitRange{Int}}  # Lines drawn on a band of `style.line_highlight_color`
@@ -58,7 +58,7 @@ function CodeEditor(
 )
     return CodeEditorView(state, style,
         wrap_callback(StateCallback{EditorState}, on_state_change),
-        wrap_callback(FunctionWrapper{Nothing,Tuple{String}}, on_change),
+        wrap_callback(Callback{Nothing,Tuple{String}}, on_change),
         wrap_callback(VoidCallback, on_focus),
         wrap_callback(VoidCallback, on_blur),
         highlighted_lines, read_only, language, line_numbers, completion, completion_style, spelling)

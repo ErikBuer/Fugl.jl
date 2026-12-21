@@ -8,7 +8,7 @@ struct PolarPlotView <: AbstractView
     state::PolarState
     style::PolarStyle
     on_state_change::StateCallback{PolarState}
-    on_element_hover::Union{FunctionWrapper{Nothing,Tuple{Any}},Nothing}  # Callback(idx::Union{Int,Nothing}) when hover changes
+    on_element_hover::Union{Callback{Nothing,Tuple{Any}},Nothing}  # Callback(idx::Union{Int,Nothing}) when hover changes
 end
 
 """
@@ -59,7 +59,7 @@ function PolarPlot(
 
     return PolarPlotView(elements, state, style,
         wrap_callback(StateCallback{PolarState}, on_state_change),
-        on_element_hover === nothing ? nothing : wrap_callback(FunctionWrapper{Nothing,Tuple{Any}}, on_element_hover))
+        on_element_hover === nothing ? nothing : wrap_callback(Callback{Nothing,Tuple{Any}}, on_element_hover))
 end
 
 function measure(view::PolarPlotView)::Tuple{Float32,Float32}

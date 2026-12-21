@@ -22,7 +22,7 @@ struct ColorPickerView <: SizedView
     state::ColorPickerState
     style::ColorPickerStyle
     on_state_change::StateCallback{ColorPickerState}
-    on_change::FunctionWrapper{Nothing,Tuple{Vec4{Float32}}}
+    on_change::Callback{Nothing,Tuple{Vec4{Float32}}}
 end
 
 """
@@ -41,7 +41,7 @@ function ColorPicker(
     return ColorPickerView(
         state, style,
         wrap_callback(StateCallback{ColorPickerState}, on_state_change),
-        wrap_callback(FunctionWrapper{Nothing,Tuple{Vec4{Float32}}}, on_change)
+        wrap_callback(Callback{Nothing,Tuple{Vec4{Float32}}}, on_change)
     )
 end
 

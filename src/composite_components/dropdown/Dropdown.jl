@@ -5,7 +5,7 @@ struct DropdownView <: AbstractView
     state::DropdownState
     style::DropdownStyle
     on_state_change::StateCallback{DropdownState}    # Callback for state changes
-    on_select::FunctionWrapper{Nothing,Tuple{String,Int}}          # Callback when an option is selected
+    on_select::Callback{Nothing,Tuple{String,Int}}          # Callback when an option is selected
     placeholder_text::String
 end
 
@@ -18,7 +18,7 @@ function Dropdown(
 )::DropdownView
     return DropdownView(state, style,
         wrap_callback(StateCallback{DropdownState}, on_state_change),
-        wrap_callback(FunctionWrapper{Nothing,Tuple{String,Int}}, on_select),
+        wrap_callback(Callback{Nothing,Tuple{String,Int}}, on_select),
         placeholder_text)
 end
 

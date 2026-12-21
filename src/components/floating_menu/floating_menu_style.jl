@@ -1,7 +1,7 @@
 struct FloatingMenuStyle
     text_style::TextStyle
-    background_color::Vec4{<:Float32}  # popup panel background
-    border_color::Vec4{<:Float32}      # popup panel border
+    background_color::Vec4{Float32}  # popup panel background
+    border_color::Vec4{Float32}      # popup panel border
     border_width::Float32
     corner_radius::Float32             # popup panel corner radius
     item_style::ContainerStyle

@@ -1,5 +1,5 @@
 struct AlignHorizontalView <: AbstractView
-    child::SizedView
+    child::AnyView
     alignment::Symbol  # :left, :center, :right
 end
 
@@ -22,6 +22,7 @@ function AlignHorizontal(child::AbstractView, alignment::Symbol=:center)
     if alignment ∉ (:left, :center, :right)
         error("Invalid horizontal alignment: $alignment. Must be :left, :center, or :right")
     end
+    require_sized_child(child, "AlignHorizontal")
     return AlignHorizontalView(child, alignment)
 end
 

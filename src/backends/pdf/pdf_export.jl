@@ -214,7 +214,7 @@ the paper measures, defaulting to the render size read as PDF points. See [`rend
 why the two are separate.
 """
 struct PDFPage
-    ui::FunctionWrapper{AbstractView,Tuple{}}
+    ui::Callback{AbstractView,Tuple{}}
     width::Float32
     height::Float32
     page_width_mm::Union{Float32,Nothing}
@@ -227,7 +227,7 @@ function PDFPage(ui;
     page_width_mm::Union{Float32,Nothing}=nothing,
     page_height_mm::Union{Float32,Nothing}=nothing)
 
-    return PDFPage(wrap_callback(FunctionWrapper{AbstractView,Tuple{}}, ui),
+    return PDFPage(wrap_callback(Callback{AbstractView,Tuple{}}, ui),
         width, height, page_width_mm, page_height_mm)
 end
 

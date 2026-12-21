@@ -8,7 +8,7 @@ Places pills left-to-right and wraps to a new row when the current row exceeds t
 available width.
 """
 struct PillsView <: Fugl.AbstractView
-    pills::Vector{Fugl.AbstractView}
+    pills::Vector{AnyView}
     horizontal_spacing::Float32
     vertical_spacing::Float32
 end
@@ -19,7 +19,7 @@ function Pills(
     vertical_spacing::Real=6.0f0,
 )
     return PillsView(
-        Fugl.AbstractView[p for p in pills],
+        any_views(pills),
         Float32(horizontal_spacing),
         Float32(vertical_spacing),
     )
@@ -31,7 +31,7 @@ function Pills(
     horizontal_spacing::Real=6.0f0,
     vertical_spacing::Real=6.0f0,
 )
-    views = Fugl.AbstractView[pill_builder(label) for label in labels]
+    views = [pill_builder(label) for label in labels]
     return Pills(
         views;
         horizontal_spacing=horizontal_spacing,

@@ -1,11 +1,11 @@
 struct PopoverStyle
-    background_color::Vec4{<:Float32}
-    border_color::Vec4{<:Float32}
+    background_color::Vec4{Float32}
+    border_color::Vec4{Float32}
     border_width::Float32
     corner_radius::Float32
     padding::Float32
     anti_aliasing_width::Float32
-    shadow_color::Vec4{<:Float32}
+    shadow_color::Vec4{Float32}
     shadow_offset::Float32
 end
 

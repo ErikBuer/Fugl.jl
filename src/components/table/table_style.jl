@@ -62,6 +62,6 @@ struct TableView <: AbstractView
     column_alignments::Vector{Symbol}  # :left, :center or :right per column; empty: cells left, headers centred
     style::TableStyle
     state::TableState
-    on_cell_click::FunctionWrapper{Nothing,Tuple{Int,Int}}  # Callback for cell clicks: (row_index, col_index) -> nothing
+    on_cell_click::Callback{Nothing,Tuple{Int,Int}}  # Callback for cell clicks: (row_index, col_index) -> nothing
     on_state_change::StateCallback{TableState}  # Callback for state changes: (new_state) -> nothing
 end

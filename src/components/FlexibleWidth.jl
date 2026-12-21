@@ -9,7 +9,7 @@ colorbar 12% of the row at *every* row width, where a `FixedWidth` colorbar woul
 fraction as the row shrinks.
 """
 struct FlexibleWidthView <: SizedView
-    child::AbstractView
+    child::AnyView
     weight::Float32
 end
 

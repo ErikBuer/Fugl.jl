@@ -5,12 +5,11 @@ authors = ["Erik Buer <buer94@gmail.com>"]
 
 [deps]
 Base64 = "2a0f44e3-6c83-55bd-87e4-b1978d98bd5f"
-BaseDirs = "18cc8868-cbac-4acf-b575-c8ff214dc66f"
+Bzip2_jll = "6e34b625-4abd-537c-b88f-471c36dfa7a0"
 CEnum = "fa961155-64e5-5f13-b03f-caf6b980ea82"
 ColorTypes = "3da002f7-5984-5a60-b8a6-cbb66c0b333f"
 FileIO = "5789e2e9-d7fb-5bc7-8068-2c6fae9b9549"
 FreeType2_jll = "d7e528f0-a631-5988-bf34-fe36492bcfd7"
-FunctionWrappers = "069b7b12-0de2-55c6-9aab-29f3d0a68a2e"
 GLFW_jll = "0656b61e-2033-5cc2-a64a-77c0f6c09b89"
 GeometryBasics = "5c1252a2-5f33-56bf-86c9-59e7332b4326"
 ImageCore = "a09fc81d-aa75-5fe9-8630-4744c3626534"
@@ -27,12 +26,13 @@ Zlib_jll = "83775a58-1f1d-513f-b197-d71354ab007a"
 
 [compat]
 Base64 = "1"
-BaseDirs = "1"
+# Exactly 1.0.9: 1.0.10 is built on LazyJLLWrappers, whose library loading `juliac --trim` cannot
+# compile on Julia 1.13 (TODO.md). Not used directly; FreeType2_jll loads it.
+Bzip2_jll = "=1.0.9"
 CEnum = "0.2,0.3,0.4,0.5"
 ColorTypes = "0.12.1"
 FileIO = "1.17"
 FreeType2_jll = "2.13.4"
-FunctionWrappers = "1.1"
 GLFW_jll = "3.5.1"
 GeometryBasics = "0.5"
 ImageCore = "0.10"
