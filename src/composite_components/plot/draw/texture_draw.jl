@@ -54,10 +54,10 @@ function draw_matrix_with_colormap(
 
         # Texture coordinates for the quad (using custom coordinates for clipping)
         texcoords = [
-            Vec{2,Float32}(tex_x_min, tex_y_min),  # Bottom-left
-            Vec{2,Float32}(tex_x_max, tex_y_min),  # Bottom-right
-            Vec{2,Float32}(tex_x_max, tex_y_max),  # Top-right
-            Vec{2,Float32}(tex_x_min, tex_y_max),  # Top-left
+            Vec2{Float32}(tex_x_min, tex_y_min),  # Bottom-left
+            Vec2{Float32}(tex_x_max, tex_y_min),  # Bottom-right
+            Vec2{Float32}(tex_x_max, tex_y_max),  # Top-right
+            Vec2{Float32}(tex_x_min, tex_y_max),  # Top-left
         ]
 
         # Add color attribute (white for texture rendering)

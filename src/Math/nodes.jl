@@ -170,6 +170,26 @@ struct MathError <: MathNode
     text::String
 end
 
+"""Every type of node, for `as_node_type`. A new node type goes here."""
+const MATH_NODE_TYPES = (MathRow, MathSymbol, MathText, MathOperator, MathScripts, MathFraction, MathRadical,
+    MathDelimited, MathMiddle, MathBigDelimiter, MathAccent, MathSpace, MathArray, MathStyleChange,
+    MathColored, MathError)
+
+"""
+    as_node_type(f, node)
+
+`f(node)`, called with `node` as its own type. The tree holds its children as `MathNode`, and a call
+on one would be a dispatch at run time, which `juliac --trim` cannot compile. The node types are
+Fugl's own, so this asks which one `node` is, one after another, and each call is static. A
+function with a method per node type is reached through it (`layout`, `atom_class`).
+"""
+function as_node_type end
+
+@eval function as_node_type(f::F, @nospecialize(node::MathNode)) where {F}
+    $([:(node isa $T && return f(node)) for T in MATH_NODE_TYPES]...)
+    throw(ArgumentError("a MathNode type missing from MATH_NODE_TYPES"))
+end
+
 # ── Equality, for tests ──────────────────────────────────────────────────────
 
 for T in (:MathRow, :MathSymbol, :MathText, :MathOperator, :MathScripts, :MathFraction, :MathRadical,

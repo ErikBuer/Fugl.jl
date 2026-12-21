@@ -4,6 +4,9 @@ Supertype of the axis tick strategies. A format decides two things for an axis: 
 """
 abstract type AbstractTickFormat end
 
+# Documented below with its methods.
+struct LogTickFormat <: AbstractTickFormat end
+
 """
 Plain numbers on a decimal grid, in the significant-digit / scientific-notation style of
 [`format_tick_label`](@ref). The default for every axis.
@@ -52,6 +55,47 @@ normalized frequency in cycles, a wrapped phase counted in turns).
 TurnTicks() = UnitTickFormat(2 * Float64(pi), "τ")
 
 """
+    AnyTickFormat(format)
+
+A tick format of any type, as a style holds one: the format beside its `tick_positions`,
+`minor_tick_positions`, `tick_label` and `axis_tick_labels`, each a `Callback` compiled for the
+format's own type when it is wrapped, as `AnyView` holds a view. A call on a style's format is then
+static, which `juliac --trim` needs, and a format of the application's own — a subtype of
+`AbstractTickFormat` with `tick_positions` and `tick_label` methods — is held as Fugl's are. Styles
+wrap what they are given.
+"""
+struct AnyTickFormat <: AbstractTickFormat
+    format::Any
+    positions::Callback{Vector{Float32},Tuple{Float32,Float32,Int}}
+    minor_positions::Callback{Vector{Float32},Tuple{Float32,Float32,Int}}
+    label::Callback{String,Tuple{Float64,Int,Float64,Int}}               # value, digits, step (NaN: none), leading zeros
+    axis_labels::Callback{Vector{String},Tuple{Vector{Float32},Int,Float64}}  # ticks, digits, offset
+    allows_offset::Bool
+end
+
+AnyTickFormat(format::AnyTickFormat) = format
+
+function AnyTickFormat(format::F) where {F<:AbstractTickFormat}
+    # Two calls rather than `step=isnan(step) ? nothing : step`: a keyword that may be either is a
+    # call dispatched at run time.
+    label(value::Float64, digits::Int, step::Float64, leading_zeros::Int) = isnan(step) ?
+        tick_label(format, value, digits; max_leading_zeros=leading_zeros) :
+        tick_label(format, value, digits; step=step, max_leading_zeros=leading_zeros)
+    return AnyTickFormat(format,
+        Callback{Vector{Float32},Tuple{Float32,Float32,Int}}(
+            (low, high, count) -> tick_positions(format, low, high, count)),
+        Callback{Vector{Float32},Tuple{Float32,Float32,Int}}(
+            (low, high, count) -> minor_tick_positions(format, low, high, count)),
+        Callback{String,Tuple{Float64,Int,Float64,Int}}(label),
+        Callback{Vector{String},Tuple{Vector{Float32},Int,Float64}}(
+            (ticks, digits, offset) -> axis_tick_labels(format, ticks, digits; offset=offset)),
+        allows_tick_offset(format))
+end
+
+Base.convert(::Type{AnyTickFormat}, format::AbstractTickFormat) = AnyTickFormat(format)
+Base.convert(::Type{AnyTickFormat}, format::AnyTickFormat) = format
+
+"""
     NegatedTickFormat(inner=NUMERIC_TICKS)
 
 An axis that grows *downward*: the data is plotted negated, and every tick is placed and labelled by
@@ -61,8 +105,8 @@ falls to the right, and its axis still says 90, 100, 110 rather than -90, -100, 
 Only the axis is turned over. The plot's data, range, zoom and pan are all in the negated values,
 which is what lets every other part of a plot stay unaware of it.
 """
-struct NegatedTickFormat{F<:AbstractTickFormat} <: AbstractTickFormat
-    inner::F
+struct NegatedTickFormat <: AbstractTickFormat
+    inner::AnyTickFormat
 end
 
 NegatedTickFormat() = NegatedTickFormat(NUMERIC_TICKS)
@@ -77,6 +121,18 @@ would be read as fractions of the unit when they are really residuals.
 """
 allows_tick_offset(::AbstractTickFormat)::Bool = false
 allows_tick_offset(::NumericTickFormat)::Bool = true
+allows_tick_offset(format::AnyTickFormat)::Bool = format.allows_offset
+
+# A held format answers through what it was wrapped with.
+tick_positions(format::AnyTickFormat, min_val::Float32, max_val::Float32, approx_num_ticks::Int)::Vector{Float32} =
+    format.positions(min_val, max_val, approx_num_ticks)
+minor_tick_positions(format::AnyTickFormat, min_val::Float32, max_val::Float32, approx_num_ticks::Int)::Vector{Float32} =
+    format.minor_positions(min_val, max_val, approx_num_ticks)
+tick_label(format::AnyTickFormat, value::Real, significant_digits::Int;
+    step::Union{Real,Nothing}=nothing, max_leading_zeros::Int=1)::String =
+    format.label(Float64(value), significant_digits, step === nothing ? NaN : Float64(step), max_leading_zeros)
+axis_tick_labels(format::AnyTickFormat, ticks::Vector{Float32}, significant_digits::Int;
+    offset::Float64=0.0)::Vector{String} = format.axis_labels(ticks, significant_digits, offset)
 
 # ── Tick positions ───────────────────────────────────────────────────────────
 
@@ -250,14 +306,17 @@ keep an axis internally consistent. [`tick_label`](@ref) is the same thing for a
 """
 function axis_tick_labels(format::AbstractTickFormat, ticks::Vector{Float32}, significant_digits::Int;
     offset::Float64=0.0)::Vector{String}
-    step = length(ticks) >= 2 ? Float64(ticks[2]) - Float64(ticks[1]) : nothing
+    # Two calls, not `step=…` that may be `nothing`: such a keyword is a call dispatched at run time.
+    length(ticks) >= 2 || return String[tick_label(format, Float64(tick) - offset, significant_digits) for tick in ticks]
+    step = Float64(ticks[2]) - Float64(ticks[1])
     return String[tick_label(format, Float64(tick) - offset, significant_digits; step=step) for tick in ticks]
 end
 
 tick_label(format::NegatedTickFormat, value::Real, significant_digits::Int;
     step::Union{Real,Nothing}=nothing, max_leading_zeros::Int=1)::String =
-    tick_label(format.inner, negated_tick_value(value), significant_digits;
-        step=step === nothing ? nothing : abs(step), max_leading_zeros=max_leading_zeros)
+    step === nothing ?
+    tick_label(format.inner, negated_tick_value(value), significant_digits; max_leading_zeros=max_leading_zeros) :
+    tick_label(format.inner, negated_tick_value(value), significant_digits; step=abs(step), max_leading_zeros=max_leading_zeros)
 
 # Labelled together by the inner format, in its own ascending order, so it keeps its axis consistent.
 function axis_tick_labels(format::NegatedTickFormat, ticks::Vector{Float32}, significant_digits::Int;
@@ -324,7 +383,7 @@ As with [`NegatedTickFormat`](@ref), only the axis knows: the caller plots `log1
 what is not positive, which has no place on it), and the plot's range, zoom and pan are all in those
 logarithms. Wrapped in a `NegatedTickFormat`, the axis also grows the other way.
 """
-struct LogTickFormat <: AbstractTickFormat end
+LogTickFormat
 
 """
     minor_tick_positions(format, min_val, max_val, approx_num_ticks) -> Vector{Float32}

@@ -6,7 +6,7 @@ GL backend puts it in the projection matrix the child draws through. Nothing is 
 and resampled, so rotated text is drawn from the glyph atlas exactly as upright text is.
 """
 struct RotateView <: AbstractView
-    child::AbstractView
+    child::AnyView
     rotation_degrees::Float32
 end
 

@@ -132,7 +132,7 @@ function calculate_bounds_from_elements(elements::Vector{AbstractPlotElement})::
     all_y = Float32[]
 
     for element in elements
-        min_x, max_x, min_y, max_y = get_element_bounds(element)
+        min_x, max_x, min_y, max_y = as_plot_element(get_element_bounds, element)
         # Elements that return NaN (e.g. area decorations) opt out of bounds calculation
         isnan(min_x) || push!(all_x, min_x, max_x)
         isnan(min_y) || push!(all_y, min_y, max_y)

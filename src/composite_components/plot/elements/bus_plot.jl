@@ -109,8 +109,8 @@ too wide is drawn smaller, as far as `min_text_size_points`; one that overruns i
 then is left out, a bare hexagon — and when the values in view are too many for even one character
 each at the smallest size, none is measured at all.
 """
-function draw_plot_element_culled(element::BusPlotElement, data_to_screen::Function, transform::PlotTransform,
-    projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
+function draw_plot_element_culled(element::BusPlotElement, data_to_screen::D, transform::PlotTransform,
+    projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle) where {D}
     isempty(element.x_starts) && return
     draw_polyline_segments(current_backend(), element.segment_points, element.geometry_key, transform,
         element.color, element.width, BUTT_CAP, projection_matrix; anti_aliasing_width=style.anti_aliasing_width)

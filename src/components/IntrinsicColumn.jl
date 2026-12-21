@@ -1,16 +1,16 @@
 struct IntrinsicColumnView <: AbstractView
-    children::Vector{AbstractView}
+    children::Vector{AnyView}
     spacing::Float32 # Space between children
     reduce_spacing_on_overflow::Bool # If true, reduce spacing before clipping when space is tight
     on_click::VoidCallback
 end
 
 function IntrinsicColumn(children::Vector{<:AbstractView}; spacing=10.0, reduce_spacing_on_overflow=true, on_click=() -> nothing)
-    return IntrinsicColumnView(children, spacing, reduce_spacing_on_overflow, wrap_callback(VoidCallback, on_click))
+    return IntrinsicColumnView(any_views(children), spacing, reduce_spacing_on_overflow, wrap_callback(VoidCallback, on_click))
 end
 
 @inline function IntrinsicColumn(children::AbstractView...; spacing=10.0, reduce_spacing_on_overflow=true, on_click=() -> nothing)
-    return IntrinsicColumnView(collect(AbstractView, children), spacing, reduce_spacing_on_overflow, wrap_callback(VoidCallback, on_click))
+    return IntrinsicColumnView(any_views(children), spacing, reduce_spacing_on_overflow, wrap_callback(VoidCallback, on_click))
 end
 
 function apply_layout(view::IntrinsicColumnView, x::Float32, y::Float32, width::Float32, height::Float32)
@@ -53,7 +53,7 @@ function apply_layout(view::IntrinsicColumnView, x::Float32, y::Float32, width::
 
     # Second pass: assign layouts
     child_y = y
-    child_layouts = []
+    child_layouts = NTuple{4,Float32}[]
     for (i, child) in enumerate(view.children)
         child_height = is_intrinsic[i] ? intrinsic_heights[i] :
                        (total_weight > 0f0 ? remaining_height * weights[i] / total_weight : 0f0)

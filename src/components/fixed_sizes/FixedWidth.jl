@@ -1,5 +1,5 @@
 struct FixedWidthView <: SizedView
-    child::AbstractView
+    child::AnyView
     width::Float32
 end
 

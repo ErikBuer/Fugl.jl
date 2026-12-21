@@ -82,14 +82,18 @@ const MATH_STYLE_COMMANDS = Dict{String,Symbol}(
     "scriptscriptstyle" => :scriptscript,
 )
 
+"""Whether `node` is a row with nothing in it."""
+is_empty_row(node::MathNode)::Bool = node isa MathRow && isempty(node.items)
+
 """`\\limits` / `\\nolimits` after an operator: set where its scripts go."""
 function set_limits!(items::Vector{MathNode}, limits::Symbol)
     isempty(items) && return
     last_item = items[end]
     if last_item isa MathOperator
         items[end] = MathOperator(last_item.body, last_item.large, limits)
-    elseif last_item isa MathScripts && last_item.base isa MathOperator
+    elseif last_item isa MathScripts
         op = last_item.base
+        op isa MathOperator || return
         items[end] = MathScripts(MathOperator(op.body, op.large, limits), last_item.sup, last_item.sub)
     end
 end
@@ -328,7 +332,11 @@ function parse_command!(p::LatexParser)::Union{Nothing,MathNode}
         return color === nothing ? body : MathColored(color, body)
     end
 
-    name == "not" && return negate(parse_atom!(p))
+    if name == "not"
+        atom = parse_atom!(p)
+        # Only a symbol has a negated form; asking that first keeps the call on a concrete type.
+        return atom === nothing ? MathRow() : atom isa MathSymbol ? negate(atom) : atom
+    end
     name == "begin" && return parse_environment!(p, read_braced_text!(p))
     name in ("mathop",) && return MathOperator(MathText(read_braced_text!(p), :rm), false, :auto)
     name in ("mathbin", "mathrel", "mathord", "mathopen", "mathclose", "mathpunct") &&
@@ -372,15 +380,14 @@ delimiter_class(c::Char)::AtomClass = c in ('(', '[', '{', '⟨', '⌊', '⌈') 
                                       c in (')', ']', '}', '⟩', '⌋', '⌉') ? CLOSE : ORD
 
 """`\\not=` and its kin: the negated relation where Unicode has one."""
-function negate(node::Union{Nothing,MathNode})::MathNode
-    node isa MathSymbol || return node === nothing ? MathRow() : node
+function negate(node::MathSymbol)::MathSymbol
     negated = get(Dict('=' => '≠', '<' => '≮', '>' => '≯', '≤' => '≰', '≥' => '≱', '∈' => '∉', '≡' => '≢',
             '∼' => '≁', '≅' => '≇', '⊂' => '⊄', '⊃' => '⊅', '⊆' => '⊈', '⊇' => '⊉', '∣' => '∤', '∥' => '∦'),
         node.char, nothing)
     return negated === nothing ? node : MathSymbol(negated, node.class, node.variant)
 end
 
-function class_override(node::MathNode, name::String)::MathNode
+function class_override(@nospecialize(node::MathNode), name::String)::MathNode
     class = Dict("mathbin" => BIN, "mathrel" => REL, "mathord" => ORD, "mathopen" => OPEN,
         "mathclose" => CLOSE, "mathpunct" => PUNCT)[name]
     node isa MathSymbol && return MathSymbol(node.char, class, node.variant)
@@ -388,7 +395,7 @@ function class_override(node::MathNode, name::String)::MathNode
 end
 
 """`\\overset{a}{=}`: `a` set small above (or below) the base, which keeps the base's class."""
-function stacked(script::MathNode, base::MathNode, where::Symbol)::MathNode
+function stacked(@nospecialize(script::MathNode), @nospecialize(base::MathNode), where::Symbol)::MathNode
     op_body = base isa MathSymbol ? base : nothing
     if op_body !== nothing
         sup, sub = where === :over ? (script, nothing) : (nothing, script)
@@ -405,9 +412,9 @@ function parse_color(name::AbstractString)::Union{Nothing,NTuple{4,Float32}}
     named === nothing || return named
     hex = startswith(name, '#') ? name[2:end] : name
     all(c -> isxdigit(c), hex) || return nothing
-    length(hex) == 3 && (hex = join(c^2 for c in hex))
-    length(hex) == 6 || return nothing
-    channel(i) = Float32(parse(Int, hex[i:i+1]; base=16) / 255)
+    digits = length(hex) == 3 ? join(string(c, c) for c in hex) : hex
+    length(digits) == 6 || return nothing
+    channel(i) = Float32(parse(Int, digits[i:i+1]; base=16) / 255)
     return (channel(1), channel(3), channel(5), 1.0f0)
 end
 
@@ -441,7 +448,7 @@ function parse_cells!(p::LatexParser, context::Symbol)::Tuple{Vector{Vector{Math
         push!(extra, 0.0f0)
         break
     end
-    if length(rows) > 1 && length(rows[end]) == 1 && rows[end][1] == MathRow()
+    if length(rows) > 1 && length(rows[end]) == 1 && is_empty_row(rows[end][1])
         pop!(rows)
         pop!(extra)
     end

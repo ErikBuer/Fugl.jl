@@ -7,7 +7,7 @@ child's own intrinsic height preference.
 `layout_weight` and `FlexibleWidth`.
 """
 struct FlexibleHeightView <: SizedView
-    child::AbstractView
+    child::AnyView
     weight::Float32
 end
 

@@ -1,6 +1,4 @@
-using FileIO
 using ColorTypes: Colorant, RGBA
-using ImageCore: N0f8
 
 """
     set_window_icon!(window::GLFW.Window, icon)
@@ -78,7 +76,11 @@ end
 Read an image file into the RGBA byte layout `GLFW.SetWindowIcon` expects. GLFW's `cconvert`
 transposes into row-major itself, so the matrix keeps Julia's `(height, width)` orientation.
 """
-load_window_icon(path::AbstractString) = to_icon_pixels(FileIO.load(path))
+function load_window_icon(path::AbstractString)
+    pixels = decode_image_file(path)
+    pixels === nothing && throw(ArgumentError("not a PNG or JPEG picture: $path"))
+    return to_icon_pixels(pixels)
+end
 
 to_icon_pixels(image::AbstractMatrix{<:Colorant}) =
     collect(reinterpret(NTuple{4,UInt8}, convert(Matrix{RGBA{N0f8}}, image)))

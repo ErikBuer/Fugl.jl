@@ -31,14 +31,8 @@ runs, so this covers the same code paths as a real render without touching OpenG
 """
 struct NullBackend <: RenderBackend end
 
-const CURRENT_BACKEND = Ref{RenderBackend}(GLBackend())
-
-"""
-    current_backend()::RenderBackend
-
-The backend that drawing primitives are currently dispatched on.
-"""
-current_backend() = CURRENT_BACKEND[]
+# `CURRENT_BACKEND` and `current_backend` are in `backends/current_backend.jl`, after the vector
+# backends: the backend is one of a closed set of types, and the set needs all of them.
 
 """
     gl_active()::Bool
@@ -62,7 +56,7 @@ with_backend(NullBackend()) do
 end
 ```
 """
-function with_backend(f::Function, backend::RenderBackend)
+function with_backend(f::F, backend::RenderBackend) where {F}
     previous_backend = CURRENT_BACKEND[]
     CURRENT_BACKEND[] = backend
     try
@@ -101,7 +95,7 @@ Closed by `end_clip`, which is shared with the scissor bracketing.
 """
 begin_local_clip(::RenderBackend, rect) = nothing
 
-function with_local_clip(f::Function, rect)
+function with_local_clip(f::F, rect) where {F}
     begin_local_clip(current_backend(), rect)
     try
         return f()
@@ -311,6 +305,9 @@ function reset_all_caches!()
     clear_texture_cache!()
     clear_render_caches!()
     clear_text_batch!()
+    # Each holds a `Callback` (its plot's refit), which a package image would keep with its pointer
+    # zeroed — and the precompile workload draws 3D plots.
+    empty!(SURFACE_LAST_PROJECTIONS)
 
     CURRENT_DPI_SCALING[] = nothing
     reset_content_scale!()

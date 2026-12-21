@@ -74,7 +74,7 @@ with_text_raster_mode(Fugl.CONTINUOUS_TEXT) do
 end
 ```
 """
-function with_text_raster_mode(f::Function, mode::TextRasterMode)
+function with_text_raster_mode(f::F, mode::TextRasterMode) where {F}
     push_text_raster_mode!(mode)
     try
         f()

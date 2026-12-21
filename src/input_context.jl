@@ -67,7 +67,7 @@ Run `f` with a hit-test clip active for `(x, y, width, height)` (effective-point
 intersected with any enclosing clip. The previous clip is always restored afterward, even
 if `f` throws. Mirrors `with_scissor_clip`.
 """
-function with_input_clip(f::Function, x::Float32, y::Float32, width::Float32, height::Float32)
+function with_input_clip(f::F, x::Float32, y::Float32, width::Float32, height::Float32) where {F}
     push_input_clip!(x, y, width, height)
     try
         return f()
@@ -84,7 +84,7 @@ match that, or a trigger nested inside a `ScrollArea`/clipped container would ma
 overlay panel unclickable outside the ancestor's viewport even though it's drawn on top
 of everything.
 """
-function with_unclipped_input(f::Function)
+function with_unclipped_input(f::F) where {F}
     saved_stack = INPUT_CONTEXT.clip_stack
     saved_clip = INPUT_CONTEXT.current_clip
     INPUT_CONTEXT.clip_stack = Union{Nothing,Tuple{Float32,Float32,Float32,Float32}}[]

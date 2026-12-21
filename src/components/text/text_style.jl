@@ -17,7 +17,7 @@ function get_font(style::TextStyle)::FontHandle
 end
 
 """
-    TextStyle(; font_cache_key=DEFAULT_FONT_CACHE_KEY, size_points=16, color=Vec{4,Float32}(0.0, 0.0, 0.0, 1.0))
+    TextStyle(; font_cache_key=DEFAULT_FONT_CACHE_KEY, size_points=16, color=Vec4{Float32}(0.0, 0.0, 0.0, 1.0))
 
 Create a TextStyle with the specified font cache key, size, and color.
 
@@ -37,7 +37,7 @@ style = TextStyle(font_cache_key=:my_font, size_points=20)
 function TextStyle(;
     font_cache_key::Symbol=DEFAULT_FONT_CACHE_KEY,
     size_points=16,
-    color=Vec{4,Float32}(0.0, 0.0, 0.0, 1.0),
+    color=Vec4{Float32}(0.0, 0.0, 0.0, 1.0),
 )
     return TextStyle(font_cache_key, size_points, color)
 end

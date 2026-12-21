@@ -1,6 +1,6 @@
 using Test
 using Fugl
-using GeometryBasics: Point2f
+using Fugl: Point2f
 using Fugl: EditorState, CursorPosition, spelling_words, misspelled_words, completion_menu, completion_source,
     accept_completion, misspelled
 

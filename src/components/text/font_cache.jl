@@ -136,19 +136,12 @@ function get_font_by_name(cache_key::Symbol, font_name::String)::FontHandle
         return font
     end
 
-    # Find the font path and load the font
-    font_path = Abstraction.findfont(font_name)
-    if font_path === nothing
-        error("Font '$font_name' not found.")
-    end
+    # `findfont` loads the faces it searches and returns the best one, loaded.
+    found = Abstraction.findfont(font_name)
+    found === nothing && error("Font '$font_name' not found.")
 
-    font = Abstraction.try_load(font_path)
-    if font === nothing
-        error("Failed to load font '$font_name' at path: $font_path")
-    end
-
-    font_cache[cache_key] = font
-    return font
+    font_cache[cache_key] = found
+    return found
 end
 
 """

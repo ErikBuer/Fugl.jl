@@ -57,11 +57,11 @@ end
 
 
 struct FontExtent{T}
-    vertical_bearing::Vec{2, T}
-    horizontal_bearing::Vec{2, T}
+    vertical_bearing::Vec2{T}
+    horizontal_bearing::Vec2{T}
 
-    advance::Vec{2, T}
-    scale::Vec{2, T}
+    advance::Vec2{T}
+    scale::Vec2{T}
 end
 
 hadvance(ext::FontExtent) = ext.advance[1]
@@ -79,7 +79,7 @@ BroadcastStyle(::Type{<: FontExtent}) = Style{FontExtent}()
 BroadcastStyle(::Style{FontExtent}, x) = Style{FontExtent}()
 BroadcastStyle(x, ::Style{FontExtent}) = Style{FontExtent}()
 
-function broadcasted(op, f::FontExtent, scaling::Vec)
+function broadcasted(op, f::FontExtent, scaling::Vec2)
     return FontExtent(
         op.(f.vertical_bearing, scaling[1]),
         op.(f.horizontal_bearing, scaling[2]),
@@ -108,10 +108,10 @@ end
 
 function FontExtent(fontmetric::FreeType.FT_Glyph_Metrics, scale::T = 64.0) where T <: AbstractFloat
     return FontExtent(
-        Vec{2, T}(fontmetric.vertBearingX, fontmetric.vertBearingY) ./ scale,
-        Vec{2, T}(fontmetric.horiBearingX, fontmetric.horiBearingY) ./ scale,
-        Vec{2, T}(fontmetric.horiAdvance, fontmetric.vertAdvance) ./ scale,
-        Vec{2, T}(fontmetric.width, fontmetric.height) ./ scale
+        Vec2{T}(fontmetric.vertBearingX, fontmetric.vertBearingY) ./ scale,
+        Vec2{T}(fontmetric.horiBearingX, fontmetric.horiBearingY) ./ scale,
+        Vec2{T}(fontmetric.horiAdvance, fontmetric.vertAdvance) ./ scale,
+        Vec2{T}(fontmetric.width, fontmetric.height) ./ scale
     )
 end
 
@@ -126,10 +126,10 @@ end
 
 function FontExtent(fontmetric::FreeType.FT_Glyph_Metrics, scale::Integer)
     return FontExtent(
-        div.(Vec{2, Int}(fontmetric.vertBearingX, fontmetric.vertBearingY), scale),
-        div.(Vec{2, Int}(fontmetric.horiBearingX, fontmetric.horiBearingY), scale),
-        div.(Vec{2, Int}(fontmetric.horiAdvance, fontmetric.vertAdvance), scale),
-        div.(Vec{2, Int}(fontmetric.width, fontmetric.height), scale)
+        div.(Vec2{Int}(fontmetric.vertBearingX, fontmetric.vertBearingY), scale),
+        div.(Vec2{Int}(fontmetric.horiBearingX, fontmetric.horiBearingY), scale),
+        div.(Vec2{Int}(fontmetric.horiAdvance, fontmetric.vertAdvance), scale),
+        div.(Vec2{Int}(fontmetric.width, fontmetric.height), scale)
     )
 end
 
@@ -151,8 +151,9 @@ function safe_free(face)
     end
 end
 
-function boundingbox(extent::FontExtent{T}) where T
-    return Rect2(bearing(extent), Vec2{T}(extent.scale))
+function boundingbox(extent::FontExtent)
+    corner = bearing(extent)
+    return Rectangle(corner[1], corner[2], extent.scale[1], extent.scale[2])
 end
 
 mutable struct FTFont

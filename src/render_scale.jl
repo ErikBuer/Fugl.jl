@@ -63,7 +63,7 @@ with_content_scale(pixels_per_mm) do
 end
 ```
 """
-function with_content_scale(f::Function, scale::Float32)
+function with_content_scale(f::F, scale::Float32) where {F}
     push_content_scale!(scale)
     try
         f()

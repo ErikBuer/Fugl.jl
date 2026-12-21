@@ -1,5 +1,5 @@
 struct IntrinsicHeightView <: SizedView
-    child::AbstractView
+    child::AnyView
 end
 
 function IntrinsicHeight(child::AbstractView=EmptyView())

@@ -62,7 +62,7 @@ struct Plot3State
     target::NTuple{3,Float32}
     show_mesh::Bool         # Facet outlines on the surface
     max_cells::Int          # Facets per side after decimation — see `surface_sample_indices`
-    axes::AbstractAxes3     # What the box is: `BoxAxes`, `SphericalAxes`, `CylindricalAxes`
+    axes::AnyAxes3          # What the box is: `BoxAxes`, `SphericalAxes`, `CylindricalAxes`
     drag_anchor::Union{Nothing,SurfaceDragAnchor}   # Set while a turn is in progress
     cache_id::UInt64
 end

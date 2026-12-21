@@ -1,6 +1,5 @@
 using Fugl
 using Fugl: Point2f, Text
-using StaticArraysCore
 
 # Custom container that draws lines
 struct LineDrawContainer <: AbstractView
@@ -8,7 +7,7 @@ struct LineDrawContainer <: AbstractView
     background_color::Vec4{Float32}
 end
 
-function Fugl.interpret_view(view::LineDrawContainer, x::Float32, y::Float32, available_width::Float32, available_height::Float32, projection_matrix::StaticArraysCore.SMatrix{4,4,Float32,16})
+function Fugl.interpret_view(view::LineDrawContainer, x::Float32, y::Float32, available_width::Float32, available_height::Float32, projection_matrix::Mat4{Float32})
     # Draw background
     vertices = [
         Point2f(x, y),                              # Bottom-left

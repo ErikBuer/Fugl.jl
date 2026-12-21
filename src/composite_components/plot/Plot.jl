@@ -58,7 +58,7 @@ struct PlotView <: AbstractView
     state::PlotState
     style::PlotStyle
     on_state_change::StateCallback{PlotState}
-    on_element_hover::Union{FunctionWrapper{Nothing,Tuple{Any}},Nothing}  # Callback(idx::Union{Int,Nothing}) when hovered element changes
+    on_element_hover::Union{Callback{Nothing,Tuple{Any}},Nothing}  # Callback(idx::Union{Int,Nothing}) when hovered element changes
 end
 
 """
@@ -68,9 +68,9 @@ function Plot(
     elements::Vector{<:AbstractPlotElement},
     style::PlotStyle=PlotStyle(),
     state::PlotState=PlotState(),
-    on_state_change=(new_state) -> nothing;
+    on_state_change::F=(new_state) -> nothing;
     on_element_hover=nothing
-)::PlotView
+)::PlotView where {F}  # `F`: an argument only passed on is compiled for `Function` otherwise
     # If state has no initial bounds and auto_scale is true, calculate bounds from elements
     if isnothing(state.initial_bounds) && state.auto_scale && !isempty(elements)
         calculated_bounds = calculate_bounds_from_elements(Vector{AbstractPlotElement}(elements))
@@ -78,7 +78,7 @@ function Plot(
     end
     return PlotView(Vector{AbstractPlotElement}(elements), state, style,
         wrap_callback(StateCallback{PlotState}, on_state_change),
-        on_element_hover === nothing ? nothing : wrap_callback(FunctionWrapper{Nothing,Tuple{Any}}, on_element_hover))
+        on_element_hover === nothing ? nothing : wrap_callback(Callback{Nothing,Tuple{Any}}, on_element_hover))
 end
 
 function measure(view::PlotView)::Tuple{Float32,Float32}
@@ -140,7 +140,7 @@ function interpret_view(view::PlotView, x_points::Float32, y_points::Float32, wi
             update_cache!(cache, framebuffer, color_texture, depth_texture, content_hash, bounds_pixels)
         else
             # Update cache with existing framebuffer and new content hash
-            update_cache!(cache, cache.framebuffer, cache.color_texture, cache.depth_texture, content_hash, bounds_pixels)
+            update_cache!(cache, content_hash, bounds_pixels)
         end
 
         # Render to framebuffer
@@ -253,7 +253,7 @@ function plot_layout(view::PlotView, width::Float32, height::Float32)
     left = 0.0f0
     if style.show_y_tick_labels
         y_ticks = generate_tick_positions(effective_bounds.y, effective_bounds.y + effective_bounds.height, y_tick_count; format=style.y_tick_format)
-        y_labels, _ = tick_label_strings(y_ticks, style.y_tick_significant_digits; format=style.y_tick_format)
+        y_labels, _ = tick_label_strings(y_ticks, style.y_tick_significant_digits, style.y_tick_format)
         widest = isempty(y_labels) ? 0.0f0 :
                  maximum(measure_word_width_cached(font, label, style.label_size_points) for label in y_labels)
         left += TICK_LENGTH_PX + TICK_LABEL_OFFSET_PX + widest
@@ -281,14 +281,14 @@ function plot_layout(view::PlotView, width::Float32, height::Float32)
     if style.show_x_tick_labels || style.show_x_ticks
         x_low, x_high = effective_bounds.x, effective_bounds.x + effective_bounds.width
         widest_label(ticks) = begin
-            labels, _ = tick_label_strings(ticks, style.x_tick_significant_digits; format=style.x_tick_format)
+            labels, _ = tick_label_strings(ticks, style.x_tick_significant_digits, style.x_tick_format)
             isempty(labels) ? 0.0f0 : maximum(measure_word_width_cached(font, label, style.label_size_points) for label in labels)
         end
         if style.show_x_tick_labels
             x_tick_count = fitted_tick_count(style.x_tick_format, x_low, x_high, width - left, widest_label)
         end
         x_ticks = generate_tick_positions(x_low, x_high, x_tick_count; format=style.x_tick_format)
-        x_labels, _ = tick_label_strings(x_ticks, style.x_tick_significant_digits; format=style.x_tick_format)
+        x_labels, _ = tick_label_strings(x_ticks, style.x_tick_significant_digits, style.x_tick_format)
         widest = isempty(x_labels) ? 0.0f0 :
                  maximum(measure_word_width_cached(font, label, style.label_size_points) for label in x_labels)
         right = widest / 2.0f0
@@ -377,8 +377,10 @@ function render_plot_content(view::PlotView, x_points::Float32, y_points::Float3
             label_size_points=style.label_size_points,
             x_tick_significant_digits=style.x_tick_significant_digits,
             y_tick_significant_digits=style.y_tick_significant_digits,
-            x_tick_format=style.x_tick_format,
-            y_tick_format=style.y_tick_format,
+            # The labels, not the formats: a keyword that could be any of four types is a call
+            # dispatched at run time (`tick_label_strings`).
+            x_tick_strings=tick_label_strings(x_ticks, style.x_tick_significant_digits, style.x_tick_format),
+            y_tick_strings=tick_label_strings(y_ticks, style.y_tick_significant_digits, style.y_tick_format),
             label_color=style.axis_color,
             axis_color=style.axis_color,
             label_offset_px=TICK_LABEL_OFFSET_PX,
@@ -408,8 +410,8 @@ function render_plot_content(view::PlotView, x_points::Float32, y_points::Float3
     # axes.
     with_plot_area_scissor(plot_area, width_points, height_points) do
         for element in elements
-            # Skip muted elements
-            if !element.muted
+            plot_element_muted(element) && continue
+            as_plot_element(element) do element
                 draw_plot_element_culled(element, data_to_screen, transform, projection_matrix_points, style, effective_bounds)
             end
         end
@@ -428,7 +430,7 @@ from `render_plot_to_framebuffer`.
 The y axis flips on the way: plot points measure y from the top, GL measures it from the bottom
 of the viewport.
 """
-function with_plot_area_scissor(f::Function, area::Rectangle, width_points::Float32, height_points::Float32)
+function with_plot_area_scissor(f::F, area::Rectangle, width_points::Float32, height_points::Float32) where {F}
     # The scale below is recovered from the viewport on the assumption that the viewport spans
     # exactly this component's point space — true when rendering into its own framebuffer, and
     # false on the vector path, which draws straight into the page. There the rectangle is
@@ -458,7 +460,7 @@ a pan, a zoom or a resize costs a few uniforms and one instanced draw call — n
 expansion, no upload. Clipping comes from the scissor rectangle the caller installed around the
 plot area, which is why nothing is culled on the CPU here any more.
 """
-function draw_plot_element_culled(element::LinePlotElement, data_to_screen::Function, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
+function draw_plot_element_culled(element::LinePlotElement, data_to_screen::D, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle) where {D}
     if length(element.x_data) < 2 || length(element.y_data) < 2
         return
     end
@@ -488,7 +490,7 @@ reused across every pan and zoom.
 The two-pass CPU cull this replaces (a 2% margin pass, then an exact one) made the geometry a
 function of the view and so rebuilt it every frame. Clipping is the scissor's job now.
 """
-function draw_plot_element_culled(element::ScatterPlotElement, data_to_screen::Function, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
+function draw_plot_element_culled(element::ScatterPlotElement, data_to_screen::D, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle) where {D}
     if isempty(element.x_data) || isempty(element.y_data)
         return
     end
@@ -525,7 +527,7 @@ of the view, so every pan rebuilt it. The scissor now clips the honest geometry 
 Tip markers take the GPU marker path, which shares this buffer cache — see
 `draw_markers_instanced`.
 """
-function draw_plot_element_culled(element::StemPlotElement, data_to_screen::Function, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
+function draw_plot_element_culled(element::StemPlotElement, data_to_screen::D, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle) where {D}
     if isempty(element.x_data) || isempty(element.y_data)
         return
     end
@@ -568,7 +570,7 @@ function draw_plot_element_culled(element::StemPlotElement, data_to_screen::Func
     )
 end
 
-function draw_plot_element_culled(element::HeatmapElement, data_to_screen::Function, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
+function draw_plot_element_culled(element::HeatmapElement, data_to_screen::D, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle) where {D}
     # Check if image overlaps with viewport
     x_min, x_max = element.x_range
     y_min, y_max = element.y_range
@@ -589,7 +591,7 @@ function draw_plot_element_culled(element::HeatmapElement, data_to_screen::Funct
     )
 end
 
-function draw_plot_element_culled(element::VerticalColorbar, data_to_screen::Function, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
+function draw_plot_element_culled(element::VerticalColorbar, data_to_screen::D, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle) where {D}
     # For vertical colorbar, use the full height and the value range
     min_val, max_val = element.value_range
 
@@ -606,7 +608,7 @@ function draw_plot_element_culled(element::VerticalColorbar, data_to_screen::Fun
         data_to_screen, projection_matrix, effective_bounds)
 end
 
-function draw_plot_element_culled(element::HorizontalColorbar, data_to_screen::Function, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
+function draw_plot_element_culled(element::HorizontalColorbar, data_to_screen::D, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle) where {D}
     # For horizontal colorbar, use the full width and the value range
     min_val, max_val = element.value_range
 
@@ -919,10 +921,10 @@ function draw_colorbar_gradient(
     orientation::Symbol,
     data_x_min::Float32, data_y_min::Float32,
     data_x_max::Float32, data_y_max::Float32,
-    data_to_screen::Function,
+    data_to_screen::D,
     projection_matrix::Mat4{Float32},
     effective_bounds::Rectangle
-)
+) where {D}
     # Create gradient data that maps to the coordinate range
     if orientation == :vertical
         # For vertical colorbar: create thin tall matrix (2 columns, gradient_pixels rows)

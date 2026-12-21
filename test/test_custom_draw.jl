@@ -1,10 +1,9 @@
 using Test
 using Fugl
 using Fugl: Vec4f
-import GLFW
+using Fugl: GLFW
 import ModernGL
 using ModernGL: GL_SCISSOR_TEST, GL_COLOR_BUFFER_BIT, GL_ONE, GL_ZERO, GL_DEPTH_TEST
-using FileIO
 using ColorTypes: red, green, blue
 
 """
@@ -76,7 +75,7 @@ rgb(pixel) = (Float32(red(pixel)), Float32(green(pixel)), Float32(blue(pixel)))
 
         file = joinpath(mktempdir(), "custom_draw.png")
         screenshot(ui, file, width, height)
-        image = load(file)   # rows top to bottom, columns left to right
+        image = Fugl.decode_image_file(file)   # rows top to bottom, columns left to right
 
         @testset "the callback is told its rectangle" begin
             area = area_seen[]

@@ -3,7 +3,7 @@ include("tooltip_state.jl")
 include("draw.jl")
 
 struct TooltipView <: AbstractView
-    wrapped_component::AbstractView  # The component being wrapped/monitored for hover
+    wrapped_component::AnyView  # The component being wrapped/monitored for hover
     tooltip_text::String             # Text to display in tooltip
     position::Symbol                 # Where to position tooltip: :right, :left, :top, :bottom
     style::TooltipStyle              # Tooltip appearance

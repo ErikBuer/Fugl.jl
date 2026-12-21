@@ -15,13 +15,13 @@ struct TextBoxView <: AbstractTextEditorView
     state::EditorState           # Editor state containing text, cursor, etc.
     style::TextEditorStyle       # Style for the TextBox (using unified style)
     on_state_change::StateCallback{EditorState}    # Callback for all state changes (focus, text, cursor)
-    on_change::FunctionWrapper{Nothing,Tuple{String}}  # Optional callback for text changes only
+    on_change::Callback{Nothing,Tuple{String}}  # Optional callback for text changes only
     on_focus::VoidCallback       # Optional callback for when component gains focus
     on_blur::VoidCallback        # Optional callback for when component loses focus
     cache_rendering::Bool        # Whether to use render caching for performance
-    completion::Union{Nothing,CompletionSource}  # What the menu at the caret offers (`completion.jl`)
+    completion::Union{Nothing,AnyCompletionSource}  # What the menu at the caret offers (`completion.jl`)
     completion_style::CompletionMenuStyle
-    spelling::Union{Nothing,SpellChecker}  # Misspelled words underlined and corrected (`spelling.jl`)
+    spelling::Union{Nothing,AnySpellChecker}  # Misspelled words underlined and corrected (`spelling.jl`)
 end
 
 function TextBox(
@@ -38,7 +38,7 @@ function TextBox(
 )::TextBoxView
     return TextBoxView(state, style,
         wrap_callback(StateCallback{EditorState}, on_state_change),
-        wrap_callback(FunctionWrapper{Nothing,Tuple{String}}, on_change),
+        wrap_callback(Callback{Nothing,Tuple{String}}, on_change),
         wrap_callback(VoidCallback, on_focus),
         wrap_callback(VoidCallback, on_blur),
         cache_rendering, completion, completion_style, spelling)
@@ -124,8 +124,8 @@ function render_textbox(view::TextBoxView, x_points::Float32, y_points::Float32,
     cache = get_render_cache(view.state.cache_id)
 
     # Generate content hash for this text component
-    content_hash = hash((view.spelling === nothing ? nothing : objectid(view.spelling), spelling_generation()),
-        hash_text_content(view.state.text, view.style, view.state.is_focused, view.state.cursor, (view.state.selection_start, view.state.selection_end), view.state.scroll_offset_y, view.state.scroll_offset_x))
+    content_hash = hash((view.spelling === nothing ? UInt(0) : objectid(spelling_identity(view.spelling)), spelling_generation()),
+        hash_text_content(view.state.text, view.style, view.state.is_focused, view.state.cursor, view.state.selection_start, view.state.selection_end, view.state.scroll_offset_y, view.state.scroll_offset_x))
 
     # Check if we need to invalidate cache
     needs_redraw = should_invalidate_cache(cache, content_hash, bounds_pixels)
@@ -144,7 +144,7 @@ function render_textbox(view::TextBoxView, x_points::Float32, y_points::Float32,
             end
         else
             # Update cache with existing framebuffer and new content hash
-            update_cache!(cache, cache.framebuffer, cache.color_texture, cache.depth_texture, content_hash, bounds_pixels)
+            update_cache!(cache, content_hash, bounds_pixels)
         end
 
         # Render to framebuffer
@@ -386,19 +386,14 @@ function detect_click(view::TextBoxView, mouse_state::InputState, x::Float32, y:
 
         if new_scroll_y != view.state.scroll_offset_y || new_scroll_x != view.state.scroll_offset_x
             z = Int32(parent_z + 1)
-            scroll_action() = begin
-                new_state = EditorState(view.state; scroll_offset_y=new_scroll_y, scroll_offset_x=new_scroll_x)
-                view.on_state_change(new_state)
-            end
-            return ClickResult(z, () -> scroll_action())
+            scrolled = EditorState(view.state; scroll_offset_y=new_scroll_y, scroll_offset_x=new_scroll_x)
+            return ClickResult(z, () -> view.on_state_change(scrolled))
         end
     end
 
     # Check if we're currently dragging from inside the component (like HorizontalSlider)
     is_dragging_from_inside = mouse_state.is_dragging[LeftButton] &&
-                              mouse_state.drag_start_position[LeftButton] !== nothing &&
-                              inside_component(view, x, y, width, height,
-                                  mouse_state.drag_start_position[LeftButton]...)
+                              pressed_inside(view, x, y, width, height, mouse_state)
 
     # Handle selection dragging even when mouse is outside component
     if is_dragging_from_inside && !mouse_inside
@@ -464,8 +459,7 @@ function detect_click(view::TextBoxView, mouse_state::InputState, x::Float32, y:
 
     elseif mouse_state.button_state[LeftButton] == IsPressed &&
            mouse_state.is_dragging[LeftButton] &&
-           mouse_state.drag_start_position[LeftButton] !== nothing &&
-           inside_component(view, x, y, width, height, mouse_state.drag_start_position[LeftButton]...)
+           pressed_inside(view, x, y, width, height, mouse_state)
         # Mouse drag: extend selection (only if drag started inside)
         action = ExtendMouseSelection(new_cursor_pos)
         new_state = apply_editor_action(view.state, action)

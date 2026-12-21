@@ -87,6 +87,12 @@ struct SvgRadialGradient <: SvgPaint
     spread::Symbol
 end
 
+"""
+Every kind of paint: fields and results hold this rather than the abstract `SvgPaint`, so a call
+on one is split over the three at compile time (which `juliac --trim` needs) instead of dispatched.
+"""
+const AnySvgPaint = Union{SvgColorPaint,SvgLinearGradient,SvgRadialGradient}
+
 """A clip path: the union of its regions, each subpaths and whether it is read even-odd."""
 struct SvgClip
     regions::Vector{Tuple{Vector{SvgSubpath},Bool}}
@@ -98,10 +104,10 @@ One thing drawn: its subpaths in document pixels, filled and then stroked. `stro
 """
 struct SvgShape
     subpaths::Vector{SvgSubpath}
-    fill::Union{Nothing,SvgPaint}
+    fill::Union{Nothing,AnySvgPaint}
     fill_opacity::Float32
     evenodd::Bool
-    stroke::Union{Nothing,SvgPaint}
+    stroke::Union{Nothing,AnySvgPaint}
     stroke_opacity::Float32
     stroke_width::Float32
     linecap::Symbol    # :butt, :round, :square
@@ -125,7 +131,7 @@ struct SvgText
     anchor::Symbol
     size::Float32
     angle::Float32
-    fill::Union{Nothing,SvgPaint}
+    fill::Union{Nothing,AnySvgPaint}
     opacity::Float32
 end
 
@@ -233,10 +239,10 @@ function svg_color(s::AbstractString, current::RGBA{Float32})::Union{Nothing,RGB
     if startswith(s, '#')
         hex = s[2:end]
         all(isxdigit, hex) || return nothing
-        length(hex) in (3, 4) && (hex = join(c^2 for c in hex))
-        length(hex) in (6, 8) || return nothing
-        hex_channel(i) = parse(Int, hex[i:(i+1)]; base=16) / 255
-        return RGBA{Float32}(hex_channel(1), hex_channel(3), hex_channel(5), length(hex) == 8 ? hex_channel(7) : 1)
+        digits = length(hex) in (3, 4) ? join(string(c, c) for c in hex) : hex
+        length(digits) in (6, 8) || return nothing
+        hex_channel(i) = parse(Int, digits[i:(i+1)]; base=16) / 255
+        return RGBA{Float32}(hex_channel(1), hex_channel(3), hex_channel(5), length(digits) == 8 ? hex_channel(7) : 1)
     end
     m = match(r"^rgba?\(([^)]*)\)$", s)
     if m !== nothing
@@ -336,8 +342,7 @@ An element's tag without its namespace prefix, lowercased; `""` for anything not
 function svg_tag(node::XML.Node)::String
     XML.nodetype(node) === XML.Element || return ""
     tag = lowercase(something(XML.tag(node), ""))
-    k = findlast(':', tag)
-    return k === nothing ? tag : tag[(k+1):end]
+    return String(last(split(tag, ':')))
 end
 
 function svg_attributes(node::XML.Node)::Dict{String,String}
@@ -420,7 +425,7 @@ function svg_transform(s::AbstractString)::SvgAffine
         v = svg_numbers(m[2])
         isempty(v) && continue
         next = if m[1] == "matrix"
-            length(v) >= 6 ? SvgAffine(v[1:6]...) : SVG_IDENTITY
+            length(v) >= 6 ? SvgAffine(v[1], v[2], v[3], v[4], v[5], v[6]) : SVG_IDENTITY
         elseif m[1] == "translate"
             svg_translation(v[1], length(v) >= 2 ? v[2] : 0.0)
         elseif m[1] == "scale"
@@ -473,12 +478,22 @@ function svg_href(reader::SvgReader, attributes::Dict{String,String})::Union{Not
 end
 
 """
+The document tree under `node`. XML's own conversion maps its constructor over the children, a
+call `juliac --trim` cannot compile.
+"""
+function svg_xml_tree(node::XML.LazyNode)::XML.Node
+    children = XML.children(node)
+    return XML.Node(node.nodetype, node.tag, node.attributes, node.value,
+        isempty(children) ? nothing : XML.Node[svg_xml_tree(child) for child in children])
+end
+
+"""
 Read an SVG document from its text. Throws when the text is not XML or has no `<svg>` element;
 what it cannot draw it leaves out. Text is drawn in `font` (a font file's path), whatever family the
 document names; without one it is left out of the shapes and kept only as `SvgText`.
 """
 function read_svg(text::AbstractString; font::Union{Nothing,AbstractString}=nothing)::SvgDrawing
-    root = parse(text, XML.Node)
+    root = svg_xml_tree(XML.LazyNode(parse(text, XML.Raw)))
     svg = nothing
     for node in something(XML.children(root), XML.Node[])
         svg_tag(node) == "svg" && (svg=node; break)
@@ -576,26 +591,30 @@ function svg_clip(reader::SvgReader, clip::XML.Node, ctm::SvgAffine, depth::Int)
     ctm = svg_compose(ctm, svg_transform(get(attributes, "transform", "")))
     regions = Tuple{Vector{SvgSubpath},Bool}[]
     props = svg_properties(reader, "clippath", attributes, Dict{String,String}())
-    function add!(node, ctm, parent, depth)
-        tag = svg_tag(node)
-        (isempty(tag) || depth > SVG_MAX_DEPTH) && return
-        node_attributes = svg_attributes(node)
-        node_props = svg_properties(reader, tag, node_attributes, parent)
-        get(node_props, "display", "") == "none" && return
-        ctm = svg_compose(ctm, svg_transform(get(node_attributes, "transform", "")))
-        if tag == "use"
-            target = svg_href(reader, node_attributes)
-            target === nothing || add!(target, ctm, node_props, depth + 1)
-            return
-        end
-        subpaths = svg_element_subpaths(tag, node_attributes, reader.viewport)
-        isempty(subpaths) && return
-        push!(regions, (svg_transformed(subpaths, ctm), get(node_props, "clip-rule", "nonzero") == "evenodd"))
-    end
     for child in something(XML.children(clip), XML.Node[])
-        add!(child, ctm, props, depth + 1)
+        svg_clip_regions!(regions, reader, child, ctm, props, depth + 1)
     end
     return SvgClip(regions)
+end
+
+"""Add to `regions` what `node`, a member of a clip path, covers."""
+function svg_clip_regions!(regions::Vector{Tuple{Vector{SvgSubpath},Bool}}, reader::SvgReader,
+    node::XML.Node, ctm::SvgAffine, parent::Dict{String,String}, depth::Int)
+    tag = svg_tag(node)
+    (isempty(tag) || depth > SVG_MAX_DEPTH) && return
+    node_attributes = svg_attributes(node)
+    node_props = svg_properties(reader, tag, node_attributes, parent)
+    get(node_props, "display", "") == "none" && return
+    node_ctm = svg_compose(ctm, svg_transform(get(node_attributes, "transform", "")))
+    if tag == "use"
+        target = svg_href(reader, node_attributes)
+        target === nothing || svg_clip_regions!(regions, reader, target, node_ctm, node_props, depth + 1)
+        return
+    end
+    subpaths = svg_element_subpaths(tag, node_attributes, reader.viewport)
+    isempty(subpaths) && return
+    push!(regions, (svg_transformed(subpaths, node_ctm), get(node_props, "clip-rule", "nonzero") == "evenodd"))
+    return
 end
 
 svg_transformed(subpaths::Vector{SvgSubpath}, t::SvgAffine)::Vector{SvgSubpath} =
@@ -653,7 +672,7 @@ colour when the document has no such gradient). `bounds` is the shape's box in u
 gradient in `objectBoundingBox` units is laid over.
 """
 function svg_read_paint(reader::SvgReader, value::AbstractString, current::RGBA{Float32},
-    bounds::NTuple{4,Float64}, ctm::SvgAffine)::Union{Nothing,SvgPaint}
+    bounds::NTuple{4,Float64}, ctm::SvgAffine)::Union{Nothing,AnySvgPaint}
     value = strip(value)
     (isempty(value) || value == "none") && return nothing
     if startswith(value, "url(")
@@ -672,7 +691,7 @@ end
 A gradient element as paint: attributes it does not set taken from the gradient its `href` names,
 and its stops from the first of them that has any.
 """
-function svg_gradient(reader::SvgReader, node::XML.Node, bounds::NTuple{4,Float64}, ctm::SvgAffine)::Union{Nothing,SvgPaint}
+function svg_gradient(reader::SvgReader, node::XML.Node, bounds::NTuple{4,Float64}, ctm::SvgAffine)::Union{Nothing,AnySvgPaint}
     attributes = Dict{String,String}()
     stops = SvgGradientStop[]
     chain = node

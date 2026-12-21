@@ -3,7 +3,7 @@ A view that fills its space with drawing of its own, in OpenGL: see [`custom_dra
 `draw` gets, may do and must not.
 """
 struct CustomDrawView <: AbstractView
-    draw::FunctionWrapper{Nothing,Tuple{CustomDrawArea}}
+    draw::Callback{Nothing,Tuple{CustomDrawArea}}
 end
 
 """
@@ -25,7 +25,7 @@ end
 ```
 """
 CustomDraw(draw)::CustomDrawView =
-    CustomDrawView(wrap_callback(FunctionWrapper{Nothing,Tuple{CustomDrawArea}}, draw))
+    CustomDrawView(wrap_callback(Callback{Nothing,Tuple{CustomDrawArea}}, draw))
 
 function interpret_view(view::CustomDrawView, x::Float32, y::Float32, width::Float32, height::Float32,
     projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)

@@ -76,7 +76,7 @@ end
 Draw the text at its point. Culled by the anchor alone — a label whose point is out of view labels
 nothing on screen — and otherwise clipped by the plot area's scissor like every other element.
 """
-function draw_plot_element_culled(element::PlotTextElement, data_to_screen::Function, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
+function draw_plot_element_culled(element::PlotTextElement, data_to_screen::D, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle) where {D}
     isempty(element.text) && return
     (element.x >= effective_bounds.x && element.x <= effective_bounds.x + effective_bounds.width &&
      element.y >= effective_bounds.y && element.y <= effective_bounds.y + effective_bounds.height) || return

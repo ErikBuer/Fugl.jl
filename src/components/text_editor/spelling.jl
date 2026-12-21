@@ -10,6 +10,38 @@ Every answer is asked on the thread that draws, and asked once per word: `misspe
 """
 abstract type SpellChecker end
 
+"""
+    AnySpellChecker(checker)
+
+A spell checker of any type, asked through `Callback`s compiled for its own type when it is wrapped —
+as `AnyView` holds a view — so an editor holding one asks it by static calls, which `juliac --trim`
+needs. Editors wrap what they are given. Its answers are cached under the checker it wraps
+(`spelling_identity`), since an editor is rebuilt, and wraps again, every frame.
+"""
+struct AnySpellChecker <: SpellChecker
+    checker::Any
+    spelled_correctly::Callback{Bool,Tuple{String}}
+    suggestions::Callback{Vector{String},Tuple{String}}
+    learn::Callback{Nothing,Tuple{String}}
+end
+
+AnySpellChecker(checker::AnySpellChecker) = checker
+AnySpellChecker(checker::C) where {C<:SpellChecker} = AnySpellChecker(checker,
+    Callback{Bool,Tuple{String}}(word -> spelled_correctly(checker, word)),
+    Callback{Vector{String},Tuple{String}}(word -> spelling_suggestions(checker, word)),
+    Callback{Nothing,Tuple{String}}(word -> learn_word!(checker, word)))
+
+Base.convert(::Type{AnySpellChecker}, checker::SpellChecker) = AnySpellChecker(checker)
+Base.convert(::Type{AnySpellChecker}, checker::AnySpellChecker) = checker
+
+spelled_correctly(checker::AnySpellChecker, word::AbstractString)::Bool = checker.spelled_correctly(String(word))
+spelling_suggestions(checker::AnySpellChecker, word::AbstractString)::Vector{String} = checker.suggestions(String(word))
+learn_word!(checker::AnySpellChecker, word::AbstractString) = checker.learn(String(word))
+
+"""The checker whose answers these are: the one wrapped, for a wrapper."""
+spelling_identity(checker::SpellChecker) = checker
+spelling_identity(checker::AnySpellChecker) = checker.checker
+
 """A checker spelling exactly the words it holds, for tests and for a fixed vocabulary."""
 struct WordListSpellChecker <: SpellChecker
     words::Set{String}
@@ -21,7 +53,7 @@ spelling_suggestions(checker::WordListSpellChecker, word::AbstractString)::Vecto
 learn_word!(checker::WordListSpellChecker, word::AbstractString) = (push!(checker.words, String(word)); nothing)
 
 """Every checker's answers so far, by word."""
-const SPELLING_ANSWERS = IdDict{SpellChecker,Dict{String,Bool}}()
+const SPELLING_ANSWERS = IdDict{Any,Dict{String,Bool}}()
 
 """
 Bumped whenever a checker's answers may have changed (a word learnt), so a drawing cached with the
@@ -32,14 +64,14 @@ const SPELLING_GENERATION = Ref(0)
 spelling_generation()::Int = SPELLING_GENERATION[]
 
 function misspelled(checker::SpellChecker, word::AbstractString)::Bool
-    answers = get!(() -> Dict{String,Bool}(), SPELLING_ANSWERS, checker)
+    answers = get!(() -> Dict{String,Bool}(), SPELLING_ANSWERS, spelling_identity(checker))
     return !get!(() -> spelled_correctly(checker, word), answers, String(word))
 end
 
 """`learn_word!`, and the answers and drawings that said otherwise forgotten."""
 function learn_spelling!(checker::SpellChecker, word::AbstractString)
     learn_word!(checker, word)
-    delete!(get(SPELLING_ANSWERS, checker, Dict{String,Bool}()), String(word))
+    delete!(get(SPELLING_ANSWERS, spelling_identity(checker), Dict{String,Bool}()), String(word))
     SPELLING_GENERATION[] += 1
     return nothing
 end
@@ -166,7 +198,7 @@ suggestions, then "Add to dictionary". Only with the caret *inside* the word —
 word clicked — never at its end, where it is still being typed.
 """
 struct SpellingCompletion <: CompletionSource
-    checker::SpellChecker
+    checker::AnySpellChecker
 end
 
 function completion_candidates(source::SpellingCompletion, line::AbstractString, column::Int)
@@ -188,7 +220,7 @@ end
 What an editor's menu asks: its own `completion`, then corrections from `spelling` — either may be
 `nothing`.
 """
-completion_source(completion::Union{Nothing,CompletionSource}, spelling::Union{Nothing,SpellChecker}) =
-    spelling === nothing ? completion :
-    completion === nothing ? SpellingCompletion(spelling) :
-    CompletionSources(CompletionSource[completion, SpellingCompletion(spelling)])
+completion_source(completion::Union{Nothing,CompletionSource}, spelling::Union{Nothing,SpellChecker})::Union{Nothing,AnyCompletionSource} =
+    spelling === nothing ? (completion === nothing ? nothing : AnyCompletionSource(completion)) :
+    completion === nothing ? AnyCompletionSource(SpellingCompletion(spelling)) :
+    AnyCompletionSource(CompletionSources(AnyCompletionSource[completion, SpellingCompletion(spelling)]))

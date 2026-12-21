@@ -15,12 +15,10 @@ guarding with `try`.
 module Abstraction
 
 using ..FreeType
-using GeometryBasics
+using ...Geometry: Vec2, Vec2f, Rectangle
 using Base.Iterators: Repeated, repeated
 import Base: /, *, ==, @lock
 import Base.Broadcast: BroadcastStyle, Style, broadcasted
-using GeometryBasics: StaticVector
-using BaseDirs
 import Mmap
 
 include("types.jl")
@@ -45,9 +43,8 @@ const fontpaths_scanned = Ref(false)
 
 Directories searched by `findfont`, discovered on first use.
 
-Deliberately *not* built in `__init__`: the scan goes through BaseDirs, which calls
-`stacktrace()`, and that is unresolvable under `--trim`. Doing it lazily keeps `__init__`
-trimmable, so a program that loads fonts by path never drags the font search into the image.
+Deliberately *not* built in `__init__`: a program that loads fonts by path never needs the
+search, and a scan at load time would read the disk in every program that loads Fugl.
 """
 function fontpaths()
     fontpaths_scanned[] && return valid_fontpaths
@@ -59,8 +56,39 @@ function fontpaths()
     return valid_fontpaths
 end
 
+"""
+    platform_font_directories()::Vector{String}
+
+The directories this platform keeps fonts in, those that exist: the user's first. What BaseDirs.jl's
+`fonts(existent=true)` gave, which this replaces: BaseDirs reads every base directory in its
+`__init__`, which `juliac --trim` cannot compile, and that fails a trimmed program before it starts.
+"""
+function platform_font_directories()::Vector{String}
+    home = homedir()
+    directories = @static if Sys.isapple()
+        [joinpath(home, "Library", "Fonts"), "/Library/Fonts", "/System/Library/Fonts",
+            "/System/Library/Fonts/Supplemental", "/Network/Library/Fonts"]
+    elseif Sys.iswindows()
+        system_root = get(ENV, "SystemRoot", get(ENV, "windir", "C:\\Windows"))
+        local_app_data = get(ENV, "LOCALAPPDATA", joinpath(home, "AppData", "Local"))
+        [joinpath(system_root, "Fonts"), joinpath(local_app_data, "Microsoft", "Windows", "Fonts")]
+    else
+        # The XDG base directories: a variable unset, empty or relative means its default.
+        data_home = xdg_directories("XDG_DATA_HOME", [joinpath(home, ".local", "share")])
+        data_dirs = xdg_directories("XDG_DATA_DIRS", ["/usr/local/share", "/usr/share"])
+        unique!(String[joinpath(data_home[1], "fonts"); joinpath(home, ".fonts");
+            [joinpath(directory, "fonts") for directory in data_dirs]])
+    end
+    return filter!(isdir, directories)
+end
+
+function xdg_directories(variable::String, default::Vector{String})::Vector{String}
+    directories = filter(isabspath, split(get(ENV, variable, ""), ':'; keepempty=false))
+    return isempty(directories) ? default : String.(directories)
+end
+
 function scan_fontpaths!()
-    append!(valid_fontpaths, BaseDirs.fonts(existent=true))
+    append!(valid_fontpaths, platform_font_directories())
     @static if Sys.isunix() && !Sys.isapple()
         i = firstindex(valid_fontpaths)
         while i <= length(valid_fontpaths)

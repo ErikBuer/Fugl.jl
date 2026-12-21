@@ -1,7 +1,7 @@
 include("context_menu_state.jl")
 
 struct ContextMenuView <: AbstractView
-    child::AbstractView
+    child::AnyView
     options::Vector{String}
     style::FloatingMenuStyle
     width::Float32

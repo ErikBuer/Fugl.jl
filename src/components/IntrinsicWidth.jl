@@ -1,5 +1,5 @@
 struct IntrinsicWidthView <: SizedView
-    child::AbstractView
+    child::AnyView
 end
 
 function IntrinsicWidth(child::AbstractView=EmptyView())

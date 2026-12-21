@@ -7,7 +7,6 @@ export custom_draw, CustomDrawArea, flush_draws!
 export retire!, with_vao, RETIRE_IMMEDIATELY
 include("components/common/draw.jl")
 include("components/common/render_cache.jl")
-include("components/common/rectangle.jl")
 export Rectangle
 
 include("components/common/enum_utils.jl")
@@ -230,6 +229,8 @@ export AbstractPolarElement
 include("composite_components/plot3/Plot3.jl")
 # A flat map in a `Plot`, from the globe's tiles — after the 3D plot, whose tile machinery it uses.
 include("composite_components/map/map_tiles_element.jl")
+# Calls on an element known only as `AbstractPlotElement` — after every element type.
+include("composite_components/plot/plot_element_types.jl")
 export Plot3, Plot3View, Plot3Style, Plot3State, SurfaceElement
 # The axes that make a `Plot3` a box, spherical or cylindrical plot, and the wrappers for the last two.
 export AbstractAxes3, AbstractAxes3Style, AbstractRadialAxes3

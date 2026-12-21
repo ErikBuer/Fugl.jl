@@ -351,8 +351,8 @@ A triangle's unit normal in data space, or zero for one with no area.
 function plot3_unit_normal(geometry::Plot3Geometry, triangle::Int)::Vec3f
     base = 3 * triangle - 2
     a, b, c = geometry.positions[base], geometry.positions[base+1], geometry.positions[base+2]
-    normal = LinearAlgebra.cross(Vec3f(b - a), Vec3f(c - a))
-    len = LinearAlgebra.norm(normal)
+    normal = cross(Vec3f(b - a), Vec3f(c - a))
+    len = norm(normal)
     return len > 0.0f0 && isfinite(len) ? normal / len : Vec3f(0, 0, 0)
 end
 
@@ -629,35 +629,47 @@ function draw_plot3_translucent(geometries::Vector{Tuple{UInt,Plot3Geometry}}, m
     end
     events = plot3_translucent_events(sorted_depths, Float32[primitive.depth for primitive in primitives], edge_depths)
 
-    drawn = 0          # triangles drawn so far
-    pending = 0        # primitives drawn so far, or waiting to be (first..pending)
-    first_pending = 1
-    flush_primitives() = begin
-        draw_plot3_screen_primitives(view(primitives, first_pending:pending), projection.scale)
-        first_pending = pending + 1
-    end
-    draw_triangles(upto) = begin
-        if upto > drawn
-            flush_primitives()
-            GL.bind(triangle_program)
-            GL.bind(scene.vertices)
-            GL.draw(scene.vertices, (drawn+1):upto)
-            drawn = upto
-        end
-    end
+    run = Plot3TranslucentRun(primitives, projection.scale, 0, 0, 1)
     for (after, kind, index) in events
-        draw_triangles(after)
+        scene === nothing || draw_translucent_triangles!(run, scene.vertices, triangle_program, after)
         if kind == 1
-            pending = index
+            run.pending = index
         else
-            flush_primitives()
+            flush_translucent_primitives!(run)
             GL.bind(edge_program)
             draw_plot3_vertex_array(meshes[index].translucent_edges)
         end
     end
-    draw_triangles(length(sorted_depths))
-    pending = length(primitives)
-    flush_primitives()
+    scene === nothing || draw_translucent_triangles!(run, scene.vertices, triangle_program, length(sorted_depths))
+    run.pending = length(primitives)
+    flush_translucent_primitives!(run)
+    return nothing
+end
+
+"""How far `draw_plot3_translucent` has come through the triangles and the screen primitives."""
+mutable struct Plot3TranslucentRun
+    primitives::Vector{Plot3Primitive}
+    scale::Float32
+    drawn::Int          # triangles drawn so far
+    pending::Int        # primitives drawn so far, or waiting to be (first_pending..pending)
+    first_pending::Int
+end
+
+"""The primitives waiting to be drawn, drawn."""
+function flush_translucent_primitives!(run::Plot3TranslucentRun)
+    draw_plot3_screen_primitives(view(run.primitives, run.first_pending:run.pending), run.scale)
+    run.first_pending = run.pending + 1
+    return nothing
+end
+
+"""The sorted triangles up to `upto` drawn, after the primitives waiting in front of them."""
+function draw_translucent_triangles!(run::Plot3TranslucentRun, vertices, triangle_program::GL.Program, upto::Int)
+    upto > run.drawn || return nothing
+    flush_translucent_primitives!(run)
+    GL.bind(triangle_program)
+    GL.bind(vertices)
+    GL.draw(vertices, (run.drawn+1):upto)
+    run.drawn = upto
     return nothing
 end
 

@@ -263,10 +263,13 @@ end
 
 has_plot3_geometry(::PatternElement)::Bool = true
 
+# The limits, which may be `nothing`, one at a time: a tuple holding a `Union` is not a concrete type,
+# and hashing one is a call `juliac --trim` cannot resolve. Then two tuples, as one this long is
+# hashed through a call inference gives up following.
 plot3_content_hash(element::PatternElement)::UInt =
-    hash((plot3_bits_hash(element.values), element.theta_range, element.phi_range, element.frame,
-        element.size, element.r_min, element.r_max, element.colormap, element.alpha, element.max_cells,
-        element.show_cut_faces))
+    hash((plot3_bits_hash(element.values), element.theta_range, element.phi_range, element.frame, element.size),
+        hash((element.colormap, element.alpha, element.max_cells, element.show_cut_faces),
+            hash(element.r_min, hash(element.r_max))))
 
 """
 What a pattern's shell is built from: its content, by value (`plot3_bits_hash` — a UI rebuilding its

@@ -107,7 +107,7 @@ function interpret_view(
     cache = get_render_cache(view.state.cache_id)
     # With what has arrived in the background since (a globe's tiles), which changes the picture
     # without changing anything handed in.
-    content_hash = hash((view.elements, view.state, view.style, PLOT_ASYNC_GENERATION[]))
+    content_hash = hash((plot_elements_identity_hash(view.elements), view.state, view.style, PLOT_ASYNC_GENERATION[]))
     bounds_pixels = (x_points * scale_factor, y_points * scale_factor,
         Float32(cache_width_pixels), Float32(cache_height_pixels))
 
@@ -118,7 +118,7 @@ function interpret_view(
             (framebuffer, color_texture, depth_texture) = create_render_framebuffer(cache_width_pixels, cache_height_pixels; with_depth=true)
             update_cache!(cache, framebuffer, color_texture, depth_texture, content_hash, bounds_pixels)
         else
-            update_cache!(cache, cache.framebuffer, cache.color_texture, cache.depth_texture, content_hash, bounds_pixels)
+            update_cache!(cache, content_hash, bounds_pixels)
         end
 
         render_plot3_to_framebuffer(view, cache, width_points, height_points, projection_matrix)
@@ -176,9 +176,16 @@ function render_plot3_content(
     projection_matrix::Mat4{Float32};
     gpu::Bool=false
 )
+    axes = resolve_plot3_axes(view.state.axes, view.elements)
+    # The rest compiled once per kind of axes, so that what takes the axes and their look together
+    # is a static call: three kinds of each are nine pairs, more than a call is split into.
+    render_plot3_content(view, axes, x, y, width, height, projection_matrix, gpu)
+end
+
+function render_plot3_content(view::Plot3View, axes::A, x::Float32, y::Float32, width::Float32,
+    height::Float32, projection_matrix::Mat4{Float32}, gpu::Bool) where {A<:AbstractAxes3}
     style = view.style
     elements = view.elements
-    axes = resolve_plot3_axes(view.state.axes, elements)
     state = Plot3State(view.state; axes=axes)
     axes_style = plot3_axes_style(style.axes_style, axes)
 
@@ -251,8 +258,10 @@ function build_surface_mesh(elements::Vector{<:AbstractPlotElement}, projection:
 
     for element in elements
         element isa AbstractPlot3Element || continue
-        element.muted && continue
-        collect_plot3_element!(primitives, element, projection, state, style, light; cap=cap)
+        plot_element_muted(element) && continue
+        as_plot3_element(element) do element
+            collect_plot3_element!(primitives, element, projection, state, style, light; cap=cap)
+        end
     end
 
     # **Stable**, and that is load-bearing. A surface contributes each facet's fill and then its
@@ -284,15 +293,18 @@ function surface_gpu_parts(elements::Vector{<:AbstractPlotElement}, projection::
     light = surface_light_direction(projection)
     for element in elements
         element isa AbstractPlot3Element || continue
-        element.muted && continue
-        count = length(layers)
-        collect_plot3_layers!(layers, element, projection, state, style, light)
-        length(layers) > count && continue
-        geometry = cached_plot3_geometry(element, state, style)
-        if geometry === nothing
-            collect_plot3_primitives!(primitives, element, projection, state, style, light)
-        else
-            push!(geometries, (plot3_geometry_key(element, state, style), geometry))
+        plot_element_muted(element) && continue
+        as_plot3_element(element) do element
+            count = length(layers)
+            collect_plot3_layers!(layers, element, projection, state, style, light)
+            length(layers) > count && return
+            geometry = cached_plot3_geometry(element, state, style)
+            if geometry === nothing
+                collect_plot3_primitives!(primitives, element, projection, state, style, light)
+            else
+                push!(geometries, (plot3_geometry_key(element, state, style), geometry))
+            end
+            return
         end
     end
     sort!(primitives; by=primitive -> primitive.depth, alg=MergeSort)
@@ -324,9 +336,11 @@ function build_surface_draws(elements::Vector{<:AbstractPlotElement}, projection
     cap = surface_export_cap(elements, state, style)
     for element in elements
         element isa AbstractPlot3Element || continue
-        element.muted && continue
-        collect_plot3_element!(primitives, element, projection, state, style, light; cap=cap)
-        collect_plot3_layers!(layers, element, projection, state, style, light)
+        plot_element_muted(element) && continue
+        as_plot3_element(element) do element
+            collect_plot3_element!(primitives, element, projection, state, style, light; cap=cap)
+            collect_plot3_layers!(layers, element, projection, state, style, light)
+        end
     end
     # Stable, for the reason `build_surface_mesh` gives.
     sort!(primitives; by=primitive -> primitive.depth, alg=MergeSort)
@@ -341,7 +355,8 @@ function build_surface_draws(elements::Vector{<:AbstractPlotElement}, projection
             emit_plot3_primitive!(mesh, primitives[next])
             next += 1
         end
-        push!(draws, mesh, layer)
+        push!(draws, mesh)
+        push!(draws, layer)
         mesh = TriangleMesh()
     end
     for index in next:length(primitives)

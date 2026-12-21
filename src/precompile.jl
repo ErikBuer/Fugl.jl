@@ -15,8 +15,12 @@ function component_zoo()::AbstractView
     # plot's scale and its angular clipping have to handle.
     pattern_values = Float32[12 + 20 * log10(max(abs(cos(theta)), 1.0f-3))
                              for theta in range(0, π / 2, length=9), _ in range(0, 2π, length=13)]
+    lines = AbstractPlotElement[LinePlotElement(plot_y; x_data=plot_x, label="a line"),
+        ScatterPlotElement(plot_x; x_data=plot_x, label="points")]
+    files = TreeNode("project"; children=[TreeNode("src"; children=[TreeNode("main.jl"; is_folder=false)]),
+        TreeNode("README.md"; is_folder=false)])
 
-    controls = IntrinsicColumn(AbstractView[
+    controls = IntrinsicColumn(AnyView[
         Text("Heading", style=TextStyle(size_points=20)),
         HLine(),
         Text("Wrapped body text that is long enough to need more than a single line."),
@@ -34,14 +38,19 @@ function component_zoo()::AbstractView
         TextField(EditorState("editable text")),
         NumberField(EditorState("1.25")),
         Dropdown(DropdownState(["alpha", "beta", "gamma"]; selected_index=1)),
+        FixedHeight(TextBox(EditorState("A text box\nof two lines")), 60.0f0),
+        # Highlighted code.
+        FixedHeight(CodeEditor(EditorState("function f(x)\n    # twice x\n    return 2x\nend")), 90.0f0),
+        Tree(TreeState(files; open_folders=Set(["project", "src"]))),
     ])
 
-    content = IntrinsicColumn(AbstractView[
+    content = IntrinsicColumn(AnyView[
         Card("A card", Text("card body")),
         Table(["first", "second"], [["r1c1", "r1c2"], ["r2c1", "r2c2"]]),
         Tabs([("one", Text("tab one")), ("two", Text("tab two"))]),
         Rotate(Text("rotated"); rotation_degrees=90.0f0),
-        FixedHeight(Plot(AbstractPlotElement[LinePlotElement(plot_y; x_data=plot_x)]), 120.0f0),
+        FixedHeight(Plot(lines), 120.0f0),
+        Legend(lines),
         # A bus, whose text is placed per frame by what fits between its crossings.
         FixedHeight(Plot(AbstractPlotElement[BusPlotElement([0, 8, 16], [8, 16, 24], ["7E", "A5", "0F"])]), 60.0f0),
         # A tiny surface, so the 3D path — the projection, the facet sort and the batched mesh —
@@ -51,15 +60,19 @@ function component_zoo()::AbstractView
         # its own culling and graticule to compile and exercise.
         FixedHeight(SphericalPlot(AbstractPlotElement[PatternElement(pattern_values; theta_range=(0, π / 2))],
                 spherical_style(; label="dBi")), 120.0f0),
+        FixedHeight(Row(AnyView[
+                PolarPlot(AbstractPlotElement[PolarLine(Float32[1, 2, 1.5, 2.5], Float32[0, π / 2, π, 3π / 2])]),
+                SmithPlot([SmithTrace([0.2, 0.4, 0.1], [0.1, -0.3, 0.5]; label="S11")]),
+            ]), 160.0f0),
     ])
 
-    body = Row(AbstractView[
+    body = Row(AnyView[
         VerticalScrollArea(controls),
         VLine(),
         Container(content),
     ])
 
-    zoo = Container(IntrinsicColumn(AbstractView[Text("Fugl component zoo"), body]))
+    zoo = Container(IntrinsicColumn(AnyView[Text("Fugl component zoo"), body]))
     # Over everything, as a dialog is: its frame, title bar, close button and content.
     return Dialog(zoo, Text("dialog body"); title="A dialog", child_width=220.0f0, child_height=120.0f0)
 end

@@ -1,9 +1,9 @@
 using Test
 using Fugl
-import GLFW
+using Fugl: GLFW
 import Fugl: GL
 import ModernGL
-import Fugl: FileIO, ColorTypes
+import Fugl: ColorTypes
 
 function framebuffer_text_context()
     try
@@ -59,7 +59,7 @@ function Fugl.interpret_view(view::CachedThroughFramebuffer, x::Float32, y::Floa
     end
 end
 
-decode_png(png::Vector{UInt8}) = FileIO.load(FileIO.Stream{FileIO.format"PNG"}(IOBuffer(png)))
+decode_png(png::Vector{UInt8}) = Fugl.decode_image(png)
 
 """
 The largest difference between two images in any channel, in 8-bit steps.

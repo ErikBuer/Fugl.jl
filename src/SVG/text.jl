@@ -97,21 +97,27 @@ midway between them.
 """
 function svg_decompose_contour(move::M, line::L, quadratic::Q, cubic::C,
     points::Vector{Point2f}, tags::Vector{UInt8}) where {M,L,Q,C}
-    n = length(points)
-    # Start on the curve: at an on-curve point, or midway between two quadratic controls.
+    # Start on the curve: at an on-curve point, or midway between two quadratic controls. The
+    # contour is rotated to start there under new names: `at` and `tag` read it, and a variable a
+    # closure reads must not be reassigned (it would be boxed, and every read a dynamic call).
     first_on = findfirst(==(0x01), tags)
     if first_on === nothing
-        points = [(points[1] + points[n]) / 2; points]
-        tags = [0x01; tags]
-        n += 1
+        # Built as a list of points: `[midpoint; points]` would splice the midpoint's two
+        # coordinates in, a `Point2f` being a vector itself.
+        on_curve_points = pushfirst!(copy(points), (points[1] + points[end]) / 2)
+        on_curve_tags = pushfirst!(copy(tags), 0x01)
         first_on = 1
+    else
+        on_curve_points = points
+        on_curve_tags = tags
     end
-    points = circshift(points, 1 - first_on)
-    tags = circshift(tags, 1 - first_on)
-    at(k) = points[mod1(k, n)]
-    tag(k) = tags[mod1(k, n)]
-    move(points[1])
-    current = points[1]
+    contour = circshift(on_curve_points, 1 - first_on)
+    contour_tags = circshift(on_curve_tags, 1 - first_on)
+    n = length(contour)
+    at(k) = contour[mod1(k, n)]
+    tag(k) = contour_tags[mod1(k, n)]
+    move(contour[1])
+    current = contour[1]
     k = 2
     while k <= n + 1
         if tag(k) == 0x01
@@ -211,105 +217,136 @@ does not advance, so a chunk's words are kept but its runs are not laid out.
 function svg_collect_text!(reader::SvgReader, node::XML.Node, attributes::Dict{String,String},
     ctm::SvgAffine, props::Dict{String,String}, clips::Vector{SvgClip}, opacity::Float32)
     w, h = reader.viewport
-    diagonal = sqrt((w^2 + h^2) / 2)
-    first_coordinate(attrs, name, reference) =
-        let v = split(get(attrs, name, ""), r"[\s,]+"; keepempty=false)
-            isempty(v) ? nothing : svg_length(v[1], 0.0; reference=reference)
-        end
-    pen = Point2f(something(first_coordinate(attributes, "x", w), 0.0), something(first_coordinate(attributes, "y", h), 0.0))
-    chunk = Tuple{Vector{SvgSubpath},Dict{String,String}}[]
-    chunk_start = pen[1]
-    chunk_anchor = get(props, "text-anchor", "start")
-    chunk_text = IOBuffer()
-    chunk_origin = nothing  # Where the chunk's first run starts, and its properties.
-    previous_space = true  # Leading spaces of the element are dropped.
-    trailing_space = 0.0f0 # The advance of a collapsed space ending what was laid out, not part of its width.
+    pen = Point2f(something(svg_first_coordinate(attributes, "x", w), 0.0),
+        something(svg_first_coordinate(attributes, "y", h), 0.0))
+    layout = SvgTextLayout(reader, attributes, ctm, clips, opacity, sqrt((w^2 + h^2) / 2),
+        pen, Tuple{Vector{SvgSubpath},Dict{String,String}}[], pen[1], get(props, "text-anchor", "start"),
+        IOBuffer(), nothing, true, 0.0f0)
+    svg_move_pen!(layout, attributes)
+    svg_walk_text!(layout, node, props)
+    svg_finish_chunk!(layout)
+end
 
-    function finish_chunk!()
-        width = pen[1] - chunk_start - trailing_space
-        shift = chunk_anchor == "middle" ? -width / 2 : chunk_anchor == "end" ? -width : 0.0f0
-        laid_out = SvgSubpath[]
-        for (subpaths, run_props) in chunk
-            isempty(subpaths) && continue
-            get(run_props, "visibility", "visible") in ("hidden", "collapse") && continue
-            moved = shift == 0 ? subpaths : svg_transformed(subpaths, svg_translation(shift, 0))
-            append!(laid_out, moved)
-            shape = svg_shape(reader, moved, ctm, run_props, clips, opacity)
-            shape === nothing || push!(reader.shapes, shape)
-        end
-        content = rstrip(String(take!(chunk_text)))
-        if chunk_origin !== nothing && !isempty(content)
-            origin, run_props = chunk_origin
-            if !(get(run_props, "visibility", "visible") in ("hidden", "collapse"))
-                current = something(svg_color(get(run_props, "color", "black"), RGBA{Float32}(0, 0, 0, 1)), RGBA{Float32}(0, 0, 0, 1))
-                bounds = isempty(laid_out) ? (0.0, 0.0, 0.0, 0.0) : svg_bounds(laid_out)
-                fill = svg_read_paint(reader, get(run_props, "fill", "black"), current, bounds, ctm)
-                size = svg_length(get(run_props, "font-size", nothing), 16.0; reference=diagonal) * svg_length_scale(ctm)
-                anchor = chunk_anchor == "middle" ? :middle : chunk_anchor == "end" ? :end : :start
-                push!(reader.texts, SvgText(content, svg_apply(ctm, origin), anchor, Float32(size),
-                    Float32(atan(ctm.b, ctm.a)), fill,
-                    opacity * Float32(clamp(svg_fraction(get(run_props, "fill-opacity", nothing), 1.0), 0, 1))))
-            end
-        end
-        chunk_origin = nothing
-        empty!(chunk)
+"""
+A `<text>` element being laid out: what it is drawn into, and the pen and chunk so far.
+"""
+mutable struct SvgTextLayout
+    reader::SvgReader
+    attributes::Dict{String,String}  # the `<text>` element's own
+    ctm::SvgAffine
+    clips::Vector{SvgClip}
+    opacity::Float32
+    diagonal::Float64  # the viewport's, for percentages of a font size
+    pen::Point2f
+    chunk::Vector{Tuple{Vector{SvgSubpath},Dict{String,String}}}
+    chunk_start::Float32
+    chunk_anchor::String
+    chunk_text::IOBuffer
+    chunk_origin::Union{Nothing,Tuple{Point2f,Dict{String,String}}}  # where the chunk's first run starts, and its properties
+    previous_space::Bool  # leading spaces of the element are dropped
+    trailing_space::Float32  # the advance of a collapsed space ending what was laid out, not part of its width
+end
+
+"""The first of a list of coordinates, or nothing when there is none."""
+function svg_first_coordinate(attrs::Dict{String,String}, name::String, reference::Float64)
+    v = split(get(attrs, name, ""), r"[\s,]+"; keepempty=false)
+    return isempty(v) ? nothing : svg_length(v[1], 0.0; reference=reference)
+end
+
+"""Move the pen by an element's `dx`, `dy`."""
+function svg_move_pen!(layout::SvgTextLayout, attrs::Dict{String,String})
+    w, h = layout.reader.viewport
+    layout.pen += Point2f(something(svg_first_coordinate(attrs, "dx", w), 0.0),
+        something(svg_first_coordinate(attrs, "dy", h), 0.0))
+end
+
+"""Place the chunk laid out so far by its anchor, and start the next."""
+function svg_finish_chunk!(layout::SvgTextLayout)
+    reader, ctm = layout.reader, layout.ctm
+    width = layout.pen[1] - layout.chunk_start - layout.trailing_space
+    shift = layout.chunk_anchor == "middle" ? -width / 2 : layout.chunk_anchor == "end" ? -width : 0.0f0
+    laid_out = SvgSubpath[]
+    for (subpaths, run_props) in layout.chunk
+        isempty(subpaths) && continue
+        get(run_props, "visibility", "visible") in ("hidden", "collapse") && continue
+        moved = shift == 0 ? subpaths : svg_transformed(subpaths, svg_translation(shift, 0))
+        append!(laid_out, moved)
+        shape = svg_shape(reader, moved, ctm, run_props, layout.clips, layout.opacity)
+        shape === nothing || push!(reader.shapes, shape)
     end
-
-    function add_text!(text::AbstractString, run_props::Dict{String,String})
-        preserve = get(run_props, "xml:space", get(attributes, "xml:space", "")) == "preserve"
-        text = replace(text, r"[\r\n\t]" => preserve ? " " : "")
-        size = Float32(svg_length(get(run_props, "font-size", nothing), 16.0; reference=diagonal))
-        spacing = Float32(svg_length(get(run_props, "letter-spacing", "0"), 0.0))
-        bold = svg_bold(get(run_props, "font-weight", "normal"))
-        subpaths = SvgSubpath[]
-        for char in text
-            if char == ' ' && !preserve
-                previous_space && continue
-                previous_space = true
-            else
-                previous_space = false
-            end
-            chunk_origin === nothing && (chunk_origin = (pen, run_props))
-            print(chunk_text, char)
-            reader.font === nothing && continue
-            glyph = svg_glyph(reader.font, char, bold)
-            glyph === nothing && continue
-            outline, advance = glyph
-            placed = svg_compose(svg_translation(pen[1], pen[2]), svg_scaling(size, size))
-            append!(subpaths, svg_transformed(outline, placed))
-            pen += Point2f(advance * size + spacing, 0)
-            trailing_space = char == ' ' && !preserve ? advance * size + spacing : 0.0f0
-        end
-        push!(chunk, (subpaths, run_props))
-    end
-
-    function walk!(node::XML.Node, node_props::Dict{String,String})
-        for child in something(XML.children(node), XML.Node[])
-            type = XML.nodetype(child)
-            if type === XML.Text || type === XML.CData
-                add_text!(svg_unescape(something(XML.value(child), "")), node_props)
-            elseif type === XML.Element && svg_tag(child) in ("tspan", "a", "textpath")
-                child_attributes = svg_attributes(child)
-                child_props = svg_properties(reader, svg_tag(child), child_attributes, node_props)
-                get(child_props, "display", "") == "none" && continue
-                x = first_coordinate(child_attributes, "x", w)
-                y = first_coordinate(child_attributes, "y", h)
-                if x !== nothing
-                    finish_chunk!()
-                    trailing_space = 0.0f0
-                    pen = Point2f(x, pen[2])
-                    chunk_start = pen[1]
-                    chunk_anchor = get(child_props, "text-anchor", "start")
-                end
-                y === nothing || (pen = Point2f(pen[1], y))
-                pen += Point2f(something(first_coordinate(child_attributes, "dx", w), 0.0),
-                    something(first_coordinate(child_attributes, "dy", h), 0.0))
-                walk!(child, child_props)
-            end
+    content = rstrip(String(take!(layout.chunk_text)))
+    chunk_origin = layout.chunk_origin
+    if chunk_origin !== nothing && !isempty(content)
+        origin, run_props = chunk_origin
+        if !(get(run_props, "visibility", "visible") in ("hidden", "collapse"))
+            current = something(svg_color(get(run_props, "color", "black"), RGBA{Float32}(0, 0, 0, 1)), RGBA{Float32}(0, 0, 0, 1))
+            bounds = isempty(laid_out) ? (0.0, 0.0, 0.0, 0.0) : svg_bounds(laid_out)
+            fill = svg_read_paint(reader, get(run_props, "fill", "black"), current, bounds, ctm)
+            size = svg_length(get(run_props, "font-size", nothing), 16.0; reference=layout.diagonal) * svg_length_scale(ctm)
+            anchor = layout.chunk_anchor == "middle" ? :middle : layout.chunk_anchor == "end" ? :end : :start
+            push!(reader.texts, SvgText(content, svg_apply(ctm, origin), anchor, Float32(size),
+                Float32(atan(ctm.b, ctm.a)), fill,
+                layout.opacity * Float32(clamp(svg_fraction(get(run_props, "fill-opacity", nothing), 1.0), 0, 1))))
         end
     end
+    layout.chunk_origin = nothing
+    empty!(layout.chunk)
+end
 
-    pen += Point2f(something(first_coordinate(attributes, "dx", w), 0.0), something(first_coordinate(attributes, "dy", h), 0.0))
-    walk!(node, props)
-    finish_chunk!()
+"""Lay out a run of text in the properties `run_props`, moving the pen."""
+function svg_add_text!(layout::SvgTextLayout, raw::AbstractString, run_props::Dict{String,String})
+    reader = layout.reader
+    preserve = get(run_props, "xml:space", get(layout.attributes, "xml:space", "")) == "preserve"
+    text = replace(raw, r"[\r\n\t]" => preserve ? " " : "")
+    size = Float32(svg_length(get(run_props, "font-size", nothing), 16.0; reference=layout.diagonal))
+    spacing = Float32(svg_length(get(run_props, "letter-spacing", "0"), 0.0))
+    bold = svg_bold(get(run_props, "font-weight", "normal"))
+    subpaths = SvgSubpath[]
+    for char in text
+        if char == ' ' && !preserve
+            layout.previous_space && continue
+            layout.previous_space = true
+        else
+            layout.previous_space = false
+        end
+        layout.chunk_origin === nothing && (layout.chunk_origin = (layout.pen, run_props))
+        print(layout.chunk_text, char)
+        reader.font === nothing && continue
+        glyph = svg_glyph(reader.font, char, bold)
+        glyph === nothing && continue
+        outline, advance = glyph
+        pen = layout.pen
+        placed = svg_compose(svg_translation(pen[1], pen[2]), svg_scaling(size, size))
+        append!(subpaths, svg_transformed(outline, placed))
+        layout.pen = pen + Point2f(advance * size + spacing, 0)
+        layout.trailing_space = char == ' ' && !preserve ? advance * size + spacing : 0.0f0
+    end
+    push!(layout.chunk, (subpaths, run_props))
+end
+
+"""Lay out the text in `node` and in the spans inside it."""
+function svg_walk_text!(layout::SvgTextLayout, node::XML.Node, node_props::Dict{String,String})
+    w, h = layout.reader.viewport
+    for child in something(XML.children(node), XML.Node[])
+        type = XML.nodetype(child)
+        if type === XML.Text || type === XML.CData
+            svg_add_text!(layout, svg_unescape(something(XML.value(child), "")), node_props)
+        elseif type === XML.Element && svg_tag(child) in ("tspan", "a", "textpath")
+            child_attributes = svg_attributes(child)
+            child_props = svg_properties(layout.reader, svg_tag(child), child_attributes, node_props)
+            get(child_props, "display", "") == "none" && continue
+            x = svg_first_coordinate(child_attributes, "x", w)
+            y = svg_first_coordinate(child_attributes, "y", h)
+            if x !== nothing
+                svg_finish_chunk!(layout)
+                layout.trailing_space = 0.0f0
+                layout.pen = Point2f(x, layout.pen[2])
+                layout.chunk_start = layout.pen[1]
+                layout.chunk_anchor = get(child_props, "text-anchor", "start")
+            end
+            y === nothing || (layout.pen = Point2f(layout.pen[1], y))
+            svg_move_pen!(layout, child_attributes)
+            svg_walk_text!(layout, child, child_props)
+        end
+    end
 end

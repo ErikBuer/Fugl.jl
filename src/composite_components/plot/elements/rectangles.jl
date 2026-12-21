@@ -42,8 +42,8 @@ function get_element_bounds(element::RectanglesPlotElement)::Tuple{Float32,Float
     return (minimum(element.x_min), maximum(element.x_max), minimum(element.y_min), maximum(element.y_max))
 end
 
-function draw_plot_element_culled(element::RectanglesPlotElement, data_to_screen::Function, transform::PlotTransform,
-    projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
+function draw_plot_element_culled(element::RectanglesPlotElement, data_to_screen::D, transform::PlotTransform,
+    projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle) where {D}
     left, right = effective_bounds.x, effective_bounds.x + effective_bounds.width
     bottom, top = effective_bounds.y, effective_bounds.y + effective_bounds.height
     for i in eachindex(element.x_min)

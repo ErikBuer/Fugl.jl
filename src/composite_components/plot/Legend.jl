@@ -9,7 +9,7 @@ struct LegendView <: AbstractView
     item_height::Float32
     sample_width::Float32  # Width of the visual sample (line/marker)
     on_click::Union{IntCallback,Nothing}  # Callback(index::Int) when legend item clicked
-    on_element_hover::Union{FunctionWrapper{Nothing,Tuple{Any}},Nothing}  # Callback(idx::Union{Int,Nothing}) when hover changes
+    on_element_hover::Union{Callback{Nothing,Tuple{Any}},Nothing}  # Callback(idx::Union{Int,Nothing}) when hover changes
 end
 
 function Legend(
@@ -24,12 +24,12 @@ function Legend(
 )
     return LegendView(elements, text_style, text_style_hover, spacing, item_height, sample_width,
         on_click === nothing ? nothing : wrap_callback(IntCallback, on_click),
-        on_element_hover === nothing ? nothing : wrap_callback(FunctionWrapper{Nothing,Tuple{Any}}, on_element_hover))
+        on_element_hover === nothing ? nothing : wrap_callback(Callback{Nothing,Tuple{Any}}, on_element_hover))
 end
 
 function measure(view::LegendView)::Tuple{Float32,Float32}
     # Filter elements that have labels
-    labeled_elements = filter(e -> !isempty(e.label), view.elements)
+    labeled_elements = filter(e -> !isempty(plot_element_label(e)), view.elements)
 
     if isempty(labeled_elements)
         return (0.0f0, 0.0f0)
@@ -38,7 +38,7 @@ function measure(view::LegendView)::Tuple{Float32,Float32}
     # Calculate maximum text width
     max_text_width = 0.0f0
     for element in labeled_elements
-        text_view = Text(element.label, style=view.text_style)
+        text_view = Text(plot_element_label(element), style=view.text_style)
         text_measure = measure(text_view)
         max_text_width = max(max_text_width, text_measure[1])
     end
@@ -59,7 +59,7 @@ end
 
 function interpret_view(view::LegendView, x::Float32, y::Float32, width::Float32, height::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)
     # Filter elements that have labels
-    labeled_elements = filter(e -> !isempty(e.label), view.elements)
+    labeled_elements = filter(e -> !isempty(plot_element_label(e)), view.elements)
 
     if isempty(labeled_elements)
         return
@@ -78,22 +78,24 @@ function interpret_view(view::LegendView, x::Float32, y::Float32, width::Float32
         sample_center_x = x + view.sample_width / 2.0f0
         sample_center_y = item_y + view.item_height / 2.0f0
 
-        render_legend_sample(element, sample_center_x, sample_center_y, view.sample_width, view.item_height, projection_matrix)
+        as_plot_element(element) do element
+            render_legend_sample(element, sample_center_x, sample_center_y, view.sample_width, view.item_height, projection_matrix)
+        end
 
         # Render the label text (with reduced opacity if muted, or hover style)
         is_locally_hovered = cursor_position[1] >= x && cursor_position[1] <= x + width &&
                              cursor_position[2] >= item_y && cursor_position[2] <= item_y + view.item_height
-        is_visually_hovered = element.hovered || is_locally_hovered
+        is_visually_hovered = plot_element_hovered(element) || is_locally_hovered
         text_x = x + view.sample_width + view.spacing
         base_style = is_visually_hovered ? view.text_style_hover : view.text_style
-        text_style = if element.muted
+        text_style = if plot_element_muted(element)
             # Reduce opacity for muted elements
             muted_color = Vec4f(base_style.color[1], base_style.color[2], base_style.color[3], 0.4f0)
             TextStyle(size_points=base_style.size_points, color=muted_color)
         else
             base_style
         end
-        text_view = Text(element.label, style=text_style, horizontal_align=:left, wrap_text=false)
+        text_view = Text(plot_element_label(element), style=text_style, horizontal_align=:left, wrap_text=false)
         text_measure = measure(text_view)
 
         # Center text vertically within item height
@@ -111,7 +113,7 @@ function detect_click(view::LegendView, input_state::InputState, x::Float32, y::
     mouse_x = input_state.x
     mouse_y = input_state.y
 
-    labeled_elements = filter(e -> !isempty(e.label), view.elements)
+    labeled_elements = filter(e -> !isempty(plot_element_label(e)), view.elements)
 
     # Hover detection — fires callback only when mouse is within legend bounds
     if view.on_element_hover !== nothing && !isempty(labeled_elements) &&
@@ -129,7 +131,7 @@ function detect_click(view::LegendView, input_state::InputState, x::Float32, y::
             current_y -= (view.item_height + view.spacing)
         end
 
-        current_hover_idx = findfirst(e -> e.hovered, view.elements)
+        current_hover_idx = findfirst(plot_element_hovered, view.elements)
         if new_hover_idx !== current_hover_idx
             view.on_element_hover(new_hover_idx)
         end

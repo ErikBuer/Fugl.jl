@@ -15,12 +15,11 @@ it — radii, x-axis rotation [°], large-arc and sweep flags — converted to i
 (SVG 1.1, appendix F.6.5) and drawn a quarter turn at most per cubic. Radii too small to reach are
 scaled up until they do (F.6.6); a zero radius is a straight line.
 """
-function svg_arc!(points::Vector{Point2f}, p0::Point2f, p1::Point2f, rx::Float64, ry::Float64,
+function svg_arc!(points::Vector{Point2f}, p0::Point2f, p1::Point2f, rx_given::Float64, ry_given::Float64,
     rotation::Float64, large::Bool, sweep::Bool)
-    rx, ry = abs(rx), abs(ry)
     if p0 == p1
         return points
-    elseif rx == 0 || ry == 0
+    elseif rx_given == 0 || ry_given == 0
         append!(points, svg_line_controls(p0, p1))
         return points
     end
@@ -29,11 +28,12 @@ function svg_arc!(points::Vector{Point2f}, p0::Point2f, p1::Point2f, rx::Float64
     dx, dy = (p0[1] - p1[1]) / 2, (p0[2] - p1[2]) / 2
     x1 = cosφ * dx + sinφ * dy
     y1 = -sinφ * dx + cosφ * dy
-    λ = x1^2 / rx^2 + y1^2 / ry^2
-    if λ > 1
-        rx *= sqrt(λ)
-        ry *= sqrt(λ)
-    end
+    # The radii are assigned once: the closures below capture them, and a captured variable
+    # assigned twice is boxed, every use of it a dynamic call (which `juliac --trim` refuses).
+    λ = x1^2 / rx_given^2 + y1^2 / ry_given^2
+    grow = λ > 1 ? sqrt(λ) : 1.0
+    rx = abs(rx_given) * grow
+    ry = abs(ry_given) * grow
     numerator = rx^2 * ry^2 - rx^2 * y1^2 - ry^2 * x1^2
     denominator = rx^2 * y1^2 + ry^2 * x1^2
     k = sqrt(max(0.0, numerator / denominator)) * (large == sweep ? -1 : 1)
@@ -67,27 +67,25 @@ Path data (`d`) as subpaths. Reading stops at the first thing that is not path d
 came before it, as the specification asks.
 """
 function svg_path_subpaths(d::AbstractString)::Vector{SvgSubpath}
-    tokens = svg_path_tokens(d)
+    reader = SvgPathReader(svg_path_tokens(d), 1)
     subpaths = SvgSubpath[]
     points = Point2f[]
     position = Point2f(0, 0)
     start = Point2f(0, 0)
-    last_cubic = nothing      # the previous cubic's second control, for S
-    last_quadratic = nothing  # the previous quadratic's control, for T
+    last_cubic::Union{Nothing,Point2f} = nothing      # the previous cubic's second control, for S
+    last_quadratic::Union{Nothing,Point2f} = nothing  # the previous quadratic's control, for T
     command = ' '
-    i = 1
-    n = length(tokens)
-    finish!(closed) = (length(points) > 1 && push!(subpaths, SvgSubpath(points, closed)); points=Point2f[])
-    has_numbers(k) = i + k - 1 <= n && all(j -> tokens[j] isa Float64, i:(i+k-1))
-    function take()
-        value = tokens[i]::Float64
-        i += 1
-        return value
+    function finish!(closed)
+        length(points) > 1 && push!(subpaths, SvgSubpath(copy(points), closed))
+        empty!(points)
     end
-    while i <= n
-        if tokens[i] isa Char
-            command = tokens[i]::Char
-            i += 1
+    has_numbers(k) = svg_path_has_numbers(reader, k)
+    take() = svg_path_take!(reader)
+    while reader.index <= length(reader.tokens)
+        token = reader.tokens[reader.index]
+        if token isa Char
+            command = token
+            reader.index += 1
             if command in ('Z', 'z')
                 if !isempty(points)
                     position != start && append!(points, svg_line_controls(position, start))
@@ -107,12 +105,12 @@ function svg_path_subpaths(d::AbstractString)::Vector{SvgSubpath}
             finish!(false)
             position = origin + Point2f(take(), take())
             start = position
-            points = [position]
+            push!(points, position)
             command = relative ? 'l' : 'L'  # Further pairs are lines.
             last_cubic = last_quadratic = nothing
             continue
         end
-        isempty(points) && (points = [position])
+        isempty(points) && push!(points, position)
         if kind == 'L'
             has_numbers(2) || break
             p = origin + Point2f(take(), take())
@@ -174,6 +172,30 @@ function svg_path_subpaths(d::AbstractString)::Vector{SvgSubpath}
 end
 
 """
+Path data's tokens and the next one to read.
+"""
+mutable struct SvgPathReader
+    tokens::Vector{Union{Char,Float64}}
+    index::Int
+end
+
+"""
+Whether the next `k` tokens are all numbers.
+"""
+svg_path_has_numbers(reader::SvgPathReader, k::Int) =
+    reader.index + k - 1 <= length(reader.tokens) &&
+    all(j -> reader.tokens[j] isa Float64, reader.index:(reader.index+k-1))
+
+"""
+The next token, a number, and move past it.
+"""
+function svg_path_take!(reader::SvgPathReader)
+    value = reader.tokens[reader.index]::Float64
+    reader.index += 1
+    return value
+end
+
+"""
 Path data as commands and numbers. An arc's two flags are one character each, so `a1 1 0 01 5 5`
 — flags written run together with the next number, as minifiers do — reads as Inkscape writes it.
 Scanning stops at anything that is not path data.
@@ -229,12 +251,16 @@ function svg_element_subpaths(tag::String, attributes::Dict{String,String},
         ry = ry_given ? y("ry") : rx
         rx, ry = min(max(rx, 0.0), width / 2), min(max(ry, 0.0), height / 2)
         if rx == 0 || ry == 0
-            return svg_path_subpaths("M $left $top h $width v $height h $(-width) z")
+            return svg_path_subpaths("M $left $top " * "h $width v $height " * "h $(-width) z")
         end
-        return svg_path_subpaths("M $(left + rx) $top H $(left + width - rx) A $rx $ry 0 0 1 $(left + width) $(top + ry) " *
-            "V $(top + height - ry) A $rx $ry 0 0 1 $(left + width - rx) $(top + height) " *
-            "H $(left + rx) A $rx $ry 0 0 1 $left $(top + height - ry) " *
-            "V $(top + ry) A $rx $ry 0 0 1 $(left + rx) $top z")
+        # One piece per command: a string interpolating many numbers is built through a tuple
+        # too long for inference to follow, which `juliac --trim` refuses.
+        corner = "A $rx $ry 0 0 1"
+        return svg_path_subpaths("M $(left + rx) $top " * "H $(left + width - rx) " *
+            "$corner $(left + width) $(top + ry) " * "V $(top + height - ry) " *
+            "$corner $(left + width - rx) $(top + height) " * "H $(left + rx) " *
+            "$corner $left $(top + height - ry) " * "V $(top + ry) " *
+            "$corner $(left + rx) $top z")
     elseif tag in ("circle", "ellipse")
         cx, cy = x("cx"), y("cy")
         rx, ry = tag == "circle" ? (svg_attribute_length(attributes, "r", diagonal), svg_attribute_length(attributes, "r", diagonal)) :
@@ -243,8 +269,9 @@ function svg_element_subpaths(tag::String, attributes::Dict{String,String},
         tag == "ellipse" && !haskey(attributes, "rx") && (rx = ry)
         tag == "ellipse" && !haskey(attributes, "ry") && (ry = rx)
         (rx > 0 && ry > 0) || return SvgSubpath[]
-        return svg_path_subpaths("M $(cx + rx) $cy A $rx $ry 0 0 1 $cx $(cy + ry) A $rx $ry 0 0 1 $(cx - rx) $cy " *
-            "A $rx $ry 0 0 1 $cx $(cy - ry) A $rx $ry 0 0 1 $(cx + rx) $cy z")
+        quarter = "A $rx $ry 0 0 1"
+        return svg_path_subpaths("M $(cx + rx) $cy " * "$quarter $cx $(cy + ry) " * "$quarter $(cx - rx) $cy " *
+            "$quarter $cx $(cy - ry) " * "$quarter $(cx + rx) $cy z")
     elseif tag == "line"
         return svg_path_subpaths("M $(x("x1")) $(y("y1")) L $(x("x2")) $(y("y2"))")
     elseif tag in ("polyline", "polygon")

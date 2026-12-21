@@ -1,5 +1,5 @@
 struct FixedHeightView <: SizedView
-    child::AbstractView
+    child::AnyView
     height::Float32
 end
 

@@ -1,7 +1,7 @@
 using Fugl
 using Fugl: Text, IntrinsicColumn, IntrinsicHeight, Plot3, Scatter3Element, Plot3Style, BoxAxesStyle,
     Plot3State, AbstractPlotElement, Vec4
-using GeometryBasics: Point3f
+using Fugl: Point3f
 
 function scatter3_plot_demo()
     dpi_ref = create_dpi_scaling_ref()

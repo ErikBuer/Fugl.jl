@@ -1,11 +1,10 @@
 module SVG
 
-using GeometryBasics: Point2f
+using ..Geometry: Point2f, dot, norm, normalize
 using ColorTypes: RGBA
 using ColorTypes.FixedPointNumbers: N0f8
 using ..FreeType
 using ..FreeType.Abstraction: FTFont
-import LinearAlgebra
 import XML
 
 include("drawing.jl")

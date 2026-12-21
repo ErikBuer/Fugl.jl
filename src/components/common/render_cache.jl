@@ -89,7 +89,7 @@ function max_framebuffer_side()::Int32
         ModernGL.glGetIntegerv(ModernGL.GL_MAX_TEXTURE_SIZE, texture_size)
         ModernGL.glGetIntegerv(ModernGL.GL_MAX_RENDERBUFFER_SIZE, renderbuffer_size)
         ModernGL.glGetIntegerv(ModernGL.GL_MAX_VIEWPORT_DIMS, viewport_dims)
-        side = minimum(s for s in (texture_size[], renderbuffer_size[], viewport_dims...) if s > 0; init=typemax(Int32))
+        side = minimum(s for s in (texture_size[], renderbuffer_size[], viewport_dims[1], viewport_dims[2]) if s > 0; init=typemax(Int32))
         GL_MAX_FRAMEBUFFER_SIDE[] = side == typemax(Int32) ? Int32(8192) : side
     end
     return GL_MAX_FRAMEBUFFER_SIDE[] == 0 ? typemax(Int32) : GL_MAX_FRAMEBUFFER_SIDE[]
@@ -263,6 +263,13 @@ function should_invalidate_cache(cache::RenderCache, content_hash::UInt, bounds:
 
     return false
 end
+
+"""
+Update a cache that keeps the framebuffer it has with a new content hash and bounds.
+"""
+update_cache!(cache::RenderCache, content_hash::UInt, bounds::Tuple{Float32,Float32,Float32,Float32}) =
+    update_cache!(cache, something(cache.framebuffer), something(cache.color_texture), cache.depth_texture,
+        content_hash, bounds)
 
 """
 Update a cache with new framebuffer, content hash, and bounds

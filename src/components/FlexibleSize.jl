@@ -4,7 +4,7 @@ return `false`, making the component consume all available space from its parent
 layout regardless of the child's own intrinsic size preferences.
 """
 struct FlexibleSizeView <: SizedView
-    child::AbstractView
+    child::AnyView
 end
 
 function FlexibleSize(child::AbstractView=EmptyView())

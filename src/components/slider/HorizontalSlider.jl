@@ -18,7 +18,7 @@ struct HorizontalSliderView{T<:Real} <: SizedView
     focused_style::Union{Nothing,SliderStyle}  # Style when focused
     dragging_style::Union{Nothing,SliderStyle} # Style when dragging
     on_state_change::StateCallback{SliderState{T}}       # Callback for state changes
-    on_change::FunctionWrapper{Nothing,Tuple{T}}         # Callback for value changes only
+    on_change::Callback{Nothing,Tuple{T}}         # Callback for value changes only
     on_interaction_state_change::StateCallback{InteractionState}  # Callback for interaction state changes
 end
 
@@ -34,7 +34,7 @@ function HorizontalSlider(
 ) where T<:Real
     return HorizontalSliderView{T}(state, steps, style, focused_style, dragging_style,
         wrap_callback(StateCallback{SliderState{T}}, on_state_change),
-        wrap_callback(FunctionWrapper{Nothing,Tuple{T}}, on_change),
+        wrap_callback(Callback{Nothing,Tuple{T}}, on_change),
         wrap_callback(StateCallback{InteractionState}, on_interaction_state_change))
 end
 
@@ -219,91 +219,61 @@ function detect_click(view::HorizontalSliderView, mouse_state::InputState, x::Fl
     # Update the slider state with new interaction state and use for focus
     is_currently_hovered = new_interaction_state.is_hovered
 
-    # Collect all actions that need to happen this frame
-    actions_to_execute = []
+    # What this frame changes, decided here as plain values; the click's action only applies them,
+    # in this order. (A list of closures, and a value assigned in two places and read by them, were
+    # calls `juliac --trim` cannot compile.)
+    interaction_changed = new_interaction_state != view.state.interaction_state
+    drag_ended = view.state.is_dragging && mouse_state.button_state[LeftButton] == IsReleased
+    drag_start = mouse_state.drag_start_position[LeftButton]
+    dragging = mouse_state.is_dragging[LeftButton] && drag_start !== nothing && inside_slider(drag_start[1], drag_start[2])
+    clicked = inside_slider(mouse_state.x, mouse_state.y) && mouse_state.was_clicked[LeftButton]
+    pointer_value = dragging || clicked ? slider_value_at(view, mouse_state.x, slider_x, slider_width) : view.state.value
+    drag_moved = dragging && pointer_value != view.state.value
+    drag_started = dragging && !drag_moved && !view.state.is_dragging
 
-    # Check for interaction state changes
-    if new_interaction_state != view.state.interaction_state
-        push!(actions_to_execute, () -> begin
-            view.on_interaction_state_change(new_interaction_state)
-            # Also update the slider state with new interaction state
-            updated_slider_state = SliderState(view.state; interaction_state=new_interaction_state)
-            view.on_state_change(updated_slider_state)
-        end)
-    end
-
-    # Check for drag end
-    if view.state.is_dragging && mouse_state.button_state[LeftButton] == IsReleased
-        push!(actions_to_execute, () -> begin
-            new_state = SliderState(view.state; is_dragging=false)
-            view.on_state_change(new_state)
-        end)
-    end
-
-    # Check for drag value updates (this was happening after the early return!)
-    if mouse_state.is_dragging[LeftButton] &&
-       mouse_state.drag_start_position[LeftButton] !== nothing &&
-       inside_slider(mouse_state.drag_start_position[LeftButton]...)
-
-        # Move slider according to current mouse position
-        relative_x = clamp(mouse_state.x - slider_x, 0.0f0, slider_width)
-        raw_value = view.state.min_value + Float32(relative_x) / Float32(slider_width) * (view.state.max_value - view.state.min_value)
-
-        # Apply step snapping (convert raw_value to match state value type)
-        snapped_value = if typeof(view.state.min_value) <: Integer
-            apply_step_snapping(Int(round(raw_value)), view.state.min_value, view.state.max_value, view.steps)
-        else
-            apply_step_snapping(raw_value, view.state.min_value, view.state.max_value, view.steps)
-        end
-
-        if snapped_value != view.state.value
-            push!(actions_to_execute, () -> begin
-                new_state = SliderState(view.state; value=snapped_value, is_dragging=true)
-                view.on_state_change(new_state)
-                view.on_change(snapped_value)
-            end)
-        elseif !view.state.is_dragging
-            # Start dragging
-            push!(actions_to_execute, () -> begin
-                new_state = SliderState(view.state; is_dragging=true)
-                view.on_state_change(new_state)
-            end)
-        end
-    end
-
-    # If we have actions to execute, combine them
-    if !isempty(actions_to_execute)
-        combined_action() = begin
-            for action in actions_to_execute
-                action()
+    if interaction_changed || drag_ended || drag_moved || drag_started
+        return ClickResult(z, () -> begin
+            if interaction_changed
+                view.on_interaction_state_change(new_interaction_state)
+                # Also update the slider state with new interaction state
+                view.on_state_change(SliderState(view.state; interaction_state=new_interaction_state))
             end
-        end
-        return ClickResult(z, combined_action)
+            if drag_ended
+                view.on_state_change(SliderState(view.state; is_dragging=false))
+            end
+            if drag_moved
+                view.on_state_change(SliderState(view.state; value=pointer_value, is_dragging=true))
+                view.on_change(pointer_value)
+            elseif drag_started
+                view.on_state_change(SliderState(view.state; is_dragging=true))
+            end
+        end)
     end
 
-    # Handle click (not drag) inside slider
-    if inside_slider(mouse_state.x, mouse_state.y) &&
-       mouse_state.was_clicked[LeftButton]
-
-        relative_x = clamp(mouse_state.x - slider_x, 0.0f0, slider_width)
-        raw_value = view.state.min_value + Float32(relative_x) / Float32(slider_width) * (view.state.max_value - view.state.min_value)
-
-        # Apply step snapping (convert raw_value to match state value type)
-        snapped_value = if typeof(view.state.min_value) <: Integer
-            apply_step_snapping(Int(round(raw_value)), view.state.min_value, view.state.max_value, view.steps)
-        else
-            apply_step_snapping(raw_value, view.state.min_value, view.state.max_value, view.steps)
-        end
-
-        click_action() = begin
-            new_state = SliderState(view.state; value=snapped_value)
-            view.on_state_change(new_state)
-            view.on_change(snapped_value)
-        end
-        return ClickResult(z, () -> click_action())
+    # A click (not a drag) inside the slider
+    if clicked
+        return ClickResult(z, () -> begin
+            view.on_state_change(SliderState(view.state; value=pointer_value))
+            view.on_change(pointer_value)
+        end)
     end
 
     return nothing
+end
+
+"""
+The slider's value under the pointer at `pointer_x`, snapped to its steps.
+"""
+function slider_value_at(view::HorizontalSliderView, pointer_x::Float32, slider_x::Float32, slider_width::Float32)
+    relative_x = clamp(pointer_x - slider_x, 0.0f0, slider_width)
+    raw_value = view.state.min_value + Float32(relative_x) / Float32(slider_width) * (view.state.max_value - view.state.min_value)
+
+    # Apply step snapping (convert raw_value to match state value type)
+    if typeof(view.state.min_value) <: Integer
+        return apply_step_snapping(Int(round(raw_value)), view.state.min_value, view.state.max_value, view.steps)
+    else
+        return apply_step_snapping(raw_value, view.state.min_value, view.state.max_value, view.steps)
+    end
 end
 
 function measure(view::HorizontalSliderView)

@@ -1,16 +1,16 @@
 struct IntrinsicRowView <: AbstractView
-    children::Vector{AbstractView}
+    children::Vector{AnyView}
     spacing::Float32 # Space between children
     reduce_spacing_on_overflow::Bool # If true, reduce spacing before clipping when space is tight
     on_click::VoidCallback
 end
 
 function IntrinsicRow(children::Vector{<:AbstractView}; spacing=10.0, reduce_spacing_on_overflow=true, on_click=() -> nothing)
-    return IntrinsicRowView(children, spacing, reduce_spacing_on_overflow, wrap_callback(VoidCallback, on_click))
+    return IntrinsicRowView(any_views(children), spacing, reduce_spacing_on_overflow, wrap_callback(VoidCallback, on_click))
 end
 
 @inline function IntrinsicRow(children::AbstractView...; spacing=10.0, reduce_spacing_on_overflow=true, on_click=() -> nothing)
-    return IntrinsicRowView(collect(AbstractView, children), spacing, reduce_spacing_on_overflow, wrap_callback(VoidCallback, on_click))
+    return IntrinsicRowView(any_views(children), spacing, reduce_spacing_on_overflow, wrap_callback(VoidCallback, on_click))
 end
 
 """
@@ -65,7 +65,7 @@ function apply_layout(view::IntrinsicRowView, x::Float32, y::Float32, width::Flo
 
     # Second pass: assign layouts
     child_x = x
-    child_layouts = []
+    child_layouts = NTuple{4,Float32}[]
     for child_width in widths
         push!(child_layouts, (child_x, y, child_width, height))
         child_x += child_width + effective_spacing

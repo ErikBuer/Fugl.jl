@@ -1,7 +1,7 @@
 using Fugl
 using Fugl: Text, IntrinsicColumn, IntrinsicHeight, Plot3, Plot3Style, Plot3State, BoxAxes, BoxAxesStyle,
     AbstractPlotElement, Vec4, Mesh3Element, PatternElement, Vector3Element, Frame3, HorizontalSlider, SliderState
-using GeometryBasics: Point3f
+using Fugl: Point3f
 
 """
 A box from `low` to `high`, its faces wound outward.

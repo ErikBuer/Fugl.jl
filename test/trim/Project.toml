@@ -1,0 +1,11 @@
+# The environment `zoo_app.jl` is built in and compared from: JuliaC and this checkout of Fugl.
+# `.github/workflows/Trim.yml` instantiates it.
+[deps]
+Fugl = "a78eb1c3-f9be-4b1a-a708-e7053b7f16d7"
+JuliaC = "acedd4c2-ced6-4a15-accc-2607eb759ba2"
+
+[sources]
+Fugl = {path = "../.."}
+
+[compat]
+JuliaC = "0.3"

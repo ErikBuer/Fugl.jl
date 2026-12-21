@@ -290,7 +290,7 @@ with_scissor_clip(x, y, width, height) do
 end
 ```
 """
-function with_scissor_clip(f::Function, x::Int32, y::Int32, width::Int32, height::Int32)
+function with_scissor_clip(f::F, x::Int32, y::Int32, width::Int32, height::Int32) where {F}
     push_scissor!(x, y, width, height)
     try
         f()
@@ -309,7 +309,7 @@ coordinates happened to be active when it was rendered, and the clip then travel
 texture into every later frame. `push_framebuffer!` now suspends it itself, so a view binding its
 own framebuffer is covered; this remains for drawing that must escape a clip without one.
 """
-function without_scissor_clip(f::Function)
+function without_scissor_clip(f::F) where {F}
     GL.flush_pending!()  # recorded quads are drawn with the state they were recorded under
     push!(GL_STATE.scissor_stack, GL_STATE.current_scissor)
     GL_STATE.current_scissor = nothing
@@ -386,7 +386,7 @@ end
 Run `f` — the draw of a texture that a Fugl render target produced — blending its colour as
 already premultiplied, then return to [`enable_alpha_blending!`](@ref)'s rule.
 """
-function with_premultiplied_blending(f::Function)
+function with_premultiplied_blending(f::F) where {F}
     # What was recorded before is drawn with the usual rule, what `f` records with this one.
     GL.flush_pending!()
     ModernGL.glBlendFunc(ModernGL.GL_ONE, ModernGL.GL_ONE_MINUS_SRC_ALPHA)

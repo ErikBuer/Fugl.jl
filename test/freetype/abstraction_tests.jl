@@ -1,8 +1,7 @@
 # The font search path is set in runtests.jl, before the package loads.
 using Fugl.FreeType
 using Fugl.FreeType.Abstraction
-using GeometryBasics
-using GeometryBasics: Vec2f
+using Fugl: Vec2f, Rectangle
 const FA = FreeType.Abstraction
 using Test
 
@@ -37,8 +36,8 @@ face = FA.findfont("hack")
     @test FA.rightinkbound(extent) == 34
     @test FA.bottominkbound(extent) == -1
     @test FA.topinkbound(extent) == 48
-    @test FA.inkboundingbox(extent) == HyperRectangle{2, Float32}(Float32[4.0, -1.0], Float32[30.0, 49.0])
-    @test_broken FA.height_insensitive_boundingbox(extent, face) == HyperRectangle{2, Float32}(Float32[4.0, 64 * -0.23583984], Float32[30.0, 64 * 1.2006836])
+    @test FA.inkboundingbox(extent) == Rectangle(4, -1, 30, 49)
+    @test_broken FA.height_insensitive_boundingbox(extent, face) == Rectangle(4, 64 * -0.23583984, 30, 64 * 1.2006836)
 end
 
 @testset "ways to access glyphs" begin
@@ -108,7 +107,7 @@ end
         bb, extent = FA.metrics_bb(glyph, face, 64)
         bb2 = FA.boundingbox(glyph, face, 64)
         @test bb == bb2
-        w = GeometryBasics.widths(bb2)
+        w = Vec2f(bb2.width, bb2.height)
         @test w == FA.glyph_ink_size(glyph, face, 64)
     end
 end

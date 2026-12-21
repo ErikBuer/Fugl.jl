@@ -1,5 +1,5 @@
 struct PaddingView <: AbstractView
-    child::AbstractView
+    child::AnyView
     padding::Float32
 end
 

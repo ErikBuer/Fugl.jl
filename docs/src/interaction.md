@@ -75,7 +75,7 @@ nothing #hide
 
 ## Defining callbacks
 
-Components store their callbacks as fixed-signature `FunctionWrapper`s rather than
+Components store their callbacks as fixed-signature `Callback`s rather than
 type-erased `Function` fields:
 
 ```julia
@@ -83,6 +83,7 @@ TextButton("Save", on_click=() -> save_file())
 CheckBox(state[], on_change=(new_value) -> state[] = new_value)
 ```
 
-This design means a callback is compiled when the view tree is *built* (every frame),
-not when it is first *invoked* — so the first click on a button doesn't pause for
-JIT compilation, and ahead-of-time compilation can see through callback fields.
+Each callback's signature is fixed when the view is built, so calling it is a call the
+compiler can see. That is what lets an application be compiled ahead of time with
+`juliac --trim`: a callback stored as a plain `Function` would be a call on a value whose
+type is only known at run time.

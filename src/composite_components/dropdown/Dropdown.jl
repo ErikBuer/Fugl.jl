@@ -5,7 +5,7 @@ struct DropdownView <: AbstractView
     state::DropdownState
     style::DropdownStyle
     on_state_change::StateCallback{DropdownState}    # Callback for state changes
-    on_select::FunctionWrapper{Nothing,Tuple{String,Int}}          # Callback when an option is selected
+    on_select::Callback{Nothing,Tuple{String,Int}}          # Callback when an option is selected
     placeholder_text::String
 end
 
@@ -18,7 +18,7 @@ function Dropdown(
 )::DropdownView
     return DropdownView(state, style,
         wrap_callback(StateCallback{DropdownState}, on_state_change),
-        wrap_callback(FunctionWrapper{Nothing,Tuple{String,Int}}, on_select),
+        wrap_callback(Callback{Nothing,Tuple{String,Int}}, on_select),
         placeholder_text)
 end
 
@@ -150,17 +150,17 @@ function interpret_view(view::DropdownView, x::Float32, y::Float32, width::Float
         # A hovered row whose label is still culled gets the full text beside the cursor.
         hovered = view.state.hover_index
         if hovered >= 1 && hovered <= length(view.state.options)
-            option = view.state.options[hovered]
-            if !view.style.list_fits_options && dropdown_label_culled(view.style, option)
-                add_overlay_function(() -> draw_dropdown_tooltip(view, option, cursor_position[1], cursor_position[2], projection_matrix, window_size))
+            hovered_option = view.state.options[hovered]
+            if !view.style.list_fits_options && dropdown_label_culled(view.style, hovered_option)
+                add_overlay_function(() -> draw_dropdown_tooltip(view, hovered_option, cursor_position[1], cursor_position[2], projection_matrix, window_size))
             end
         end
     elseif view.state.is_hovered
         # The button shows only the start of a long selection; resting on it shows the rest.
         selected = view.state.selected_index
         if selected >= 1 && selected <= length(view.state.options) && dropdown_label_culled(view.style, view.state.options[selected])
-            option = view.state.options[selected]
-            add_overlay_function(() -> draw_dropdown_tooltip(view, option, cursor_position[1], cursor_position[2], projection_matrix, window_size))
+            selected_option = view.state.options[selected]
+            add_overlay_function(() -> draw_dropdown_tooltip(view, selected_option, cursor_position[1], cursor_position[2], projection_matrix, window_size))
         end
     end
 end

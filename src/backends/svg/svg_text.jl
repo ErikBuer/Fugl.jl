@@ -57,7 +57,7 @@ function embedded_font_faces(doc::SVGDocument)::String
             "@font-face { font-family: '", replace(font.family_name, "'" => ""), "'; ",
             "font-weight: ", occursin("bold", style) ? "bold" : "normal", "; ",
             "font-style: ", occursin("italic", style) || occursin("oblique", style) ? "italic" : "normal", "; ",
-            "src: url('data:font/woff;base64,", base64encode(woff_file(subset)), "') format('woff'); }"))
+            "src: url('data:font/woff;base64,", base64_text(woff_file(subset)), "') format('woff'); }"))
     end
     return join(rules, "\n")
 end

@@ -1,6 +1,6 @@
 struct DropAreaView <: AbstractView
-    child::AbstractView
-    on_drop::FunctionWrapper{Nothing,Tuple{Vector{String}}}  # Called with Vector{String} of dropped file paths
+    child::AnyView
+    on_drop::Callback{Nothing,Tuple{Vector{String}}}  # Called with Vector{String} of dropped file paths
 end
 
 """
@@ -20,11 +20,11 @@ DropArea(my_component; on_drop = paths -> println(paths))
 ```
 """
 function DropArea(child::AbstractView; on_drop=(_) -> nothing)
-    return DropAreaView(child, wrap_callback(FunctionWrapper{Nothing,Tuple{Vector{String}}}, on_drop))
+    return DropAreaView(child, wrap_callback(Callback{Nothing,Tuple{Vector{String}}}, on_drop))
 end
 
 function DropArea(on_drop, child::AbstractView)
-    return DropAreaView(child, wrap_callback(FunctionWrapper{Nothing,Tuple{Vector{String}}}, on_drop))
+    return DropAreaView(child, wrap_callback(Callback{Nothing,Tuple{Vector{String}}}, on_drop))
 end
 
 # Measurement - transparent pass-through

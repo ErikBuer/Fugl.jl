@@ -52,8 +52,8 @@ this wrong easily, so watch for them when editing:
   is called, on success as much as on failure — and interpolating a font formats its family and
   style names. Guard it: `err == 0 || check_error(err, "...")`.
 
-`FunctionWrappers` is not used here and has nothing to wrap: no type in this package stores a
-callback. (Fugl does use it, for callbacks held in view structs.)
+No type in this package stores a callback, so it needs nothing like Fugl's `Callback`
+(`src/callbacks.jl`, for callbacks held in view structs).
 
 `test/freetype/performance_tests.jl` asserts three things, in increasing strength: inferred return types,
 zero runtime dispatch in the optimized IR (the machine-readable form of `@code_warntype`), and
@@ -71,14 +71,14 @@ bitmap, extent = FreeType.Abstraction.renderface(face, 'A', 32)
 compiles under `--trim=safe` and links to a ~2.9 MB executable. Two things had to change for
 that, and both are easy to undo by accident:
 
-- `__init__` must not discover font paths. `BaseDirs.fonts()` calls `stacktrace()`, which pulls
-  in the stack-trace and IR-display machinery and is unresolvable under trim. Discovery is lazy,
-  in `fontpaths`.
+- `__init__` must not discover font paths: discovery is lazy, in `fontpaths`. (It used to go
+  through BaseDirs.jl, whose own `__init__` does not trim; the platform directories are now
+  `platform_font_directories`.)
 - `newface_mmapped` must not use `open(f, path, mode) do ... end`; that form goes through a
   varargs method the verifier cannot resolve.
 
-**`findfont` does not trim** — it calls `fontpaths` and so reaches BaseDirs. Load fonts by path
-in code that has to be trimmable. Removing the BaseDirs dependency (implementing the platform
-font directories directly) would lift this.
+`findfont` searches `platform_font_directories()`, so it no longer needs BaseDirs, and it trims: the
+trimmed `test/trim/zoo_app.jl` looks up a font by name, in CI on Linux. It loads every face in those
+directories to score it, so loading by path is still the faster way to a known font.
 
 Licensing for both upstream projects is in `License.md`.

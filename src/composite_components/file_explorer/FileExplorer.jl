@@ -13,8 +13,8 @@ struct FileExplorerView <: AbstractView
     dir_icon::Char                      # Monochrome glyph between the arrow and a directory name
     file_icon::Char                     # Fallback glyph before a file name
     on_state_change::StateCallback{FileExplorerState}   # (new_state::FileExplorerState) -> nothing
-    on_select::FunctionWrapper{Nothing,Tuple{String,String,Bool}}         # (abs_path::String, name::String, is_dir::Bool) -> nothing
-    on_open::FunctionWrapper{Nothing,Tuple{String,String,Bool}}           # (abs_path::String, name::String, is_dir::Bool) -> nothing
+    on_select::Callback{Nothing,Tuple{String,String,Bool}}         # (abs_path::String, name::String, is_dir::Bool) -> nothing
+    on_open::Callback{Nothing,Tuple{String,String,Bool}}           # (abs_path::String, name::String, is_dir::Bool) -> nothing
 end
 
 """
@@ -34,8 +34,8 @@ function FileExplorer(
 )
     return FileExplorerView(state, style, extension_icons, dir_icon, file_icon,
         wrap_callback(StateCallback{FileExplorerState}, on_state_change),
-        wrap_callback(FunctionWrapper{Nothing,Tuple{String,String,Bool}}, on_select),
-        wrap_callback(FunctionWrapper{Nothing,Tuple{String,String,Bool}}, on_open))
+        wrap_callback(Callback{Nothing,Tuple{String,String,Bool}}, on_select),
+        wrap_callback(Callback{Nothing,Tuple{String,String,Bool}}, on_open))
 end
 
 function measure(view::FileExplorerView)::Tuple{Float32,Float32}
@@ -65,25 +65,30 @@ function _fe_visible_entries(
     state::FileExplorerState,
 )::Vector{Tuple{String,String,String,Bool,Int}}
     entries = Tuple{String,String,String,Bool,Int}[]
-    function scan(abs_dir::String, rel_dir::String, depth::Int)
-        names = try
-            readdir(abs_dir)
-        catch
-            return
-        end
-        dirs = sort(filter(n -> isdir(joinpath(abs_dir, n)), names))
-        files = sort(filter(n -> !isdir(joinpath(abs_dir, n)), names))
-        for name in vcat(dirs, files)
-            abs_path = joinpath(abs_dir, name)
-            rel_path = rel_dir == "" ? name : joinpath(rel_dir, name)
-            is_dir = name ∈ dirs
-            push!(entries, (abs_path, rel_path, name, is_dir, depth))
-            if is_dir && rel_path ∈ state.open_dirs
-                scan(abs_path, rel_path, depth + 1)
-            end
+    isdir(state.current_dir) && _fe_scan!(entries, state, state.current_dir, "", 0)
+    return entries
+end
+
+# A function of its own, not a closure: a closure that calls itself is a boxed variable, which
+# `juliac --trim` cannot compile.
+function _fe_scan!(entries::Vector{Tuple{String,String,String,Bool,Int}}, state::FileExplorerState,
+    abs_dir::String, rel_dir::String, depth::Int)
+    names = try
+        readdir(abs_dir)
+    catch
+        return entries
+    end
+    dirs = sort(filter(n -> isdir(joinpath(abs_dir, n)), names))
+    files = sort(filter(n -> !isdir(joinpath(abs_dir, n)), names))
+    for name in vcat(dirs, files)
+        abs_path = joinpath(abs_dir, name)
+        rel_path = rel_dir == "" ? name : joinpath(rel_dir, name)
+        is_dir = name ∈ dirs
+        push!(entries, (abs_path, rel_path, name, is_dir, depth))
+        if is_dir && rel_path ∈ state.open_dirs
+            _fe_scan!(entries, state, abs_path, rel_path, depth + 1)
         end
     end
-    isdir(state.current_dir) && scan(state.current_dir, "", 0)
     return entries
 end
 

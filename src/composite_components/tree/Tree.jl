@@ -10,8 +10,8 @@ struct TreeView <: AbstractView
     indent::Float32
     style::TreeStyle
     on_state_change::StateCallback{TreeState}  # Callback for state changes (expand/collapse/select)
-    on_select::FunctionWrapper{Nothing,Tuple{String,String}}        # Callback for file selection (path, name)
-    on_context_menu::FunctionWrapper{Nothing,Tuple{String,Bool,Float32,Float32}}  # (path, is_folder, x, y)
+    on_select::Callback{Nothing,Tuple{String,String}}        # Callback for file selection (path, name)
+    on_context_menu::Callback{Nothing,Tuple{String,Bool,Float32,Float32}}  # (path, is_folder, x, y)
     drop_target::Union{Nothing,String}  # The folder row drawn as where a drag would land ("" the root)
     menu_item::Union{Nothing,String}    # The row a context menu is open on, drawn as hovered ("" the root)
 end
@@ -37,8 +37,8 @@ function Tree(
 )
     return TreeView(state, indent, style,
         wrap_callback(StateCallback{TreeState}, on_state_change),
-        wrap_callback(FunctionWrapper{Nothing,Tuple{String,String}}, on_select),
-        wrap_callback(FunctionWrapper{Nothing,Tuple{String,Bool,Float32,Float32}}, on_context_menu),
+        wrap_callback(Callback{Nothing,Tuple{String,String}}, on_select),
+        wrap_callback(Callback{Nothing,Tuple{String,Bool,Float32,Float32}}, on_context_menu),
         drop_target, menu_item)
 end
 
@@ -49,18 +49,32 @@ The rows a tree draws, top to bottom, each with its path: the root first (as `""
 and the children of every open folder below — the walk `render_tree_content` draws.
 """
 function visible_tree_rows(state::TreeState)::Vector{Tuple{String,TreeNode}}
-    rows = Tuple{String,TreeNode}[]
+    return Tuple{String,TreeNode}[(path, node) for (path, node, _) in tree_rows(state)]
+end
+
+"""
+    tree_rows(state) -> Vector{Tuple{String,TreeNode,Int}}
+
+`visible_tree_rows` with each row's depth: the root 0, always open; below it, a folder's children
+only while it is in `open_folders`. Measuring, drawing and clicking all walk these, a row 22 points
+tall — a list rather than a recursion each, as a closure that calls itself is a boxed variable,
+which `juliac --trim` cannot compile.
+"""
+function tree_rows(state::TreeState)::Vector{Tuple{String,TreeNode,Int}}
+    rows = Tuple{String,TreeNode,Int}[]
     tree = state.tree
     (tree === nothing || isempty(tree.children)) && return rows
-    push!(rows, ("", tree))
-    function walk(node::TreeNode, parent_path::String)
-        for child in node.children
-            path = parent_path == "" ? child.name : joinpath(parent_path, child.name)
-            push!(rows, (path, child))
-            child.is_folder && child.name in state.open_folders && walk(child, path)
-        end
+    push!(rows, ("", tree, 0))
+    return push_tree_rows!(rows, tree, "", 1, state.open_folders)
+end
+
+function push_tree_rows!(rows::Vector{Tuple{String,TreeNode,Int}}, node::TreeNode, parent_path::String,
+    depth::Int, open_folders::Set{String})::Vector{Tuple{String,TreeNode,Int}}
+    for child in node.children
+        path = parent_path == "" ? child.name : joinpath(parent_path, child.name)
+        push!(rows, (path, child, depth))
+        child.is_folder && child.name in open_folders && push_tree_rows!(rows, child, path, depth + 1, open_folders)
     end
-    walk(tree, "")
     return rows
 end
 
@@ -82,19 +96,8 @@ end
 
 function measure(view::TreeView)::Tuple{Float32,Float32}
     # One 22-point row per node drawn: the root, its children, and the children of every open
-    # folder below — the same walk `render_tree_content` draws.
-    function count_visible(node::TreeNode, depth::Int)::Int
-        count = 1
-        if depth == 0 || (node.is_folder && node.name in view.state.open_folders)
-            for child in node.children
-                count += count_visible(child, depth + 1)
-            end
-        end
-        return count
-    end
-    tree = view.state.tree
-    rows = (tree === nothing || isempty(tree.children)) ? 0 : count_visible(tree, 0)
-    return (Inf32, rows * 22f0)
+    # folder below.
+    return (Inf32, length(tree_rows(view.state)) * 22f0)
 end
 
 # A row is one fixed height whatever the width, so the tree is as tall as its visible rows — what a
@@ -177,7 +180,7 @@ function render_tree_to_framebuffer(view::TreeView, cache::RenderCache, width_po
             fb_projection = get_orthographic_matrix(0.0f0, width_points, height_points, 0.0f0, -1.0f0, 1.0f0)
 
             # Draw the tree into the framebuffer using shared function
-            render_tree_content(view, 0.0f0, 0.0f0, width_points, height_points, fb_projection, GeometryBasics.Point{2,Float32}((mouse_x, mouse_y)), window_size)
+            render_tree_content(view, 0.0f0, 0.0f0, width_points, height_points, fb_projection, Point2f(mouse_x, mouse_y), window_size)
         finally
             pop_viewport!()
             pop_framebuffer!()
@@ -189,98 +192,83 @@ end
 Render the tree content (shared between direct and framebuffer drawing)
 """
 function render_tree_content(view::TreeView, x::Float32, y::Float32, width::Float32, height::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)
-    current_y = y
-    function draw_node(node::TreeNode, depth::Int, parent_path::String="")
-        # Build the current path, but skip the root folder name
-        current_path = parent_path == "" ? node.name : joinpath(parent_path, node.name)
-
-        # Root node: always expanded, no marker
-        if depth == 0
-            text = node.name
-        else
-            is_open = node.is_folder && (node.name in view.state.open_folders)
-            marker = node.is_folder ? (is_open ? "▼" : "▶") : ""
-            marker_text = marker != "" ? marker * " " : ""
-            text = marker_text * node.name
-        end
-
-        is_selected = current_path == view.state.selected_item
-        row_path = depth == 0 ? "" : current_path
-        is_hovered = (depth > 0 && current_path == view.state.hovered_item) || view.menu_item == row_path
-        is_active = depth > 0 && current_path == view.state.pressed_item
-        is_drop_target = view.drop_target !== nothing && view.drop_target == row_path
-
-        # Draw row background for drop target / hovered / active / selected rows
-        row_bg_color = if is_drop_target
-            view.style.selected_background
-        elseif is_active
-            view.style.active_background
-        elseif is_hovered
-            view.style.hover_background
-        elseif is_selected
-            view.style.selected_background
-        else
-            nothing
-        end
-
-        if row_bg_color !== nothing
-            bg_x = x + 2.0f0
-            bg_y = current_y + 1.0f0
-            bg_width = max(0.0f0, width - 4.0f0)
-            bg_height = 20.0f0
-            bg_vertices = generate_rectangle_vertices(bg_x, bg_y, bg_width, bg_height)
-            draw_rounded_rectangle(
-                current_backend(),
-                bg_vertices,
-                bg_width,
-                bg_height,
-                row_bg_color,
-                row_bg_color,
-                0.0f0,
-                view.style.corner_radius,
-                projection_matrix,
-                1.0f0
-            )
-        end
-
-        style = if is_active
-            view.style.active_text
-        elseif is_hovered
-            view.style.hover_text
-        elseif is_selected
-            view.style.selected_text
-        else
-            view.style.normal_text
-        end
-
-        interpret_view(Text(text; style=style, horizontal_align=:left, wrap_text=false), x + view.indent * depth, current_y, width - view.indent * depth, 22f0, projection_matrix, cursor_position, window_size)
-        current_y += 22f0
-
-        # Always show children for root node
-        if depth == 0
-            for child in node.children
-                draw_node(child, depth + 1, "")
-            end
-        else
-            is_open = node.is_folder && (node.name in view.state.open_folders)
-            if node.is_folder && is_open
-                for child in node.children
-                    draw_node(child, depth + 1, current_path)
-                end
-            end
-        end
-    end
-
-    if view.state.tree !== nothing && !isempty(view.state.tree.children)
-        draw_node(view.state.tree, 0)
+    for (index, (path, node, depth)) in enumerate(tree_rows(view.state))
+        # The root is selected by its own name; its row's path is "".
+        draw_tree_row(view, node, depth, depth == 0 ? node.name : path, x, y + 22f0 * (index - 1), width,
+            projection_matrix, cursor_position, window_size)
     end
 end
 
+"""One row of a tree: its background when it is hovered, pressed, selected or a drop target, and its name."""
+function draw_tree_row(view::TreeView, node::TreeNode, depth::Int, current_path::String, x::Float32, row_y::Float32,
+    width::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)
+    # Root node: always expanded, no marker
+    if depth == 0
+        text = node.name
+    else
+        is_open = node.is_folder && (node.name in view.state.open_folders)
+        marker = node.is_folder ? (is_open ? "▼" : "▶") : ""
+        marker_text = marker != "" ? marker * " " : ""
+        text = marker_text * node.name
+    end
+
+    is_selected = current_path == view.state.selected_item
+    row_path = depth == 0 ? "" : current_path
+    is_hovered = (depth > 0 && current_path == view.state.hovered_item) || view.menu_item == row_path
+    is_active = depth > 0 && current_path == view.state.pressed_item
+    is_drop_target = view.drop_target !== nothing && view.drop_target == row_path
+
+    # Draw row background for drop target / hovered / active / selected rows
+    row_bg_color = if is_drop_target
+        view.style.selected_background
+    elseif is_active
+        view.style.active_background
+    elseif is_hovered
+        view.style.hover_background
+    elseif is_selected
+        view.style.selected_background
+    else
+        nothing
+    end
+
+    if row_bg_color !== nothing
+        bg_x = x + 2.0f0
+        bg_y = row_y + 1.0f0
+        bg_width = max(0.0f0, width - 4.0f0)
+        bg_height = 20.0f0
+        bg_vertices = generate_rectangle_vertices(bg_x, bg_y, bg_width, bg_height)
+        draw_rounded_rectangle(
+            current_backend(),
+            bg_vertices,
+            bg_width,
+            bg_height,
+            row_bg_color,
+            row_bg_color,
+            0.0f0,
+            view.style.corner_radius,
+            projection_matrix,
+            1.0f0
+        )
+    end
+
+    style = if is_active
+        view.style.active_text
+    elseif is_hovered
+        view.style.hover_text
+    elseif is_selected
+        view.style.selected_text
+    else
+        view.style.normal_text
+    end
+
+    interpret_view(Text(text; style=style, horizontal_align=:left, wrap_text=false), x + view.indent * depth, row_y, width - view.indent * depth, 22f0, projection_matrix, cursor_position, window_size)
+    return nothing
+end
+
 function detect_click(view::TreeView, mouse_state::InputState, x::Float32, y::Float32, width::Float32, height::Float32, parent_z::Int32)::Union{ClickResult,Nothing}
-    current_y = y
     z = Int32(parent_z + 1)
     hovered_item::Union{String,Nothing} = nothing
-    click_action::Union{Function,Nothing} = nothing
+    click_action::Union{VoidCallback,Nothing} = nothing
 
     # Guard: do nothing if tree is missing or empty
     if view.state.tree === nothing || isempty(view.state.tree.children)
@@ -290,80 +278,25 @@ function detect_click(view::TreeView, mouse_state::InputState, x::Float32, y::Fl
         return nothing
     end
 
-    function click_node(node::TreeNode, depth::Int, parent_path::String="")
-        # Build the current path, but skip the root folder name
-        current_path = parent_path == "" ? node.name : joinpath(parent_path, node.name)
-
+    mouse_x, mouse_y = Float32(mouse_state.x), Float32(mouse_state.y)
+    for (index, (path, node, depth)) in enumerate(tree_rows(view.state))
+        row_y = y + 22f0 * (index - 1)
         # Root node: do not allow expand/collapse or selection — but it has a menu
         if depth == 0
-            if mouse_state.mouse_down[RightButton] && hit_test(x, current_y, width, 22f0, Float32(mouse_state.x), Float32(mouse_state.y))
-                menu_x, menu_y = Float32(mouse_state.x), Float32(mouse_state.y)
-                click_action = () -> view.on_context_menu("", true, menu_x, menu_y)
+            if mouse_state.mouse_down[RightButton] && hit_test(x, row_y, width, 22f0, mouse_x, mouse_y)
+                click_action = wrap_callback(VoidCallback, () -> view.on_context_menu("", true, mouse_x, mouse_y))
             end
-            current_y += 22f0
-            for child in node.children
-                # For children of root, parent_path is "" so path starts from here
-                click_node(child, depth + 1, "")
-            end
-            return
+            continue
         end
-
-        # Check if mouse is within this row. Clip-aware (`hit_test`) rather than a bare bounds
-        # check: a tree taller than the scroll area holding it has rows whose layout rects lie
-        # outside the viewport, over whatever is drawn below it, and those rows must not be
-        # hoverable or clickable there.
+        # Clip-aware (`hit_test`) rather than a bare bounds check: a tree taller than the scroll
+        # area holding it has rows whose layout rects lie outside the viewport, over whatever is
+        # drawn below it, and those rows must not be hoverable or clickable there.
         row_x = x + view.indent * depth
-        if hit_test(row_x, current_y, x + width - row_x, 22f0, Float32(mouse_state.x), Float32(mouse_state.y))
-            hovered_item = current_path
-
-            if mouse_state.mouse_down[RightButton]
-                menu_x, menu_y = Float32(mouse_state.x), Float32(mouse_state.y)
-                click_action = () -> view.on_context_menu(current_path, node.is_folder, menu_x, menu_y)
-            end
-
-            # Click is detected on mouse-up, but only if this row had mouse-down first.
-            if mouse_state.mouse_up[LeftButton] && view.state.pressed_item == current_path
-                if node.is_folder
-                    click_action = () -> begin
-                        new_open = copy(view.state.open_folders)
-                        if node.name in new_open
-                            delete!(new_open, node.name)
-                        else
-                            push!(new_open, node.name)
-                        end
-                        new_state = TreeState(view.state.tree;
-                            open_folders=new_open,
-                            selected_item=view.state.selected_item,
-                            hovered_item=hovered_item,
-                            pressed_item=nothing
-                        )
-                        view.on_state_change(new_state)
-                    end
-                else
-                    click_action = () -> begin
-                        new_state = TreeState(view.state.tree;
-                            open_folders=view.state.open_folders,
-                            selected_item=current_path,
-                            hovered_item=hovered_item,
-                            pressed_item=nothing
-                        )
-                        view.on_state_change(new_state)
-                        view.on_select(current_path, node.name)
-                    end
-                end
-            end
-        end
-
-        current_y += 22f0
-        if node.is_folder && (node.name in view.state.open_folders)
-            for child in node.children
-                click_node(child, depth + 1, current_path)
-            end
-        end
-        return
+        hit_test(row_x, row_y, x + width - row_x, 22f0, mouse_x, mouse_y) || continue
+        hovered_item = path
+        action = tree_row_action(view, mouse_state, node, path, mouse_x, mouse_y)
+        action === nothing || (click_action = action)
     end
-
-    click_node(view.state.tree, 0)
 
     new_pressed_item = view.state.pressed_item
     if mouse_state.mouse_down[LeftButton]
@@ -381,4 +314,30 @@ function detect_click(view::TreeView, mouse_state::InputState, x::Float32, y::Fl
     end
 
     return nothing
+end
+"""
+What a press on the row of `node` at `path` does, if anything: a right press opens its menu, and a
+release over the row it was pressed on opens or closes a folder, or selects a file.
+"""
+function tree_row_action(view::TreeView, mouse_state::InputState, node::TreeNode, path::String,
+    mouse_x::Float32, mouse_y::Float32)::Union{Nothing,VoidCallback}
+    action = nothing
+    if mouse_state.mouse_down[RightButton]
+        action = wrap_callback(VoidCallback, () -> view.on_context_menu(path, node.is_folder, mouse_x, mouse_y))
+    end
+    # Click is detected on mouse-up, but only if this row had mouse-down first.
+    (mouse_state.mouse_up[LeftButton] && view.state.pressed_item == path) || return action
+    if node.is_folder
+        return wrap_callback(VoidCallback, () -> begin
+            new_open = copy(view.state.open_folders)
+            node.name in new_open ? delete!(new_open, node.name) : push!(new_open, node.name)
+            view.on_state_change(TreeState(view.state.tree; open_folders=new_open,
+                selected_item=view.state.selected_item, hovered_item=path, pressed_item=nothing))
+        end)
+    end
+    return wrap_callback(VoidCallback, () -> begin
+        view.on_state_change(TreeState(view.state.tree; open_folders=view.state.open_folders,
+            selected_item=path, hovered_item=path, pressed_item=nothing))
+        view.on_select(path, node.name)
+    end)
 end

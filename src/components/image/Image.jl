@@ -1,6 +1,7 @@
 include("utilities.jl")
 include("draw.jl")
 include("svg_picture.jl")
+include("decode_image.jl")
 include("texture_cache.jl")
 
 struct ImageView <: AbstractView

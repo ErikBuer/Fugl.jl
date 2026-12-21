@@ -188,7 +188,9 @@ const QUAD_MODE_LINE = Int32(4)
 const QUAD_MODE_CAPPED_LINE = Int32(5)
 
 # External shader registration system
-const EXTERNAL_SHADER_INITIALIZERS = Function[]
+# `VoidCallback`s, so calling one is not a dynamic call. Each is built when it is registered, in
+# the registering package's `__init__`: one built while precompiling would lose its pointer.
+const EXTERNAL_SHADER_INITIALIZERS = VoidCallback[]
 
 """
     register_shader_initializer!(init_function::Function)
@@ -211,8 +213,8 @@ end
 Fugl.register_shader_initializer!(initialize_drawing_shaders)
 ```
 """
-function register_shader_initializer!(init_function::Function)
-    push!(EXTERNAL_SHADER_INITIALIZERS, init_function)
+function register_shader_initializer!(init_function::F) where {F}  # `where`: specialized on what it wraps
+    push!(EXTERNAL_SHADER_INITIALIZERS, VoidCallback(init_function))
 end
 
 """

@@ -16,11 +16,13 @@ if FULL_TESTS
     include("freetype/runtests.jl")
     include("svg/runtests.jl")
 
+    include("test_geometry.jl")
     include("test_tick_label_formatting.jl")
     include("test_plot_data.jl")
     include("test_input_clip.jl")
     include("test_dialog.jl")
     include("test_content_scale.jl")
+    include("test_any_view.jl")
     include("test_headless.jl")
     include("test_svg_backend.jl")
     include("test_pdf_backend.jl")

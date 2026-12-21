@@ -5,7 +5,7 @@ using Fugl: Frame3, IDENTITY_FRAME, frame_point, frame_direction, Mesh3Element, 
     plot3_geometry, plot3_geometry_key, plot3_content_hash, push_plot3_triangle!,
     project_plot3_geometry!, fit_surface_projection, surface_light_direction, plot3_value_range,
     get_element_bounds, Vec4, Scatter3Element, Line3Element, Vector3Element
-using GeometryBasics: Point3f
+using Fugl: Point3f
 
 approx(a, b) = all(isapprox.(Tuple(a), Tuple(b); atol=1e-5))
 
@@ -209,8 +209,7 @@ end
     @test PatternElement(clear; label="x").alpha ≈ 0.4f0
 end
 
-import GLFW
-using FileIO
+using Fugl: GLFW
 using ColorTypes: red, green, blue
 
 function plot3_gl_available()
@@ -234,7 +233,7 @@ if plot3_gl_available()
         style = Plot3Style(; shading=0.0f0)
         file = joinpath(mktempdir(), "translucent.png")
         Fugl.screenshot(() -> Plot3(elements, style, state), file, 200, 200)
-        pixel = load(file)[100, 100]
+        pixel = Fugl.decode_image_file(file)[100, 100]
         @test red(pixel) > 0.3      # the opaque square, seen through
         @test blue(pixel) > 0.3     # the translucent one, over it
         @test green(pixel) < 0.1    # and not the white background, which is what a rejected red leaves
@@ -242,7 +241,7 @@ if plot3_gl_available()
         # The other way up, the opaque square hides the translucent one behind it.
         elements = [square(0.0f0, Vec4{Float32}(0, 0, 1, 0.5)), square(1.0f0, Vec4{Float32}(1, 0, 0, 1))]
         Fugl.screenshot(() -> Plot3(elements, style, state), file, 200, 200)
-        pixel = load(file)[100, 100]
+        pixel = Fugl.decode_image_file(file)[100, 100]
         @test red(pixel) > 0.9
         @test blue(pixel) < 0.1
     end
@@ -259,7 +258,7 @@ if plot3_gl_available()
         file = joinpath(mktempdir(), "crossing.png")
         for elements in ([level, tilted], [tilted, level])
             Fugl.screenshot(() -> Plot3(elements, style, state), file, 200, 200)
-            image = load(file)
+            image = Fugl.decode_image_file(file)
             # Which side of the picture is x = 1 depends on the camera; one side is each colour.
             left, right = image[100, 60], image[100, 140]
             @test (blue(left) > 0.8 && red(right) > 0.8) || (red(left) > 0.8 && blue(right) > 0.8)

@@ -210,7 +210,7 @@ end
     @test frame(nav_input(; scroll=(0, 1), shift=true)) == polar
 end
 
-import GLFW
+using Fugl: GLFW
 
 function navigation_gl_available()
     try

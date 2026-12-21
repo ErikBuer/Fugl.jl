@@ -1,6 +1,6 @@
 using Test
 using Fugl
-import GLFW
+using Fugl: GLFW
 import Fugl: GL
 import ModernGL
 

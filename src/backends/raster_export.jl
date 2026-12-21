@@ -147,12 +147,7 @@ function encode_rgba_png(pixels::Vector{UInt8}, width::Int, height::Int)::Union{
         end
     end
 
-    buffer = IOBuffer()
-    try
-        FileIO.save(FileIO.Stream{FileIO.format"PNG"}(buffer), image)
-    catch exception
-        @warn "Could not encode the rendered image as PNG" exception = exception
-        return nothing
-    end
-    return take!(buffer)
+    png = encode_png(image)
+    png === nothing && @warn "Could not encode the rendered image as PNG"
+    return png
 end

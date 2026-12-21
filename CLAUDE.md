@@ -35,9 +35,9 @@ The `test/` directory doubles as a collection of runnable demo scripts (`*_demo.
 
 The core rule: **all view structs must be immutable**. `test/test_view_immutability.jl` enforces this by reflecting over every `AbstractView` subtype — adding a `mutable struct` view fails CI. State lives outside the view tree (in user-held structs like `EditorState`, `SliderState`, `PlotState`) and is threaded through via constructor arguments and change callbacks (e.g. `on_interaction_state_change`, `on_state_change`). The UI function is re-invoked every frame to rebuild the whole view tree.
 
-### Callbacks are FunctionWrappers (src/callbacks.jl)
+### Callbacks are `Callback`s (src/callbacks.jl)
 
-View structs must NOT store callbacks in `::Function` fields (a test enforces this, `test/test_callback_wrappers.jl`). Type them with `VoidCallback`, `StateCallback{S}`, or an explicit `FunctionWrapper{Nothing,Tuple{...}}`, and coerce constructor input with `wrap_callback` so users keep passing plain closures. This pins each callback's signature: construction compiles the callback (no first-click JIT pause) and the call is static, which keeps the library AOT-compilable. Note `cfunction` limits: argument type positions must be `Any` or a concrete type — small unions like `Union{Int,Nothing}` are not allowed (use `Tuple{Any}`). Higher-order function *arguments* (e.g. `run`'s `ui_function`, plot `data_to_screen`) legitimately stay `::Function`.
+View structs must NOT store callbacks in `::Function` fields (a test enforces this, `test/test_callback_wrappers.jl`). Type them with `VoidCallback`, `StateCallback{S}`, or an explicit `Callback{Nothing,Tuple{...}}`, and coerce constructor input with `wrap_callback` so users keep passing plain closures. A `Callback` is the callable plus a `@cfunction` pointer compiled for its type when it is built (`callback_pointer`), so the call is static — which is what `juliac --trim` needs; FunctionWrappers.jl, used before, does not trim. Note `cfunction` limits: argument type positions must be `Any` or a concrete type — small unions like `Union{Int,Nothing}` are not allowed (use `Tuple{Any}`). **Never keep a `Callback` in a global built at load time**: package and JuliaC images zero `Ptr` fields, and calling it then throws (`null_callback_pointer`). That is why `GL` reaches Fugl's batch flush through a function Fugl extends (`GL.draw_pending`), not a stored callback. Higher-order function *arguments* (e.g. `run`'s `ui_function`, plot `data_to_screen`) legitimately stay `::Function`.
 
 ### Hashes are `UInt`, not `UInt64`
 
@@ -46,6 +46,41 @@ that holds a hash — content hashes, text hashes, buffer and font keys — is t
 platform's native width; a `UInt64` slot there is a `MethodError` on x86. Cache *ids*
 (`generate_cache_id`, `rand(UInt64)`) are not hashes and stay `UInt64`.
 
+### Trimming (`juliac --trim`, TODO.md)
+
+`component_zoo()` builds with `--trim=safe` and no verifier errors, headless and through `screenshot`
+(GL, SVG, PDF). Keep it so: the verifier rejects any call left to run-time dispatch, and one
+happens whenever an argument's inferred type is not concrete. What causes one, and the fix:
+
+- **An abstract type or a `UnionAll`** (`GL.Texture`, not `GL.Texture{T,2}`) as an argument. For a
+  hierarchy Fugl owns, a closed `Union` (≤ 4 members, split at the call: `AnyAxes3`, `AnySvgPaint`,
+  `SupportedBackend`) or an isa-branch dispatcher generated from a type list (`Math.as_node_type`,
+  `as_plot_element`/`as_plot3_element`) — a new type joins the list. For one the application may
+  extend, erase it where the type is known (`AnyView`, `AnyTickFormat`, `AnyCompletionSource`,
+  `AnySpellChecker`, `register_code_language!`). Check Buer (`~/repos/ArrayApp.jl`) before closing a
+  hierarchy: it defines a tick format and spell checkers of its own.
+- **More than four combinations** across a call's `Union` arguments: compile the rest per kind
+  behind a function barrier (`render_plot3_content(view, axes::A, …)`).
+- **A keyword whose value is a `Union`** (`format=style.x_tick_format`): its `NamedTuple` is not
+  concrete and is never split. Pass it positionally (`tick_label_strings(ticks, digits, format)`).
+- **A tuple holding a `Union`**, hashed or passed whole: hash those fields one at a time.
+- **A `Function` argument a method only passes on** is compiled as `Function`: type it `f::F … where
+  {F}` (constructors taking callbacks, `with_*` helpers, `data_to_screen`). Likewise `values...`.
+- **`string`/`push!` with ten or more arguments**, or an interpolation of five or more values: pieces.
+- **A captured variable assigned twice** is boxed: new names, a `let`, a small mutable struct.
+- **A recursion through differently specialised methods** (`Math.layout`): `@noinline` and
+  `@nospecialize` on the entry; inside the cycle type every comprehension (`MathBox[…]`).
+- **Base paths that do not compile**: `N0f8(::Float32)`/`RGBA{N0f8}(::Float32…)` (build from bytes:
+  `rgba_n0f8`), `"x"^n` and `lpad` (`repeat`), `reduce(hcat, …)` over a `Union` array.
+
+CI checks it on every pull request (`.github/workflows/Trim.yml`): `test/trim/zoo_app.jl` renders the
+zoo headless and to PNG, SVG and PDF, plus a second view of what reads files (images, `FileExplorer`,
+globe, map); it is built in `test/trim`'s environment, run, run again under Julia, and
+`test/trim/compare_zoo.jl` compares the two. By hand: `julia --project=test/trim -m JuliaC
+--output-exe zoo_app --project test/trim --trim=safe --experimental test/trim/zoo_app.jl` (~1 min),
+then the commands in that file's header. **A new component goes into `component_zoo()`** (or, if it
+reads files, `zoo_app.jl`'s second view), or nothing checks that it trims.
+
 ### The view interface (src/abstract_view.jl)
 
 Every component subtypes `AbstractView` (or `SizedView` for components with intrinsic dimensions) and implements some of:
@@ -53,6 +88,19 @@ Every component subtypes `AbstractView` (or `SizedView` for components with intr
 - `interpret_view(view, x, y, width, height, projection_matrix, cursor_pos, window_size)` — layout + render in one pass
 - `detect_click(view, input_state, x, y, width, height, parent_z)` — returns a `ClickResult` whose `action` closure is executed *before* rendering each frame; z-order decides which handler wins
 - `measure`, `measure_height(view, available_width)`, `measure_width(view, available_height)`, `preferred_width/height` — intrinsic sizing used by `Intrinsic*` wrappers and alignment components
+
+**Children are `AnyView`s** (`src/any_view.jl`), on the way to `juliac --trim` (TODO.md). A child
+stored as `AbstractView` makes every call on it a dynamic dispatch, which trimming cannot compile.
+An `AnyView` is the view plus a `ViewTable`: `@cfunction` pointers to the interface above and
+`layout_weight`, compiled for the view's type when it is wrapped (`view_table`). Nothing registers;
+the table is filled by ordinary dispatch, so a new view only defines methods. Every view that holds
+views types the field `AnyView` (or `Vector{AnyView}`) and wraps in its constructor (`any_views`, or
+the default constructor's `convert`) — **a new one does too**; `test/test_any_view.jl` asserts they
+dispatch nothing at run time. The exception is `Focus`, `FocusView{V}`: it calls what is not in the
+table on its child (`detect_click` with `is_focused`, `apply_layout`), and a concrete child keeps that
+static. A function a parent calls on an `AnyView` child that is not in the table reaches the
+`AbstractView` fallback — add it to the table, or keep the child's type, as `Focus` does. The aligners
+still accept only a `SizedView` (`require_sized_child`), which the field no longer checks.
 
 ### Frame loop (src/Fugl.jl `run`)
 
@@ -184,7 +232,9 @@ their own) and `plot3_axes_fit` (the projection at an angle — also the pick-or
 `draw_plot3_axes_backdrop` (a box's panes), `collect_plot3_axes_primitives!` (decoration sorted *with*
 the data — shell, rings, spokes), `draw_plot3_axes_labels`, and in `detect_click`
 `plot3_axes_gesture` (before the camera) and `reset_plot3_axes` (double-click). A new kind of axes
-defines a layout type and these methods; nothing in the pipeline changes.
+defines a layout type and these methods, and joins `AnyAxes3` and `AnyAxes3Style` (the closed
+`Union`s `Plot3State.axes` and `Plot3Style.axes_style` are typed by, see "Trimming"); nothing in the
+pipeline changes.
 
 **Radial axes share one gesture and one code path** (`axes/radial_axes.jl`, `src/radial_scale.jl`):
 `radial_scale_gesture` reads Ctrl/Cmd + scroll as the outer limit and Ctrl/Cmd + Shift + scroll as the
@@ -243,8 +293,10 @@ by `push_plot3_line!`, each dash a segment at the segment's depth, the rhythm `d
 An arrow's head is a cone in box space (`vector3_cone!`): back faces culled, the rest at the cone's
 centroid depth, so it sorts in front of its shaft coming toward the viewer and behind it going away. A new
 kind needs three methods: `get_element_bounds` for its x/y footprint, `plot3_value_range` for its
-third axis, and `collect_plot3_primitives!` to contribute projected primitives. Anything in a 3D
-plot's element list that is not an `AbstractPlot3Element` is ignored rather than misdrawn.
+third axis, and `collect_plot3_primitives!` to contribute projected primitives — and a place in
+`PLOT3_ELEMENT_TYPES` (`plot/plot_element_types.jl`; a 2D one in `PLOT2_ELEMENT_TYPES`), or
+`as_plot_element` throws on it (see "Trimming"). Anything in a 3D plot's element list that is not an
+`AbstractPlot3Element` is ignored rather than misdrawn, and a 3D element in a 2D plot likewise.
 
 Two things about that are load-bearing. **An element never draws itself**: it appends to a shared
 list that the plot sorts once, because a scatter drawn after a surface would float in front of
@@ -454,11 +506,16 @@ Shaders live in `src/shaders.jl` with a registration mechanism (`register_shader
 
 ### Render backends (src/render_backend.jl)
 
-Which drawing actually happens is selected by the backend in `CURRENT_BACKEND`: `GLBackend` (the default, installed by `run` and `screenshot`), `NullBackend` (runs the whole `interpret_view` pass and drops the draw calls), or the vector backends `SVGBackend` and `PDFBackend`. A backend is added by defining methods, not by re-plumbing components.
+Which drawing actually happens is selected by the backend in `CURRENT_BACKEND`: `GLBackend` (the default, installed by `run` and `screenshot`), `NullBackend` (runs the whole `interpret_view` pass and drops the draw calls), or the vector backends `SVGBackend` and `PDFBackend`. A backend is added by defining methods, not by re-plumbing components — and by joining `SupportedBackend` (`backends/current_backend.jl`), the closed `Union` `current_backend()` returns. Closed so that each `draw_x(current_backend(), …)` is split into four static calls, which `juliac --trim` needs; four is also Julia's union-splitting limit, so a fifth backend needs another way. A call is only split when its *other* arguments are concrete: a style field typed `Vec4{<:Float32}` (not concrete) left `Container`'s background a dynamic call — type such fields `Vec4{Float32}`.
 
 Every drawing primitive is three definitions: an argument-less wrapper forwarding to `current_backend()`, a `::RenderBackend` fallback that does nothing, and a `::GLBackend` method holding the OpenGL code. **Components never mention a backend** — they keep calling the wrapper. When adding a draw primitive, follow that shape, and keep backend-independent CPU work (geometry generation, text batching) *above* the seam so it still runs under `NullBackend`; where that isn't possible, give `NullBackend` its own method that does the CPU work and discards it (see `draw_line`).
 
 ### Drawing SVG images (`src/components/image/svg_picture.jl`, the `SVG` module)
+
+Raster images are PNG and JPEG only, read by `decode_image` (`components/image/decode_image.jl`:
+libpng's simplified API, TurboJPEG) into `Matrix{RGBA{N0f8}}`; PNG is written by `encode_png`
+(`backends/png.jl`), which is what `screenshot`, `render_png` and SVG's embedded images use. FileIO
+and ImageIO are gone (they do not trim).
 
 `Image("x.svg")` and a Markdown `![](x.svg)` draw an SVG document, the other direction from the
 SVG backend. Reading and rasterizing it are the **`SVG` submodule** (`src/SVG/`, `Fugl.SVG`), which knows
@@ -576,5 +633,9 @@ the rest of the frame into a corner of the screen. They bracket themselves with
 
 Fonts come from the merged `FreeType` submodule (`src/FreeType/`, `Fugl.FreeType`; `FreeType` = raw bindings,
 `FreeType.Abstraction` = `FTFont`/`renderface`/`findfont`), not from FreeTypeAbstraction.jl.
+
+Windows and input come from the vendored `GLFW` submodule (`src/GLFW/`, `Fugl.GLFW`, GLFW.jl v4.0.1 on
+`GLFW_jll`), not from the GLFW.jl package; tests write `using Fugl: GLFW`. Its callbacks are kept in
+`CallbackSlot`s so a trimmed program can call them — `src/GLFW/README.md` says what changed and why.
 
 Text has a second seam: `freetype_active()` is false when FreeType is unavailable (notably during JuliaC image generation, which does not run module `__init__`s), and font lookups then return `STUB_FONT` with synthesized metrics of the same types. Glyph packing writes into `atlas.atlas_data` unconditionally; the GPU upload is deferred to `ensure_atlas_texture!`, which is why `measure`/layout works with no context.

@@ -5,26 +5,26 @@ include("scroll_area_style.jl")
 VerticalScrollArea view that wraps content and provides vertical scrolling
 """
 struct VerticalScrollAreaView <: AbstractView
-    content::AbstractView
+    content::AnyView
     scroll_state::VerticalScrollState
     style::ScrollAreaStyle
     show_scrollbar::Bool
     invert_scroll::Bool
     on_scroll_change::StateCallback{VerticalScrollState}
-    on_click::FunctionWrapper{Nothing,Tuple{Float32,Float32}}
+    on_click::Callback{Nothing,Tuple{Float32,Float32}}
 end
 
 """
 HorizontalScrollArea view that wraps content and provides horizontal scrolling
 """
 struct HorizontalScrollAreaView <: AbstractView
-    content::AbstractView
+    content::AnyView
     scroll_state::HorizontalScrollState
     style::ScrollAreaStyle
     show_scrollbar::Bool
     invert_scroll::Bool
     on_scroll_change::StateCallback{HorizontalScrollState}
-    on_click::FunctionWrapper{Nothing,Tuple{Float32,Float32}}
+    on_click::Callback{Nothing,Tuple{Float32,Float32}}
 end
 
 """
@@ -52,7 +52,7 @@ function VerticalScrollArea(
     return VerticalScrollAreaView(
         content, scroll_state, style, show_scrollbar, invert_scroll,
         wrap_callback(StateCallback{VerticalScrollState}, on_scroll_change),
-        wrap_callback(FunctionWrapper{Nothing,Tuple{Float32,Float32}}, on_click)
+        wrap_callback(Callback{Nothing,Tuple{Float32,Float32}}, on_click)
     )
 end
 
@@ -81,7 +81,7 @@ function HorizontalScrollArea(
     return HorizontalScrollAreaView(
         content, scroll_state, style, show_scrollbar, invert_scroll,
         wrap_callback(StateCallback{HorizontalScrollState}, on_scroll_change),
-        wrap_callback(FunctionWrapper{Nothing,Tuple{Float32,Float32}}, on_click)
+        wrap_callback(Callback{Nothing,Tuple{Float32,Float32}}, on_click)
     )
 end
 
@@ -219,7 +219,7 @@ function interpret_view(view::VerticalScrollAreaView, x::Float32, y::Float32, wi
 
     # A vector backend clips in point space: it has no viewport, and the pixel conversion below
     # drops the origin of any enclosing transform.
-    clip_content(f::Function) =
+    clip_content(f::F) where {F} =  # `where`: specialized on `f`, which it only passes on
         vector_output(current_backend()) ?
         with_local_clip(f, Rectangle(x, y, viewport_width, viewport_height)) :
         begin
@@ -268,7 +268,7 @@ function interpret_view(view::HorizontalScrollAreaView, x::Float32, y::Float32, 
 
     # A vector backend clips in point space: it has no viewport, and the pixel conversion below
     # drops the origin of any enclosing transform.
-    clip_content(f::Function) =
+    clip_content(f::F) where {F} =  # `where`: specialized on `f`, which it only passes on
         vector_output(current_backend()) ?
         with_local_clip(f, Rectangle(x, y, viewport_width, viewport_height)) :
         begin

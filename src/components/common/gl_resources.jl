@@ -8,7 +8,7 @@ throw between creation and `retire!` (a bad attribute name, say) skips it and le
 buffers for the garbage collector to find, a collection later; the frame loop logs and continues
 past such a throw, so it would recur every frame.
 """
-function with_vao(f::Function, vao::GL.VertexArray)
+function with_vao(f::F, vao::GL.VertexArray) where {F}
     GL.bind(vao)
     try
         f()

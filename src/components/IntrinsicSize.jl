@@ -1,5 +1,5 @@
 struct IntrinsicSizeView <: SizedView
-    child::AbstractView
+    child::AnyView
 end
 
 """
@@ -12,15 +12,14 @@ function IntrinsicSize(child::AbstractView=EmptyView())
     return IntrinsicSizeView(child)
 end
 
+"""
+The rectangle the child is drawn in: its intrinsic size, no larger than the room given, at the
+top left. (As `AlignHorizontal`'s is; it used to be the child's own `apply_layout` of that
+rectangle, whose type depends on the child.)
+"""
 function apply_layout(view::IntrinsicSizeView, x::Float32, y::Float32, width::Float32, height::Float32)
-    # Measure the intrinsic size of the child
     intrinsic_width, intrinsic_height = measure(view.child)
-
-    # Use the intrinsic size instead of the parent's size
-    final_width = min(intrinsic_width, width)
-    final_height = min(intrinsic_height, height)
-
-    return apply_layout(view.child, x, y, final_width, final_height)
+    return (x, y, min(intrinsic_width, width), min(intrinsic_height, height))
 end
 
 function interpret_view(view::IntrinsicSizeView, x::Float32, y::Float32, width::Float32, height::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)

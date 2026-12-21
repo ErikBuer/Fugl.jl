@@ -39,7 +39,6 @@ function reset_flat_batch!()
     batch.shape_buffer = 0
     batch.shape_texture = 0
     GL.DRAW_PENDING[] = false
-    GL.PENDING_FLUSH[] = FunctionWrapper{Nothing,Tuple{}}(flush_flat_batch!)
     return nothing
 end
 
@@ -92,7 +91,22 @@ Append one vertex of the base layout (`BASE_QUAD_STREAM`): `mode` is a `QUAD_MOD
 rounded rectangle's first texel (`push_flat_shape!`).
 """
 @inline function push_flat_vertex!(vertices::Vector{Float32}, p, c, t, mode::Int32, shape::Int=0)
-    push!(vertices, p[1], p[2], c[1], c[2], c[3], c[4], t[1], t[2], Float32(mode + 1), Float32(shape))
+    # Written in place: `push!` of ten values goes through a varargs tuple that inference widens,
+    # which `juliac --trim` refuses.
+    n = length(vertices)
+    resize!(vertices, n + 10)
+    @inbounds begin
+        vertices[n+1] = p[1]
+        vertices[n+2] = p[2]
+        vertices[n+3] = c[1]
+        vertices[n+4] = c[2]
+        vertices[n+5] = c[3]
+        vertices[n+6] = c[4]
+        vertices[n+7] = t[1]
+        vertices[n+8] = t[2]
+        vertices[n+9] = Float32(mode + 1)
+        vertices[n+10] = Float32(shape)
+    end
     return vertices
 end
 
@@ -100,7 +114,9 @@ end
 function push_flat_shape!(batch::FlatBatch, border_color::Vec4{Float32}, rect_shape::Vec4{Float32},
     corner_radii::Vec4{Float32})::Int
     index = length(batch.shapes) ÷ 4
-    push!(batch.shapes, border_color..., rect_shape..., corner_radii...)
+    append!(batch.shapes, border_color)  # three appends, not one `push!` of twelve: see `push_flat_vertex!`
+    append!(batch.shapes, rect_shape)
+    append!(batch.shapes, corner_radii)
     return index
 end
 
@@ -219,3 +235,6 @@ Draw everything recorded and not yet drawn. The frame loop calls it before the f
 and anything reading pixels back must call it first.
 """
 flush_draws!() = GL.flush_pending!()
+
+# What `GL.flush_pending!` calls to draw the recorded work (`gl/pending.jl`).
+GL.draw_pending() = flush_flat_batch!()

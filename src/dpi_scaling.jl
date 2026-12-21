@@ -10,8 +10,9 @@ mutable struct DPIScaling
     manual_scale::Float32    # User-controlled scaling multiplier (1.0 = 1 point = 1 pixel)
 end
 
-# Task-local storage for current DPI scaling ref during rendering
-const CURRENT_DPI_SCALING = Ref{Union{Ref{DPIScaling},Nothing}}(nothing)
+# The DPI scaling ref of the window being drawn. Held as the concrete `Base.RefValue` (what
+# `Ref(DPIScaling(…))` makes), not the abstract `Ref`, so reading through it is not a dynamic call.
+const CURRENT_DPI_SCALING = Ref{Union{Base.RefValue{DPIScaling},Nothing}}(nothing)
 
 """
     set_current_dpi_scaling!(dpi_scaling_ref::Ref{DPIScaling})
@@ -24,12 +25,12 @@ function set_current_dpi_scaling!(dpi_scaling_ref::Ref{DPIScaling})
 end
 
 """
-    get_current_dpi_scaling()::Ref{DPIScaling}
+    get_current_dpi_scaling()::Base.RefValue{DPIScaling}
 
 Get the current DPI scaling ref for this rendering context.
 Throws an error if no DPI scaling is set (which shouldn't happen during normal rendering).
 """
-function get_current_dpi_scaling()::Ref{DPIScaling}
+function get_current_dpi_scaling()::Base.RefValue{DPIScaling}
     current = CURRENT_DPI_SCALING[]
     if current === nothing
         error("No DPI scaling ref is set. This function should only be called during UI rendering.")
@@ -38,7 +39,7 @@ function get_current_dpi_scaling()::Ref{DPIScaling}
 end
 
 """
-    create_dpi_scaling_ref()::Ref{DPIScaling}
+    create_dpi_scaling_ref()::Base.RefValue{DPIScaling}
 
 Create a new DPI scaling reference with default 1x scaling.
 This must be passed to Fugl.run() for proper scaling support.
@@ -49,7 +50,7 @@ dpi_ref = create_dpi_scaling_ref()
 Fugl.run(MyApp, dpi_scaling=dpi_ref)
 ```
 """
-function create_dpi_scaling_ref()::Ref{DPIScaling}
+function create_dpi_scaling_ref()::Base.RefValue{DPIScaling}
     return Ref(DPIScaling(0.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0))  # Default 1x scale (1 point = 1 pixel)
 end
 

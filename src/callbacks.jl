@@ -1,39 +1,130 @@
-using FunctionWrappers: FunctionWrapper
-
 """
-Fixed-signature callback types.
+    Callback{R,Args}(f)
 
-View structs store callbacks as `FunctionWrapper`s instead of `::Function` so the
-callback's signature is pinned at construction time: building the view tree compiles
-the callback (no JIT pause on first interaction) and invoking it is a fixed-ABI call
-instead of dynamic dispatch. Constructors keep accepting plain closures — they are
-coerced via [`wrap_callback`](@ref), so user code is unaffected.
+`f` behind a fixed signature: called with arguments of the types in `Args`, it returns an `R`.
+
+View structs store callbacks as `Callback`s rather than `::Function`. The signature is pinned when
+the view is built, so calling the callback is a call the compiler can see. That is what
+`juliac --trim` needs: a callback stored as a `Function` is a call on a value whose type is only
+known at run time, and a trimmed program has no code to run for it. Constructors accept plain
+closures and convert them with [`wrap_callback`](@ref), so user code never names this type.
+
+How it works: `f` is kept, with a pointer to a `@cfunction` compiled for `f`'s own type when the
+`Callback` is built (`callback_pointer`). A call goes through that pointer with fixed argument types.
+An `R` of `Nothing` discards what `f` returns, so a closure that ends in an assignment
+(`v -> state[] = v`) is a valid `Callback{Nothing,…}`; any other `R` is converted to.
+
+Argument types are concrete types or `Any`. A small union like `Union{Int,Nothing}` is passed as
+`Any` (`Callback{Nothing,Tuple{Any}}`).
+
+A `Callback` built while a package image or a JuliaC image is generated, and kept in a global,
+comes back with a null pointer (images zero `Ptr` fields), and calling it throws. Build callbacks
+when the program runs: in the UI function, or in an `__init__`.
+
+The common shapes have names:
 
 - `VoidCallback`: `() -> nothing`
-- `StateCallback{S}`: `(new_state::S) -> nothing` — used with each component's state
-  type, e.g. `StateCallback{InteractionState}`, `StateCallback{EditorState}`.
+- `StateCallback{S}`: `(new_state::S) -> nothing` — used with each component's state type, e.g.
+  `StateCallback{InteractionState}`, `StateCallback{EditorState}`.
+- `BoolCallback`, `IntCallback`: `(value) -> nothing`.
 
-Other shapes are declared inline at the field, e.g. `FunctionWrapper{Nothing,Tuple{Bool}}`.
+Other shapes are declared at the field, e.g. `Callback{Nothing,Tuple{String,Int}}`.
 """
-const VoidCallback = FunctionWrapper{Nothing,Tuple{}}
-const StateCallback{S} = FunctionWrapper{Nothing,Tuple{S}}
-const BoolCallback = FunctionWrapper{Nothing,Tuple{Bool}}
-const IntCallback = FunctionWrapper{Nothing,Tuple{Int}}
+struct Callback{R,Args<:Tuple}
+    pointer::Ptr{Cvoid}  # A `@cfunction` of `CallAs{R}()`, compiled for `typeof(callable)`
+    callable::Any
 
-"""
-    wrap_callback(FW::Type{<:FunctionWrapper}, f)
-
-Coerce a user-supplied callable `f` into the callback wrapper type `FW`.
-Passes `f` through untouched if it is already the right wrapper. For
-`Nothing`-returning wrappers the callable is shimmed with a discarded return value,
-so closures that implicitly return their last expression are accepted.
-"""
-function wrap_callback(::Type{FunctionWrapper{Nothing,A}}, f) where {A<:Tuple}
-    f isa FunctionWrapper{Nothing,A} && return f
-    return FunctionWrapper{Nothing,A}((args...) -> (f(args...); nothing))
+    function Callback{R,Args}(f::F) where {R,Args<:Tuple,F}
+        return new{R,Args}(callback_pointer(R, Args, F), f)
+    end
+    Callback{R,Args}(callback::Callback{R,Args}) where {R,Args<:Tuple} = callback
 end
 
-function wrap_callback(::Type{FunctionWrapper{R,A}}, f) where {R,A<:Tuple}
-    f isa FunctionWrapper{R,A} && return f
-    return FunctionWrapper{R,A}(f)
+const VoidCallback = Callback{Nothing,Tuple{}}
+const StateCallback{S} = Callback{Nothing,Tuple{S}}
+const BoolCallback = Callback{Nothing,Tuple{Bool}}
+const IntCallback = Callback{Nothing,Tuple{Int}}
+
+# `f::F`: an argument a method only passes on is compiled for `Function` rather than its own
+# type, and building the `Callback` would then be a run-time dispatch.
+"""
+    wrap_callback(::Type{<:Callback}, f)
+
+`f` as a callback of that type: a constructor's way to accept a plain closure. A callback that
+already is of that type is passed through untouched.
+"""
+wrap_callback(::Type{Callback{R,Args}}, f::F) where {R,Args<:Tuple,F} = Callback{R,Args}(f)
+
+# A field typed `Callback{…}` accepts a closure through a struct's default constructor too.
+Base.convert(::Type{Callback{R,Args}}, f::F) where {R,Args<:Tuple,F} = Callback{R,Args}(f)
+Base.convert(::Type{Callback{R,Args}}, callback::Callback{R,Args}) where {R,Args<:Tuple} = callback
+
+"""
+    CallAs{R}()
+
+What a `Callback`'s pointer points at: called with the callable and the arguments, it calls one with
+the other and returns an `R` — nothing at all for `Nothing`. A method per number of arguments rather
+than one taking `args...`: a `@cfunction` of a varargs method is compiled for the varargs
+signature, and the call inside it then has a tuple of unknown length to splat.
+"""
+struct CallAs{R} end
+
+for arity in 0:12
+    arguments = [Symbol(:argument, i) for i in 1:arity]
+    @eval (::CallAs{R})(callable, $(arguments...)) where {R} = convert(R, callable($(arguments...)))::R
+    @eval (::CallAs{Nothing})(callable, $(arguments...)) = (callable($(arguments...)); nothing)
+end
+
+# How a type crosses the `@cfunction` boundary. A bits type (that is not a singleton) is passed by
+# value. Anything else is passed as the Julia object: `Any` on the calling side, `Ref{T}` on the
+# receiving one — a reference to the object, so a mutable argument is the caller's, not a copy.
+passed_by_value(T) = isbitstype(T) && !Base.issingletontype(T)
+receiving_type(T) = T === Any ? Any : passed_by_value(T) ? T : Ref{T}
+calling_type(T) = passed_by_value(T) ? T : Any
+returned_type(R) = R === Nothing ? Cvoid : passed_by_value(R) ? R : Any
+
+"""
+    callback_pointer(R, Args, F)
+
+The `@cfunction` of `CallAs{R}()` for a callable of type `F` and arguments `Args`. Generated,
+because `@cfunction` takes its types written out, and these come from `Args`.
+"""
+@generated function callback_pointer(::Type{R}, ::Type{Args}, ::Type{F}) where {R,Args,F}
+    argument_types = Expr(:tuple, Ref{F}, map(receiving_type, Args.parameters)...)
+    return quote
+        $(Expr(:meta, :inline))
+        @cfunction($(CallAs{R}()), $(returned_type(R)), $argument_types)
+    end
+end
+
+@noinline function null_callback_pointer()
+    error("A callback built while a precompile or JuliaC image was generated was kept in a global, " *
+          "and the image emptied its pointer. Build callbacks when the program runs, in the UI " *
+          "function or an `__init__`.")
+end
+
+@generated function (callback::Callback{R,Args})(arguments::Vararg{Any,N}) where {R,Args,N}
+    types = Args.parameters
+    N == length(types) || return :(throw(MethodError(callback, arguments)))
+    converted = [:(convert($(types[i]), arguments[$i])) for i in 1:N]
+    call = :(ccall(pointer, $(returned_type(R)), (Any, $(map(calling_type, types)...)),
+        callback.callable, $(converted...)))
+    return quote
+        $(Expr(:meta, :inline))
+        pointer = callback.pointer
+        pointer == C_NULL && null_callback_pointer()
+        $(R === Nothing ? :($call; return nothing) : :(return $call::$R))
+    end
+end
+
+# Building a callback can happen inside the code a callback points at — a click handler that
+# wraps another closure. To inference that is a recursion through `callback_pointer`, and past a
+# depth it stops following it: a trimmed program then lacks the code. The recursion is bounded, so
+# it is told not to limit it.
+let dont_limit = (arguments...) -> true
+    for f in (callback_pointer, wrap_callback, VoidCallback, CallAs{Nothing}(), CallAs{Any}())
+        for method in methods(f)
+            method.recursion_relation = dont_limit
+        end
+    end
 end

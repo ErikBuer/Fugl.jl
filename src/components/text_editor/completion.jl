@@ -33,11 +33,37 @@ characters it spans — and what it offers for it, best first; `nothing` when it
 """
 completion_candidates(::Nothing, ::AbstractString, ::Int) = nothing
 
+"""What a source answers: the characters its entry replaces and the entries, or `nothing`."""
+const CompletionCandidates = Union{Nothing,Tuple{UnitRange{Int},Vector{CompletionItem}}}
+
+"""
+    AnyCompletionSource(source)
+
+A completion source of any type, asked through a `Callback` compiled for its own type when it is
+wrapped — as `AnyView` holds a view — so an editor holding one asks it by a static call, which
+`juliac --trim` needs. Editors wrap what they are given; a source defines `completion_candidates`
+and nothing else.
+"""
+struct AnyCompletionSource <: CompletionSource
+    source::Any
+    candidates::Callback{CompletionCandidates,Tuple{String,Int}}
+end
+
+AnyCompletionSource(source::AnyCompletionSource) = source
+AnyCompletionSource(source::S) where {S<:CompletionSource} = AnyCompletionSource(source,
+    Callback{CompletionCandidates,Tuple{String,Int}}((line, column) -> completion_candidates(source, line, column)))
+
+Base.convert(::Type{AnyCompletionSource}, source::CompletionSource) = AnyCompletionSource(source)
+Base.convert(::Type{AnyCompletionSource}, source::AnyCompletionSource) = source
+
+completion_candidates(source::AnyCompletionSource, line::AbstractString, column::Int) =
+    source.candidates(String(line), column)
+
 """
 Several sources behind one menu: the first that has something to say for the caret's word is asked.
 """
 struct CompletionSources <: CompletionSource
-    sources::Vector{CompletionSource}
+    sources::Vector{AnyCompletionSource}
 end
 
 function completion_candidates(chain::CompletionSources, line::AbstractString, column::Int)

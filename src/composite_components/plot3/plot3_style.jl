@@ -26,7 +26,7 @@ struct Plot3Style
     shading::Float32
     tick_significant_digits::Int     # Digits in a tick's or a ring's number
     anti_aliasing_width::Float32
-    axes_style::AbstractAxes3Style
+    axes_style::AnyAxes3Style
 end
 
 function Plot3Style(;

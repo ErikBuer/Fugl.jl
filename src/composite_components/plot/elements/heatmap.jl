@@ -72,11 +72,11 @@ toggle_hover(elem::HeatmapElement) = HeatmapElement(elem; hovered=(!elem.hovered
 # Draw heatmap image with clipping to effective bounds (plot axes)
 function draw_image_plot_clipped(
     element::HeatmapElement,
-    data_to_screen::Function,
+    data_to_screen::D,
     projection_matrix::Mat4{Float32},
     effective_bounds::Rectangle;
     anti_aliasing_width::Float32=1.5f0
-)
+) where {D}
     # Image data bounds
     x_min, x_max = element.x_range
     y_min, y_max = element.y_range

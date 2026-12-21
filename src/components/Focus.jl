@@ -1,5 +1,9 @@
-struct FocusView <: AbstractView
-    child::AbstractView
+# The child's type is a parameter rather than an `AnyView` (as other wrappers keep theirs): Focus
+# calls what is not in a `ViewTable` on it — `detect_click` with the `is_focused` keyword, which
+# only views that take focus accept, and `apply_layout` — and a concrete child keeps those calls
+# static, so they need no table and compile under `juliac --trim`.
+struct FocusView{V<:AbstractView} <: AbstractView
+    child::V
     is_focused::Bool
     on_focus_change::BoolCallback  # Callback when focus changes: (is_focused::Bool) -> nothing
     on_focus::VoidCallback         # Callback when focus is gained: () -> nothing

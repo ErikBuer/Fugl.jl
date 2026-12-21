@@ -33,7 +33,9 @@ does not compile or a program that does not link is an error carrying the driver
 function Program(shaders::Tuple{GLenum,String}...)
     id = glCreateProgram()
     id == 0 && error("glCreateProgram failed: is an OpenGL context current?")
-    shader_ids = map(compiled_shader, shaders)
+    # A loop, not `map`: a program can be compiled for "one or more" shaders, a tuple of no
+    # fixed length, which `map` over does not resolve when compiled ahead of time.
+    shader_ids = GLuint[compiled_shader(shader) for shader in shaders]
     for shader_id in shader_ids
         glAttachShader(id, shader_id)
     end
@@ -88,11 +90,17 @@ function info_log(id::GLuint, get_parameter, get_log)::String
 end
 
 function numbered_lines(source::String)::String
-    lines = split(source, '\n')
-    numbered = map(enumerate(lines)) do (number, line)
-        string(lpad(number, 4), "  ", line)
+    # Padded by hand: `lpad` goes through `repeat(::String, ::Int)`, which `juliac --trim` does not
+    # compile, and a shader that fails to compile is no reason for a program to fail to build.
+    io = IOBuffer()
+    for (number, line) in enumerate(eachsplit(source, '\n'))
+        number > 1 && print(io, '\n')
+        for _ in ndigits(number):3
+            print(io, ' ')
+        end
+        print(io, number, "  ", line)
     end
-    return join(numbered, '\n')
+    return String(take!(io))
 end
 
 """

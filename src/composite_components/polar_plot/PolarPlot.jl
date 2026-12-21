@@ -4,11 +4,11 @@ include("polar_state.jl")
 include("polar_axes.jl")
 
 struct PolarPlotView <: AbstractView
-    elements::Vector{<:AbstractPlotElement}  # Using unified plot elements
+    elements::Vector{AbstractPlotElement}
     state::PolarState
     style::PolarStyle
     on_state_change::StateCallback{PolarState}
-    on_element_hover::Union{FunctionWrapper{Nothing,Tuple{Any}},Nothing}  # Callback(idx::Union{Int,Nothing}) when hover changes
+    on_element_hover::Union{Callback{Nothing,Tuple{Any}},Nothing}  # Callback(idx::Union{Int,Nothing}) when hover changes
 end
 
 """
@@ -36,9 +36,9 @@ function PolarPlot(
     elements::Vector{<:AbstractPlotElement},
     style::PolarStyle=PolarStyle(),
     state::PolarState=PolarState(),
-    on_state_change=(new_state) -> nothing;
-    on_element_hover=nothing
-)::PolarPlotView
+    on_state_change::F=(new_state) -> nothing;
+    on_element_hover::H=nothing
+)::PolarPlotView where {F,H}
     # Auto-scale r_max if enabled and elements exist
     if state.auto_scale_r && !isempty(elements)
         max_r = 0.0f0
@@ -59,7 +59,7 @@ function PolarPlot(
 
     return PolarPlotView(elements, state, style,
         wrap_callback(StateCallback{PolarState}, on_state_change),
-        on_element_hover === nothing ? nothing : wrap_callback(FunctionWrapper{Nothing,Tuple{Any}}, on_element_hover))
+        on_element_hover === nothing ? nothing : wrap_callback(Callback{Nothing,Tuple{Any}}, on_element_hover))
 end
 
 function measure(view::PolarPlotView)::Tuple{Float32,Float32}
@@ -116,7 +116,7 @@ function interpret_view(
             (framebuffer, color_texture, depth_texture) = create_render_framebuffer(cache_width_pixels, cache_height_pixels; with_depth=false)
             update_cache!(cache, framebuffer, color_texture, depth_texture, content_hash, bounds_pixels)
         else
-            update_cache!(cache, cache.framebuffer, cache.color_texture, cache.depth_texture, content_hash, bounds_pixels)
+            update_cache!(cache, content_hash, bounds_pixels)
         end
 
         # Render to framebuffer
@@ -312,12 +312,13 @@ function render_polar_content(
     unit_to_screen = PlotTransform(Point2f(max_plot_radius, max_plot_radius), Point2f(center_x, center_y),
         Rectangle(center_x - max_plot_radius, center_y - max_plot_radius, 2.0f0 * max_plot_radius, 2.0f0 * max_plot_radius))
 
-    # Draw plot elements
+    # The kinds of element a polar plot draws, each by name so the call is static; any other is left out.
+    draw(element) = draw_polar_element(element, polar_data_to_screen, unit_to_screen, projection_matrix, style, state)
     for element in elements
-        # Skip muted elements
-        if !element.muted
-            draw_polar_element(element, polar_data_to_screen, unit_to_screen, projection_matrix, style, state)
-        end
+        plot_element_muted(element) && continue
+        element isa LinePlotElement ? draw(element) :
+        element isa ScatterPlotElement ? draw(element) :
+        element isa StemPlotElement ? draw(element) : nothing
     end
 
     # Draw labels

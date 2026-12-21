@@ -29,8 +29,8 @@ function plot3_radial_data_range(elements::Vector{<:AbstractPlotElement},
     low, high = Inf32, -Inf32
     for element in elements
         element isa AbstractPlot3Element || continue
-        element.muted && continue
-        range = plot3_radial_range(element, coords)
+        plot_element_muted(element) && continue
+        range = as_plot3_element(element -> plot3_radial_range(element, coords), element)
         range === nothing && continue
         low = min(low, range[1])
         high = max(high, range[2])

@@ -42,30 +42,30 @@ A name the program has no active attribute of is an error, as are vectors of dif
 an attribute left unbound reads GL's default `(0, 0, 0, 1)` and draws as corrupt geometry with no
 error anywhere.
 """
-function generate_buffers(program::Program; values...)::Vector{VertexAttribute}
-    vertex_count = 0
-    reference_name = :nothing
-    for (name, value) in pairs(values)
-        value isa AbstractVector || continue
-        if vertex_count == 0
-            vertex_count = length(value)
-            reference_name = name
-        elseif length(value) != vertex_count
-            error("Vertex attribute length mismatch: `$name` has $(length(value)) elements " *
-                  "but `$reference_name` has $vertex_count.")
-        end
+function generate_buffers(program::Program; attributes...)::Vector{VertexAttribute}
+    # The attributes are of different types, so a loop over them would see a `Union` and dispatch
+    # each call as the program runs. `map` over the tuples is unrolled: one call per attribute,
+    # each compiled for its own type.
+    names = keys(attributes)
+    data = Tuple(values(attributes))
+    lengths = map(value -> value isa AbstractVector ? length(value) : -1, data)
+    reference = findfirst(>=(0), lengths)
+    vertex_count = reference === nothing ? 0 : lengths[reference]
+    for (name, count) in zip(names, lengths)
+        count < 0 || count == vertex_count ||
+            error("Vertex attribute length mismatch: `$name` has $count elements " *
+                  "but `$(names[reference])` has $vertex_count.")
     end
-    attributes = VertexAttribute[]
-    for (name, value) in pairs(values)
-        location = get(program.attributes, name, GLint(-1))
-        location == -1 && error("The program has no vertex attribute `$name`.")
-        data = value isa AbstractVector ? collect(value) : fill(value, vertex_count)
-        count_transient_buffer!()
-        T = eltype(data)
-        attribute = VertexAttribute(name, location, attribute_components(T), component_type(element_type(T)), Buffer(data))
-        push!(attributes, attribute)
-    end
-    return attributes
+    return VertexAttribute[map((name, value) -> vertex_attribute(program, name, value, vertex_count), names, data)...]
+end
+
+function vertex_attribute(program::Program, name::Symbol, value, vertex_count::Int)::VertexAttribute
+    location = get(program.attributes, name, GLint(-1))
+    location == -1 && error("The program has no vertex attribute `$name`.")
+    data = value isa AbstractVector ? collect(value) : fill(value, vertex_count)
+    count_transient_buffer!()
+    T = eltype(data)
+    return VertexAttribute(name, location, attribute_components(T), component_type(element_type(T)), Buffer(data))
 end
 
 attribute_components(::Type{T}) where {T<:Real} = GLint(1)
