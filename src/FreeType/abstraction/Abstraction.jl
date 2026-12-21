@@ -15,11 +15,10 @@ guarding with `try`.
 module Abstraction
 
 using ..FreeType
-using GeometryBasics
+using ...Geometry: Vec2, Vec2f, Rectangle
 using Base.Iterators: Repeated, repeated
 import Base: /, *, ==, @lock
 import Base.Broadcast: BroadcastStyle, Style, broadcasted
-using GeometryBasics: StaticVector
 import Mmap
 
 include("types.jl")

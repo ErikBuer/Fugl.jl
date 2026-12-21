@@ -28,7 +28,7 @@ function svg_flatten(subpaths::Vector{SvgSubpath}, t::SvgAffine, tolerance::Floa
         line = [p0]
         for k in 2:3:(length(source)-2)
             p1, p2, p3 = svg_apply(t, source[k]), svg_apply(t, source[k+1]), svg_apply(t, source[k+2])
-            second = max(LinearAlgebra.norm(p0 - 2p1 + p2), LinearAlgebra.norm(p1 - 2p2 + p3))
+            second = max(norm(p0 - 2p1 + p2), norm(p1 - 2p2 + p3))
             pieces = clamp(ceil(Int, sqrt(0.75f0 * second / tolerance)), 1, 512)
             for i in 1:(pieces-1)
                 s = Float32(i / pieces)
@@ -84,7 +84,7 @@ function svg_dashed(points::Vector{Point2f}, closed::Bool, dashes::Vector{Float3
     current = on ? [line[1]] : Point2f[]
     for k in 1:(length(line)-1)
         a, b = line[k], line[k+1]
-        length_ab = LinearAlgebra.norm(b - a)
+        length_ab = norm(b - a)
         travelled = 0.0f0
         while length_ab - travelled > remaining
             travelled += remaining
@@ -120,9 +120,9 @@ function svg_stroke_polygons(polylines::Vector{Tuple{Vector{Point2f},Bool}}, wid
     for (raw, closed) in polylines
         points = Point2f[raw[1]]
         for p in raw
-            LinearAlgebra.norm(p - last(points)) > 1.0f-4 && push!(points, p)
+            norm(p - last(points)) > 1.0f-4 && push!(points, p)
         end
-        closed && length(points) > 2 && LinearAlgebra.norm(points[1] - last(points)) <= 1.0f-4 && pop!(points)
+        closed && length(points) > 2 && norm(points[1] - last(points)) <= 1.0f-4 && pop!(points)
         n = length(points)
         if n == 1
             cap === :round && svg_push_wound!(out, svg_circle_polygon(points[1], hw, tolerance))
@@ -131,7 +131,7 @@ function svg_stroke_polygons(polylines::Vector{Tuple{Vector{Point2f},Bool}}, wid
         end
         closed = closed && n > 2
         segments = closed ? n : n - 1
-        direction(k) = LinearAlgebra.normalize(points[mod1(k + 1, n)] - points[k])
+        direction(k) = normalize(points[mod1(k + 1, n)] - points[k])
         normal(d) = Point2f(-d[2], d[1])
         for k in 1:segments
             a, b = points[k], points[mod1(k + 1, n)]
@@ -148,7 +148,7 @@ function svg_stroke_polygons(polylines::Vector{Tuple{Vector{Point2f},Bool}}, wid
             d0, d1 = direction(mod1(k - 1, n)), direction(k)
             v = points[k]
             turn = d0[1] * d1[2] - d0[2] * d1[1]
-            (abs(turn) < 1.0f-6 && LinearAlgebra.dot(d0, d1) > 0) && continue
+            (abs(turn) < 1.0f-6 && dot(d0, d1) > 0) && continue
             if join === :round
                 svg_push_wound!(out, svg_circle_polygon(v, hw, tolerance))
                 continue
@@ -156,9 +156,9 @@ function svg_stroke_polygons(polylines::Vector{Tuple{Vector{Point2f},Bool}}, wid
             side = turn > 0 ? -1.0f0 : 1.0f0  # the outside of the turn
             n0, n1 = side * normal(d0) * hw, side * normal(d1) * hw
             bisector = n0 + n1
-            cosine_half = LinearAlgebra.norm(bisector) / (2hw)  # cos of half the angle between the offsets
+            cosine_half = norm(bisector) / (2hw)  # cos of half the angle between the offsets
             if join === :miter && cosine_half > 1.0f-6 && 1 / cosine_half <= miter_limit
-                tip = v + LinearAlgebra.normalize(bisector) * (hw / cosine_half)
+                tip = v + normalize(bisector) * (hw / cosine_half)
                 svg_push_wound!(out, [v, v + n0, tip, v + n1])
             else
                 svg_push_wound!(out, [v, v + n0, v + n1])
@@ -284,14 +284,14 @@ svg_paint_color(paint::SvgColorPaint, ::Point2f)::RGBA{Float32} = paint.color
 function svg_paint_color(paint::SvgLinearGradient, p::Point2f)::RGBA{Float32}
     q = svg_apply(paint.from_document, p)
     axis = paint.stop - paint.start
-    length_squared = LinearAlgebra.dot(axis, axis)
-    t = length_squared > 0 ? LinearAlgebra.dot(q - paint.start, axis) / length_squared : 1.0f0
+    length_squared = dot(axis, axis)
+    t = length_squared > 0 ? dot(q - paint.start, axis) / length_squared : 1.0f0
     return svg_gradient_color(paint.stops, paint.spread, t)
 end
 
 function svg_paint_color(paint::SvgRadialGradient, p::Point2f)::RGBA{Float32}
     q = svg_apply(paint.from_document, p)
-    return svg_gradient_color(paint.stops, paint.spread, LinearAlgebra.norm(q - paint.center) / paint.radius)
+    return svg_gradient_color(paint.stops, paint.spread, norm(q - paint.center) / paint.radius)
 end
 
 """

@@ -45,14 +45,14 @@ const StateCallback{S} = Callback{Nothing,Tuple{S}}
 const BoolCallback = Callback{Nothing,Tuple{Bool}}
 const IntCallback = Callback{Nothing,Tuple{Int}}
 
+# `f::F`: an argument a method only passes on is compiled for `Function` rather than its own
+# type, and building the `Callback` would then be a run-time dispatch.
 """
     wrap_callback(::Type{<:Callback}, f)
 
 `f` as a callback of that type: a constructor's way to accept a plain closure. A callback that
 already is of that type is passed through untouched.
 """
-# `f::F`: an argument a method only passes on is compiled for `Function` rather than its own
-# type, and building the `Callback` would then be a run-time dispatch.
 wrap_callback(::Type{Callback{R,Args}}, f::F) where {R,Args<:Tuple,F} = Callback{R,Args}(f)
 
 # A field typed `Callback{…}` accepts a closure through a struct's default constructor too.

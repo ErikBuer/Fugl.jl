@@ -123,8 +123,8 @@ function push_pattern_cut_faces!(geometry::Plot3Geometry, values::AbstractMatrix
         rim = Point3f[place(value, theta, phi) for (value, (theta, phi)) in zip(rim_values, rim_angles)]
         for index in 1:(length(rim)-1)
             near, far = rim[index], rim[index+1]
-            normal = LinearAlgebra.cross(Vec3f(near - origin), Vec3f(far - origin))
-            LinearAlgebra.dot(normal, outward) < 0.0f0 && ((near, far) = (far, near))
+            normal = cross(Vec3f(near - origin), Vec3f(far - origin))
+            dot(normal, outward) < 0.0f0 && ((near, far) = (far, near))
             push_plot3_triangle!(geometry, origin, near, far,
                 color((rim_values[index], rim_values[index+1])), true)
         end

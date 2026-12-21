@@ -10,7 +10,7 @@ end
 
 function glyph_ink_size(glyph, font::FTFont, pixel_size)
     bb, extent = metrics_bb(glyph, font, pixel_size)
-    return widths(bb)
+    return Vec2f(bb.width, bb.height)
 end
 
 function inkboundingbox(ext::FontExtent)
@@ -18,7 +18,7 @@ function inkboundingbox(ext::FontExtent)
     r = rightinkbound(ext)
     b = bottominkbound(ext)
     t = topinkbound(ext)
-    return Rect2f((l, b), (r - l, t - b))
+    return Rectangle(l, b, r - l, t - b)
 end
 
 function height_insensitive_boundingbox(ext::FontExtent, font::FTFont)
@@ -27,5 +27,5 @@ function height_insensitive_boundingbox(ext::FontExtent, font::FTFont)
     # this is wrong because of pixel size
     b = descender(font)
     t = ascender(font)
-    return Rect2f((l, b), (r - l, t - b))
+    return Rectangle(l, b, r - l, t - b)
 end

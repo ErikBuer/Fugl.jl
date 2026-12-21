@@ -351,8 +351,8 @@ A triangle's unit normal in data space, or zero for one with no area.
 function plot3_unit_normal(geometry::Plot3Geometry, triangle::Int)::Vec3f
     base = 3 * triangle - 2
     a, b, c = geometry.positions[base], geometry.positions[base+1], geometry.positions[base+2]
-    normal = LinearAlgebra.cross(Vec3f(b - a), Vec3f(c - a))
-    len = LinearAlgebra.norm(normal)
+    normal = cross(Vec3f(b - a), Vec3f(c - a))
+    len = norm(normal)
     return len > 0.0f0 && isfinite(len) ? normal / len : Vec3f(0, 0, 0)
 end
 

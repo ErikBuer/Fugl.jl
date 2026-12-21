@@ -5,12 +5,12 @@ Function to generate a rectangle with specified position and size in pixel coord
 
 This function creates a rectangle defined by its top-left corner (x, y), width, and height.
 """
-function generate_rectangle_vertices(x::Float32, y::Float32, width::Float32, height::Float32)::Vector{Point{2,Float32}}
-    vertices = Point{2,Float32}[
-        Point{2,Float32}(x, y),                    # Top-left
-        Point{2,Float32}(x, y + height),           # Bottom-left
-        Point{2,Float32}(x + width, y + height),   # Bottom-right
-        Point{2,Float32}(x + width, y),            # Top-right   
+function generate_rectangle_vertices(x::Float32, y::Float32, width::Float32, height::Float32)::Vector{Point2{Float32}}
+    vertices = Point2{Float32}[
+        Point2{Float32}(x, y),                    # Top-left
+        Point2{Float32}(x, y + height),           # Bottom-left
+        Point2{Float32}(x + width, y + height),   # Bottom-right
+        Point2{Float32}(x + width, y),            # Top-right   
     ]
     return vertices
 end

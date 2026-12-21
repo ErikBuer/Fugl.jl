@@ -2,7 +2,7 @@ using Test
 using Fugl.SVG
 using ColorTypes
 using ColorTypes.FixedPointNumbers: N0f8
-using GeometryBasics: Point2f
+using Fugl: Point2f
 
 coverage(svg, n) = [Float32(p.alpha) for p in rasterize_svg(read_svg(svg), n, n)]
 

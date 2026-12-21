@@ -1,4 +1,3 @@
-using GeometryBasics: Mat4
 
 """
 Generate a content hash for text components (TextBox/CodeEditor) that captures all rendering-relevant state

@@ -1,6 +1,11 @@
 module Fugl
 
 using ModernGL # OpenGL dependencies
+# Fixed-size vectors, points, matrices, faces and `Rectangle` (`src/Geometry/`), in place of
+# GeometryBasics (TODO.md, "Binary size"). First, because FreeType, SVG and GL use them.
+include("Geometry/Geometry.jl")
+using .Geometry
+import .Geometry: min_corner, max_corner, center
 # GLFW.jl, moved into Fugl as `Fugl.GLFW` (`src/GLFW/`, upstream copyright in its License.md):
 # windows, input and their callbacks, which are stored so that a trimmed program can call them.
 include("GLFW/GLFW.jl")
@@ -10,16 +15,12 @@ using .GLFW
 include("FreeType/FreeType.jl")
 using .FreeType
 using .FreeType.Abstraction
-using GeometryBasics
-using GeometryBasics: MMatrix
 export Vec4f, Vec4
 using ColorTypes
 using ColorTypes.FixedPointNumbers: N0f8
 using Zlib_jll: libz
 using libpng_jll: libpng
 using JpegTurbo_jll: libturbojpeg
-import LinearAlgebra
-using LinearAlgebra: norm
 # Reading SVG documents into shapes and rasterizing them (`src/SVG/`), for `components/image/svg_picture.jl`.
 include("SVG/SVG.jl")
 import .SVG

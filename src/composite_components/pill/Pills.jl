@@ -1,4 +1,3 @@
-using GeometryBasics: Point2f, Mat4
 
 """
     Pills(pills::Vector{<:Fugl.AbstractView}; horizontal_spacing=6, vertical_spacing=6)

@@ -5,7 +5,7 @@ using Fugl: Frame3, IDENTITY_FRAME, frame_point, frame_direction, Mesh3Element, 
     plot3_geometry, plot3_geometry_key, plot3_content_hash, push_plot3_triangle!,
     project_plot3_geometry!, fit_surface_projection, surface_light_direction, plot3_value_range,
     get_element_bounds, Vec4, Scatter3Element, Line3Element, Vector3Element
-using GeometryBasics: Point3f
+using Fugl: Point3f
 
 approx(a, b) = all(isapprox.(Tuple(a), Tuple(b); atol=1e-5))
 

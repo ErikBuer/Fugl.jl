@@ -7,7 +7,6 @@ export custom_draw, CustomDrawArea, flush_draws!
 export retire!, with_vao, RETIRE_IMMEDIATELY
 include("components/common/draw.jl")
 include("components/common/render_cache.jl")
-include("components/common/rectangle.jl")
 export Rectangle
 
 include("components/common/enum_utils.jl")

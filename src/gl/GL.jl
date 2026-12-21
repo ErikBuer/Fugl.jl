@@ -21,7 +21,7 @@ module GL
 using ModernGL
 using ColorTypes
 using ColorTypes.FixedPointNumbers: N0f8, N0f16
-using GeometryBasics: Vec, Point, Mat, NgonFace
+using ..Geometry: Vec2, Vec3, Vec4, Point2, Point3, Mat3, Mat4, NgonFace
 
 include("stats.jl")
 include("pending.jl")

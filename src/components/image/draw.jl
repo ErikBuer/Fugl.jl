@@ -15,10 +15,10 @@ function draw_texture_quad(texture::GL.Texture, x_px::Float32, y_px::Float32,
 
     # Define texture coordinates
     texturecoordinates = [
-        Vec{2,Float32}(1, 0),  # Bottom-right
-        Vec{2,Float32}(1, 1),  # Top-right
-        Vec{2,Float32}(0, 1),  # Top-left    
-        Vec{2,Float32}(0, 0),  # Bottom-left
+        Vec2{Float32}(1, 0),  # Bottom-right
+        Vec2{Float32}(1, 1),  # Top-right
+        Vec2{Float32}(0, 1),  # Top-left    
+        Vec2{Float32}(0, 0),  # Bottom-left
     ]
 
     # Define the elements (two triangles forming the rectangle)

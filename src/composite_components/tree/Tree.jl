@@ -180,7 +180,7 @@ function render_tree_to_framebuffer(view::TreeView, cache::RenderCache, width_po
             fb_projection = get_orthographic_matrix(0.0f0, width_points, height_points, 0.0f0, -1.0f0, 1.0f0)
 
             # Draw the tree into the framebuffer using shared function
-            render_tree_content(view, 0.0f0, 0.0f0, width_points, height_points, fb_projection, GeometryBasics.Point{2,Float32}((mouse_x, mouse_y)), window_size)
+            render_tree_content(view, 0.0f0, 0.0f0, width_points, height_points, fb_projection, Point2f(mouse_x, mouse_y), window_size)
         finally
             pop_viewport!()
             pop_framebuffer!()
