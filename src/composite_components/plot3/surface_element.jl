@@ -133,8 +133,8 @@ function surface_value_range(elements::Vector{<:AbstractPlotElement})::Union{Not
     high = -Inf32
     for element in elements
         element isa AbstractPlot3Element || continue
-        element.muted && continue
-        range = plot3_value_range(element)
+        plot_element_muted(element) && continue
+        range = as_plot3_element(plot3_value_range, element)
         range === nothing && continue
         low = min(low, range[1])
         high = max(high, range[2])

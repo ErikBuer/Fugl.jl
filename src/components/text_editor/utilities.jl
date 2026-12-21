@@ -1,5 +1,4 @@
 using Tokenize
-using InteractiveUtils
 
 """
 Abstract base type for text editor components.
@@ -254,24 +253,29 @@ function get_selected_text_or_line(state::EditorState)::String
 end
 
 """
-Copy text to system clipboard using Julia's standard library.
+Put text on the system clipboard, through GLFW: Julia's own `clipboard` starts a process
+(`pbcopy`, `xclip`), which `juliac --trim` cannot compile. Does nothing without GLFW, as in a
+headless render.
 """
 function copy_to_clipboard(text::String)
+    GLFW.is_initialized() || return
     try
-        InteractiveUtils.clipboard(text)
+        GLFW.SetClipboardString(GLFW.Window(C_NULL), text)
     catch e
-        @warn "Failed to copy to clipboard: $e"
+        @warn "Failed to copy to clipboard" exception = e
     end
+    return
 end
 
 """
-Get text from system clipboard using Julia's standard library.
+The text on the system clipboard, through GLFW; `""` when there is none or without GLFW.
 """
 function get_from_clipboard()::String
+    GLFW.is_initialized() || return ""
     try
-        return InteractiveUtils.clipboard()
+        return GLFW.GetClipboardString(GLFW.Window(C_NULL))
     catch e
-        @warn "Failed to get from clipboard: $e"
+        @warn "Failed to get from clipboard" exception = e
         return ""
     end
 end

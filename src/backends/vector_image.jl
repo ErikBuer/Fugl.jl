@@ -44,8 +44,7 @@ function colormap_image(
     x_indices = to_range(tex_x_min, tex_x_max, x_extent)
     y_indices = to_range(tex_y_min, tex_y_max, y_extent)
 
-    nan_rgba = RGBA{N0f8}(clamp(nan_color[1], 0, 1), clamp(nan_color[2], 0, 1),
-        clamp(nan_color[3], 0, 1), clamp(nan_color[4], 0, 1))
+    nan_rgba = rgba_n0f8(nan_color[1], nan_color[2], nan_color[3], nan_color[4])
 
     image = Matrix{RGBA{N0f8}}(undef, length(y_indices), length(x_indices))
     for (row, y) in enumerate(reverse(y_indices))
@@ -55,7 +54,7 @@ function colormap_image(
                 image[row, column] = nan_rgba
             else
                 red, green, blue = colormap_color(colormap, value)
-                image[row, column] = RGBA{N0f8}(clamp(red, 0, 1), clamp(green, 0, 1), clamp(blue, 0, 1), 1)
+                image[row, column] = rgba_n0f8(red, green, blue, 1.0f0)
             end
         end
     end
@@ -65,20 +64,23 @@ end
 """
     encode_png_base64(image)::Union{String,Nothing}
 
-Encode an RGBA image as a base64 PNG for a `data:` URI, or `nothing` if no PNG writer is
-available in this session.
-
-Encoding goes through FileIO, which resolves ImageIO lazily; a JuliaC image or a stripped
-environment may not have it, and an export that loses one heatmap is a better outcome than one
-that throws.
+Encode an RGBA image as a base64 PNG for a `data:` URI, or `nothing` if it cannot be encoded — an
+export that loses one heatmap is a better outcome than one that throws.
 """
 function encode_png_base64(image::Matrix{RGBA{N0f8}})::Union{String,Nothing}
-    buffer = IOBuffer()
-    try
-        FileIO.save(FileIO.Stream{FileIO.format"PNG"}(buffer), image)
-    catch exception
-        @warn "SVG export could not encode a raster image; omitting it" exception = exception
+    png = encode_png(image)
+    if png === nothing
+        @warn "SVG export could not encode a raster image; omitting it"
         return nothing
     end
-    return base64encode(take!(buffer))
+    return base64_text(png)
+end
+
+"""
+An `RGBA{N0f8}` from channels in 0…1, clamped. Built from the bytes: `RGBA{N0f8}(::Float32…)`
+checks its range with an error message `juliac --trim` cannot compile.
+"""
+function rgba_n0f8(red::Real, green::Real, blue::Real, alpha::Real)::RGBA{N0f8}
+    byte(value) = reinterpret(N0f8, unsafe_trunc(UInt8, round(clamp(Float32(value), 0.0f0, 1.0f0) * 255.0f0)))
+    return RGBA{N0f8}(byte(red), byte(green), byte(blue), byte(alpha))
 end

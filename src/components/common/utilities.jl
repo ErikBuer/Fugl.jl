@@ -30,3 +30,13 @@ function inside_component(view::AbstractView, x::Float32, y::Float32, width::Flo
     return mouse_x >= x && mouse_x <= x + width && mouse_y >= y && mouse_y <= y + height &&
            pointer_in_clip(mouse_x, mouse_y)
 end
+
+"""
+Whether `button` is held after a press inside the component — where a drag that is still going
+on began, wherever the pointer is now.
+"""
+function pressed_inside(view::AbstractView, x::Float32, y::Float32, width::Float32, height::Float32,
+    input::InputState, button::MouseButton=LeftButton)::Bool
+    start = input.drag_start_position[button]
+    return start !== nothing && inside_component(view, x, y, width, height, start[1], start[2])
+end

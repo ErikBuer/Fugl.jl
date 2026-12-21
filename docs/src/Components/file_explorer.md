@@ -13,14 +13,15 @@ using Main.DocsPalette
 fe_state = Ref(FileExplorerState(homedir()))
 
 function MyApp()
-    return Container(
+    return Card("FileExplorer",
         FileExplorer(
             fe_state[];
             on_state_change=(ns) -> fe_state[] = ns,
             on_open=(abs_path, name, is_dir) -> println("Opened: $abs_path"),
             style=demo_file_explorer()
         ),
-        style=demo_page()
+        style=demo_card(),
+        title_style=demo_title()
     )
 end
 

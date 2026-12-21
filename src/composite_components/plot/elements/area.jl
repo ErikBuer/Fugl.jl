@@ -109,7 +109,7 @@ end
 
 
 # Drawing
-function draw_plot_element_culled(element::XAreaElement, data_to_screen::Function, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
+function draw_plot_element_culled(element::XAreaElement, data_to_screen::D, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle) where {D}
     x_lo = max(element.x_min, effective_bounds.x)
     x_hi = min(element.x_max, effective_bounds.x + effective_bounds.width)
     if x_lo >= x_hi
@@ -130,7 +130,7 @@ function draw_plot_element_culled(element::XAreaElement, data_to_screen::Functio
     draw_rectangle(current_backend(), vertices, color, projection_matrix)
 end
 
-function draw_plot_element_culled(element::YAreaElement, data_to_screen::Function, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
+function draw_plot_element_culled(element::YAreaElement, data_to_screen::D, transform::PlotTransform, projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle) where {D}
     y_lo = max(element.y_min, effective_bounds.y)
     y_hi = min(element.y_max, effective_bounds.y + effective_bounds.height)
     if y_lo >= y_hi

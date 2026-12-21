@@ -6,11 +6,21 @@ Set the uniform `name` of the bound `program`. A name the program has no active 
 ignored: the shader compiler drops uniforms a shader does not use, and setting one must not fail
 because of that. A texture is bound to texture `unit` and the sampler set to it.
 """
-function gluniform(program::Program, name::Symbol, values...)
+function gluniform(program::Program, name::Symbol, value)
     location = get(program.uniforms, name, GLint(-1))
     location == -1 && return nothing
     count_uniform!()
-    gluniform(location, values...)
+    gluniform(location, value)
+    return nothing
+end
+
+# A method per arity, not `values...`: arguments a method only passes on are compiled for
+# `Vararg{Any}`, and the call they go to is then a dynamic dispatch (which `juliac --trim` refuses).
+function gluniform(program::Program, name::Symbol, unit::Integer, texture::Texture)
+    location = get(program.uniforms, name, GLint(-1))
+    location == -1 && return nothing
+    count_uniform!()
+    gluniform(location, unit, texture)
     return nothing
 end
 

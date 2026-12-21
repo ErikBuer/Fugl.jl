@@ -51,10 +51,12 @@ const IntCallback = Callback{Nothing,Tuple{Int}}
 `f` as a callback of that type: a constructor's way to accept a plain closure. A callback that
 already is of that type is passed through untouched.
 """
-wrap_callback(::Type{Callback{R,Args}}, f) where {R,Args<:Tuple} = Callback{R,Args}(f)
+# `f::F`: an argument a method only passes on is compiled for `Function` rather than its own
+# type, and building the `Callback` would then be a run-time dispatch.
+wrap_callback(::Type{Callback{R,Args}}, f::F) where {R,Args<:Tuple,F} = Callback{R,Args}(f)
 
 # A field typed `Callback{…}` accepts a closure through a struct's default constructor too.
-Base.convert(::Type{Callback{R,Args}}, f) where {R,Args<:Tuple} = Callback{R,Args}(f)
+Base.convert(::Type{Callback{R,Args}}, f::F) where {R,Args<:Tuple,F} = Callback{R,Args}(f)
 Base.convert(::Type{Callback{R,Args}}, callback::Callback{R,Args}) where {R,Args<:Tuple} = callback
 
 """

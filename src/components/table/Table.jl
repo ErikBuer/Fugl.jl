@@ -368,8 +368,8 @@ function interpret_view(view::TableView, x::Float32, y::Float32, width::Float32,
             # A row at the top (no header) or at the bottom of the frame is rounded there.
             at_top = !view.style.show_header && row_idx == 1
             at_bottom = row_bottom >= inner_bottom - inner_radius
-            row_corners = Vec4{Float32}(at_top ? inner_radius : 0, at_top ? inner_radius : 0,
-                at_bottom ? inner_radius : 0, at_bottom ? inner_radius : 0)
+            row_corners = Vec4{Float32}(at_top ? inner_radius : 0.0f0, at_top ? inner_radius : 0.0f0,
+                at_bottom ? inner_radius : 0.0f0, at_bottom ? inner_radius : 0.0f0)
             draw_table_fill(inner_left, row_y, inner_right, row_bottom, row_bg_color, row_corners, projection_matrix)
         end
 
@@ -541,8 +541,8 @@ function detect_click(view::TableView, input_state::InputState, x::Float32, y::F
     end
 
     # Call the cell click callback
-    on_cell_click() = view.on_cell_click(row_idx, col_idx)
-    return ClickResult(Int32(parent_z + 1), on_cell_click)
+    row, column = row_idx, col_idx  # captured once; the loop above reassigns col_idx
+    return ClickResult(Int32(parent_z + 1), () -> view.on_cell_click(row, column))
 end
 
 """

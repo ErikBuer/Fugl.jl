@@ -17,12 +17,8 @@ function clear_texture_cache!()
 end
 
 """Anything an image file decodes to, as the pixels a `RasterPicture` holds."""
-function raster_pixels(image::AbstractMatrix)::Matrix{RGBA{N0f8}}
-    if image isa IndirectArrays.IndirectArray
-        image = image.values[image.index]
-    end
-    return Matrix{RGBA{N0f8}}(RGBA{N0f8}.(image))
-end
+raster_pixels(image::Matrix{RGBA{N0f8}})::Matrix{RGBA{N0f8}} = image
+raster_pixels(image::AbstractMatrix)::Matrix{RGBA{N0f8}} = Matrix{RGBA{N0f8}}(RGBA{N0f8}.(image))
 
 """
 The picture of the image file at `path`, decoded on first use and kept; a grey placeholder (with a
@@ -30,13 +26,17 @@ warning) when it cannot be read.
 """
 function image_picture(file_path::String)::RasterPicture
     get!(texture_cache, file_path) do
-        try
-            RasterPicture(raster_pixels(FileIO.load(file_path)))
+        pixels = try
+            decode_image_file(file_path)
         catch e
-            @warn "Failed to load image at path '$file_path': $e"
-            @warn "Using a placeholder texture instead."
-            RasterPicture(fill(RGBA{N0f8}(0.5, 0.5, 0.5, 1.0), 64, 64))
+            @warn "Failed to read image at path '$file_path'" exception = e
+            nothing
         end
+        if pixels === nothing
+            @warn "No PNG or JPEG picture at '$file_path'; using a placeholder texture instead."
+            pixels = fill(rgba_n0f8(0.5f0, 0.5f0, 0.5f0, 1.0f0), 64, 64)
+        end
+        RasterPicture(pixels)
     end
 end
 

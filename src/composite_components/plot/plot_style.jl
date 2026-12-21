@@ -20,8 +20,8 @@ struct PlotStyle
     y_tick_significant_digits::Int # Significant digits in y tick labels; larger magnitudes switch to scientific notation
     # How each axis places and names its ticks: plain decimals by default, or fractions of a unit
     # (`PiTicks()`) for an axis whose natural grid is multiples of a constant. See `tick_format.jl`.
-    x_tick_format::AbstractTickFormat
-    y_tick_format::AbstractTickFormat
+    x_tick_format::AnyTickFormat
+    y_tick_format::AnyTickFormat
     # Axis label controls (new)
     x_label::String          # Label for x-axis
     y_label::String          # Label for y-axis

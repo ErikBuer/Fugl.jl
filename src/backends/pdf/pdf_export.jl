@@ -122,7 +122,9 @@ reader will reject.
 """
 function finish_page!(doc::PDFDocument)
     content = take!(doc.content)
-    append!(content, Vector{UInt8}(codeunits("Q\n"^max(0, doc.open_groups))))
+    for _ in 1:doc.open_groups
+        append!(content, codeunits("Q\n"))
+    end
 
     transform = page_transform(doc)
     prologue = Vector{UInt8}(codeunits(string(
@@ -169,11 +171,12 @@ function pdf_bytes(doc::PDFDocument)::Vector{UInt8}
         "] /Count ", length(page_objects), " >>"))
     for (index, page) in enumerate(page_objects)
         (_, page_width, page_height) = doc.pages[index]
+        # In pieces of a few: `string` of ten or more arguments takes them as `Any`, which
+        # `juliac --trim` cannot compile.
         set_object!(doc, page, string(
-            "<< /Type /Page /Parent ", pages, " 0 R /MediaBox [0 0 ",
-            pdf_number(page_width), " ", pdf_number(page_height), "]",
-            " /Resources ", resources,
-            " /Contents ", content_objects[index], " 0 R >>"))
+            string("<< /Type /Page /Parent ", pages, " 0 R /MediaBox [0 0 "),
+            string(pdf_number(page_width), " ", pdf_number(page_height), "]"),
+            string(" /Resources ", resources, " /Contents ", content_objects[index], " 0 R >>")))
     end
 
     output = IOBuffer()
@@ -194,7 +197,8 @@ function pdf_bytes(doc::PDFDocument)::Vector{UInt8}
     write(output, string("xref\n0 ", length(doc.objects) + 1, "\n"))
     write(output, "0000000000 65535 f \n")
     for offset in offsets
-        write(output, string(lpad(offset, 10, '0'), " 00000 n \n"))
+        # `string(…; pad)`, not `lpad`, which goes through a `repeat` `juliac --trim` does not compile.
+        write(output, string(string(offset; pad=10), " 00000 n \n"))
     end
 
     write(output, string("trailer\n<< /Size ", length(doc.objects) + 1,
@@ -214,7 +218,7 @@ the paper measures, defaulting to the render size read as PDF points. See [`rend
 why the two are separate.
 """
 struct PDFPage
-    ui::Callback{AbstractView,Tuple{}}
+    ui::Callback{AnyView,Tuple{}}  # the page's view, wrapped so it is drawn by static calls
     width::Float32
     height::Float32
     page_width_mm::Union{Float32,Nothing}
@@ -227,7 +231,7 @@ function PDFPage(ui;
     page_width_mm::Union{Float32,Nothing}=nothing,
     page_height_mm::Union{Float32,Nothing}=nothing)
 
-    return PDFPage(wrap_callback(Callback{AbstractView,Tuple{}}, ui),
+    return PDFPage(wrap_callback(Callback{AnyView,Tuple{}}, ui),
         width, height, page_width_mm, page_height_mm)
 end
 
@@ -360,7 +364,7 @@ end
 
 Write one frame of `ui_function` to `path` as PDF. Keyword arguments are [`render_pdf`](@ref)'s.
 """
-function save_pdf(path::AbstractString, ui_function::Function; kwargs...)
+function save_pdf(path::AbstractString, ui_function::F; kwargs...) where {F<:Function}
     open(path, "w") do io
         write(io, render_pdf(ui_function; kwargs...))
     end

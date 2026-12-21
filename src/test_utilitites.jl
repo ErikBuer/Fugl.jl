@@ -1,4 +1,3 @@
-using FileIO, ImageCore
 
 function create_offscreen_framebuffer(width::Int, height::Int)
     framebuffer = Ref{UInt32}(0)
@@ -42,8 +41,12 @@ path opens an offscreen GLFW window, compiles every shader and drops every cache
 a page full of examples pays once per example. The vector backends need no context at all, so the
 same page's images cost a layout pass each — the reason the documentation's examples are `.svg`.
 """
-function screenshot(ui_function::Function, output_file::String, width::Int, height::Int)
-    return screenshot(screenshot_backend(output_file), ui_function, output_file, width, height)
+function screenshot(ui_function::F, output_file::String, width::Int, height::Int) where {F<:Function}
+    # Each backend by name, so the call is static (`juliac --trim`), not a dispatch on a type value.
+    backend = screenshot_backend(output_file)
+    backend === SVGBackend && return screenshot(SVGBackend, ui_function, output_file, width, height)
+    backend === PDFBackend && return screenshot(PDFBackend, ui_function, output_file, width, height)
+    return screenshot(GLBackend, ui_function, output_file, width, height)
 end
 
 """
@@ -61,15 +64,14 @@ end
 Vector screenshots: the same frame `render_svg`/`render_pdf` renders, written to `output_file`.
 No OpenGL context is created, so these run anywhere and cost a layout pass.
 """
-screenshot(::Type{SVGBackend}, ui_function::Function, output_file::String, width::Int, height::Int) =
+screenshot(::Type{SVGBackend}, ui_function::F, output_file::String, width::Int, height::Int) where {F<:Function} =
     save_svg(output_file, ui_function; width=Float32(width), height=Float32(height))
 
-screenshot(::Type{PDFBackend}, ui_function::Function, output_file::String, width::Int, height::Int) =
+screenshot(::Type{PDFBackend}, ui_function::F, output_file::String, width::Int, height::Int) where {F<:Function} =
     save_pdf(output_file, ui_function; width=Float32(width), height=Float32(height))
 
 """
-The raster screenshot: an offscreen GLFW window and framebuffer, read back and saved through
-`FileIO`. Everything it builds — shaders, fonts, glyph atlas, render caches — is dropped again
+The raster screenshot: an offscreen GLFW window and framebuffer, read back and saved as a PNG. Everything it builds — shaders, fonts, glyph atlas, render caches — is dropped again
 before it returns, so one screenshot cannot leave state behind for the next.
 """
 function screenshot(::Type{GLBackend}, ui_function::Function, output_file::String, width::Int, height::Int)
@@ -117,10 +119,12 @@ function screenshot(::Type{GLBackend}, ui_function::Function, output_file::Strin
     buffer = Array{UInt8}(undef, 3, width, height)  # RGB format
     ModernGL.glReadPixels(0, 0, width, height, ModernGL.GL_RGB, ModernGL.GL_UNSIGNED_BYTE, buffer)
 
-    flipped_buffer = reverse(buffer, dims=3)
-
-    img = permutedims(flipped_buffer, (3, 2, 1))  # Convert to (width, height, channels)
-    save(output_file, img)
+    # GL reads rows from the bottom; the picture's first row is its top.
+    img = [RGBA{N0f8}(reinterpret(N0f8, buffer[1, column, height-row+1]), reinterpret(N0f8, buffer[2, column, height-row+1]),
+        reinterpret(N0f8, buffer[3, column, height-row+1]), reinterpret(N0f8, 0xff)) for row in 1:height, column in 1:width]
+    endswith(lowercase(output_file), ".png") || @warn "A screenshot is written as PNG whatever its name says" output_file
+    png = encode_png(img)
+    png === nothing ? (@warn "Could not encode the screenshot" output_file) : write(output_file, png)
 
     # Restore GL state and cleanup
     pop_viewport!()

@@ -61,7 +61,7 @@ Keep the projection a plot drew with for the gestures of the next frames (see
 `RememberedSurfaceView`).
 """
 function remember_surface_projection!(cache_id::UInt64, projection::SurfaceProjection,
-    origin_x::Float32, origin_y::Float32, refit)
+    origin_x::Float32, origin_y::Float32, refit::F) where {F}
     if length(SURFACE_LAST_PROJECTIONS) >= SURFACE_MAX_REMEMBERED_PROJECTIONS &&
        !haskey(SURFACE_LAST_PROJECTIONS, cache_id)
         empty!(SURFACE_LAST_PROJECTIONS)

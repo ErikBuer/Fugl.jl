@@ -1,0 +1,57 @@
+name: Trim
+
+# Builds the component zoo with `juliac --trim=safe` (`test/trim/zoo_app.jl`): the verifier fails the
+# build on any call left to run-time dispatch. The program then renders the zoo to PNG, SVG and PDF,
+# and `compare_zoo.jl` holds that against the same file run under Julia.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  trim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Install system dependencies
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/azure-cli.list \
+                     /etc/apt/sources.list.d/microsoft-prod.list \
+                     /etc/apt/sources.list.d/packages.microsoft.com*.list
+          sudo apt-get update && sudo apt-get install -y xvfb libgl1 mesa-utils
+
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1'
+      - uses: julia-actions/cache@v2
+
+      - name: Instantiate
+        run: julia --startup-file=no --project=test/trim -e 'using Pkg; Pkg.instantiate()'
+
+      - name: Build with --trim=safe
+        run: |
+          julia --startup-file=no --project=test/trim -m JuliaC \
+            --output-exe zoo_app --bundle build --project test/trim \
+            --trim=safe --experimental test/trim/zoo_app.jl
+
+      - name: Render, trimmed and under Julia
+        run: |
+          mkdir -p out/trimmed out/julia
+          xvfb-run -a -s '-screen 0 1024x768x24' build/bin/zoo_app out/trimmed
+          xvfb-run -a -s '-screen 0 1024x768x24' \
+            julia --startup-file=no --project=test/trim test/trim/zoo_app.jl out/julia
+
+      - name: Compare
+        run: julia --startup-file=no --project=test/trim test/trim/compare_zoo.jl out/trimmed out/julia
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zoo
+          path: out/
+          if-no-files-found: ignore

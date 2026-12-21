@@ -25,8 +25,8 @@ function plot3_vector_cap(elements::Vector{<:AbstractPlotElement}, state::Plot3S
     counts = Int[]
     for element in elements
         element isa AbstractPlot3Element || continue
-        element.muted && continue
-        geometry = cached_plot3_geometry(element, state, style)
+        plot_element_muted(element) && continue
+        geometry = as_plot3_element(element -> cached_plot3_geometry(element, state, style), element)
         geometry === nothing || push!(counts, plot3_triangle_count(geometry))
     end
     total = sum(counts; init=0)

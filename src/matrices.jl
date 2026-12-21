@@ -4,14 +4,14 @@
 Create an orthographic projection matrix.
 """
 @inline function get_orthographic_matrix(left::T, right::T, bottom::T, top::T, near::T, far::T)::Mat4{Float32} where {T<:Real}
-    orthographic_matrix = [
-        2.0/(right-left) 0.0 0.0 -(right + left)/(right-left)
-        0.0 2.0/(top-bottom) 0.0 -(top + bottom)/(top-bottom)
-        0.0 0.0 -2.0/(far-near) -(far + near)/(far-near)
-        0.0 0.0 0.0 1.0
-    ]
-
-    return Float32.(Mat4(orthographic_matrix))
+    # The scales in Float64, the offsets in `T`: as the matrix literal this replaces computed them
+    # (it mixed the two, which made it a call `juliac --trim` cannot compile). Column by column.
+    return Mat4{Float32}(
+        2.0 / (right - left), 0, 0, 0,
+        0, 2.0 / (top - bottom), 0, 0,
+        0, 0, -2.0 / (far - near), 0,
+        -(right + left) / (right - left), -(top + bottom) / (top - bottom), -(far + near) / (far - near), 1,
+    )
 end
 
 function get_identity_matrix()
@@ -56,7 +56,7 @@ and not the projection, gets it as a group (`begin_group`). Whatever `f` draws t
 [`AFFINE_IDENTITY`](@ref) changes nothing and runs `f` on the projection as it is, so a caller
 whose transform is often the identity (an unrotated label) need not test for it.
 """
-function with_affine_transform(f::Function, projection_matrix::Mat4{Float32}, transform::NTuple{6,Float32})
+function with_affine_transform(f::F, projection_matrix::Mat4{Float32}, transform::NTuple{6,Float32}) where {F}
     transform == AFFINE_IDENTITY && return f(projection_matrix)
     if vector_output(current_backend())
         begin_group(current_backend(), transform)

@@ -110,17 +110,17 @@ the low one), across the meridional half-plane at a φ rim. *Not* the radial dir
 culling uses, which lies inside the face rather than across it.
 """
 function push_pattern_cut_faces!(geometry::Plot3Geometry, values::AbstractMatrix{Float32},
-    theta::Tuple{Vector{Int},Vector{Float32}}, phi::Tuple{Vector{Int},Vector{Float32}},
-    place::Function, origin::Point3f, turn::Function, color::Function)
+    theta_samples::Tuple{Vector{Int},Vector{Float32}}, phi_samples::Tuple{Vector{Int},Vector{Float32}},
+    place::P, origin::Point3f, turn::T, color::C) where {P<:Function,T<:Function,C<:Function}
 
-    theta_indices, theta_angles = theta
-    phi_indices, phi_angles = phi
+    theta_indices, theta_angles = theta_samples
+    phi_indices, phi_angles = phi_samples
     phi_low, phi_high = first(phi_angles), last(phi_angles)
     full_turn = abs((phi_high - phi_low) - 2.0f0 * Float32(π)) < 1.0f-3
 
     function fan(outward_local, rim_values, rim_angles)
         outward = Vec3f(turn(outward_local)...)
-        rim = [place(value, theta, phi) for (value, (theta, phi)) in zip(rim_values, rim_angles)]
+        rim = Point3f[place(value, theta, phi) for (value, (theta, phi)) in zip(rim_values, rim_angles)]
         for index in 1:(length(rim)-1)
             near, far = rim[index], rim[index+1]
             normal = LinearAlgebra.cross(Vec3f(near - origin), Vec3f(far - origin))
@@ -131,20 +131,20 @@ function push_pattern_cut_faces!(geometry::Plot3Geometry, values::AbstractMatrix
     end
 
     function theta_rim(slot::Int, outward_sign::Float32)
-        theta = theta_angles[slot]
-        sin_theta, cos_theta = sincos(theta)
+        rim_theta = theta_angles[slot]
+        sin_theta, cos_theta = sincos(rim_theta)
         phi_mid = (phi_low + phi_high) / 2.0f0
         fan(outward_sign .* (cos_theta * cos(phi_mid), cos_theta * sin(phi_mid), -sin_theta),
-            [values[theta_indices[slot], index] for index in phi_indices],
-            [(theta, phi) for phi in phi_angles])
+            Float32[values[theta_indices[slot], index] for index in phi_indices],
+            Tuple{Float32,Float32}[(rim_theta, phi) for phi in phi_angles])
     end
 
     function phi_rim(slot::Int, outward_sign::Float32)
-        phi = phi_angles[slot]
-        sin_phi, cos_phi = sincos(phi)
+        rim_phi = phi_angles[slot]
+        sin_phi, cos_phi = sincos(rim_phi)
         fan(outward_sign .* (-sin_phi, cos_phi, 0.0f0),
-            [values[index, phi_indices[slot]] for index in theta_indices],
-            [(theta, phi) for theta in theta_angles])
+            Float32[values[index, phi_indices[slot]] for index in theta_indices],
+            Tuple{Float32,Float32}[(theta, rim_phi) for theta in theta_angles])
     end
 
     # The poles are not rims: the surface closes on itself there.

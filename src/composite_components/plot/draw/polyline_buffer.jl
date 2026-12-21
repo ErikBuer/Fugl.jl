@@ -125,13 +125,32 @@ anything else through `hash`.
 function plot_elements_hash(elements::AbstractVector)::UInt
     h = UInt64(length(elements))
     for element in elements
-        h = hash_step(h, UInt64(objectid(typeof(element))))
-        for name in fieldnames(typeof(element))
-            value = getfield(element, name)
-            h = value isa Array{Float32} ? words_hash(vec(value), h) : hash_step(h, UInt64(hash(value)))
-        end
+        seed = h
+        h = as_plot_element(element -> element_content_hash(element, seed), element)
     end
     return hash_finalize(h) % UInt
+end
+
+"""
+    element_content_hash(element, seed) -> UInt64
+
+One element's part of `plot_elements_hash`: its type, then each field — a `Float32` array through
+`words_hash`, anything else through `hash`. Generated per element type, so each field is read as
+its own type.
+"""
+@generated function element_content_hash(element, seed::UInt64)::UInt64
+    steps = Expr[:(h = hash_step(seed, UInt64(objectid(element_type))))]
+    for name in fieldnames(element)
+        push!(steps, quote
+            value = getfield(element, $(QuoteNode(name)))
+            h = value isa Array{Float32} ? words_hash(vec(value), h) : hash_step(h, UInt64(hash(value)))
+        end)
+    end
+    return quote
+        element_type = $element
+        $(steps...)
+        return h
+    end
 end
 
 """

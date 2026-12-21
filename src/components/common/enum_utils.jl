@@ -27,10 +27,3 @@ function enum_index(value::T) where T<:Enum
     values = enum_values(T)
     return findfirst(==(value), values)
 end
-
-"""
-Generic function to convert string to enum value.
-"""
-function string_to_enum(::Type{T}, str::String) where T<:Enum
-    return eval(Symbol(str))
-end

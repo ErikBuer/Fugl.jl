@@ -27,7 +27,7 @@ const CODE_LANGUAGE_ALIASES = Dict{String,Symbol}(
 
 The language a fence's info string (` ```julia `, ` ```c++ {.numberLines} `) or an extension names.
 Only the first word counts. A name with no alias is kept as its own symbol, so it is drawn plain
-until a `tokenize_code_line` method for it exists.
+unless an application registers it (`register_code_language!`).
 """
 function code_language(name::AbstractString)::Symbol
     words = split(name)
@@ -41,8 +41,46 @@ end
 One line coloured as `language`, starting in `entry_state`.
 """
 function tokenize_line(line::String, language::Symbol, entry_state::Symbol)::LineTokenData
-    runs, exit_state = tokenize_code_line(Val(language), line, entry_state)
+    runs, exit_state = tokenize_language_line(language, line, entry_state)
     return LineTokenData(line, language, entry_state, exit_state, runs)
+end
+
+"""
+    tokenize_language_line(language, line, entry_state) -> (runs, exit_state)
+
+`tokenize_code_line` for `language`, or a registered language's tokenizer. Each built-in language is
+named rather than reached through `Val(language)`: a type made from a value at run time is a dynamic
+dispatch, which `juliac --trim` cannot compile.
+"""
+function tokenize_language_line(language::Symbol, line::String, entry_state::Symbol)::Tuple{Vector{SyntaxRun},Symbol}
+    language === :julia && return tokenize_code_line(Val(:julia), line, entry_state)
+    language === :c && return tokenize_code_line(Val(:c), line, entry_state)
+    language === :cpp && return tokenize_code_line(Val(:cpp), line, entry_state)
+    language === :markdown && return tokenize_code_line(Val(:markdown), line, entry_state)
+    return tokenize_registered_line(language, line, entry_state)
+end
+
+"""What colours a line: its runs and the state it leaves."""
+const LineTokenizer = Callback{Tuple{Vector{SyntaxRun},Symbol},Tuple{String,Symbol}}
+
+"""The languages an application added, by name (`register_code_language!`)."""
+const REGISTERED_CODE_LANGUAGES = Dict{Symbol,LineTokenizer}()
+
+"""
+    register_code_language!(language::Symbol, tokenize)
+
+Colour code in `language` with `tokenize(line::String, entry_state::Symbol) -> (runs, exit_state)`,
+as the built-in `tokenize_code_line` methods do (`runs` a `Vector{SyntaxRun}`; `entry_state` is
+`:code` at the first line and whatever the line before left after it). Register when the program
+runs — in `__init__` or before `run` — not at load time: a callback kept from a precompiled or
+JuliaC image has lost its pointer.
+"""
+register_code_language!(language::Symbol, tokenize::F) where {F} =
+    (REGISTERED_CODE_LANGUAGES[language] = LineTokenizer(tokenize); nothing)
+
+function tokenize_registered_line(language::Symbol, line::String, entry_state::Symbol)::Tuple{Vector{SyntaxRun},Symbol}
+    tokenize = get(REGISTERED_CODE_LANGUAGES, language, nothing)
+    return tokenize === nothing ? (SyntaxRun[], :code) : tokenize(line, entry_state)
 end
 
 """
@@ -65,7 +103,8 @@ end
     tokenize_code_line(::Val{language}, line, entry_state) -> (runs, exit_state)
 
 `runs` are `(byte position, text, colour)`, in order; the gaps between them are drawn in
-`SYNTAX_COLORS.text`. A language without a method is plain text.
+`SYNTAX_COLORS.text`. The built-in languages; `tokenize_line` names each, and an application adds
+one with `register_code_language!` rather than a method here.
 """
 tokenize_code_line(::Val, ::String, ::Symbol) = (SyntaxRun[], :code)
 
@@ -532,7 +571,7 @@ function tokenize_code_line(::Val{:markdown}, line::String, entry_state::Symbol)
             push!(runs, SyntaxRun(1, line, SYNTAX_COLORS.comment))
             return runs, :code
         end
-        code_runs, exit_state = tokenize_code_line(Val(language), line, inner)
+        code_runs, exit_state = tokenize_language_line(language, line, inner)
         return code_runs, markdown_fence_state(marker, language, exit_state)
     end
 

@@ -39,11 +39,8 @@ function surface_label_margin(axes_style::BoxAxesStyle, style::Plot3Style,
 
     widest_tick = 0.0f0
     for axis in 1:3
-        step = length(ticks[axis]) >= 2 ? ticks[axis][2] - ticks[axis][1] : nothing
-        format = surface_tick_formats(axes_style)[axis]
-        for tick in ticks[axis]
-            widest_tick = max(widest_tick,
-                half_width(tick_label(format, Float64(tick), style.tick_significant_digits; step=step)))
+        for label in axis_tick_labels(surface_tick_formats(axes_style)[axis], ticks[axis], style.tick_significant_digits)
+            widest_tick = max(widest_tick, half_width(label))
         end
     end
 
@@ -155,8 +152,8 @@ function surface_footprint(elements::Vector{<:AbstractPlotElement})
     y_high = -Inf32
     for element in elements
         element isa AbstractPlot3Element || continue
-        element.muted && continue
-        bounds = get_element_bounds(element)
+        plot_element_muted(element) && continue
+        bounds = as_plot3_element(get_element_bounds, element)
         x_low = min(x_low, bounds[1], bounds[2])
         x_high = max(x_high, bounds[1], bounds[2])
         y_low = min(y_low, bounds[3], bounds[4])
@@ -339,9 +336,8 @@ function draw_surface_tick_labels(projection::SurfaceProjection, axes_style::Box
         away_x /= norm
         away_y /= norm
 
-        step = length(ticks[axis]) >= 2 ? ticks[axis][2] - ticks[axis][1] : nothing
-        format = surface_tick_formats(axes_style)[axis]
-        for tick in ticks[axis]
+        labels = axis_tick_labels(surface_tick_formats(axes_style)[axis], ticks[axis], style.tick_significant_digits)
+        for (index, tick) in enumerate(ticks[axis])
             coordinate = surface_axis_coordinate(projection, axis, tick)
             abs(coordinate) <= surface_half_extent(projection, axis) + 1.0f-4 || continue
 
@@ -354,7 +350,7 @@ function draw_surface_tick_labels(projection::SurfaceProjection, axes_style::Box
 
             offset = SURFACE_TICK_LENGTH + SURFACE_TICK_LABEL_GAP + style.label_size_points / 2.0f0
 
-            draw_text_anchored(font, tick_label(format, Float64(tick), style.tick_significant_digits; step=step),
+            draw_text_anchored(font, labels[index],
                 anchor[1] + away_x * offset, anchor[2] + away_y * offset,
                 style.label_size_points, projection_matrix, style.label_color;
                 anchor_x=:center, anchor_y=:middle)

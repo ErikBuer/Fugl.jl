@@ -896,7 +896,7 @@ function interpret_view(
             framebuffer, color_texture, depth_texture = create_render_framebuffer(cache_width_pixels, cache_height_pixels; with_depth=false)
             update_cache!(cache, framebuffer, color_texture, depth_texture, content_hash, bounds_pixels)
         else
-            update_cache!(cache, cache.framebuffer, cache.color_texture, cache.depth_texture, content_hash, bounds_pixels)
+            update_cache!(cache, content_hash, bounds_pixels)
         end
 
         push_framebuffer!(cache.framebuffer)

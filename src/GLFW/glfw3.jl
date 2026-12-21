@@ -1056,6 +1056,17 @@ end
 
 @callback Joystick(joy::Joystick, event::DeviceConfigEvent)
 
+# Clipboard. Since GLFW 3.3 the window is ignored and may be null.
+function SetClipboardString(window::Window, text::AbstractString)
+	require_main_thread()
+	ccall((:glfwSetClipboardString, libglfw), Cvoid, (Window, Cstring), window, text)
+end
+function GetClipboardString(window::Window)::String
+	require_main_thread()
+	ptr = ccall((:glfwGetClipboardString, libglfw), Cstring, (Window,), window)
+	return ptr == C_NULL ? "" : unsafe_string(ptr)
+end
+
 # Context handling
 function MakeContextCurrent(window::Window)
 	return ccall((:glfwMakeContextCurrent, libglfw), Cvoid, (Window,), window)

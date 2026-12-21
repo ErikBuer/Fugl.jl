@@ -208,6 +208,10 @@ function draw_axes_with_labels(
     y_tick_significant_digits::Int=3,
     x_tick_format::AbstractTickFormat=NUMERIC_TICKS,
     y_tick_format::AbstractTickFormat=NUMERIC_TICKS,
+    # The labels and offset `tick_label_strings` gives for each axis, when the caller has them:
+    # then the formats are not used.
+    x_tick_strings::Union{Nothing,Tuple{Vector{String},Float64}}=nothing,
+    y_tick_strings::Union{Nothing,Tuple{Vector{String},Float64}}=nothing,
     label_color::Vec4{Float32}=Vec4{Float32}(0.0, 0.0, 0.0, 1.0),
     label_offset_px::Float32=5.0f0,
     axis_color::Vec4{Float32}=Vec4{Float32}(0.0, 0.0, 0.0, 1.0),
@@ -315,8 +319,10 @@ function draw_axes_with_labels(
     # Formatted for the axis as a whole rather than tick by tick: an axis format may write its
     # labels differently depending on what the other ticks need (see `axis_tick_labels`), and this
     # is the same call `plot_area_insets` measured the label column with.
-    x_tick_labels, x_offset = tick_label_strings(x_ticks, x_tick_significant_digits; format=x_tick_format)
-    y_tick_labels, y_offset = tick_label_strings(y_ticks, y_tick_significant_digits; format=y_tick_format)
+    x_tick_labels, x_offset = x_tick_strings === nothing ?
+                              tick_label_strings(x_ticks, x_tick_significant_digits, x_tick_format) : x_tick_strings
+    y_tick_labels, y_offset = y_tick_strings === nothing ?
+                              tick_label_strings(y_ticks, y_tick_significant_digits, y_tick_format) : y_tick_strings
 
     # Draw x-axis labels along the bottom edge (outside plot area) if x-tick labels are enabled
     if show_x_tick_labels

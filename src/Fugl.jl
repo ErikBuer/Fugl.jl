@@ -12,14 +12,14 @@ using .FreeType
 using .FreeType.Abstraction
 using GeometryBasics
 using GeometryBasics: MMatrix
-using IndirectArrays
 export Vec4f, Vec4
 using ColorTypes
 using ColorTypes.FixedPointNumbers: N0f8
-using Base64: base64encode
 using Zlib_jll: libz
-import FileIO
+using libpng_jll: libpng
+using JpegTurbo_jll: libturbojpeg
 import LinearAlgebra
+using LinearAlgebra: norm
 # Reading SVG documents into shapes and rasterizing them (`src/SVG/`), for `components/image/svg_picture.jl`.
 include("SVG/SVG.jl")
 import .SVG
@@ -109,6 +109,7 @@ export push_text_raster_mode!, pop_text_raster_mode!
 # The SVG backend
 include("backends/vector_common.jl")
 include("backends/vector_text.jl")
+include("backends/png.jl")
 include("backends/vector_image.jl")
 include("backends/vector_font.jl")
 include("backends/svg/svg_document.jl")
@@ -237,17 +238,17 @@ function run(ui_function::Function;
     # Load default font if not already loaded
     get_default_font()
 
-    # Initialize local states
-    mouse_state = InputState()
+    # What the window's callbacks write and each frame reads (under `OPENGL_LOCK`).
+    input = InputState()
 
     # Store callbacks in local variables to prevent GC
     # Each also asks for the frames that show what the input changed.
-    mouse_callback = (gl_window, button, action, mods) -> (mouse_button_callback(gl_window, button, action, mods, mouse_state); request_redraw!())
-    mouse_pos_callback = (gl_window, xpos, ypos) -> (mouse_position_callback(gl_window, xpos, ypos, mouse_state); request_redraw!())
-    key_callback_func = (gl_window, key, scancode, action, mods) -> (key_callback(gl_window, key, scancode, action, mods, mouse_state); request_redraw!())
-    char_callback_func = (gl_window, codepoint) -> (char_callback(gl_window, codepoint, mouse_state); request_redraw!())
-    scroll_callback_func = (gl_window, xoffset, yoffset) -> (scroll_callback(gl_window, xoffset, yoffset, mouse_state); request_redraw!())
-    drop_callback_func = (gl_window, paths) -> (file_drop_callback(gl_window, paths, mouse_state); request_redraw!())
+    mouse_callback = (gl_window, button, action, mods) -> (mouse_button_callback(gl_window, button, action, mods, input); request_redraw!())
+    mouse_pos_callback = (gl_window, xpos, ypos) -> (mouse_position_callback(gl_window, xpos, ypos, input); request_redraw!())
+    key_callback_func = (gl_window, key, scancode, action, mods) -> (key_callback(gl_window, key, scancode, action, mods, input); request_redraw!())
+    char_callback_func = (gl_window, codepoint) -> (char_callback(gl_window, codepoint, input); request_redraw!())
+    scroll_callback_func = (gl_window, xoffset, yoffset) -> (scroll_callback(gl_window, xoffset, yoffset, input); request_redraw!())
+    drop_callback_func = (gl_window, paths) -> (file_drop_callback(gl_window, paths, input); request_redraw!())
 
     GLFW.SetMouseButtonCallback(gl_window, mouse_callback)
     GLFW.SetCursorPosCallback(gl_window, mouse_pos_callback)
@@ -256,147 +257,30 @@ function run(ui_function::Function;
     GLFW.SetScrollCallback(gl_window, scroll_callback_func)
     GLFW.SetDropCallback(gl_window, drop_callback_func)
     install_redraw_callbacks!(gl_window)
-    install_macos_gestures!(mouse_state)
+    install_macos_gestures!(input)
 
-    # Initialize DPI scaling state
-    # Create default DPI scaling if none provided 
-    if dpi_scaling === nothing
-        dpi_scaling = create_dpi_scaling_ref()
-    end
-    window_width_points, window_height_points = GLFW.GetWindowSize(gl_window)
-    fb_width, fb_height = GLFW.GetFramebufferSize(gl_window)
-    update_dpi_scaling!(dpi_scaling, window_width_points, window_height_points, fb_width, fb_height)
-
-    # Use initial logical coordinate based projection matrix
-    logical_projection_matrix = get_orthographic_matrix(0.0f0, Float32(dpi_scaling[].logical_width), Float32(dpi_scaling[].logical_height), 0.0f0, -1.0f0, 1.0f0)
-
-    # Track frame count for GC management and debug overlay
-    frame_count = 0
-    last_ui = nothing  # Keep reference to prevent premature GC
+    # Every value below keeps one name and one type for the whole loop. A variable that is
+    # reassigned and also read by a closure is boxed as `Any`, and each use of it becomes a call
+    # `juliac --trim` cannot compile — which is what the frame used to be, inside a `do` block.
+    scaling = dpi_scaling === nothing ? create_dpi_scaling_ref() : dpi_scaling
+    idle_interval = Float64(idle_redraw_interval)
     frames_owed = SETTLE_FRAMES  # Frames to draw before waiting for a reason to draw another
-    idle_redraw_interval = Float64(idle_redraw_interval)
+    frame_count = 0
 
-    # Debug overlay timing variables
-    debug_frame_count = Ref(0)
-    debug_last_time = Ref(time())
-    debug_fps = Ref(0.0)  # Store current FPS as Ref for persistence
-    debug_fps_update_interval = 0.5  # Update FPS every 0.5 seconds
-
-    # Choose overlay function at compile time based on fps_overlay flag
+    # The frame-rate overlay, chosen once: both choices are functions known to the compiler.
+    fps_counter = FrameRateCounter()
     debug_overlay = fps_overlay ? render_fps_overlay : render_no_overlay
-
-    # Choose debug stats update function at compile time based on fps_overlay flag
     update_debug_stats = fps_overlay ? update_fps_stats! : update_no_fps_stats
 
     CLOSE_REQUESTED[] = false  # A request left from before this window does not close it.
     set_wake_target_open!(true)
     try
-        # Main loop
         while !window_should_close(gl_window)
             frame_start_time = time()
             frame_count += 1
-            begin_render_cache_frame!()
-            begin_redraw_requests!()
-
-            # Update debug overlay stats using compile-time selected function
-            current_fps_value = update_debug_stats(debug_frame_count, debug_last_time, frame_start_time, debug_fps_update_interval, debug_fps)
-
-            # Update window size and DPI scaling
-            window_width_points, window_height_points = GLFW.GetWindowSize(gl_window)
-            fb_width_px, fb_height_px = GLFW.GetFramebufferSize(gl_window)
-
-            # Update DPI scaling state
-            update_dpi_scaling!(dpi_scaling, window_width_points, window_height_points, fb_width_px, fb_height_px)
-
-            # Calculate our effective UI coordinate system (GLFW logical coordinates scaled by manual_scale)
-            effective_width_points = Float32(window_width_points) / dpi_scaling[].manual_scale
-            effective_height_points = Float32(window_height_points) / dpi_scaling[].manual_scale
-
-            # Poll mouse position and convert from GLFW logical coordinates to our effective coordinate system
-            mouse_x_logical, mouse_y_logical = Tuple(GLFW.GetCursorPos(gl_window))
-            mouse_state.x = mouse_x_logical / dpi_scaling[].manual_scale  # Convert to effective coordinates
-            mouse_state.y = mouse_y_logical / dpi_scaling[].manual_scale
-
-            # Use full viewport - UI should always fill the entire window
-            glViewport(0, 0, fb_width_px, fb_height_px)
-            GL_STATE.current_viewport = (0, 0, Int32(fb_width_px), Int32(fb_height_px))
-
-            # Projection matrix maps our effective coordinate space to fill entire window
-            effective_projection_matrix = get_orthographic_matrix(0.0f0, effective_width_points, effective_height_points, 0.0f0, -1.0f0, 1.0f0)
-
-
-            # Also keep pixel-based projection matrix for overlays and other actual pixel-based rendering
-            pixel_projection_matrix = get_orthographic_matrix(0.0f0, Float32(fb_width_px), Float32(fb_height_px), 0.0f0, -1.0f0, 1.0f0)
-
-            lock(OPENGL_LOCK) do
-                # Clear the screen
-                ModernGL.glClear(ModernGL.GL_COLOR_BUFFER_BIT)
-
-                # What the garbage collector let go of since the last frame, on a frame boundary.
-                GL.delete_released!()
-
-                # IMPORTANT: Copy the input state immediately under lock protection
-                # This prevents GLFW callbacks from modifying buffers while we're reading them
-                locked_state = collect_state!(mouse_state)
-
-                empty!(mouse_state.key_buffer)
-                empty!(mouse_state.key_events)
-
-                # Reset hit-test clip stack for this frame's detect_click pass
-                reset_input_clip!()
-                begin_pointer_frame!()
-
-                # Generate the UI dynamically with error handling
-                try
-                    # Set current DPI scaling context for this rendering frame
-                    set_current_dpi_scaling!(dpi_scaling)
-                    ui::AbstractView = ui_function()
-                    last_ui = ui  # Keep reference to prevent GC during this frame
-
-                    # Use effective coordinates for UI layout - both click detection and rendering must use same coordinate system
-                    click_result = detect_click(ui, locked_state, 0.0f0, 0.0f0, effective_width_points, effective_height_points, Int32(0))
-                    if click_result !== nothing # Run captured action
-                        click_result.action()
-                    end
-
-                    apply_requested_pointer!(gl_window)
-
-                    interpret_view(ui, 0.0f0, 0.0f0, effective_width_points, effective_height_points, effective_projection_matrix, Point2f(Float32(mouse_state.x), Float32(mouse_state.y)), Size(effective_width_points, effective_height_points))
-
-                    # Render overlays after main content
-                    render_overlays()
-
-                    # Framerate debug overlay (uses effective coordinates for consistent positioning)
-                    # Render overlay using compile-time-selected function
-                    debug_overlay(frame_count, current_fps_value, effective_width_points, effective_height_points, effective_projection_matrix)
-
-                catch e
-                    @error "Error generating UI" exception = (e, catch_backtrace())
-                end
-
-                # Draw what the frame recorded and has not drawn yet (`flat_batch.jl`).
-                flush_draws!()
-
-                # Reclaim the glyph atlas if this frame asked for more glyphs than fit. Must
-                # happen here, between frames: repacking invalidates every UV, and the frame's
-                # batches have only just been drawn.
-                compact_glyph_atlas_if_needed!()
-
-                # Free render caches no view has drawn from for a while. Here, between frames
-                # and on the render thread, for the same reason as the atlas compaction above:
-                # this deletes framebuffers and textures, and a delete landing mid-frame can
-                # pull storage out from under draws already issued.
-                evict_unused_render_caches!()
-                evict_unused_polyline_buffers!()
-
-                # Periodic GC management
-                if frame_count % frames_between_gc == 0
-                    GC.gc(false)
-                end
-
-                # Swap buffers and poll events
-                GLFW.SwapBuffers(gl_window)
-            end
+            fps = update_debug_stats(fps_counter.frames, fps_counter.last_time, frame_start_time,
+                fps_counter.update_interval, fps_counter.fps)
+            draw_frame!(ui_function, gl_window, input, scaling, frame_count, fps, debug_overlay, frames_between_gc)
 
             # Detect a frame that took too long (freeze detection). Timed from the frame's start to
             # its end, not between frames: the time a window spends waiting for a reason to draw is
@@ -407,14 +291,14 @@ function run(ui_function::Function;
                 # Force garbage collection to free any leaked resources
                 GC.gc(true)
                 # Clear any accumulated input to prevent further overflow
-                empty!(mouse_state.key_buffer)
-                empty!(mouse_state.key_events)
+                empty!(input.key_buffer)
+                empty!(input.key_events)
             end
 
             # Let other Julia tasks on this thread run before the wait holds it in GLFW.
             yield()
 
-            frames_owed = wait_for_next_frame(gl_window, frames_owed - 1, idle_redraw_interval)
+            frames_owed = wait_for_next_frame(gl_window, frames_owed - 1, idle_interval)
         end
     finally
         # No wake may be posted to a window being destroyed.
@@ -429,12 +313,126 @@ function run(ui_function::Function;
         clear_render_caches!()
         clear_polyline_buffers!()
 
-        # Clear UI reference
-        last_ui = nothing
-
         # Force final cleanup
         GC.gc()
     end
+end
+
+"""
+The frame-rate overlay's running count: frames since `last_time`, and the rate last measured,
+measured again every `update_interval` seconds.
+"""
+struct FrameRateCounter
+    frames::Base.RefValue{Int}
+    last_time::Base.RefValue{Float64}
+    fps::Base.RefValue{Float64}
+    update_interval::Float64
+end
+
+FrameRateCounter() = FrameRateCounter(Ref(0), Ref(time()), Ref(0.0), 0.5)
+
+"""
+    draw_frame!(ui_function, gl_window, input, scaling, frame_count, fps, debug_overlay, frames_between_gc)
+
+One frame of [`run`](@ref): size the frame to the window, build the UI, run the click its input
+makes, draw it and the overlays, and swap. Everything a frame reads is an argument; see `run` for why.
+"""
+function draw_frame!(ui_function::F, gl_window::GLFW.Window, input::InputState, scaling::Ref{DPIScaling},
+    frame_count::Int, fps::Float64, debug_overlay::O, frames_between_gc::Int) where {F,O}
+    begin_render_cache_frame!()
+    begin_redraw_requests!()
+
+    # Update window size and DPI scaling
+    window_width, window_height = GLFW.GetWindowSize(gl_window)
+    framebuffer_width, framebuffer_height = GLFW.GetFramebufferSize(gl_window)
+    update_dpi_scaling!(scaling, window_width, window_height, framebuffer_width, framebuffer_height)
+
+    # Our effective UI coordinate system: GLFW's logical coordinates divided by the manual scale.
+    manual_scale = scaling[].manual_scale
+    effective_width = Float32(window_width) / manual_scale
+    effective_height = Float32(window_height) / manual_scale
+
+    # Poll the pointer and convert it from GLFW's logical coordinates to the effective ones.
+    cursor_x, cursor_y = Tuple(GLFW.GetCursorPos(gl_window))
+    input.x = cursor_x / manual_scale
+    input.y = cursor_y / manual_scale
+
+    # Use full viewport - UI should always fill the entire window
+    glViewport(0, 0, framebuffer_width, framebuffer_height)
+    GL_STATE.current_viewport = (0, 0, Int32(framebuffer_width), Int32(framebuffer_height))
+
+    # Projection matrix maps our effective coordinate space to fill entire window
+    projection_matrix = get_orthographic_matrix(0.0f0, effective_width, effective_height, 0.0f0, -1.0f0, 1.0f0)
+
+    @lock OPENGL_LOCK begin
+        # Clear the screen
+        ModernGL.glClear(ModernGL.GL_COLOR_BUFFER_BIT)
+
+        # What the garbage collector let go of since the last frame, on a frame boundary.
+        GL.delete_released!()
+
+        # IMPORTANT: Copy the input state immediately under lock protection
+        # This prevents GLFW callbacks from modifying buffers while we're reading them
+        locked_state = collect_state!(input)
+
+        empty!(input.key_buffer)
+        empty!(input.key_events)
+
+        # Reset hit-test clip stack for this frame's detect_click pass
+        reset_input_clip!()
+        begin_pointer_frame!()
+
+        # Generate the UI dynamically with error handling
+        try
+            # Set current DPI scaling context for this rendering frame
+            set_current_dpi_scaling!(scaling)
+            ui = ui_function()::AbstractView
+
+            # Use effective coordinates for UI layout - both click detection and rendering must use same coordinate system
+            click_result = detect_click(ui, locked_state, 0.0f0, 0.0f0, effective_width, effective_height, Int32(0))
+            if click_result !== nothing # Run captured action
+                click_result.action()
+            end
+
+            apply_requested_pointer!(gl_window)
+
+            interpret_view(ui, 0.0f0, 0.0f0, effective_width, effective_height, projection_matrix,
+                Point2f(Float32(input.x), Float32(input.y)), Size(effective_width, effective_height))
+
+            # Render overlays after main content
+            render_overlays()
+
+            # Framerate debug overlay (uses effective coordinates for consistent positioning)
+            debug_overlay(frame_count, fps, effective_width, effective_height, projection_matrix)
+
+        catch e
+            @error "Error generating UI" exception = (e, catch_backtrace())
+        end
+
+        # Draw what the frame recorded and has not drawn yet (`flat_batch.jl`).
+        flush_draws!()
+
+        # Reclaim the glyph atlas if this frame asked for more glyphs than fit. Must
+        # happen here, between frames: repacking invalidates every UV, and the frame's
+        # batches have only just been drawn.
+        compact_glyph_atlas_if_needed!()
+
+        # Free render caches no view has drawn from for a while. Here, between frames
+        # and on the render thread, for the same reason as the atlas compaction above:
+        # this deletes framebuffers and textures, and a delete landing mid-frame can
+        # pull storage out from under draws already issued.
+        evict_unused_render_caches!()
+        evict_unused_polyline_buffers!()
+
+        # Periodic GC management
+        if frame_count % frames_between_gc == 0
+            GC.gc(false)
+        end
+
+        # Swap buffers and poll events
+        GLFW.SwapBuffers(gl_window)
+    end
+    return nothing
 end
 
 end

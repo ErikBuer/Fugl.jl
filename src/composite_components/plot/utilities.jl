@@ -207,14 +207,23 @@ end
 
 """
     tick_label_strings(ticks::Vector{Float32}, significant_digits::Int; format=NUMERIC_TICKS)
+    tick_label_strings(ticks::Vector{Float32}, significant_digits::Int, format)
 
 Produce the label string for every tick, plus the factored-out axis offset
 (`0.0` when none is active). Single source of truth for tick label text: the
 axis renderer draws these strings and the layout measures them, so the space
 reserved for labels always matches what is drawn.
+
+A format whose type is a `Union` where it is called goes in the third place, not as `format=`: a
+call is split into one per type only over its arguments, and a keyword whose value could be one of
+several types leaves the call to run-time dispatch, which `juliac --trim` cannot compile.
 """
-function tick_label_strings(ticks::Vector{Float32}, significant_digits::Int;
-    format::AbstractTickFormat=NUMERIC_TICKS)::Tuple{Vector{String},Float64}
+tick_label_strings(ticks::Vector{Float32}, significant_digits::Int;
+    format::AbstractTickFormat=NUMERIC_TICKS)::Tuple{Vector{String},Float64} =
+    tick_label_strings(ticks, significant_digits, format)
+
+function tick_label_strings(ticks::Vector{Float32}, significant_digits::Int,
+    format::AbstractTickFormat)::Tuple{Vector{String},Float64}
     offset = resolve_tick_offset(ticks, significant_digits, format)
     return axis_tick_labels(format, ticks, significant_digits; offset=offset), offset
 end

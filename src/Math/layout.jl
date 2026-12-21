@@ -59,7 +59,7 @@ function append_shifted!(glyphs::Vector{MathGlyph}, rules::Vector{MathRule}, str
         push!(rules, MathRule(r.x + dx, r.y + dy, r.width, r.height, r.color))
     end
     for s in source.strokes
-        push!(strokes, MathStroke([(x + dx, y + dy) for (x, y) in s.points], s.width, s.color))
+        push!(strokes, MathStroke(NTuple{2,Float32}[(x + dx, y + dy) for (x, y) in s.points], s.width, s.color))
     end
 end
 
@@ -143,17 +143,22 @@ function atom_space(left::AtomClass, right::AtomClass, ctx::MathContext)::Float3
     return MATH_SPACE_MU[abs(code)] / 18 * scale(ctx)
 end
 
-"""The class a node takes part in spacing as, or `nothing` for one that does not (a space)."""
-atom_class(node::MathSymbol)::Union{Nothing,AtomClass} = node.class
-atom_class(::MathOperator) = OP
-atom_class(node::MathScripts) = something(atom_class(node.base), ORD)
-atom_class(::MathFraction) = INNER
-atom_class(::MathDelimited) = INNER
-atom_class(node::MathBigDelimiter) = node.class
-atom_class(::MathSpace) = nothing
-atom_class(::MathMiddle) = REL
-atom_class(node::MathColored) = atom_class(node.body)
-atom_class(::MathNode) = ORD
+"""
+The class `node` takes part in spacing as (`atom_class_node`, by its type), or `nothing` for one
+that does not (a space).
+"""
+@noinline atom_class(@nospecialize(node::MathNode))::Union{Nothing,AtomClass} = as_node_type(atom_class_node, node)
+
+atom_class_node(node::MathSymbol)::Union{Nothing,AtomClass} = node.class
+atom_class_node(::MathOperator) = OP
+atom_class_node(node::MathScripts) = something(atom_class(node.base), ORD)
+atom_class_node(::MathFraction) = INNER
+atom_class_node(::MathDelimited) = INNER
+atom_class_node(node::MathBigDelimiter) = node.class
+atom_class_node(::MathSpace) = nothing
+atom_class_node(::MathMiddle) = REL
+atom_class_node(node::MathColored) = atom_class(node.body)
+atom_class_node(::MathNode) = ORD
 
 """
 A row's classes after TeX's rule for binary operators: a `+` with nothing to operate on — first,
@@ -193,14 +198,23 @@ end
 layout_math(source::AbstractString, font::MathFont; display::Bool=true)::MathBox =
     layout_math(parse_latex(source), font; display)
 
+"""
+    layout(node, ctx) -> MathBox
+
+`node` laid out in `ctx`, by the method of `layout_node` for its type. Compiled once, for any
+node: the layout recurses through it, and a recursion through differently specialized copies is
+one inference cuts short, leaving the inner call dynamic.
+"""
+@noinline layout(@nospecialize(node::MathNode), ctx::MathContext)::MathBox = as_node_type(n -> layout_node(n, ctx), node)
+
 # ── Rows ─────────────────────────────────────────────────────────────────────
 
-layout(node::MathRow, ctx::MathContext)::MathBox = layout_row(node.items, ctx)
+layout_node(node::MathRow, ctx::MathContext)::MathBox = layout_row(node.items, ctx)
 
 function layout_row(items::Vector{MathNode}, ctx::MathContext)::MathBox
     isempty(items) && return empty_box()
     length(items) == 1 && !(items[1] isa MathSymbol && items[1].class === BIN) && return layout(items[1], ctx)
-    boxes = [layout(item, ctx) for item in items]
+    boxes = MathBox[layout(item, ctx) for item in items]
     classes = resolve_classes(Union{Nothing,AtomClass}[atom_class(item) for item in items])
     pieces = Tuple{MathBox,Float32,Float32}[]
     x = 0.0f0
@@ -217,12 +231,12 @@ function layout_row(items::Vector{MathNode}, ctx::MathContext)::MathBox
     return combine(pieces, x, height, depth)
 end
 
-layout(node::MathStyleChange, ctx::MathContext)::MathBox = layout(node.body, with_style(ctx, node.style))
+layout_node(node::MathStyleChange, ctx::MathContext)::MathBox = layout(node.body, with_style(ctx, node.style))
 
-layout(node::MathColored, ctx::MathContext)::MathBox =
+layout_node(node::MathColored, ctx::MathContext)::MathBox =
     layout(node.body, MathContext(ctx.font, ctx.constants, ctx.style, ctx.cramped, node.color))
 
-layout(node::MathSpace, ctx::MathContext)::MathBox = empty_box(node.width * scale(ctx))
+layout_node(node::MathSpace, ctx::MathContext)::MathBox = empty_box(node.width * scale(ctx))
 
 # ── Characters and text ──────────────────────────────────────────────────────
 
@@ -239,11 +253,11 @@ function glyph_box(ctx::MathContext, c::Char, glyph_scale::Float32; shift::Float
         [MathGlyph(c, 0.0f0, shift, glyph_scale, ctx.color, error)], MathRule[], MathStroke[])
 end
 
-layout(node::MathSymbol, ctx::MathContext)::MathBox = glyph_box(ctx, styled_char(ctx.font, node.char, node.variant), scale(ctx))
+layout_node(node::MathSymbol, ctx::MathContext)::MathBox = glyph_box(ctx, styled_char(ctx.font, node.char, node.variant), scale(ctx))
 
-layout(node::MathText, ctx::MathContext)::MathBox = text_box(ctx, node.text, node.variant)
+layout_node(node::MathText, ctx::MathContext)::MathBox = text_box(ctx, node.text, node.variant)
 
-layout(node::MathError, ctx::MathContext)::MathBox = text_box(ctx, node.text, :rm; error=true)
+layout_node(node::MathError, ctx::MathContext)::MathBox = text_box(ctx, node.text, :rm; error=true)
 
 function text_box(ctx::MathContext, text::AbstractString, variant::Symbol; error::Bool=false)::MathBox
     s = scale(ctx)
@@ -265,7 +279,7 @@ end
 """How much larger a large operator is drawn in display style."""
 display_operator_scale(c::Char)::Float32 = is_integral(c) ? 1.6f0 : 1.4f0
 
-function layout(node::MathOperator, ctx::MathContext)::MathBox
+function layout_node(node::MathOperator, ctx::MathContext)::MathBox
     s = scale(ctx)
     node.body isa MathText && return text_box(ctx, node.body.text, :rm)
     c = node.body.char
@@ -277,17 +291,17 @@ function layout(node::MathOperator, ctx::MathContext)::MathBox
 end
 
 """Whether an operator's scripts go above and below it here."""
-function takes_limits(op::MathOperator, ctx::MathContext)::Bool
-    op.limits === :limits && return true
-    op.limits === :nolimits && return false
-    op.body isa MathSymbol && is_integral(op.body.char) && return false
+function takes_limits(node::MathNode, ctx::MathContext)::Bool
+    node isa MathAccent && return node.kind in (:overbrace, :underbrace)
+    node isa MathOperator || return false
+    node.limits === :limits && return true
+    node.limits === :nolimits && return false
+    body = node.body
+    body isa MathSymbol && is_integral(body.char) && return false
     return ctx.style === :display
 end
 
-takes_limits(node::MathAccent, ::MathContext)::Bool = node.kind in (:overbrace, :underbrace)
-takes_limits(::MathNode, ::MathContext)::Bool = false
-
-function layout(node::MathScripts, ctx::MathContext)::MathBox
+function layout_node(node::MathScripts, ctx::MathContext)::MathBox
     base = layout(node.base, ctx)
     sup = node.sup === nothing ? nothing : layout(node.sup, superscript_context(ctx))
     sub = node.sub === nothing ? nothing : layout(node.sub, subscript_context(ctx))
@@ -326,7 +340,7 @@ function italic_correction(node::MathNode, ctx::MathContext)::Float32
 end
 
 """Superscript and subscript beside a base, by The TeXbook's rule 18."""
-function attach_scripts(base_node::MathNode, base::MathBox, sup, sub, ctx::MathContext)::MathBox
+function attach_scripts(@nospecialize(base_node::MathNode), base::MathBox, sup, sub, ctx::MathContext)::MathBox
     s = scale(ctx)
     k = ctx.constants
     script_scale = style_scale(script_style(ctx.style))
@@ -377,7 +391,7 @@ end
 
 # ── Fractions ────────────────────────────────────────────────────────────────
 
-function layout(node::MathFraction, ctx::MathContext)::MathBox
+function layout_node(node::MathFraction, ctx::MathContext)::MathBox
     style = node.style === :display ? :display : node.style === :text ? smaller_style(:text, ctx.style) : ctx.style
     outer = with_style(ctx, style)
     s = scale(outer)
@@ -439,7 +453,7 @@ function wrap_delimiters(left::Char, box::MathBox, right::Char, ctx::MathContext
     return combine(pieces, left_box.width + box.width + right_box.width, height, depth)
 end
 
-function layout(node::MathDelimited, ctx::MathContext)::MathBox
+function layout_node(node::MathDelimited, ctx::MathContext)::MathBox
     # The body is cut at each `\middle`, so every delimiter can be sized to the whole.
     segments = Vector{MathNode}[MathNode[]]
     middles = Char[]
@@ -451,7 +465,7 @@ function layout(node::MathDelimited, ctx::MathContext)::MathBox
             push!(segments[end], item)
         end
     end
-    boxes = [layout_row(segment, ctx) for segment in segments]
+    boxes = MathBox[layout_row(segment, ctx) for segment in segments]
     height = maximum(b -> b.height, boxes)
     depth = maximum(b -> b.depth, boxes)
     size = delimiter_size(height, depth, ctx)
@@ -478,10 +492,10 @@ function layout(node::MathDelimited, ctx::MathContext)::MathBox
     return combine(pieces, x, height, depth)
 end
 
-layout(node::MathMiddle, ctx::MathContext)::MathBox = delimiter_box(node.char, 0.0f0, ctx)
+layout_node(node::MathMiddle, ctx::MathContext)::MathBox = delimiter_box(node.char, 0.0f0, ctx)
 
 """`\\big` … `\\Bigg`: 1.2, 1.8, 2.4 and 3 em."""
-layout(node::MathBigDelimiter, ctx::MathContext)::MathBox =
+layout_node(node::MathBigDelimiter, ctx::MathContext)::MathBox =
     delimiter_box(node.char, (0.6f0 + 0.6f0 * node.size) * scale(ctx), ctx; force_size=true)
 
 """Delimiters drawn as strokes when the font's glyph is too small for them."""
@@ -533,7 +547,7 @@ function stroked_delimiter(c::Char, top::Float32, bottom::Float32, ctx::MathCont
         right = width - side - line / 2
         exponent = H > 2s ? 0.6f0 : 0.8f0
         n = 32
-        push!(paths, [(right - bulge * sinpi(t)^exponent, top + H * t) for t in range(0.0f0, 1.0f0; length=n)])
+        push!(paths, NTuple{2,Float32}[(right - bulge * sinpi(t)^exponent, top + H * t) for t in range(0.0f0, 1.0f0; length=n)])
     elseif shape == '['
         width = 0.3f0 * s + 2side
         left, right = side + line / 2, width - side
@@ -581,15 +595,17 @@ function stroked_delimiter(c::Char, top::Float32, bottom::Float32, ctx::MathCont
         push!(paths, shape == '/' ? [(right, top), (left, bottom)] : [(left, top), (right, bottom)])
     end
     if mirrored
-        paths = [[(width - x, y) for (x, y) in path] for path in paths]
+        for path in paths, k in eachindex(path)
+            path[k] = (width - path[k][1], path[k][2])
+        end
     end
-    strokes = [MathStroke(path, line, ctx.color) for path in paths]
+    strokes = MathStroke[MathStroke(path, line, ctx.color) for path in paths]
     return MathBox(width, -top, bottom, MathGlyph[], MathRule[], strokes)
 end
 
 # ── Radicals ─────────────────────────────────────────────────────────────────
 
-function layout(node::MathRadical, ctx::MathContext)::MathBox
+function layout_node(node::MathRadical, ctx::MathContext)::MathBox
     s = scale(ctx)
     k = ctx.constants
     body = layout(node.body, with_style(ctx, ctx.style, true))
@@ -641,7 +657,7 @@ end
 
 # ── Accents ──────────────────────────────────────────────────────────────────
 
-function layout(node::MathAccent, ctx::MathContext)::MathBox
+function layout_node(node::MathAccent, ctx::MathContext)::MathBox
     s = scale(ctx)
     k = ctx.constants
     base = layout(node.base, with_style(ctx, ctx.style, true))
@@ -664,11 +680,11 @@ function layout(node::MathAccent, ctx::MathContext)::MathBox
         brace_height = 0.28f0 * s
         if kind === :overbrace
             y_tip = -(base.height + 0.12f0 * s)
-            push!(strokes, horizontal_brace(0.0f0, base.width, y_tip - brace_height, y_tip, ctx)...)
+            append!(strokes, horizontal_brace(0.0f0, base.width, y_tip - brace_height, y_tip, ctx))
             height = -y_tip + brace_height
         else
             y_tip = base.depth + 0.12f0 * s
-            push!(strokes, horizontal_brace(0.0f0, base.width, y_tip + brace_height, y_tip, ctx)...)
+            append!(strokes, horizontal_brace(0.0f0, base.width, y_tip + brace_height, y_tip, ctx))
             depth = y_tip + brace_height
         end
     else
@@ -678,7 +694,9 @@ function layout(node::MathAccent, ctx::MathContext)::MathBox
         floor_y = -(max(base.height, k.x_height * s) + 0.1f0 * s)  # The accent's bottom
         line = 0.05f0 * s
         accent_width = wide ? max(base.width, 0.4f0 * s) : min(0.42f0 * s, max(0.3f0 * s, 0.9f0 * base.width))
-        left, right = centre - accent_width / 2, centre + accent_width / 2
+        # A `\vec` is its own width, whatever the base's.
+        left, right = kind === :vec ? (centre - 0.24f0 * s, centre + 0.24f0 * s) :
+                      (centre - accent_width / 2, centre + accent_width / 2)
         accent_height = 0.0f0
         if kind === :hat || kind === :widehat || kind === :check
             accent_height = kind === :widehat ? min(0.12f0 * s + 0.04f0 * accent_width, 0.3f0 * s) : 0.14f0 * s
@@ -688,15 +706,12 @@ function layout(node::MathAccent, ctx::MathContext)::MathBox
             accent_height = 0.12f0 * s
             amplitude = accent_height / 2
             mid_y = floor_y - amplitude
-            points = [(left + (right - left) * t, mid_y - amplitude * sinpi(2t)) for t in range(0.0f0, 1.0f0; length=24)]
+            points = NTuple{2,Float32}[(left + (right - left) * t, mid_y - amplitude * sinpi(2t)) for t in range(0.0f0, 1.0f0; length=24)]
             push!(strokes, MathStroke(points, line, ctx.color))
         elseif kind === :bar
             accent_height = line
             push!(strokes, MathStroke([(left, floor_y - line / 2), (right, floor_y - line / 2)], line, ctx.color))
         elseif kind in (:vec, :overrightarrow, :overleftarrow)
-            if kind === :vec
-                left, right = centre - 0.24f0 * s, centre + 0.24f0 * s
-            end
             head = 0.09f0 * s
             accent_height = 2head
             y = floor_y - head
@@ -719,12 +734,12 @@ function layout(node::MathAccent, ctx::MathContext)::MathBox
             push!(strokes, MathStroke([(low_x, floor_y), (high_x, floor_y - accent_height)], line * 1.3f0, ctx.color))
         elseif kind === :breve
             accent_height = 0.12f0 * s
-            points = [(centre + 0.14f0 * s * cospi(t), floor_y - accent_height + accent_height * sinpi(t)) for t in range(1.0f0, 0.0f0; length=16)]
+            points = NTuple{2,Float32}[(centre + 0.14f0 * s * cospi(t), floor_y - accent_height + accent_height * sinpi(t)) for t in range(1.0f0, 0.0f0; length=16)]
             push!(strokes, MathStroke(points, line, ctx.color))
         elseif kind === :ring
             r = 0.07f0 * s
             accent_height = 2r
-            points = [(centre + r * cospi(t), floor_y - r + r * sinpi(t)) for t in range(0.0f0, 2.0f0; length=20)]
+            points = NTuple{2,Float32}[(centre + r * cospi(t), floor_y - r + r * sinpi(t)) for t in range(0.0f0, 2.0f0; length=20)]
             push!(strokes, MathStroke(points, line, ctx.color))
         end
         height = max(base.height, -floor_y + accent_height + line)
@@ -740,20 +755,20 @@ end
 A horizontal brace from `left` to `right`: its ends at `y_ends`, its point (in the middle) at
 `y_tip` (above the ends for an over-brace, below them for an under-brace).
 """
-function horizontal_brace(left::Float32, right::Float32, y_ends::Float32, y_tip::Float32, ctx::MathContext)
+function horizontal_brace(left::Float32, right::Float32, y_ends::Float32, y_tip::Float32, ctx::MathContext)::Vector{MathStroke}
     s = scale(ctx)
     line = 0.05f0 * s
     centre = (left + right) / 2
     y_stem = (y_ends + y_tip) / 2
     r = min(0.12f0 * s, (right - left) / 4)
     half(start_x, direction) = begin
-        points = [(start_x, y_ends)]
+        points = NTuple{2,Float32}[(start_x, y_ends)]
         append!(points, quadratic_points((start_x, y_ends), (start_x, y_stem), (start_x + direction * r, y_stem)))
         push!(points, (centre - direction * r, y_stem))
         append!(points, quadratic_points((centre - direction * r, y_stem), (centre, y_stem), (centre, y_tip)))
         points
     end
-    return [MathStroke(half(left, 1.0f0), line, ctx.color), MathStroke(half(right, -1.0f0), line, ctx.color)]
+    return MathStroke[MathStroke(half(left, 1.0f0), line, ctx.color), MathStroke(half(right, -1.0f0), line, ctx.color)]
 end
 
 # ── Arrays ───────────────────────────────────────────────────────────────────
@@ -763,7 +778,7 @@ TeX's `\\lineskip`, 1 pt: the least space between a row taller than its strut an
 """
 const ARRAY_LINESKIP = 0.1f0
 
-function layout(node::MathArray, ctx::MathContext)::MathBox
+function layout_node(node::MathArray, ctx::MathContext)::MathBox
     style = smaller_style(node.style, ctx.style)
     cell_ctx = with_style(ctx, style, false)
     s = scale(cell_ctx)
@@ -777,11 +792,11 @@ function layout(node::MathArray, ctx::MathContext)::MathBox
         cells[i, j] = node.pairs && iseven(j) ? layout_row(MathNode[MathRow(), cell], cell_ctx) : layout(cell, cell_ctx)
     end
     strut_height, strut_depth = 0.84f0 * s, 0.36f0 * s
-    content_heights = [maximum(cells[i, j].height for j in 1:ncols) for i in axes(cells, 1)]
-    content_depths = [maximum(cells[i, j].depth for j in 1:ncols) for i in axes(cells, 1)]
+    content_heights = Float32[maximum(j -> cells[i, j].height, 1:ncols) for i in axes(cells, 1)]
+    content_depths = Float32[maximum(j -> cells[i, j].depth, 1:ncols) for i in axes(cells, 1)]
     heights = max.(strut_height, content_heights)
     depths = max.(strut_depth, content_depths)
-    widths = [maximum(cells[i, j].width for i in axes(cells, 1)) for j in 1:ncols]
+    widths = Float32[maximum(i -> cells[i, j].width, axes(cells, 1)) for j in 1:ncols]
     gap = node.column_gap * outer_s
 
     xs = zeros(Float32, ncols)

@@ -67,7 +67,7 @@ of the caller's choosing (`draw_picture`) and knows its own size without a GL co
 """
 mutable struct RasterPicture <: AbstractPicture
     pixels::Matrix{RGBA{N0f8}}
-    texture::Union{Nothing,GL.Texture}
+    texture::Union{Nothing,GL.Texture{RGBA{N0f8},2}}  # concrete: `GL.Texture` alone is `Texture{T,N}`
     stale::Bool   # `pixels` replaced since the texture was made from them
 end
 
@@ -100,5 +100,6 @@ function draw_picture(::GLBackend, picture::RasterPicture, x::Float32, y::Float3
         GL.update!(picture.texture, picture.pixels)
     end
     picture.stale = false
-    draw_texture_quad(picture.texture, x, y, width, height, projection_matrix)
+    texture = picture.texture
+    texture === nothing || draw_texture_quad(texture, x, y, width, height, projection_matrix)
 end

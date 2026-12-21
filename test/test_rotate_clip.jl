@@ -125,7 +125,7 @@ ink(png::Vector{UInt8})::Int = count(!=(png[end-8]), png)
                     png = Fugl.render_png(width=120, height=120) do
                         Fugl.Rotate(Fugl.Text("Rotated Ag"); rotation_degrees=degrees)
                     end
-                    image = Fugl.FileIO.load(Fugl.FileIO.Stream{Fugl.FileIO.format"PNG"}(IOBuffer(png)))
+                    image = Fugl.decode_image(png)
                     sort(vec(Fugl.ColorTypes.alpha.(image)))
                 end
                 upright = coverage(0.0f0)

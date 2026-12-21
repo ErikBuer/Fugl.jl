@@ -264,10 +264,44 @@ const GLOBE_FACET_COLORS = Dict{GlobeTileSet,Union{Nothing,Matrix{Vec4{Float32}}
 function globe_facet_colors(tiles::GlobeTileSet)::Union{Nothing,Matrix{Vec4{Float32}}}
     return get!(GLOBE_FACET_COLORS, tiles) do
         rows, columns = globe_tile_grid(0)
-        pictures = [globe_tile_pixels(GlobeTileKey(tiles, 0, row, column)) for row in 0:(rows-1), column in 0:(columns-1)]
-        any(isnothing, pictures) && return nothing
-        equirectangular_cells(reduce(vcat, [reduce(hcat, pictures[row, :]) for row in 1:rows]), GLOBE_FACET_CELLS...)
+        pictures = Matrix{Matrix{RGB{N0f8}}}(undef, rows, columns)
+        for row in 1:rows, column in 1:columns
+            picture = globe_tile_pixels(GlobeTileKey(tiles, 0, row - 1, column - 1))
+            picture === nothing && return nothing
+            pictures[row, column] = picture
+        end
+        mosaic = tile_mosaic(pictures)
+        mosaic === nothing && return nothing
+        equirectangular_cells(mosaic, GLOBE_FACET_CELLS...)
     end
+end
+
+"""
+    tile_mosaic(pictures) -> Matrix or nothing
+
+The pictures side by side as they lie in `pictures`, row 1 on top — `nothing` when a row's heights
+or a column's widths disagree, which a tile set's level never should.
+"""
+function tile_mosaic(pictures::Matrix{Matrix{T}})::Union{Nothing,Matrix{T}} where {T}
+    heights = Int[size(pictures[row, 1], 1) for row in axes(pictures, 1)]
+    widths = Int[size(pictures[1, column], 2) for column in axes(pictures, 2)]
+    for row in axes(pictures, 1), column in axes(pictures, 2)
+        size(pictures[row, column]) == (heights[row], widths[column]) || return nothing
+    end
+    mosaic = Matrix{T}(undef, sum(heights), sum(widths))
+    top = 0
+    for row in axes(pictures, 1)
+        left = 0
+        for column in axes(pictures, 2)
+            picture = pictures[row, column]
+            for j in axes(picture, 2), i in axes(picture, 1)
+                mosaic[top+i, left+j] = picture[i, j]
+            end
+            left += widths[column]
+        end
+        top += heights[row]
+    end
+    return mosaic
 end
 
 """

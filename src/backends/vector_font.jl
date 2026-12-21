@@ -303,17 +303,19 @@ zeros.
 """
 function woff_file(sfnt::Vector{UInt8})::Vector{UInt8}
     count = Int(read_u16(sfnt, 4))
-    entries = map(0:count-1) do index
+    # Each table: its tag, checksum, length and the bytes stored for it.
+    entries = Tuple{Vector{UInt8},UInt32,Int,Vector{UInt8}}[]
+    for index in 0:count-1
         record = 12 + 16 * index
-        offset = Int(read_u32(sfnt, record + 8))
+        start = Int(read_u32(sfnt, record + 8))
         len = Int(read_u32(sfnt, record + 12))
-        data = sfnt[offset+1:offset+len]
+        data = sfnt[start+1:start+len]
         compressed = flate_compress(data)
         stored = compressed !== nothing && length(compressed) < len ? compressed : data
-        (sfnt[record+1:record+4], read_u32(sfnt, record + 4), len, stored)
+        push!(entries, (sfnt[record+1:record+4], read_u32(sfnt, record + 4), len, stored))
     end
 
-    total_sfnt_size = 12 + 16count + sum(e[3] + mod(-e[3], 4) for e in entries)
+    total_sfnt_size = 12 + 16count + sum(entry -> entry[3] + mod(-entry[3], 4), entries; init=0)
     offset = 44 + 20count
     directory = IOBuffer()
     for (tag, checksum, original_length, stored) in entries
@@ -336,6 +338,8 @@ function woff_file(sfnt::Vector{UInt8})::Vector{UInt8}
         write_u32!(io, 0)                  # no metadata, no private data
     end
     write(io, take!(directory))
-    foreach(e -> write(io, padded4(e[4])), entries)
+    for entry in entries
+        write(io, padded4(entry[4]))
+    end
     return take!(io)
 end

@@ -91,9 +91,9 @@ struct BoxAxesStyle <: AbstractAxes3Style
     z_label::String
     # Per-axis tick placement and naming — plain decimals by default, or fractions of a unit
     # (`PiTicks()`) where the axis is read in multiples of a constant. See `tick_format.jl`.
-    x_tick_format::AbstractTickFormat
-    y_tick_format::AbstractTickFormat
-    z_tick_format::AbstractTickFormat
+    x_tick_format::AnyTickFormat
+    y_tick_format::AnyTickFormat
+    z_tick_format::AnyTickFormat
 end
 
 function BoxAxesStyle(;
@@ -315,7 +315,7 @@ struct CylindricalAxesStyle <: AbstractAxes3Style
     angle_label_format::Symbol
     label::String                    # Unit the rings are labelled in
     z_label::String
-    z_tick_format::AbstractTickFormat
+    z_tick_format::AnyTickFormat
 end
 
 function CylindricalAxesStyle(;
@@ -377,3 +377,13 @@ plot3_axes_style(style::AbstractAxes3Style, ::SphericalAxes)::SphericalAxesStyle
     style isa SphericalAxesStyle ? style : SphericalAxesStyle()
 plot3_axes_style(style::AbstractAxes3Style, ::CylindricalAxes)::CylindricalAxesStyle =
     style isa CylindricalAxesStyle ? style : CylindricalAxesStyle()
+
+"""
+The axes a `Plot3State` holds and the looks a `Plot3Style` holds: closed sets, so a call on either is
+split into one static call per kind, which `juliac --trim` needs (an `AbstractAxes3` field would
+make each a dispatch at run time). A new kind of axes joins both.
+"""
+const AnyAxes3 = Union{BoxAxes,SphericalAxes,CylindricalAxes}
+
+"""The looks of `AnyAxes3`, one per kind."""
+const AnyAxes3Style = Union{BoxAxesStyle,SphericalAxesStyle,CylindricalAxesStyle}

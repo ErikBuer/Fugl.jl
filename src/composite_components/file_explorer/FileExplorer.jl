@@ -65,25 +65,30 @@ function _fe_visible_entries(
     state::FileExplorerState,
 )::Vector{Tuple{String,String,String,Bool,Int}}
     entries = Tuple{String,String,String,Bool,Int}[]
-    function scan(abs_dir::String, rel_dir::String, depth::Int)
-        names = try
-            readdir(abs_dir)
-        catch
-            return
-        end
-        dirs = sort(filter(n -> isdir(joinpath(abs_dir, n)), names))
-        files = sort(filter(n -> !isdir(joinpath(abs_dir, n)), names))
-        for name in vcat(dirs, files)
-            abs_path = joinpath(abs_dir, name)
-            rel_path = rel_dir == "" ? name : joinpath(rel_dir, name)
-            is_dir = name ∈ dirs
-            push!(entries, (abs_path, rel_path, name, is_dir, depth))
-            if is_dir && rel_path ∈ state.open_dirs
-                scan(abs_path, rel_path, depth + 1)
-            end
+    isdir(state.current_dir) && _fe_scan!(entries, state, state.current_dir, "", 0)
+    return entries
+end
+
+# A function of its own, not a closure: a closure that calls itself is a boxed variable, which
+# `juliac --trim` cannot compile.
+function _fe_scan!(entries::Vector{Tuple{String,String,String,Bool,Int}}, state::FileExplorerState,
+    abs_dir::String, rel_dir::String, depth::Int)
+    names = try
+        readdir(abs_dir)
+    catch
+        return entries
+    end
+    dirs = sort(filter(n -> isdir(joinpath(abs_dir, n)), names))
+    files = sort(filter(n -> !isdir(joinpath(abs_dir, n)), names))
+    for name in vcat(dirs, files)
+        abs_path = joinpath(abs_dir, name)
+        rel_path = rel_dir == "" ? name : joinpath(rel_dir, name)
+        is_dir = name ∈ dirs
+        push!(entries, (abs_path, rel_path, name, is_dir, depth))
+        if is_dir && rel_path ∈ state.open_dirs
+            _fe_scan!(entries, state, abs_path, rel_path, depth + 1)
         end
     end
-    isdir(state.current_dir) && scan(state.current_dir, "", 0)
     return entries
 end
 

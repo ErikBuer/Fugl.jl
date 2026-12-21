@@ -155,7 +155,7 @@ end
 const MarkdownBlock = Union{MarkdownLine,MarkdownCodeBlock,MarkdownImageBlock,MarkdownMathBlock}
 
 """What a hovered `[[link]]` shows: the view for its target, or `nothing` for no card."""
-const LinkCardCallback = Callback{Union{Nothing,AbstractView},Tuple{String}}
+const LinkCardCallback = Callback{Union{Nothing,AnyView},Tuple{String}}
 
 struct MarkdownView <: AbstractView
     text::String
@@ -192,14 +192,18 @@ function Markdown(
     wrap_text=true,
     base_directory::Union{Nothing,AbstractString}=nothing,
     selection::Union{Nothing,MarkdownSelection}=nothing,
-    on_selection_change=(new_selection) -> nothing,
-    link_card=nothing
-)
+    on_selection_change::S=(new_selection) -> nothing,
+    link_card::L=nothing
+) where {S,L}  # `S`, `L`: an argument only passed on is compiled for `Function` otherwise
     return MarkdownView(text, style, horizontal_align, wrap_text,
         base_directory === nothing ? nothing : String(base_directory), selection,
         wrap_callback(StateCallback{MarkdownSelection}, on_selection_change),
-        link_card === nothing ? nothing : wrap_callback(LinkCardCallback, link_card))
+        link_card === nothing ? nothing : wrap_callback(LinkCardCallback, target -> link_card_view(link_card(target))))
 end
+
+# What a `link_card` function gives, wrapped so the card is measured and drawn by static calls.
+link_card_view(::Nothing) = nothing
+link_card_view(view::AbstractView) = AnyView(view)
 
 @inline function _to_bold_char(c::Char)::Char
     if c >= 'A' && c <= 'Z'
@@ -231,7 +235,7 @@ end
     return c
 end
 
-function _map_text_chars(text::AbstractString, mapper::Function)::String
+function _map_text_chars(text::AbstractString, mapper::F)::String where {F}
     io = IOBuffer()
     for c in text
         print(io, mapper(c))
@@ -256,7 +260,7 @@ const MARKDOWN_LINK = r"\[\[([^\[\]|]+)(?:\|([^\[\]]*))?\]\]"
 `text` cut into prose and `[[Target]]` / `[[Target|shown]]` links; `prose` is applied to the text
 between them, never to a link's.
 """
-function markdown_link_spans(text::String, prose::Function)::Vector{MarkdownSpan}
+function markdown_link_spans(text::String, prose::F)::Vector{MarkdownSpan} where {F}
     spans = MarkdownSpan[]
     i = 1
     for link in eachmatch(MARKDOWN_LINK, text)
@@ -276,7 +280,7 @@ character other than a space follows it, and the next `\$` with no space before 
 after it closes it — so `costs \$5 and \$6` is prose. `\\\$` is a dollar sign, and `\$\$` is not
 inline math. The prose between goes on to `markdown_link_spans`.
 """
-function markdown_math_spans(text::String, prose::Function)::Vector{MarkdownSpan}
+function markdown_math_spans(text::String, prose::F)::Vector{MarkdownSpan} where {F}
     occursin('$', text) || return markdown_link_spans(text, prose)
     chars = collect(text)
     spans = MarkdownSpan[]
@@ -327,7 +331,7 @@ nothing closes is literal text. One space is taken off each end of a span that h
 ``` `` `x` `` ``` is `` `x` ``. `prose` is applied to the text between spans only — code is drawn
 as written, never emboldened.
 """
-function markdown_inline_spans(text::AbstractString, prose::Function)::Vector{MarkdownSpan}
+function markdown_inline_spans(text::AbstractString, prose::F)::Vector{MarkdownSpan} where {F}
     s = String(text)
     spans = MarkdownSpan[]
     pending = IOBuffer()
@@ -376,7 +380,7 @@ function markdown_line(view::MarkdownView, raw_line::AbstractString)::MarkdownLi
     # Each indent level = 2 spaces or 1 tab.
     bullet_match = match(r"^([ \t]*)- (.+)$", raw_line)
     if bullet_match !== nothing
-        leading = bullet_match.captures[1]
+        leading = something(bullet_match.captures[1], "")
         # Count indent level: tabs = 1 level each, every 2 spaces = 1 level.
         tab_count = count(c -> c == '\t', leading)
         space_count = count(c -> c == ' ', leading)
@@ -446,12 +450,14 @@ function markdown_image(source::AbstractString, base_directory::Union{Nothing,St
     end
     if entry.task !== nothing && istaskdone(entry.task)
         outcome = try
-            fetch(entry.task)
+            fetch(entry.task)::MarkdownImageOutcome
         catch
             ("could not be read", (0.0, Int64(-1)))
         end
         entry.task = nothing
-        outcome === :unchanged || ((entry.result, entry.stamp) = outcome)
+        if outcome isa Tuple
+            entry.result, entry.stamp = outcome
+        end
     end
     if entry.task === nothing && time() - entry.started >= MARKDOWN_IMAGE_RECHECK_SECONDS
         entry.started = time()
@@ -461,11 +467,14 @@ function markdown_image(source::AbstractString, base_directory::Union{Nothing,St
     return entry.result
 end
 
+"""What reading an image gives: `:unchanged`, or the picture or why there is none, and the stamp."""
+const MarkdownImageOutcome = Union{Symbol,Tuple{Union{AbstractPicture,String},Tuple{Float64,Int64}}}
+
 """
 Read the image at `path`, on a background thread and GC-safely — unless its `(mtime, size)` is still `previous`,
 which is `:unchanged`. Otherwise the picture, or why there is none, with the stamp it was read at.
 """
-function read_markdown_image(path::String, previous::Tuple{Float64,Int64})
+function read_markdown_image(path::String, previous::Tuple{Float64,Int64})::MarkdownImageOutcome
     info = gcsafe_stat(path)
     isfile(info) || return ("not found: $(basename(path))", (0.0, Int64(-1)))
     stamp = (info.mtime, Int64(info.size))
@@ -475,10 +484,8 @@ function read_markdown_image(path::String, previous::Tuple{Float64,Int64})
         # Read GC-safely (`gcsafe_io.jl`), then decoded from memory: a decoder reading the file
         # itself would hold up every thread's garbage collection while the disk is slow.
         lowercase(splitext(path)[2]) == ".svg" && return (SvgPicture(read_svg_drawing(gcsafe_read_string(path))), stamp)
-        loaded = FileIO.load(FileIO.query(IOBuffer(gcsafe_read(path))))
-        loaded isa IndirectArrays.IndirectArray && (loaded = loaded.values[loaded.index])
-        ndims(loaded) == 3 && (loaded = loaded[:, :, 1])  # An animation's first frame
-        ndims(loaded) == 2 ? RasterPicture(Matrix{RGBA{N0f8}}(RGBA{N0f8}.(loaded))) : "could not be read"
+        pixels = decode_image(gcsafe_read(path))
+        pixels === nothing ? "could not be read" : RasterPicture(pixels)
     catch
         "could not be read"
     end
@@ -491,7 +498,7 @@ why it is not shown.
 """
 function markdown_image_block(view::MarkdownView, image::RegexMatch)::Union{MarkdownImageBlock,MarkdownLine}
     alt = something(image[1], "")
-    source = something(image[2], image[3], "")
+    source = something(image[2], something(image[3], ""))
     picture = markdown_image(source, view.base_directory)
     picture isa AbstractPicture && return MarkdownImageBlock(alt, picture)
     label = isempty(alt) ? basename(source) : alt

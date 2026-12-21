@@ -77,7 +77,8 @@ that, and both are easy to undo by accident:
 - `newface_mmapped` must not use `open(f, path, mode) do ... end`; that form goes through a
   varargs method the verifier cannot resolve.
 
-`findfont` searches `platform_font_directories()`, so it no longer needs BaseDirs; whether the rest
-of its search trims has not been checked. Loading a font by path is the sure way in trimmed code.
+`findfont` searches `platform_font_directories()`, so it no longer needs BaseDirs, and it trims: the
+trimmed `test/trim/zoo_app.jl` looks up a font by name, in CI on Linux. It loads every face in those
+directories to score it, so loading by path is still the faster way to a known font.
 
 Licensing for both upstream projects is in `License.md`.

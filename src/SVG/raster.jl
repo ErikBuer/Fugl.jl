@@ -61,10 +61,16 @@ function svg_circle_polygon(c::Point2f, r::Float32, tolerance::Float32)::Vector{
 end
 
 """
+`value`, clamped to 0–1, as an 8-bit channel. Converting a `Float32` with `N0f8(value)` keeps a path
+that formats an error message, which `juliac --trim` cannot compile.
+"""
+svg_n0f8(value::Float32)::N0f8 = reinterpret(N0f8, unsafe_trunc(UInt8, round(clamp(value, 0.0f0, 1.0f0) * 255)))
+
+"""
 The polyline `points` cut into its dashes, `dashes` alternating on and off from `offset` along it.
 """
 function svg_dashed(points::Vector{Point2f}, closed::Bool, dashes::Vector{Float32}, offset::Float32)::Vector{Vector{Point2f}}
-    line = closed ? [points; points[1]] : points
+    line = closed ? push!(copy(points), points[1]) : points  # not `[points; points[1]]`: a point is a vector too
     period = sum(dashes)
     phase = mod(offset, period)
     index = 1
@@ -294,7 +300,7 @@ Composite `paint` at `alpha` through `mask` (and `clip`, where there is one) ove
 document, where a gradient is evaluated.
 """
 function svg_composite!(canvas::Array{Float32,3}, mask::Matrix{Float32}, clip::Union{Nothing,Matrix{Float32}},
-    box, paint::SvgPaint, alpha::Float32, to_document::SvgAffine)
+    box, paint::AnySvgPaint, alpha::Float32, to_document::SvgAffine)
     columns, rows = box
     solid = paint isa SvgColorPaint
     for row in rows, column in columns
@@ -348,11 +354,12 @@ function rasterize_svg(drawing::SvgDrawing, columns::Int, rows::Int)::Matrix{RGB
         clip = svg_clip_mask(shape.clips, to_pixels, columns, rows)
         polylines = svg_flatten(shape.subpaths, to_pixels, SVG_FLATTENING_TOLERANCE)
         isempty(polylines) && continue
-        if shape.fill !== nothing
+        fill, stroke = shape.fill, shape.stroke
+        if fill !== nothing
             box = svg_coverage!(mask, [line for (line, _) in polylines], shape.evenodd)
-            svg_composite!(canvas, mask, clip, box, shape.fill, shape.opacity * shape.fill_opacity, to_document)
+            svg_composite!(canvas, mask, clip, box, fill, shape.opacity * shape.fill_opacity, to_document)
         end
-        if shape.stroke !== nothing
+        if stroke !== nothing
             width = shape.stroke_width * length_scale
             # A hairline narrower than a pixel is drawn a pixel wide and correspondingly fainter.
             fade = min(1.0f0, width)
@@ -365,14 +372,15 @@ function rasterize_svg(drawing::SvgDrawing, columns::Int, rows::Int)::Matrix{RGB
             polygons = svg_stroke_polygons(lines, max(width, 1.0f0), shape.linecap, shape.linejoin, shape.miter_limit,
                 SVG_FLATTENING_TOLERANCE)
             box = svg_coverage!(mask, polygons, false)
-            svg_composite!(canvas, mask, clip, box, shape.stroke, shape.opacity * shape.stroke_opacity * fade, to_document)
+            svg_composite!(canvas, mask, clip, box, stroke, shape.opacity * shape.stroke_opacity * fade, to_document)
         end
     end
     pixels = Matrix{RGBA{N0f8}}(undef, rows, columns)
     for row in 1:rows, column in 1:columns
         a = canvas[4, column, row]
+        channel(c) = svg_n0f8(canvas[c, column, row] / a)
         pixels[row, column] = a <= 0 ? RGBA{N0f8}(0, 0, 0, 0) :
-                              RGBA{N0f8}((clamp(canvas[c, column, row] / a, 0.0f0, 1.0f0) for c in 1:3)..., clamp(a, 0.0f0, 1.0f0))
+                              RGBA{N0f8}(channel(1), channel(2), channel(3), svg_n0f8(a))
     end
     return pixels
 end

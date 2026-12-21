@@ -66,7 +66,7 @@ end
 """
 Open `path`, call `f` with it, and close it whatever happens.
 """
-function gcsafe_open(f::Function, path::AbstractString)
+function gcsafe_open(f::F, path::AbstractString) where {F}
     file = GcsafeFile(path)
     try
         return f(file)

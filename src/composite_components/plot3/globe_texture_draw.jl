@@ -68,7 +68,8 @@ const GLOBE_MAX_TEXTURES = 40
 const GLOBE_UPLOADS_PER_DRAW = 4
 
 # Render-thread state: the textures, when each was last drawn, and what is being read.
-const GLOBE_TEXTURES = Dict{GlobeTileKey,GL.Texture}()
+const GlobeTexture = GL.Texture{RGB{N0f8},2}
+const GLOBE_TEXTURES = Dict{GlobeTileKey,GlobeTexture}()
 const GLOBE_TEXTURE_LAST_DRAWN = Dict{GlobeTileKey,Int}()
 const GLOBE_DRAW_COUNT = Ref(0)
 const GLOBE_LOADING = Set{GlobeTileKey}()
@@ -99,7 +100,9 @@ Safe on any thread.
 function globe_tile_pixels(key::GlobeTileKey)::Union{Nothing,Matrix{RGB{N0f8}}}
     path = globe_tile_path(key.tiles, key.level, key.row, key.column)
     try
-        return convert(Matrix{RGB{N0f8}}, FileIO.load(FileIO.query(IOBuffer(gcsafe_read(path)))))
+        pixels = decode_image(gcsafe_read(path))
+        pixels === nothing && (@warn "A globe tile is not a PNG or JPEG picture" path; return nothing)
+        return Matrix{RGB{N0f8}}(RGB{N0f8}.(pixels))
     catch exception
         @warn "A globe tile could not be read" path exception
         return nothing
@@ -149,7 +152,7 @@ function globe_upload_landed!()
 end
 
 """
-    globe_resolve_texture(key, drawn=key) -> Union{Nothing,Tuple{GL.Texture,Vec4f}}
+    globe_resolve_texture(key, drawn=key) -> Union{Nothing,Tuple{GlobeTexture,Vec4f}}
 
 The texture to draw tile `drawn` with from tile `key` — its own once loaded, until then the nearest
 coarser one that is (reading `key` meanwhile) — and the window of it `drawn` covers, `(s, t)` offset
@@ -158,7 +161,7 @@ from the night tile that holds it, covers only its own part of that tile — the
 night side drawn twice over in every tile, zoomed in. Level 0 is read on the spot when nothing above
 `key` is loaded. `nothing` when even that cannot be read.
 """
-function globe_resolve_texture(key::GlobeTileKey, drawn::GlobeTileKey=key)::Union{Nothing,Tuple{GL.Texture,Vec4f}}
+function globe_resolve_texture(key::GlobeTileKey, drawn::GlobeTileKey=key)::Union{Nothing,Tuple{GlobeTexture,Vec4f}}
     globe_request_tile!(key)
     ancestor = key
     while true

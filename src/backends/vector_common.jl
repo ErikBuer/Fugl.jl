@@ -196,6 +196,9 @@ function emit_cached_polyline(doc, build_points::Function, transform::PlotTransf
     return nothing
 end
 
+"""Consecutive points of a vector of them, as `view` makes it."""
+const PointRun = SubArray{Point2f,1,Vector{Point2f},Tuple{UnitRange{Int}},true}
+
 """
     line_batch_segments(batch)
 
@@ -207,7 +210,7 @@ per-point arrays exist so the shader can interpolate along a line, which neither
 uniform stroke can express, and no current caller varies them within a segment.
 """
 function line_batch_segments(batch::LineBatch)
-    segments = Tuple{SubArray,Vec4{Float32},Float32,LinePattern,LineCap}[]
+    segments = Tuple{PointRun,Vec4{Float32},Float32,LinePattern,LineCap}[]
 
     for (segment_index, start_index) in enumerate(batch.segment_starts)
         segment_length = batch.segment_lengths[segment_index]

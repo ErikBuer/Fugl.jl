@@ -46,7 +46,7 @@ function map_visible_tiles(level::Int, bounds::Rectangle)::Vector{Tuple{Int,Int}
 end
 
 """Tile `key` of the map as screen geometry: a grid of `MAP_GRID_STEP_DEG` cells over its extent."""
-function map_tile_batch(element::MapTilesElement, key::GlobeTileKey, data_to_screen::Function)::GlobeTileBatch
+function map_tile_batch(element::MapTilesElement, key::GlobeTileKey, data_to_screen::D)::GlobeTileBatch where {D}
     span = 180.0 / 2^key.level
     steps = max(1, ceil(Int, span / MAP_GRID_STEP_DEG))
     north = 90.0 - key.row * span
@@ -77,7 +77,7 @@ end
 On SVG and PDF: one cell per degree in view, coloured from level 0 of the tiles and lit as the
 textured map is (`globe_sunlit_color`).
 """
-function map_cell_mesh(element::MapTilesElement, data_to_screen::Function, bounds::Rectangle)::TriangleMesh
+function map_cell_mesh(element::MapTilesElement, data_to_screen::D, bounds::Rectangle)::TriangleMesh where {D}
     mesh = TriangleMesh()
     day = globe_facet_colors(element.day)
     day === nothing && return mesh
@@ -108,8 +108,8 @@ function map_cell_mesh(element::MapTilesElement, data_to_screen::Function, bound
     return mesh
 end
 
-function draw_plot_element_culled(element::MapTilesElement, data_to_screen::Function, transform::PlotTransform,
-    projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle)
+function draw_plot_element_culled(element::MapTilesElement, data_to_screen::D, transform::PlotTransform,
+    projection_matrix::Mat4{Float32}, style::PlotStyle, effective_bounds::Rectangle) where {D}
     if vector_output(current_backend())
         draw_triangle_mesh(current_backend(), map_cell_mesh(element, data_to_screen, effective_bounds), projection_matrix)
         return

@@ -293,13 +293,12 @@ function detect_click(view::MarkdownView, input::InputState, x::Float32, y::Floa
     selection.is_focused && handle_markdown_keys(view, input)
 
     inside = inside_component(view, x, y, width, height, input.x, input.y)
-    pressed_inside = input.drag_start_position[LeftButton] !== nothing &&
-        inside_component(view, x, y, width, height, input.drag_start_position[LeftButton]...)
+    started_inside = pressed_inside(view, x, y, width, height, input)
     z = Int32(parent_z + 1)
     caret() = markdown_caret_at(view, markdown_block_layout(view, y, width), x, width, input.x, input.y)
 
     # A drag begun here follows the pointer wherever it goes.
-    if selection.is_focused && selection.anchor !== nothing && pressed_inside &&
+    if selection.is_focused && selection.anchor !== nothing && started_inside &&
         input.button_state[LeftButton] == IsPressed && input.is_dragging[LeftButton]
         head = caret()
         head === nothing && return nothing

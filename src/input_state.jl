@@ -305,29 +305,31 @@ function key_callback(gl_window, key, scancode, action, mods, mouse_state::Input
 end
 
 function collect_state!(mouse_state::InputState)::InputState
-    # Create a copy of the InputState
+    # A copy of the input state. `copy`, not `deepcopy`: every element of these containers is
+    # immutable (enums, bits, strings), so a shallow copy is a full one — and `deepcopy` walks its
+    # argument by run-time type, which `juliac --trim` cannot compile.
     locked_state = InputState(
-        deepcopy(mouse_state.button_state),
-        deepcopy(mouse_state.was_clicked),
-        deepcopy(mouse_state.mouse_down),
-        deepcopy(mouse_state.mouse_up),
+        copy(mouse_state.button_state),
+        copy(mouse_state.was_clicked),
+        copy(mouse_state.mouse_down),
+        copy(mouse_state.mouse_up),
         mouse_state.x,
         mouse_state.y,
         mouse_state.last_click_time,
         mouse_state.last_click_position,
-        deepcopy(mouse_state.key_buffer),
-        deepcopy(mouse_state.key_events),
-        deepcopy(mouse_state.drag_start_position),
-        deepcopy(mouse_state.is_dragging),
-        deepcopy(mouse_state.last_drag_position),
+        copy(mouse_state.key_buffer),
+        copy(mouse_state.key_events),
+        copy(mouse_state.drag_start_position),
+        copy(mouse_state.is_dragging),
+        copy(mouse_state.last_drag_position),
         mouse_state.double_click_threshold,
-        deepcopy(mouse_state.was_double_clicked),
+        copy(mouse_state.was_double_clicked),
         mouse_state.scroll_x,
         mouse_state.scroll_y,
         mouse_state.scroll_precise,
         mouse_state.magnification,
         mouse_state.modifier_keys,
-        deepcopy(mouse_state.dropped_files)
+        copy(mouse_state.dropped_files)
     )
 
     # Reset `was_clicked`, `was_double_clicked`, `was_pressed_down`, `was_released`, and scroll in the original state
@@ -363,5 +365,5 @@ struct ClickResult
 
     # Converting constructor: accepts any callable so the ~40 `ClickResult(z, () -> ...)`
     # construction sites stay unchanged; wrapping pins the signature at construction.
-    ClickResult(z_height::Integer, action) = new(Int32(z_height), wrap_callback(VoidCallback, action))
+    ClickResult(z_height::Integer, action::F) where {F} = new(Int32(z_height), wrap_callback(VoidCallback, action))
 end

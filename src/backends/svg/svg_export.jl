@@ -102,7 +102,12 @@ function svg_string(doc::SVGDocument)::String
     # Read the buffers without draining them, so a document can be serialized more than once.
     buffer_contents(buffer::IOBuffer) = String(@view buffer.data[1:buffer.size])
 
-    body = buffer_contents(doc.body) * "</g>\n"^max(0, doc.open_groups)
+    closed = IOBuffer()
+    write(closed, buffer_contents(doc.body))
+    for _ in 1:doc.open_groups
+        write(closed, "</g>\n")   # not `"</g>\n"^n`: its `repeat` is not compiled by `juliac --trim`
+    end
+    body = String(take!(closed))
     defs = buffer_contents(doc.defs)
 
     # The stylesheet shares the <defs> block with the generated clip paths and gradients, so a
@@ -231,7 +236,7 @@ end
 
 Write one frame of `ui_function` to `path` as SVG. Keyword arguments are [`render_svg`](@ref)'s.
 """
-function save_svg(path::AbstractString, ui_function::Function; kwargs...)
+function save_svg(path::AbstractString, ui_function::F; kwargs...) where {F<:Function}
     open(path, "w") do io
         write(io, render_svg(ui_function; kwargs...))
     end

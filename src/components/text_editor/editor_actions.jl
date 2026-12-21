@@ -1,4 +1,3 @@
-using InteractiveUtils
 
 """
 Apply an editor action to the editor state.
@@ -445,12 +444,7 @@ function apply_clipboard_action(state::EditorState, action::ClipboardAction)
         return state
     elseif action.action == :paste
         # Get text from clipboard
-        clipboard_text = try
-            InteractiveUtils.clipboard()
-        catch e
-            @warn "Failed to get from clipboard: $e"
-            ""
-        end
+        clipboard_text = get_from_clipboard()
 
         if !isempty(clipboard_text)
             # If there's a selection, delete it first

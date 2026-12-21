@@ -50,9 +50,7 @@ function plot3_axes_layout(axes::CylindricalAxes, axes_style::CylindricalAxesSty
     ring_room = axes_style.show_rings && axes_style.show_ring_labels ? spherical_ring_label_margin(style) : 0.0f0
     tick_room = 0.0f0
     if axes_style.show_tick_labels
-        step = length(ticks) >= 2 ? ticks[2] - ticks[1] : nothing
-        for tick in ticks
-            text = tick_label(axes_style.z_tick_format, Float64(tick), style.tick_significant_digits; step=step)
+        for text in axis_tick_labels(axes_style.z_tick_format, ticks, style.tick_significant_digits)
             tick_room = max(tick_room, measure_word_width_cached(font, text, label_size))
         end
         tick_room += SURFACE_TICK_LENGTH + SURFACE_TICK_LABEL_GAP
@@ -178,15 +176,15 @@ function draw_plot3_axes_labels(layout::CylindricalAxesLayout, axes_style::Cylin
 
     font = get_default_font()
     tick_batch = LineBatch()
-    step = length(layout.ticks) >= 2 ? layout.ticks[2] - layout.ticks[1] : nothing
-    for tick in layout.ticks
+    labels = axis_tick_labels(axes_style.z_tick_format, layout.ticks, style.tick_significant_digits)
+    for (index, tick) in enumerate(layout.ticks)
         z = cylindrical_box_z(layout, tick)
         abs(z) <= half + 1.0f-4 || continue
         anchor = surface_project_cube(projection, cylinder_cube_point(1.0f0, edge_phi, z))
         add_line!(tick_batch, Point2f[anchor, Point2f(anchor[1] - SURFACE_TICK_LENGTH, anchor[2])],
             axes_style.axis_color, axes_style.axis_width, SOLID)
         draw_text_anchored(font,
-            tick_label(axes_style.z_tick_format, Float64(tick), style.tick_significant_digits; step=step),
+            labels[index],
             anchor[1] - SURFACE_TICK_LENGTH - SURFACE_TICK_LABEL_GAP, anchor[2],
             style.label_size_points, projection_matrix, style.label_color; anchor_x=:right, anchor_y=:middle)
     end
