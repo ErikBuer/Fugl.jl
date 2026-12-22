@@ -35,7 +35,7 @@ julia> using Fugl
 
 julia> state = ContextMenuState();
 
-julia> view = ContextMenu(Fugl.Text("Right-click me"), ["Cut", "Copy", "Paste"]; state=state);
+julia> view = ContextMenu(Fugl.TextLabel("Right-click me"), ["Cut", "Copy", "Paste"]; state=state);
 
 julia> view isa Fugl.AbstractView
 true

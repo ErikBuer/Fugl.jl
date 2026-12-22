@@ -10,11 +10,11 @@ dialog_state = Ref(DialogState())
 show_dialog = Ref(true)
 
 function MyApp()
-    background = Container(Fugl.Text("The application", style=demo_text()), style=demo_page())
+    background = Container(Fugl.TextLabel("The application", style=demo_text()), style=demo_page())
     show_dialog[] || return background
     Dialog(
         background,
-        Container(Fugl.Text("Dialog content", style=demo_text()), style=demo_card()),
+        Container(Fugl.TextLabel("Dialog content", style=demo_text()), style=demo_card()),
         title="Settings",
         child_width=300, child_height=150,
         style=demo_dialog(),

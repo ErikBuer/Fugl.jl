@@ -1,5 +1,5 @@
 using Fugl
-using Fugl: Text, IntrinsicColumn, IntrinsicHeight, Plot3, SurfaceElement, Plot3Style, BoxAxesStyle,
+using Fugl: IntrinsicColumn, IntrinsicHeight, Plot3, SurfaceElement, Plot3Style, BoxAxesStyle,
     Plot3State
 
 function surface_plot_demo()
@@ -20,7 +20,7 @@ function surface_plot_demo()
             (new_state) -> state[] = new_state)
 
         return IntrinsicColumn(AbstractView[
-            IntrinsicHeight(Text("Drag with the left mouse button to turn the surface")),
+            IntrinsicHeight(TextLabel("Drag with the left mouse button to turn the surface")),
             plot
         ])
     end

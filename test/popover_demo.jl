@@ -1,5 +1,4 @@
 using Fugl
-using Fugl: Text  # Explicitly import Text to avoid ambiguity
 
 const IMAGE_PATH = joinpath(@__DIR__, "images", "logo.png")
 
@@ -24,7 +23,7 @@ function popover_demo()
     Container(
         IntrinsicColumn([
                 Container(
-                    Text("Popover Demo - Hover to Zoom", style=TextStyle(size_points=24.0f0)),
+                    TextLabel("Popover Demo - Hover to Zoom", style=TextStyle(size_points=24.0f0)),
                     style=ContainerStyle(padding=20.0f0)
                 ),
                 Container(
@@ -44,7 +43,7 @@ function popover_demo()
                     style=ContainerStyle(padding=20.0f0)
                 ),
                 Container(
-                    Text(
+                    TextLabel(
                         "Instructions:\\n• Hover over the thumbnail to see a 4x preview\\n• Move the mouse away to hide it",
                         style=TextStyle(size_points=14.0f0)
                     ),

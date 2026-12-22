@@ -2,15 +2,14 @@
 
 ``` @example IntrinsicSizeExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function MyApp()
     Container(
         Column(
-            IntrinsicWidth(Container(Text("IntrinsicWidth", style=demo_text()), style=demo_card())),
-            IntrinsicSize(Container(Text("IntrinsicSize", style=demo_text()), style=demo_card())),
-            IntrinsicHeight(Container(Text("IntrinsicHeight", style=demo_text()), style=demo_card())),
+            IntrinsicWidth(Container(TextLabel("IntrinsicWidth", style=demo_text()), style=demo_card())),
+            IntrinsicSize(Container(TextLabel("IntrinsicSize", style=demo_text()), style=demo_card())),
+            IntrinsicHeight(Container(TextLabel("IntrinsicHeight", style=demo_text()), style=demo_card())),
         ),
         style=demo_page()
     )
@@ -24,7 +23,6 @@ nothing #hide
 
 ``` @example FixedSizeExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function MyApp()
@@ -50,16 +48,15 @@ The flexible sizing components force their wrapped components to consume all ava
 
 ``` @example FlexibleSizeExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function MyApp()
     Container(
         Row(
             # IntrinsicWidth only takes what it needs
-            IntrinsicWidth(Container(Text("Intrinsic", style=demo_text()), style=demo_card())),
+            IntrinsicWidth(Container(TextLabel("Intrinsic", style=demo_text()), style=demo_card())),
             # FlexibleWidth consumes all remaining space
-            FlexibleWidth(Container(Text("Flexible fills remaining space", style=demo_text()), style=demo_card())),
+            FlexibleWidth(Container(TextLabel("Flexible fills remaining space", style=demo_text()), style=demo_card())),
         ),
         style=demo_page()
     )
@@ -73,16 +70,15 @@ nothing #hide
 
 ``` @example FlexibleHeightExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function MyApp()
     Container(
         Column(
             # IntrinsicHeight only takes what it needs
-            IntrinsicHeight(Container(Text("Intrinsic", style=demo_text()), style=demo_card())),
+            IntrinsicHeight(Container(TextLabel("Intrinsic", style=demo_text()), style=demo_card())),
             # FlexibleHeight consumes all remaining space
-            FlexibleHeight(Container(Text("Flexible\nfills\nremaining\nspace", style=demo_text()), style=demo_card())),
+            FlexibleHeight(Container(TextLabel("Flexible\nfills\nremaining\nspace", style=demo_text()), style=demo_card())),
         ),
         style=demo_page()
     )
@@ -96,14 +92,13 @@ nothing #hide
 
 ``` @example FlexibleSizeExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function MyApp()
     Container(
         Column(
-            Text("FlexibleSize fills all available space:", style=demo_text()),
-            FlexibleSize(Container(Text("Flexible Size", style=demo_text()), style=demo_card())),
+            TextLabel("FlexibleSize fills all available space:", style=demo_text()),
+            FlexibleSize(Container(TextLabel("Flexible Size", style=demo_text()), style=demo_card())),
         ),
         style=demo_page()
     )
@@ -128,14 +123,13 @@ resizes; a weight does not.
 
 ``` @example FlexibleWeightExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function MyApp()
     Container(
         Row(
-            FlexibleWidth(Container(Text("weight 1.0", style=demo_text()), style=demo_card())),
-            FlexibleWidth(Container(Text("0.25", style=demo_text()), style=demo_card()); weight=0.25),
+            FlexibleWidth(Container(TextLabel("weight 1.0", style=demo_text()), style=demo_card())),
+            FlexibleWidth(Container(TextLabel("0.25", style=demo_text()), style=demo_card()); weight=0.25),
         ),
         style=demo_page()
     )

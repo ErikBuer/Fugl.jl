@@ -1,6 +1,5 @@
 using Test
 using Fugl
-using Fugl: Text
 using Fugl: InputState, detect_click, reset_input_clip!, begin_pointer_frame!, dialog_rect,
     dialog_close_button_rect, dialog_separator_y, NoDialogGesture, MoveDialog, PressCloseButton,
     ResizeTopLeft, ResizeBottomRight, ResizeLeft, ResizeRight, ResizeTop, ResizeBottom
@@ -138,7 +137,7 @@ end
 
     @testset "renders headless" begin
         state = DialogState(width=320.0f0, height=200.0f0)
-        render_headless(() -> Dialog(Fugl.EmptyView(), Text("body"); title="A dialog", state=state);
+        render_headless(() -> Dialog(Fugl.EmptyView(), TextLabel("body"); title="A dialog", state=state);
             width=800.0f0, height=600.0f0)
         @test true  # Laid out and drawn without error
     end

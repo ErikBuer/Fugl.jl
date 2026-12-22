@@ -8,7 +8,7 @@ The `SplitContainerStyle` struct encapsulates visual appearance settings like ha
 
 ``` @example SplitContainerExample
 using Fugl
-using Fugl: Text, SplitContainerState, SplitContainerStyle
+using Fugl: SplitContainerState, SplitContainerStyle
 using Main.DocsPalette
 
 function MyApp()
@@ -18,11 +18,11 @@ function MyApp()
 
     # Create some simple content for the splits
     left_content = Container(
-        Text("Click and drag the bar to resize!", style=demo_text()), style=demo_page()
+        TextLabel("Click and drag the bar to resize!", style=demo_text()), style=demo_page()
     )
 
     right_content = Container(
-        Text("This side can be resized by dragging the splitter handle.", style=demo_text()), style=demo_page()
+        TextLabel("This side can be resized by dragging the splitter handle.", style=demo_text()), style=demo_page()
     )
 
     # Create horizontal split container - recreated each frame with current state
@@ -36,7 +36,7 @@ function MyApp()
 
     # Create some content for vertical split
     top_content = Container(
-        Text("This demonstrates vertical splitting", style=demo_text()), style=demo_page()
+        TextLabel("This demonstrates vertical splitting", style=demo_text()), style=demo_page()
     )
 
     # Create main vertical split with horizontal split in bottom - recreated each frame with current state

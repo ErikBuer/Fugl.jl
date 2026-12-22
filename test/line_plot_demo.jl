@@ -1,5 +1,4 @@
 using Fugl
-using Fugl: Text
 
 function main()
     # Simple streaming data simulation
@@ -16,7 +15,7 @@ function main()
     function MyApp()
 
         IntrinsicColumn([
-            IntrinsicHeight(Container(Text("Real-time Line Plot Demo - Try Ctrl+Scroll to zoom!"))),
+            IntrinsicHeight(Container(TextLabel("Real-time Line Plot Demo - Try Ctrl+Scroll to zoom!"))),
 
             # Line plot using LinePlotElement with different line styles
             Container(

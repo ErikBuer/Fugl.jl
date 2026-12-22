@@ -15,7 +15,7 @@ Aligns a sized child component horizontally within its container.
 # Example
 ```julia
 AlignHorizontal(IntrinsicSize(Image("logo.png")), :left)
-AlignHorizontal(FixedSize(Text("Hello"), 100.0f0, 50.0f0), :right)
+AlignHorizontal(FixedSize(TextLabel("Hello"), 100.0f0, 50.0f0), :right)
 ```
 """
 function AlignHorizontal(child::AbstractView, alignment::Symbol=:center)

@@ -1,5 +1,5 @@
 using Fugl
-using Fugl: Text, TextStyle, Vec4f, Container, ContainerStyle, IntrinsicColumn, IntrinsicHeight,
+using Fugl: TextStyle, Vec4f, Container, ContainerStyle, IntrinsicColumn, IntrinsicHeight,
     CylindricalPlot, Plot3State, Line3Element, Scatter3Element, Point3f, HorizontalSlider, SliderState,
     cylindrical_state, cylindrical_style, plot3_radial_limits, colormap_color
 
@@ -48,7 +48,7 @@ function cylindrical_plot_demo()
         auto_scale=false, z_aspect=1.2, cache_id=UInt64(0x7)))
     steer = Ref(SliderState(0.0, -Float64(π) / 2, Float64(π) / 2))
 
-    hint(text) = IntrinsicHeight(Text(text; style=TextStyle(size_points=13, color=INK)))
+    hint(text) = IntrinsicHeight(TextLabel(text; style=TextStyle(size_points=13, color=INK)))
 
     function ui()
         steering = steer[].value

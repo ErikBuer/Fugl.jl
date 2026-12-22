@@ -17,7 +17,7 @@ function MyApp()
         join(basename.(dropped[]), ", ")
 
     content = Container(
-        Fugl.Text(message, style=demo_text(size_points=14)),
+        Fugl.TextLabel(message, style=demo_text(size_points=14)),
         style=demo_card(border_width=2.0f0, padding=24.0f0, corner_radius=10.0f0)
     )
 

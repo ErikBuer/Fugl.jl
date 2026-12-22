@@ -1,5 +1,4 @@
 using Fugl
-using Fugl: Text
 
 # --- Styles (defined once outside the render function) ---
 
@@ -48,13 +47,13 @@ function DropAreaDemo()
     # Drop zone content
     zone_content = if has_files
         Column(
-            Text("Files received", style=accent_style),
-            Text("$(length(dropped_paths[])) file(s) dropped", style=hint_style)
+            TextLabel("Files received", style=accent_style),
+            TextLabel("$(length(dropped_paths[])) file(s) dropped", style=hint_style)
         )
     else
         Column(
-            Text("Drop files here", style=label_style),
-            Text("Drag one or more files from your file manager onto this area", style=hint_style)
+            TextLabel("Drop files here", style=label_style),
+            TextLabel("Drag one or more files from your file manager onto this area", style=hint_style)
         )
     end
 
@@ -69,7 +68,7 @@ function DropAreaDemo()
     file_list = if has_files
         items = [
             Container(
-                Text(p; style=path_style);
+                TextLabel(p; style=path_style);
                 style=file_item_style
             )
             for p in dropped_paths[]

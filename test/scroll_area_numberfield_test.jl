@@ -1,5 +1,5 @@
 using Fugl
-using Fugl: Text, VerticalScrollArea, VerticalScrollState, NumberField, TextField, TextBoxStyle, Card, ContainerStyle, TextStyle, TextButton, InteractionState  # Explicitly import components to avoid ambiguity
+using Fugl: VerticalScrollArea, VerticalScrollState, NumberField, TextField, TextBoxStyle, Card, ContainerStyle, TextStyle, TextButton, InteractionState  # Explicitly import components to avoid ambiguity
 
 # Parameter rows state - similar to your app structure
 parameter_rows = Ref(Vector{Tuple{Ref{EditorState},Ref{EditorState}}}())
@@ -124,7 +124,7 @@ function create_parameter_form()
     Card("Component Properties - NumberField Scroll Test",
         IntrinsicColumn([
                 # Header information
-                IntrinsicHeight(Fugl.Text("Simulation Parameters:"; style=label_text_style)),
+                IntrinsicHeight(Fugl.TextLabel("Simulation Parameters:"; style=label_text_style)),
 
                 # Scroll area with parameter rows
                 VerticalScrollArea(
@@ -133,7 +133,7 @@ function create_parameter_form()
                             [IntrinsicHeight(
                                 IntrinsicRow([
                                         FixedWidth(
-                                            Fugl.Text("Name:"; style=label_text_style),
+                                            Fugl.TextLabel("Name:"; style=label_text_style),
                                             60.0f0
                                         ),
                                         FixedWidth(
@@ -148,7 +148,7 @@ function create_parameter_form()
                                             120.0f0
                                         ),
                                         FixedWidth(
-                                            Fugl.Text("Value:"; style=label_text_style),
+                                            Fugl.TextLabel("Value:"; style=label_text_style),
                                             60.0f0
                                         ),
                                         FixedWidth(
@@ -223,7 +223,7 @@ function create_parameter_form()
                 ),
 
                 # Debug information
-                IntrinsicHeight(Fugl.Text("Total Parameters: $(length(parameter_rows[]))"; style=label_text_style))
+                IntrinsicHeight(Fugl.TextLabel("Total Parameters: $(length(parameter_rows[]))"; style=label_text_style))
             ]; spacing=10.0f0,
             reduce_spacing_on_overflow=false # Defaults to true
         );

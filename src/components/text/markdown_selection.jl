@@ -34,7 +34,7 @@ function push_markdown_even_edges!(edges::Vector{Float32}, count::Int, x::Float3
     end
 end
 
-"""A line without `code` spans, cut into rows as `Text` wraps it."""
+"""A line without `code` spans, cut into rows as `TextLabel` wraps it."""
 function markdown_text_rows(view::MarkdownView, line::MarkdownLine, x::Float32, y::Float32, width::Float32)::Vector{MarkdownTextRow}
     x_offset = _line_x_offset(line, view.style)
     x += x_offset
@@ -45,7 +45,7 @@ function markdown_text_rows(view::MarkdownView, line::MarkdownLine, x::Float32, 
     size_points = line.style.size_points
     pieces = Tuple{Int,String}[]  # Each row's first character and text
     if view.wrap_text
-        # `Text`'s wrap, word for word — including that an empty word (a doubled space) is dropped
+        # `TextLabel`'s wrap, word for word — including that an empty word (a doubled space) is dropped
         # where it would start a row.
         space_width = measure_word_width_cached(font, " ", size_points)
         current, current_first, current_width = "", 0, 0.0f0

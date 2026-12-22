@@ -1,12 +1,11 @@
 using Fugl
-using Fugl: Text
 
 function simple_measure_test()
     # Test texts of different lengths
     texts = [
-        Text("Short"),
-        Text("Medium text"),
-        Text("This is a longer text that will wrap when constrained")
+        TextLabel("Short"),
+        TextLabel("Medium text"),
+        TextLabel("This is a longer text that will wrap when constrained")
     ]
 
     # Test Column
@@ -20,7 +19,7 @@ function simple_measure_test()
     Padding(Column([
             Card("Column with IntrinsicSize", IntrinsicSize(column)),
             Card("Row with IntrinsicSize", IntrinsicSize(row)),
-            Text("See console for measurement details",
+            TextLabel("See console for measurement details",
                 style=TextStyle(size_points=12, color=Vec4f(0.6, 0.6, 0.6, 1.0)))
         ], spacing=15.0f0), 20.0f0)
 end

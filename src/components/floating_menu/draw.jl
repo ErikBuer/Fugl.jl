@@ -40,7 +40,7 @@ function draw_floating_menu(options::Vector{String}, state::FloatingMenuState, s
             style.item_style
         end
 
-        text_component = Text(
+        text_component = TextLabel(
             options[option_index];
             style=style.text_style,
             horizontal_align=:left,

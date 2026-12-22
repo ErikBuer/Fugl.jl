@@ -1,5 +1,4 @@
 using Fugl
-using Fugl: Text
 
 function simple_heatmap_test()
     # Create test data that clearly shows orientation
@@ -22,7 +21,7 @@ function simple_heatmap_test()
 
     function MyApp()
         IntrinsicColumn([
-                IntrinsicHeight(Container(Text("Y-Gradient Test (dark=bottom, bright=top)"))),
+                IntrinsicHeight(Container(TextLabel("Y-Gradient Test (dark=bottom, bright=top)"))),
                 Container(
                     Plot(
                         elements,

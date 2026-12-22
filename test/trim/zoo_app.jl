@@ -12,7 +12,7 @@
 # and of an SVG, `FileExplorer`, a globe and a flat map — are in a second view, over files it writes
 # itself, so the zoo Fugl precompiles never touches the disk.
 using Fugl
-using Fugl: Text, RGBA, N0f8, rgba_n0f8, encode_png, GlobeTileSet
+using Fugl: RGBA, N0f8, rgba_n0f8, encode_png, GlobeTileSet
 
 const SVG_DRAWING = """
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="48" viewBox="0 0 64 48">

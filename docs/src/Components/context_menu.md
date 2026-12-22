@@ -38,7 +38,7 @@ function MyApp()
     Card(
         "ContextMenu example:",
         ContextMenu(
-            Container(Fugl.Text("Right-click me", style=demo_text()), style=demo_button(padding=15.0f0)),
+            Container(Fugl.TextLabel("Right-click me", style=demo_text()), style=demo_button(padding=15.0f0)),
             options;
             style=menu_style,
             width=220.0f0,

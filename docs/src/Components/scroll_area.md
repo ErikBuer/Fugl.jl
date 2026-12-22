@@ -171,7 +171,7 @@ function MyApp()
     # Create wide content that needs horizontal scrolling
     wide_items = [
         Container(
-            Fugl.Text("Item $i - This is a very long text that makes the content wide", 
+            Fugl.TextLabel("Item $i - This is a very long text that makes the content wide", 
                 style=TextStyle(size_points=14, color=TEXT)),
             style=ContainerStyle(
                 background_color=SURFACE,

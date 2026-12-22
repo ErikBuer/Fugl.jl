@@ -19,7 +19,6 @@ This example demonstrates the flexibility of the granular axis control system:
 
 ``` @example AxisControlExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function axis_control_demo()
@@ -124,7 +123,7 @@ function axis_control_demo()
             idx = (i - 1) * 3 + j
             if idx <= length(plots)
                 push!(row_plots, IntrinsicColumn([
-                        IntrinsicHeight(Text(labels[idx], style=demo_text(size_points=14))),
+                        IntrinsicHeight(TextLabel(labels[idx], style=demo_text(size_points=14))),
                         plots[idx]
                     ], spacing=0.0))
             end
@@ -162,7 +161,6 @@ nothing about it.
 
 ``` @example TickFormatExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function tick_format_demo()
@@ -182,11 +180,11 @@ function tick_format_demo()
     return Card("Default (decimal) vs PiTicks()",
             Row([
                 IntrinsicColumn([
-                    IntrinsicHeight(Text("NumericTickFormat", style=demo_text(size_points=14))),
+                    IntrinsicHeight(TextLabel("NumericTickFormat", style=demo_text(size_points=14))),
                     decimal_plot
                 ], spacing=0.0),
                 IntrinsicColumn([
-                    IntrinsicHeight(Text("PiTicks()", style=demo_text(size_points=14))),
+                    IntrinsicHeight(TextLabel("PiTicks()", style=demo_text(size_points=14))),
                     pi_plot
                 ], spacing=0.0)
         ], spacing=0.0),

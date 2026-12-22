@@ -87,7 +87,7 @@ function dialog_rect(view::DialogView, x::Float32, y::Float32, width::Float32, h
     return (x + offset_x, y + offset_y, frame_width, frame_height)
 end
 
-# The height of the title row: the title's line (as `Text` measures one) or the close button,
+# The height of the title row: the title's line (as `TextLabel` measures one) or the close button,
 # whichever is taller. Computed rather than measured, so it needs no font.
 dialog_title_row_height(style::DialogStyle)::Float32 =
     max(Float32(style.title_style.size_points) * 1.3f0 + 2.0f0, style.close_button_size)
@@ -254,7 +254,7 @@ function draw_dialog_title_bar(view::DialogView, frame, projection_matrix::Mat4{
     padding = frame_style.padding
     title_row_height = dialog_title_row_height(style)
     title_width = frame_width - 2 * padding - style.close_button_size - style.title_spacing
-    title_view = Text(view.title; style=style.title_style, horizontal_align=:left, vertical_align=:middle, wrap_text=false)
+    title_view = TextLabel(view.title; style=style.title_style, horizontal_align=:left, vertical_align=:middle, wrap_text=false)
     interpret_view(title_view, frame_x + padding, frame_y + padding, title_width, title_row_height,
         projection_matrix, cursor_position, window_size)
 

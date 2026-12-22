@@ -10,7 +10,7 @@ using Main.DocsPalette
 swatch(name, color) = FixedWidth(IntrinsicColumn([
     FixedHeight(Container(style=ContainerStyle(background_color=color, border_color=BORDER,
         border_width=1.0f0, corner_radius=6.0f0)), 50.0f0),
-    Fugl.Text(name, style=demo_muted_text(size_points=12))
+    Fugl.TextLabel(name, style=demo_muted_text(size_points=12))
 ], spacing=6.0f0), 115.0f0)
 
 function MyApp()

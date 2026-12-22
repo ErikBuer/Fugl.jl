@@ -46,7 +46,7 @@ function Pill(
 
     return FixedSize(
         BaseContainer(
-            Fugl.Text(
+            Fugl.TextLabel(
                 text;
                 style=text_style,
                 horizontal_align=horizontal_align,

@@ -40,7 +40,7 @@ end
     else
         try
             @testset "renders a PNG" begin
-                bytes = Fugl.render_png(() -> Fugl.Container(Fugl.Text("raster")); width=160, height=120)
+                bytes = Fugl.render_png(() -> Fugl.Container(Fugl.TextLabel("raster")); width=160, height=120)
                 @test bytes !== nothing
                 @test bytes[1:8] == UInt8[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
             end
@@ -55,7 +55,7 @@ end
                 before = Vector{Float32}(undef, 4)
                 ModernGL.glGetFloatv(ModernGL.GL_COLOR_CLEAR_VALUE, before)
 
-                Fugl.render_png(() -> Fugl.Container(Fugl.Text("x")); width=100, height=80)
+                Fugl.render_png(() -> Fugl.Container(Fugl.TextLabel("x")); width=100, height=80)
 
                 after = Vector{Float32}(undef, 4)
                 ModernGL.glGetFloatv(ModernGL.GL_COLOR_CLEAR_VALUE, after)

@@ -81,7 +81,7 @@ function FileExplorerDemo()
         on_interaction_state_change=(new_state) -> open_btn_state[] = new_state,
     )
 
-    status = Fugl.Text(status_msg[];
+    status = Fugl.TextLabel(status_msg[];
         style=status_text_style,
         horizontal_align=:left,
     )
@@ -109,7 +109,7 @@ function FileExplorerDemo()
                 ),
                 FlexibleWidth(
                     BaseContainer(
-                        Fugl.Text(fe_state[].current_dir;   # TODO make input field to allow direct path entry
+                        Fugl.TextLabel(fe_state[].current_dir;   # TODO make input field to allow direct path entry
                             style=path_text_style,
                             horizontal_align=:left,
                             wrap_text=false,
@@ -212,7 +212,7 @@ function FileExplorerDemo()
 
     background = BaseContainer(
         IntrinsicColumn(
-            Fugl.Text("File Explorer Demo";
+            Fugl.TextLabel("File Explorer Demo";
                 style=title_text_style,
             ),
             Padding(open_btn, 8.0f0),

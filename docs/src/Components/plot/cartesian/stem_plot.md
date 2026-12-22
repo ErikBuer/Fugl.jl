@@ -2,7 +2,7 @@
 
 ``` @example StemPlotExample
 using Fugl
-using Fugl: Text, StemPlotElement, CIRCLE, TRIANGLE
+using Fugl: StemPlotElement, CIRCLE, TRIANGLE
 using Main.DocsPalette
 
 function MyApp()

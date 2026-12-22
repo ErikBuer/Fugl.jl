@@ -7,8 +7,8 @@ function MyApp()
     # Create a simple container with text
     content = Container(
         Column([
-            Fugl.Text(message[], style=TextStyle(size_points=16)),
-            Fugl.Text("Counter: $(counter[])", style=TextStyle(size_points=14, color=Vec4f(0.7, 0.7, 0.7, 1.0)))
+            Fugl.TextLabel(message[], style=TextStyle(size_points=16)),
+            Fugl.TextLabel("Counter: $(counter[])", style=TextStyle(size_points=14, color=Vec4f(0.7, 0.7, 0.7, 1.0)))
         ]),
         style=ContainerStyle(padding=20.0f0)
     )

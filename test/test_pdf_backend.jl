@@ -121,7 +121,7 @@ end
     @testset "a physical page size is honoured" begin
         # 297 mm at 72 points to the inch is 841.89pt — A4 landscape, as a print system measures it.
         sized = Fugl.render_pdf(
-            () -> Fugl.Container(Fugl.Text("sheet"));
+            () -> Fugl.Container(Fugl.TextLabel("sheet"));
             width=1188.0f0, height=840.0f0,
             page_width_mm=297.0f0, page_height_mm=210.0f0
         )
@@ -134,7 +134,7 @@ end
         # searching bytes that are not there to find.
         plain = String(copy(Fugl.render_pdf(
             () -> Fugl.Container(
-                Fugl.Text("body");
+                Fugl.TextLabel("body");
                 style=Fugl.ContainerStyle(background_color=Fugl.Vec4f(1.0, 0.0, 0.0, 1.0))
             );
             width=200.0f0, height=100.0f0, compress=false

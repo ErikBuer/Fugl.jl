@@ -2,7 +2,7 @@
 
 ``` @example PlotExample
 using Fugl
-using Fugl: Text, LinePlotElement, SOLID, DASH, DOT
+using Fugl: LinePlotElement, SOLID, DASH, DOT
 using Main.DocsPalette
 
 function MyApp()
@@ -76,7 +76,7 @@ nothing #hide
 ## Fixed Axis Bounds Example
 
 ``` @example PlotExample
-using Fugl: Text, LinePlotElement, SOLID
+using Fugl: LinePlotElement, SOLID
 using Main.DocsPalette
 
 function MyApp()
@@ -125,7 +125,7 @@ nothing #hide
 ## State Management Example
 
 ``` @example PlotExample
-using Fugl: Text, TextButton, LinePlotElement, SOLID
+using Fugl: TextButton, LinePlotElement, SOLID
 using Main.DocsPalette
 
 function MyApp()

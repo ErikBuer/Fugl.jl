@@ -6,7 +6,6 @@ The HorizontalSlider component provides interactive value selection with support
 
 ``` @example SliderExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function slider_demo()
@@ -87,8 +86,8 @@ function slider_demo()
                         on_state_change=(new_state) -> continuous_state[] = new_state,
                         on_change=(new_value) -> println("Continuous: ", new_value)
                     ),
-                    Text("Value: $(round(continuous_state[].value, digits=3))", style=label_style),
-                    Text("Hover and drag to see different styles!", style=TextStyle(color=TEXT, size_points=12))
+                    TextLabel("Value: $(round(continuous_state[].value, digits=3))", style=label_style),
+                    TextLabel("Hover and drag to see different styles!", style=TextStyle(color=TEXT, size_points=12))
                 ]),
                 style=card_style,
                 title_style=card_title_style
@@ -104,7 +103,7 @@ function slider_demo()
                         on_state_change=(new_state) -> continuous_state[] = new_state,
                         on_change=(new_value) -> println("Continuous: ", new_value)
                     ),
-                    Text("Value: $(round(continuous_state[].value, digits=3))", style=label_style)
+                    TextLabel("Value: $(round(continuous_state[].value, digits=3))", style=label_style)
                 ]),
                 style=card_style,
                 title_style=card_title_style
@@ -121,7 +120,7 @@ function slider_demo()
                         on_state_change=(new_state) -> discrete_state[] = new_state,
                         on_change=(new_value) -> println("Discrete: ", new_value)
                     ),
-                    Text("Value: $(Int(discrete_state[].value))", style=label_style)
+                    TextLabel("Value: $(Int(discrete_state[].value))", style=label_style)
                 ]),
                 style=card_style,
                 title_style=card_title_style
@@ -138,7 +137,7 @@ function slider_demo()
                         on_state_change=(new_state) -> stepped_state[] = new_state,
                         on_change=(new_value) -> println("Stepped: ", new_value)
                     ),
-                    Text("Value: $(stepped_state[].value)", style=label_style)
+                    TextLabel("Value: $(stepped_state[].value)", style=label_style)
                 ]),
                 style=card_style,
                 title_style=card_title_style
@@ -158,7 +157,6 @@ nothing #hide
 
 ``` @example SliderRGB
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 # RGB color states
@@ -226,7 +224,7 @@ function rgb_color_picker_demo()
             # Red slider
             Row([
                 Container(
-                    Text("R:", style=TextStyle(color=DANGER, size_points=16)),
+                    TextLabel("R:", style=TextStyle(color=DANGER, size_points=16)),
                     style=ContainerStyle(padding=5.0f0, background_color=with_alpha(BACKGROUND, 0))
                 ),
                 HorizontalSlider(
@@ -236,7 +234,7 @@ function rgb_color_picker_demo()
                     on_state_change=(new_state) -> rgb_r_state[] = new_state
                 ),
                 Container(
-                    Text("$(rgb_r_state[].value)", style=TextStyle(size_points=14, color=TEXT)),
+                    TextLabel("$(rgb_r_state[].value)", style=TextStyle(size_points=14, color=TEXT)),
                     style=ContainerStyle(padding=5.0f0, background_color=with_alpha(BACKGROUND, 0))
                 )
             ]),
@@ -244,7 +242,7 @@ function rgb_color_picker_demo()
             # Green slider
             Row([
                 Container(
-                    Text("G:", style=TextStyle(color=PRIMARY, size_points=16)),
+                    TextLabel("G:", style=TextStyle(color=PRIMARY, size_points=16)),
                     style=ContainerStyle(padding=5.0f0, background_color=with_alpha(BACKGROUND, 0))
                 ),
                 HorizontalSlider(
@@ -254,7 +252,7 @@ function rgb_color_picker_demo()
                     on_state_change=(new_state) -> rgb_g_state[] = new_state
                 ),
                 Container(
-                    Text("$(rgb_g_state[].value)", style=TextStyle(size_points=14, color=TEXT)),
+                    TextLabel("$(rgb_g_state[].value)", style=TextStyle(size_points=14, color=TEXT)),
                     style=ContainerStyle(padding=5.0f0, background_color=with_alpha(BACKGROUND, 0))
                 )
             ]),
@@ -262,7 +260,7 @@ function rgb_color_picker_demo()
             # Blue slider
             Row([
                 Container(
-                    Text("B:", style=TextStyle(color=PRIMARY_LIGHT, size_points=16)),
+                    TextLabel("B:", style=TextStyle(color=PRIMARY_LIGHT, size_points=16)),
                     style=ContainerStyle(padding=5.0f0, background_color=with_alpha(BACKGROUND, 0))
                 ),
                 HorizontalSlider(
@@ -272,7 +270,7 @@ function rgb_color_picker_demo()
                     on_state_change=(new_state) -> rgb_b_state[] = new_state
                 ),
                 Container(
-                    Text("$(rgb_b_state[].value)", style=TextStyle(size_points=14, color=TEXT)),
+                    TextLabel("$(rgb_b_state[].value)", style=TextStyle(size_points=14, color=TEXT)),
                     style=ContainerStyle(padding=5.0f0, background_color=with_alpha(BACKGROUND, 0))
                 )
             ]),
@@ -280,7 +278,7 @@ function rgb_color_picker_demo()
             # Color preview
             FixedHeight(
                 Container(
-                    Text(
+                    TextLabel(
                         "RGB($(rgb_r_state[].value), $(rgb_g_state[].value), $(rgb_b_state[].value))",
                         style=TextStyle(color=TEXT, size_points=16)
                     ),
@@ -300,7 +298,7 @@ function rgb_color_picker_demo()
                 50.0f0
             ),
 
-            Text(
+            TextLabel(
                 "Note: Step markers are hidden (marker_color=nothing) for clean appearance", 
                 style=TextStyle(color=TEXT, size_points=12)
             )
@@ -322,7 +320,6 @@ nothing #hide
 
 ``` @example SliderSizes
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 # States for different sized sliders
@@ -426,7 +423,7 @@ function slider_sizing_demo()
                         style=small_slider_style,
                         on_state_change=(new_state) -> small_state[] = new_state
                     ),
-                    Text("Value: $(round(small_state[].value, digits=2))", style=label_style)
+                    TextLabel("Value: $(round(small_state[].value, digits=2))", style=label_style)
                 ]),
                 style=card_style,
                 title_style=card_title_style
@@ -441,7 +438,7 @@ function slider_sizing_demo()
                         style=default_slider_style,
                         on_state_change=(new_state) -> default_state[] = new_state
                     ),
-                    Text("Value: $(round(default_state[].value, digits=2))", style=label_style)
+                    TextLabel("Value: $(round(default_state[].value, digits=2))", style=label_style)
                 ]),
                 style=card_style,
                 title_style=card_title_style
@@ -456,7 +453,7 @@ function slider_sizing_demo()
                         style=large_slider_style,
                         on_state_change=(new_state) -> large_state[] = new_state
                     ),
-                    Text("Value: $(round(large_state[].value, digits=2))", style=label_style)
+                    TextLabel("Value: $(round(large_state[].value, digits=2))", style=label_style)
                 ]),
                 style=card_style,
                 title_style=card_title_style
@@ -471,7 +468,7 @@ function slider_sizing_demo()
                         style=custom_slider_style,
                         on_state_change=(new_state) -> custom_state[] = new_state
                     ),
-                    Text("Value: $(round(custom_state[].value, digits=2))", style=label_style)
+                    TextLabel("Value: $(round(custom_state[].value, digits=2))", style=label_style)
                 ]),
                 style=card_style,
                 title_style=card_title_style

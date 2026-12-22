@@ -1,5 +1,4 @@
 using Fugl
-using Fugl: Text
 
 # The docs examples' palette, so this looks like the docs.
 include(joinpath(@__DIR__, "..", "docs", "src", "palette.jl"))
@@ -46,7 +45,7 @@ butterworth_db(order) = Float32[-10 * log10(1 + f^(2order)) for f in FREQUENCY]
 
 function editor_panel()
     Container(IntrinsicColumn([
-        Text("Type LaTeX — it is set as you type"; style=TITLE, horizontal_align=:left),
+        TextLabel("Type LaTeX — it is set as you type"; style=TITLE, horizontal_align=:left),
         FixedHeight(CodeEditor(editor_state[]; style=demo_code_editor(), on_state_change=state -> editor_state[] = state), 90.0f0),
         FixedHeight(Formula(editor_state[].text; style=formula_style(24)), 120.0f0),
     ]); style=demo_card())
@@ -54,7 +53,7 @@ end
 
 function gallery_panel()
     Container(IntrinsicColumn(vcat(
-        AbstractView[Text("Formula"; style=TITLE, horizontal_align=:left)],
+        AbstractView[TextLabel("Formula"; style=TITLE, horizontal_align=:left)],
         AbstractView[Formula(source; style=formula_style(20; padding=5), horizontal_align=:left) for source in GALLERY],
     )); style=demo_card())
 end
@@ -116,9 +115,9 @@ export_button(index) = TextButton(EXPORTS[index][1];
     on_interaction_state_change=state -> export_interactions[index][] = state)
 
 export_bar() = Container(IntrinsicRow([
-        IntrinsicWidth(Text("Save as SVG:"; style=TITLE)),
+        IntrinsicWidth(TextLabel("Save as SVG:"; style=TITLE)),
         [export_button(index) for index in eachindex(EXPORTS)]...,
-        Text(export_message[]; style=TITLE, horizontal_align=:left),
+        TextLabel(export_message[]; style=TITLE, horizontal_align=:left),
     ], spacing=10.0); style=demo_card())
 
 # The page takes the height the buttons leave.

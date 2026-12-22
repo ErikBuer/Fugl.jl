@@ -16,7 +16,7 @@ is_focused = Ref(false)
 function MyApp()
     # Create content with visual focus feedback
     content = Container(
-        Fugl.Text(message[], style=TextStyle(size_points=16, color=TEXT)),
+        Fugl.TextLabel(message[], style=TextStyle(size_points=16, color=TEXT)),
         style=ContainerStyle(
             background_color=is_focused[] ? RAISED : SURFACE,
             border_color=is_focused[] ? PRIMARY_LIGHT : BORDER,
@@ -77,9 +77,9 @@ function MyApp()
     # Create content area
     content = Container(
         IntrinsicColumn([
-            Fugl.Text("Focused Area", style=TextStyle(size_points=16, color=TEXT)),
-            Fugl.Text("Try: A, Ctrl+S, Escape", style=TextStyle(size_points=12, color=TEXT)),
-            Fugl.Text(status[], style=TextStyle(size_points=14, color=TEXT))
+            Fugl.TextLabel("Focused Area", style=TextStyle(size_points=16, color=TEXT)),
+            Fugl.TextLabel("Try: A, Ctrl+S, Escape", style=TextStyle(size_points=12, color=TEXT)),
+            Fugl.TextLabel(status[], style=TextStyle(size_points=14, color=TEXT))
         ], spacing=8.0f0),
         style=ContainerStyle(
             background_color=is_focused[] ? RAISED : SURFACE,
@@ -132,9 +132,9 @@ function MyApp()
     # Create content area
     content = Container(
         IntrinsicColumn([
-            Fugl.Text(message[], style=TextStyle(size_points=14, color=TEXT)),
-            Fugl.Text("Focused: $(focus_count[]) times", style=TextStyle(size_points=12, color=TEXT)),
-            Fugl.Text("Blurred: $(blur_count[]) times", style=TextStyle(size_points=12, color=TEXT))
+            Fugl.TextLabel(message[], style=TextStyle(size_points=14, color=TEXT)),
+            Fugl.TextLabel("Focused: $(focus_count[]) times", style=TextStyle(size_points=12, color=TEXT)),
+            Fugl.TextLabel("Blurred: $(blur_count[]) times", style=TextStyle(size_points=12, color=TEXT))
         ], spacing=8.0f0),
         style=ContainerStyle(
             background_color=is_focused[] ? RAISED : SURFACE,

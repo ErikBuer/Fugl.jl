@@ -1,5 +1,4 @@
 using Fugl
-using Fugl: Text
 
 function main()
     # Create states for different text fields
@@ -9,7 +8,7 @@ function main()
 
     function MyApp()
         Column([
-                Fugl.Text("TextField Demo", style=TextStyle(size_points=24)),
+                Fugl.TextLabel("TextField Demo", style=TextStyle(size_points=24)),
 
                 # Unlimited length text field
                 Card(
@@ -47,9 +46,9 @@ function main()
                 Card(
                     "Current Values",
                     Column([
-                        Fugl.Text("Unlimited: \"" * unlimited_text_state[].text * "\"", style=TextStyle(size_points=14)),
-                        Fugl.Text("Limited (20): \"" * limited_text_state[].text * "\" ($(length(limited_text_state[].text)) chars)", style=TextStyle(size_points=14)),
-                        Fugl.Text("Short (10): \"" * short_text_state[].text * "\" ($(length(short_text_state[].text)) chars)", style=TextStyle(size_points=14))
+                        Fugl.TextLabel("Unlimited: \"" * unlimited_text_state[].text * "\"", style=TextStyle(size_points=14)),
+                        Fugl.TextLabel("Limited (20): \"" * limited_text_state[].text * "\" ($(length(limited_text_state[].text)) chars)", style=TextStyle(size_points=14)),
+                        Fugl.TextLabel("Short (10): \"" * short_text_state[].text * "\" ($(length(short_text_state[].text)) chars)", style=TextStyle(size_points=14))
                     ])
                 )
             ], spacing=20)

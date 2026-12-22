@@ -1,5 +1,5 @@
 using Fugl
-using Fugl: Text, TextButton
+using Fugl: TextButton
 
 
 # Modal state for position tracking (nothing = centered)
@@ -68,15 +68,15 @@ function MyApp()
     Modal(
         Card(
             "Background Content",
-            Fugl.Text("This content is behind the modal overlay.", style=light_text_style),
+            Fugl.TextLabel("This content is behind the modal overlay.", style=light_text_style),
             style=background_card_style,
             title_style=title_text_style
         ),
         Card(
             "Draggable Modal",
             IntrinsicColumn([
-                    Fugl.Text("This is a draggable modal overlay.", style=light_text_style),
-                    Fugl.Text("Click and drag the modal to move it around.", style=light_text_style),
+                    Fugl.TextLabel("This is a draggable modal overlay.", style=light_text_style),
+                    Fugl.TextLabel("Click and drag the modal to move it around.", style=light_text_style),
                     IntrinsicHeight(
                         TextButton(
                             "Reset Position";

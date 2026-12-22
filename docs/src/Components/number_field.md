@@ -14,7 +14,7 @@ function MyApp()
     Card(
         "NumberField Demo - Type Casting",
         IntrinsicColumn([
-            IntrinsicHeight(Fugl.Text("Integer Field:", style=demo_text(), horizontal_align=:left)),
+            IntrinsicHeight(Fugl.TextLabel("Integer Field:", style=demo_text(), horizontal_align=:left)),
             NumberField(
                 int_state[];
                 type=Int,
@@ -22,7 +22,7 @@ function MyApp()
                 on_change=(new_value) -> println("Integer changed to: ", new_value, " (type: ", typeof(new_value), ")"),
                 style=demo_text_field()
             ),
-            IntrinsicHeight(Fugl.Text("Float32 Field:", style=demo_text(), horizontal_align=:left)),
+            IntrinsicHeight(Fugl.TextLabel("Float32 Field:", style=demo_text(), horizontal_align=:left)),
             NumberField(
                 float_state[];
                 type=Float32,
@@ -31,8 +31,8 @@ function MyApp()
                 style=demo_text_field()
             ),
             # Display current values - display the state text and parsed values
-            IntrinsicHeight(Fugl.Text("Integer: $(int_state[].text)", style=demo_muted_text(), horizontal_align=:left)),
-            IntrinsicHeight(Fugl.Text("Float32: $(float_state[].text)", style=demo_muted_text(), horizontal_align=:left)),
+            IntrinsicHeight(Fugl.TextLabel("Integer: $(int_state[].text)", style=demo_muted_text(), horizontal_align=:left)),
+            IntrinsicHeight(Fugl.TextLabel("Float32: $(float_state[].text)", style=demo_muted_text(), horizontal_align=:left)),
         ], spacing=8.0),
         style=demo_card(),
         title_style=demo_title()
@@ -63,7 +63,7 @@ function MyApp()
 
     Container(
         IntrinsicColumn([
-            Fugl.Text("Status: $(status[])", style=TextStyle(size_points=14, color=status_color)),
+            Fugl.TextLabel("Status: $(status[])", style=TextStyle(size_points=14, color=status_color)),
             NumberField(
                 number_state[];
                 type=Float64,

@@ -202,7 +202,7 @@ only_node(source) = (row = parse_latex(source); @assert length(row.items) == 1; 
                 plain_text_width=Fugl.measure_word_width_cached(font, "Amplitude", 16),
                 tall=Fugl.label_metrics(font, tall_label, 16),
                 label_height=Fugl.measure(Fugl.MathLabel(raw"x $\alpha$"))[2],
-                text_height=Fugl.measure(Fugl.Text("x a"))[2],
+                text_height=Fugl.measure(Fugl.TextLabel("x a"))[2],
                 plain_bottom=Fugl.plot_layout(plot("Time"), 400.0f0, 300.0f0)[4],
                 tall_bottom=Fugl.plot_layout(plot(tall_label), 400.0f0, 300.0f0)[4],
             )

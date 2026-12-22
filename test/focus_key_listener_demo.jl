@@ -8,12 +8,12 @@ function MyApp()
     # Create a focused content area with visual feedback
     focused_content = Container(
         Column([
-                Fugl.Text("Focused Area - Keys Work Here",
+                Fugl.TextLabel("Focused Area - Keys Work Here",
                     style=TextStyle(size_points=16, color=Vec4f(1.0, 1.0, 1.0, 1.0))),
-                Fugl.Text(message[], style=TextStyle(size_points=14, color=Vec4f(0.9, 0.9, 0.9, 1.0))),
-                Fugl.Text("Counter: $(counter[])",
+                Fugl.TextLabel(message[], style=TextStyle(size_points=14, color=Vec4f(0.9, 0.9, 0.9, 1.0))),
+                Fugl.TextLabel("Counter: $(counter[])",
                     style=TextStyle(size_points=14, color=Vec4f(0.8, 0.8, 0.8, 1.0))),
-                Fugl.Text("Focused: $(is_focused[])",
+                Fugl.TextLabel("Focused: $(is_focused[])",
                     style=TextStyle(size_points=12, color=is_focused[] ? Vec4f(0.2, 0.8, 0.2, 1.0) : Vec4f(0.8, 0.2, 0.2, 1.0)))
             ], spacing=10.0f0),
         style=ContainerStyle(
@@ -50,7 +50,7 @@ function MyApp()
 
     # Create unfocus area (empty container)
     unfocus_area = Container(
-        Fugl.Text("Click anywhere here to unfocus",
+        Fugl.TextLabel("Click anywhere here to unfocus",
             style=TextStyle(size_points=14, color=Vec4f(0.6, 0.6, 0.6, 1.0))),
         style=ContainerStyle(
             background_color=Vec4f(0.9, 0.9, 0.9, 1.0),

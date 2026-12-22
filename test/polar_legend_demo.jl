@@ -1,5 +1,4 @@
 using Fugl
-using Fugl: Text
 
 # Create multiple polar data series with different types
 theta = range(0, 2π, length=150)

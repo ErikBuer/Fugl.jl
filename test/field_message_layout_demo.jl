@@ -1,5 +1,4 @@
 using Fugl
-using Fugl: Text
 
 const LABEL_WIDTH = 110.0f0
 const ERROR_COLOR = Vec4f(0.85, 0.2, 0.2, 1.0)
@@ -23,9 +22,9 @@ field(state, style; is_valid=nothing) = FormattedTextField(state[];
     style=style, invalid_style=error_field_style, is_valid=is_valid,
     on_state_change=(new_state) -> state[] = new_state)
 
-message(text, style) = Text(text; style=style, horizontal_align=:left)
+message(text, style) = TextLabel(text; style=style, horizontal_align=:left)
 
-label(text) = FixedWidth(Text(text; horizontal_align=:left, vertical_align=:top), LABEL_WIDTH)
+label(text) = FixedWidth(TextLabel(text; horizontal_align=:left, vertical_align=:top), LABEL_WIDTH)
 
 # The message under the field only, beside the label: the flexible half of the row holds it.
 field_row(name, control, ::Nothing) = IntrinsicHeight(IntrinsicRow(AbstractView[
@@ -47,7 +46,7 @@ function settings()
                 "before the other end has had a chance to answer.", warning_text_style)),
         field_row("Retries", field(retries_state, field_style), nothing),
         IntrinsicHeight(Row(AbstractView[
-            FlexibleWidth(Text("Two thirds of the row: this text wraps at the width it is drawn at, " *
+            FlexibleWidth(TextLabel("Two thirds of the row: this text wraps at the width it is drawn at, " *
                 "not at half the row."; horizontal_align=:left); weight=2.0),
             FlexibleWidth(message("One third, a warning that wraps over several lines.", warning_text_style)),
         ]; spacing=8.0f0)),
@@ -56,7 +55,7 @@ function settings()
 end
 
 function MyApp()
-    background = Container(Text("Drag the dialog's sides to make it narrower"))
+    background = Container(TextLabel("Drag the dialog's sides to make it narrower"))
     return Dialog(
         background,
         Container(settings()),

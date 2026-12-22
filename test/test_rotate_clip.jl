@@ -92,7 +92,7 @@ ink(png::Vector{UInt8})::Int = count(!=(png[end-8]), png)
         @test true
     else
         try
-            rotated(_) = Fugl.Container(Fugl.Rotate(Fugl.Text("SIDEWAYS"); rotation_degrees=90.0f0))
+            rotated(_) = Fugl.Container(Fugl.Rotate(Fugl.TextLabel("SIDEWAYS"); rotation_degrees=90.0f0))
 
             @testset "a rotated child draws the same inside a clip as outside one" begin
                 # The comparison is the test: the same view, rendered once normally and once with a
@@ -123,7 +123,7 @@ ink(png::Vector{UInt8})::Int = count(!=(png[end-8]), png)
                 # grid — smears every stroke and fails this.
                 coverage(degrees) = begin
                     png = Fugl.render_png(width=120, height=120) do
-                        Fugl.Rotate(Fugl.Text("Rotated Ag"); rotation_degrees=degrees)
+                        Fugl.Rotate(Fugl.TextLabel("Rotated Ag"); rotation_degrees=degrees)
                     end
                     image = Fugl.decode_image(png)
                     sort(vec(Fugl.ColorTypes.alpha.(image)))

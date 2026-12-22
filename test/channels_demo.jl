@@ -4,7 +4,6 @@
 #
 # Julia calls `main` when the file is run as a script, and JuliaC uses it as the entry point.
 using Fugl
-using Fugl: Text
 
 # The app's state. `const`, so its type is fixed: a plain global could hold anything at any time,
 # and every use of it would be a call the compiler cannot resolve.
@@ -20,7 +19,7 @@ const heading = TextStyle(size_points=20)
 
 function channel_row(index, name)
     return Row(
-        Text(name; horizontal_align=:left),
+        TextLabel(name; horizontal_align=:left),
         TextButton("Remove"; on_click=() -> remove_channel!(index)),
     )
 end
@@ -31,11 +30,11 @@ function ChannelsApp()
 
     return Container(
         IntrinsicColumn(
-            Text("Channels"; style=heading, horizontal_align=:left),
+            TextLabel("Channels"; style=heading, horizontal_align=:left),
             CheckBox(muted[]; label="Muted", on_change=value -> muted[] = value),
             HorizontalSlider(gain[]; on_state_change=state -> gain[] = state),
-            Text("Gain $(round(gain[].value; digits=2))"; horizontal_align=:left),
-            isempty(rows) ? Text("No channels") : IntrinsicColumn(rows),
+            TextLabel("Gain $(round(gain[].value; digits=2))"; horizontal_align=:left),
+            isempty(rows) ? TextLabel("No channels") : IntrinsicColumn(rows),
             TextButton("Add channel"; on_click=add_channel!),
         ),
     )

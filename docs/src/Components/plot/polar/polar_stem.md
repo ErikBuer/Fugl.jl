@@ -6,7 +6,6 @@ Polar stem plots display data as radial lines extending from the origin (r=0) to
 
 ``` @example PolarStemBasic
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 # Create data points at regular angular intervals
@@ -80,7 +79,6 @@ nothing #hide
 
 ``` @example PolarStemMultiple
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 # Create two data series at different frequencies
@@ -167,7 +165,6 @@ Stem plots can be combined with line and scatter plots for comprehensive data vi
 
 ``` @example PolarStemCombined
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 # Continuous curve data

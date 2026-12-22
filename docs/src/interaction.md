@@ -53,7 +53,7 @@ function MyApp()
     Container(
         KeyListener(
             Container(
-                Fugl.Text(message[], style=demo_text(size_points=16)),
+                Fugl.TextLabel(message[], style=demo_text(size_points=16)),
                 style=ContainerStyle(
                     padding=20.0f0,
                     background_color=SURFACE,

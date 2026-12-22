@@ -86,10 +86,10 @@ function MyApp()
                 ),
                 Container(
                     IntrinsicColumn([
-                        IntrinsicHeight(Fugl.Text("Current Values:", style=TextStyle(size_points=16, color=TEXT))),
-                        IntrinsicHeight(Fugl.Text("Name: \"$(name_state[].text)\"", style=TextStyle(size_points=14, color=TEXT))),
-                        IntrinsicHeight(Fugl.Text("Email: \"$(email_state[].text)\" ($(length(email_state[].text)) chars)", style=TextStyle(size_points=14, color=TEXT))),
-                        IntrinsicHeight(Fugl.Text("Phone: \"$(phone_state[].text)\" ($(length(phone_state[].text)) chars)", style=TextStyle(size_points=14, color=TEXT))),
+                        IntrinsicHeight(Fugl.TextLabel("Current Values:", style=TextStyle(size_points=16, color=TEXT))),
+                        IntrinsicHeight(Fugl.TextLabel("Name: \"$(name_state[].text)\"", style=TextStyle(size_points=14, color=TEXT))),
+                        IntrinsicHeight(Fugl.TextLabel("Email: \"$(email_state[].text)\" ($(length(email_state[].text)) chars)", style=TextStyle(size_points=14, color=TEXT))),
+                        IntrinsicHeight(Fugl.TextLabel("Phone: \"$(phone_state[].text)\" ($(length(phone_state[].text)) chars)", style=TextStyle(size_points=14, color=TEXT))),
                     ], spacing=5.0),
                     style=container_style
                 )
@@ -125,7 +125,7 @@ function MyApp()
     return Container(
         Container(
             IntrinsicColumn([
-                Fugl.Text("Status: $(status[])", style=TextStyle(size_points=14, color=PRIMARY_LIGHT)),
+                Fugl.TextLabel("Status: $(status[])", style=TextStyle(size_points=14, color=PRIMARY_LIGHT)),
                 TextField(
                     text_state[];
                     on_state_change=(new_state) -> text_state[] = new_state,

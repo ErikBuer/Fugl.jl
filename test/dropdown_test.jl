@@ -20,7 +20,7 @@ function test_dropdown()
 
     function MyApp()
         IntrinsicColumn([
-            IntrinsicHeight(Container(Fugl.Text("Clipped · culled, list widened · culled, list narrow"))),
+            IntrinsicHeight(Container(Fugl.TextLabel("Clipped · culled, list widened · culled, list narrow"))),
             IntrinsicHeight(IntrinsicRow([
                 FixedWidth(
                     Dropdown(
@@ -48,9 +48,9 @@ function test_dropdown()
                     column_width),
                 Fugl.Empty(),
             ], spacing=10.0f0)),
-            IntrinsicHeight(Container(Fugl.Text("Clipped: $(selected_label(clipped_state[]))"))),
-            IntrinsicHeight(Container(Fugl.Text("Widened: $(selected_label(widened_state[]))"))),
-            IntrinsicHeight(Container(Fugl.Text("Narrow: $(selected_label(narrow_state[]))"))),
+            IntrinsicHeight(Container(Fugl.TextLabel("Clipped: $(selected_label(clipped_state[]))"))),
+            IntrinsicHeight(Container(Fugl.TextLabel("Widened: $(selected_label(widened_state[]))"))),
+            IntrinsicHeight(Container(Fugl.TextLabel("Narrow: $(selected_label(narrow_state[]))"))),
             Fugl.Empty(),
         ], spacing=0.0)
     end

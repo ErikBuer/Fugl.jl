@@ -13,9 +13,9 @@ using Main.DocsPalette
 function MyApp()
     Container(
         IntrinsicColumn([
-            IntrinsicHeight(Fugl.Text("Default Line", style=demo_text())),
+            IntrinsicHeight(Fugl.TextLabel("Default Line", style=demo_text())),
             HLine(style=demo_separator()),  # Basic horizontal line
-            IntrinsicHeight(Fugl.Text("Oversize Line", style=demo_text())),
+            IntrinsicHeight(Fugl.TextLabel("Oversize Line", style=demo_text())),
             HLine(style=demo_separator(line_width=3.0f0, color=DANGER), end_length=6.0f0),
         ],
         spacing=10.0f0),
@@ -37,9 +37,9 @@ Vertical line separator that fills the available height.
 function MyApp()
     Container(
         IntrinsicRow([
-            Container(Fugl.Text("Undersized Line", style=demo_text()), style=demo_card()),
+            Container(Fugl.TextLabel("Undersized Line", style=demo_text()), style=demo_card()),
             VLine(style=demo_separator(), end_length=-10.0f0),  # Basic vertical line
-            Container(Fugl.Text("Styled Line", style=demo_text()), style=demo_card()),
+            Container(Fugl.TextLabel("Styled Line", style=demo_text()), style=demo_card()),
             VLine(style=demo_separator(line_width=3.0f0, color=SECONDARY)),
         ],
         spacing=10.0f0),

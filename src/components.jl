@@ -91,7 +91,7 @@ include("components/slider/HorizontalSlider.jl")
 export HorizontalSlider, SliderState, SliderStyle
 
 include("components/text/Text.jl")
-export Text, TextStyle
+export TextLabel, TextStyle
 export DEFAULT_FONT_PATH, load_default_font!, get_default_font, get_font_by_path, get_font_by_name, get_font
 
 include("components/text_editor/TextBox.jl")

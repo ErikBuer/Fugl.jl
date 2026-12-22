@@ -1,5 +1,4 @@
 using Fugl
-using Fugl: Text
 
 function main()
     # Store EditorState instead of values
@@ -8,10 +7,10 @@ function main()
 
     function MyApp()
         IntrinsicColumn([
-                IntrinsicHeight(Container(Text("NumberField Demo - Type Casting"))),
+                IntrinsicHeight(Container(TextLabel("NumberField Demo - Type Casting"))),
 
                 # Integer field
-                IntrinsicHeight(Container(Text("Integer Field:"))),
+                IntrinsicHeight(Container(TextLabel("Integer Field:"))),
                 Container(
                     NumberField(
                         int_state[];
@@ -22,7 +21,7 @@ function main()
                 ),
 
                 # Float32 field
-                IntrinsicHeight(Container(Text("Float32 Field:"))),
+                IntrinsicHeight(Container(TextLabel("Float32 Field:"))),
                 Container(
                     NumberField(
                         float_state[];
@@ -33,9 +32,9 @@ function main()
                 ),
 
                 # Display current values - display the state text and parsed values
-                IntrinsicHeight(Container(Text("Current Values:"))),
-                IntrinsicHeight(Container(Text("Integer: $(int_state[].text)"))),
-                IntrinsicHeight(Container(Text("Float32: $(float_state[].text)"))),
+                IntrinsicHeight(Container(TextLabel("Current Values:"))),
+                IntrinsicHeight(Container(TextLabel("Integer: $(int_state[].text)"))),
+                IntrinsicHeight(Container(TextLabel("Float32: $(float_state[].text)"))),
             ], spacing=0.0)
     end
 

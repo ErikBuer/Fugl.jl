@@ -1,6 +1,6 @@
 using Test
 using Fugl
-using Fugl: Text, ColumnView, RowView, IntrinsicColumnView, IntrinsicRowView, AnyView, ClickResult, InputState,
+using Fugl: ColumnView, RowView, IntrinsicColumnView, IntrinsicRowView, AnyView, ClickResult, InputState,
     measure, measure_width, measure_height, preferred_height, layout_weight, detect_click, apply_layout
 
 include("runtime_dispatches.jl")
@@ -30,14 +30,14 @@ Fugl.layout_weight(::Retuned) = 1.0f0
 
 @testset "AnyView" begin
     @testset "containers wrap their children" begin
-        column = Column(Text("label"), Swatch(10, 20))
+        column = Column(TextLabel("label"), Swatch(10, 20))
         @test column.children isa Vector{AnyView}
         @test column.children[2].view isa Swatch
 
         # A vector of one type, one of mixed types, and `AnyView[...]` all give the same children.
         @test Row([Swatch(1, 1), Swatch(2, 2)]).children isa Vector{AnyView}
-        @test Row(AbstractView[Text("a"), Swatch(2, 2)]).children[2].view isa Swatch
-        @test Row(AnyView[Text("a"), Swatch(2, 2)]).children[2].view isa Swatch
+        @test Row(AbstractView[TextLabel("a"), Swatch(2, 2)]).children[2].view isa Swatch
+        @test Row(AnyView[TextLabel("a"), Swatch(2, 2)]).children[2].view isa Swatch
 
         # Wrapping twice keeps one layer.
         wrapped = AnyView(Swatch(1, 2))
@@ -94,10 +94,10 @@ Fugl.layout_weight(::Retuned) = 1.0f0
             @test child.view isa Union{Swatch,Fugl.FixedSizeView}  # one layer, not an AnyView in an AnyView
         end
         @test VerticalScrollArea(Swatch(1, 1)).content isa AnyView
-        @test HorizontalSplitContainer(Swatch(1, 1), Text("b")).right isa AnyView
-        @test Modal(Swatch(1, 1), Text("b")).child isa AnyView
-        @test Tabs([("a", Swatch(1, 1)), ("b", Text("b"))]).tabs[2][2] isa AnyView
-        @test Fugl.Pills([Swatch(1, 1), Text("b")]).pills isa Vector{AnyView}
+        @test HorizontalSplitContainer(Swatch(1, 1), TextLabel("b")).right isa AnyView
+        @test Modal(Swatch(1, 1), TextLabel("b")).child isa AnyView
+        @test Tabs([("a", Swatch(1, 1)), ("b", TextLabel("b"))]).tabs[2][2] isa AnyView
+        @test Fugl.Pills([Swatch(1, 1), TextLabel("b")]).pills isa Vector{AnyView}
 
         # Measured and laid out through the table, as before.
         @test measure(Padding(Swatch(10, 20), 5.0f0)) == (20.0f0, 30.0f0)
@@ -111,7 +111,7 @@ Fugl.layout_weight(::Retuned) = 1.0f0
 
     @testset "aligners still want a sized child" begin
         @test_throws ArgumentError AlignCenter(Swatch(1, 1))
-        @test_throws ArgumentError AlignTop(Text("a"))
+        @test_throws ArgumentError AlignTop(TextLabel("a"))
         @test AlignCenter(AnyView(IntrinsicSize(Swatch(1, 1)))).child.view isa Fugl.IntrinsicSizeView
     end
 

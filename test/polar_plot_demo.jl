@@ -1,5 +1,4 @@
 using Fugl
-using Fugl: Text
 
 # Create a simple polar plot with a rose curve
 # r = 1 + 0.5 * cos(5θ)
@@ -52,7 +51,7 @@ function MyApp()
             ),
             title_style=TextStyle(size_points=18, color=Vec4f(0.9, 0.9, 0.95, 1.0))  # Light title text
         ),
-        Fugl.Text("Rose curve: r = 1 + 0.5*cos(5θ)", style=TextStyle(size_points=14, color=Vec4f(0.9, 0.9, 0.95, 1.0)))
+        Fugl.TextLabel("Rose curve: r = 1 + 0.5*cos(5θ)", style=TextStyle(size_points=14, color=Vec4f(0.9, 0.9, 0.95, 1.0)))
     )
 end
 

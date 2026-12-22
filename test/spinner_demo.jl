@@ -28,7 +28,7 @@ function spinner_row(index::Int, spinner::AbstractView, label::String)
     )
     IntrinsicRow([
             FixedWidth(spinning[index][] ? spinner : Fugl.Empty(), 40.0f0),
-            Fugl.Text(label, style=label_style),
+            Fugl.TextLabel(label, style=label_style),
             FixedWidth(toggle, 60.0f0)
         ], spacing=10.0f0)
 end
@@ -49,7 +49,7 @@ function create_spinner_demo()
                         ], spacing=15.0f0)
                 ),
                 IntrinsicHeight(
-                    Fugl.Text("Click Start/Stop buttons to control individual spinners",
+                    Fugl.TextLabel("Click Start/Stop buttons to control individual spinners",
                         style=TextStyle(size_points=12, color=Vec4f(0.7, 0.7, 0.7, 1.0)))
                 )
             ], spacing=20.0f0),

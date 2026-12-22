@@ -1,5 +1,5 @@
 using Fugl
-using Fugl: Text, TextStyle, Container, FixedSize, Column, Row, TextButton, ContainerStyle, InteractionState
+using Fugl: TextStyle, Container, FixedSize, Column, Row, TextButton, ContainerStyle, InteractionState
 
 function test_dpi_scaling()
     # Create a DPI scaling reference for the app
@@ -54,33 +54,33 @@ function test_dpi_scaling()
         # Create the UI content with fresh values
         ui_content = Column([
                 Container(
-                    Text("DPI Scaling Test (Projection Matrix Based)", style=TextStyle(size_points=24)),
+                    TextLabel("DPI Scaling Test (Projection Matrix Based)", style=TextStyle(size_points=24)),
                 ),
                 Container(
-                    Text("Window: $(Int(logical_size[1]))×$(Int(logical_size[2])) pts | Framebuffer: $(Int(pixel_size[1]))×$(Int(pixel_size[2])) px",
+                    TextLabel("Window: $(Int(logical_size[1]))×$(Int(logical_size[2])) pts | Framebuffer: $(Int(pixel_size[1]))×$(Int(pixel_size[2])) px",
                         style=TextStyle(size_points=10)),
                 ),
                 Container(
-                    Text("System DPI ratio: $(round(system_dpi_ratio, digits=2))x (pixels per point)",
+                    TextLabel("System DPI ratio: $(round(system_dpi_ratio, digits=2))x (pixels per point)",
                         style=TextStyle(size_points=12, color=Vec4f(1.0, 0.8, 0.2, 1.0))),
                 ),
                 Container(
-                    Text("Manual Scale: $(round(manual_scale, digits=2))x | Effective: $(round(pixel_perfect_scale, digits=3))x",
+                    TextLabel("Manual Scale: $(round(manual_scale, digits=2))x | Effective: $(round(pixel_perfect_scale, digits=3))x",
                         style=TextStyle(size_points=12, color=Vec4f(0.8, 1.0, 0.8, 1.0))),
                 ),
                 Container(
-                    Text("Vector graphics scale via projection matrix, text renders at high-res",
+                    TextLabel("Vector graphics scale via projection matrix, text renders at high-res",
                         style=TextStyle(size_points=10, color=Vec4f(0.7, 0.7, 1.0, 1.0))),
                 ),
                 Container(
-                    Text("Normal Text (16px)", style=TextStyle(size_points=16)),
+                    TextLabel("Normal Text (16px)", style=TextStyle(size_points=16)),
                 ),
                 Container(
-                    Text("Large Text (32px)", style=TextStyle(size_points=32)),
+                    TextLabel("Large Text (32px)", style=TextStyle(size_points=32)),
                 ),
                 FixedSize(
                     Container(
-                        Text("Fixed 300x150 Box\n(Fugl Points)", style=TextStyle(size_points=14)),
+                        TextLabel("Fixed 300x150 Box\n(Fugl Points)", style=TextStyle(size_points=14)),
                     ),
                     300f0, 150f0
                 ),
@@ -99,7 +99,7 @@ function test_dpi_scaling()
                                 on_interaction_state_change=(new_state) -> smaller_button_state[] = new_state
                             ),
                             Container(
-                                Text("  Scale: $(round(manual_scale, digits=2))x  ", style=TextStyle(size_points=14)),
+                                TextLabel("  Scale: $(round(manual_scale, digits=2))x  ", style=TextStyle(size_points=14)),
                             ),
                             TextButton("+ Larger",
                                 on_click=() -> (

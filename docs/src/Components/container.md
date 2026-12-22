@@ -136,7 +136,7 @@ function MyApp()
             IntrinsicColumn([
                 # Interactive container
                 Container(
-                    Fugl.Text("Interactive Container", style=LIGHT_TEXT_STYLE),
+                    Fugl.TextLabel("Interactive Container", style=LIGHT_TEXT_STYLE),
                     style=CONTAINER_STYLE,
                     hover_style=CONTAINER_HOVER_STYLE,
                     pressed_style=CONTAINER_PRESSED_STYLE,
@@ -149,7 +149,7 @@ function MyApp()
 
                 # Disabled container
                 Container(
-                    Fugl.Text("Disabled Container", style=DISABLED_TEXT_STYLE),
+                    Fugl.TextLabel("Disabled Container", style=DISABLED_TEXT_STYLE),
                     style=CONTAINER_STYLE,
                     hover_style=CONTAINER_HOVER_STYLE,
                     pressed_style=CONTAINER_PRESSED_STYLE,

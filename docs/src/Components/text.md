@@ -2,12 +2,11 @@
 
 ``` @example TextExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function MyApp()
     BaseContainer(
-        Text("Some Text", style=demo_text()),
+        TextLabel("Some Text", style=demo_text()),
         style=demo_page()
     )
 end
@@ -20,16 +19,15 @@ nothing #hide
 
 ## Wrapping
 
-The `Text` component support wrapping by default.
+The `TextLabel` component support wrapping by default.
 
 ``` @example TextWrappingExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function MyApp()
     BaseContainer(
-        Text("Some strings may be too long to fit, and must be drawn over multiple lines.", style=demo_text()),
+        TextLabel("Some strings may be too long to fit, and must be drawn over multiple lines.", style=demo_text()),
         style=demo_page()
     )
 end
@@ -46,14 +44,13 @@ By setting `wrap_text=false`, text will be rendered on a single line and clipped
 
 ``` @example TextClippingExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function MyApp()
     BaseContainer(
         Column([
-            Text("This text will wrap normally because wrap_text is true by default", wrap_text=true, style=demo_text()),
-            Text("This very long text will be clipped instead of wrapping to multiple lines", wrap_text=false, style=demo_text())
+            TextLabel("This text will wrap normally because wrap_text is true by default", wrap_text=true, style=demo_text()),
+            TextLabel("This very long text will be clipped instead of wrapping to multiple lines", wrap_text=false, style=demo_text())
         ], spacing=10.0),
         style=demo_page()
     )
@@ -72,7 +69,6 @@ This happens both horizontally (when `wrap_text=false` and the text is wider tha
 
 ```@example GlyphCullingExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 long_text = "Glyph culling clips at the character boundary — no partial letters"
@@ -88,13 +84,13 @@ function MyApp()
         Column([
             # Unconstrained — full text visible
             BaseContainer(
-                Text(long_text, wrap_text=false, style=demo_text()),
+                TextLabel(long_text, wrap_text=false, style=demo_text()),
                 style=bounds_style
             ),
             # Narrow fixed width — outermost glyphs that don't fit are culled
             FixedWidth(
                 BaseContainer(
-                    Text(long_text, wrap_text=false, style=demo_text()),
+                    TextLabel(long_text, wrap_text=false, style=demo_text()),
                     style=bounds_style
                 ),
                 220.0f0
@@ -112,15 +108,14 @@ nothing #hide
 
 ``` @example TextAlignement
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function MyApp()
     BaseContainer(
         Column([
-            Text("Align left",   horizontal_align=:left, style=demo_text()), 
-            Text("Align center", horizontal_align=:center, style=demo_text()), 
-            Text("Align right",  horizontal_align=:right, style=demo_text())
+            TextLabel("Align left",   horizontal_align=:left, style=demo_text()), 
+            TextLabel("Align center", horizontal_align=:center, style=demo_text()), 
+            TextLabel("Align right",  horizontal_align=:right, style=demo_text())
         ], spacing=0.0);
         style=demo_page(padding=0.0f0)
     )
@@ -136,15 +131,14 @@ nothing #hide
 
 ``` @example TextVerticalAlignment
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function MyApp()
     BaseContainer(
         Row([
-            Text("Align top",    vertical_align=:top, style=demo_text()), 
-            Text("Align middle", vertical_align=:middle, style=demo_text()), 
-            Text("Align bottom", vertical_align=:bottom, style=demo_text())
+            TextLabel("Align top",    vertical_align=:top, style=demo_text()), 
+            TextLabel("Align middle", vertical_align=:middle, style=demo_text()), 
+            TextLabel("Align bottom", vertical_align=:bottom, style=demo_text())
         ], spacing=0.0);
         style=demo_page(padding=0.0f0)
     )
@@ -162,24 +156,23 @@ Word wrapping also respects vertical alignment, centering or positioning the ent
 
 ``` @example WrappedVerticalAlignment
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function MyApp()
     BaseContainer(
         Row(
             BaseContainer(
-                Text("This long text will wrap to multiple lines and be aligned as a block at the top", 
+                TextLabel("This long text will wrap to multiple lines and be aligned as a block at the top", 
                      vertical_align=:top, horizontal_align=:center, wrap_text=true, style=demo_text()),
                 style=ContainerStyle(background_color=BORDER)
             ),
             BaseContainer(
-                Text("This long text will wrap to multiple lines and be centered as a complete block in the middle", 
+                TextLabel("This long text will wrap to multiple lines and be centered as a complete block in the middle", 
                      vertical_align=:middle, horizontal_align=:center, wrap_text=true, style=demo_text()),
                 style=ContainerStyle(background_color=PRIMARY)
             ),
             BaseContainer(
-                Text("This long text will wrap to multiple lines and be positioned as a block at the bottom", 
+                TextLabel("This long text will wrap to multiple lines and be positioned as a block at the bottom", 
                      vertical_align=:bottom, horizontal_align=:center, wrap_text=true, style=demo_text()),
                 style=ContainerStyle(background_color=SURFACE)
             )
@@ -200,7 +193,6 @@ Style is handeled by the `TextStyle` struct.
 
 ``` @example TextVerticalAlignment
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 my_style = TextStyle(
@@ -210,7 +202,7 @@ my_style = TextStyle(
 
 function MyApp()
     Container(
-        Text("Some text"; style=my_style),
+        TextLabel("Some text"; style=my_style),
         style=demo_page()
     )
 end
@@ -239,15 +231,15 @@ Text can be rotated by wrapping it with the `Rotate` component. Positive angles 
 
 ``` @example TextRotationExample
 using Fugl
-using Fugl: Text, Rotate
+using Fugl: Rotate
 using Main.DocsPalette
 
 function MyApp()
     Container(
         Padding(Row([
-            Rotate(Text("0°", horizontal_align=:center, vertical_align=:middle, style=demo_text()), rotation_degrees=0.0f0),
-            Rotate(Text("45°", horizontal_align=:center, vertical_align=:middle, style=demo_text()), rotation_degrees=45.0f0),
-            Rotate(Text("90°", horizontal_align=:center, vertical_align=:middle, style=demo_text()), rotation_degrees=90.0f0)
+            Rotate(TextLabel("0°", horizontal_align=:center, vertical_align=:middle, style=demo_text()), rotation_degrees=0.0f0),
+            Rotate(TextLabel("45°", horizontal_align=:center, vertical_align=:middle, style=demo_text()), rotation_degrees=45.0f0),
+            Rotate(TextLabel("90°", horizontal_align=:center, vertical_align=:middle, style=demo_text()), rotation_degrees=90.0f0)
         ], spacing=20.0), 20.0f0),
         style=demo_page()
     )

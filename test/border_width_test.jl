@@ -1,5 +1,4 @@
 using Fugl
-using Fugl: Text
 
 function main()
 

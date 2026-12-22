@@ -85,7 +85,7 @@ end
     @test box.value == 42
 
     # A union return comes back as either member.
-    card = Fugl.Callback{Union{Nothing,AbstractView},Tuple{String}}(t -> isempty(t) ? nothing : Fugl.Text(t))
+    card = Fugl.Callback{Union{Nothing,AbstractView},Tuple{String}}(t -> isempty(t) ? nothing : Fugl.TextLabel(t))
     @test card("") === nothing
     @test card("x") isa AbstractView
 

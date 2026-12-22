@@ -23,15 +23,15 @@ function MyApp()
         Modal(
             Card(
                 "Background Content",
-                Fugl.Text("This content is behind the modal overlay.", style=demo_text()),
+                Fugl.TextLabel("This content is behind the modal overlay.", style=demo_text()),
                 style=demo_card(),
                 title_style=demo_title()
             ),
             Card(
                 "Draggable Modal",
                 IntrinsicColumn([
-                        Fugl.Text("This is a draggable modal overlay.", style=demo_text()),
-                        Fugl.Text("Click and drag the modal to move it around.", style=demo_text()),
+                        Fugl.TextLabel("This is a draggable modal overlay.", style=demo_text()),
+                        Fugl.TextLabel("Click and drag the modal to move it around.", style=demo_text()),
                         IntrinsicHeight(
                             TextButton(
                                 "Reset Position";

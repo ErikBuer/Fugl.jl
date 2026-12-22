@@ -20,13 +20,13 @@ unselected_border = BORDER
 function MyApp()
     Container(
         Column([
-            Fugl.Text("Tabs"; style=TextStyle(size_points=22, color=TEXT)),
+            Fugl.TextLabel("Tabs"; style=TextStyle(size_points=22, color=TEXT)),
             Container(
                 Tabs(
                     [
-                        ("Overview", Fugl.Text("Content of overview tab"; style=TextStyle(color=TEXT))),
-                        ("Settings", Fugl.Text("Content of settings tab"; style=TextStyle(color=TEXT))),
-                        ("About", Fugl.Text("Content of about tab"; style=TextStyle(color=TEXT)))
+                        ("Overview", Fugl.TextLabel("Content of overview tab"; style=TextStyle(color=TEXT))),
+                        ("Settings", Fugl.TextLabel("Content of settings tab"; style=TextStyle(color=TEXT))),
+                        ("About", Fugl.TextLabel("Content of about tab"; style=TextStyle(color=TEXT)))
                     ];
                     selected_index=selected_tab_dark[],
                     on_tab_change=(index) -> selected_tab_dark[] = index,
@@ -74,12 +74,12 @@ tab_state2 = Ref(1)
 function MyApp()
     Container(
         Column([
-            Fugl.Text("No rounded corners"; style=TextStyle(size_points=14, color=TEXT)),
+            Fugl.TextLabel("No rounded corners"; style=TextStyle(size_points=14, color=TEXT)),
             Tabs(
                 [
-                    ("Tab 1", Fugl.Text("Content 1", style=demo_text())),
-                    ("Tab 2", Fugl.Text("Content 2", style=demo_text())),
-                    ("Tab 3", Fugl.Text("Content 3", style=demo_text()))
+                    ("Tab 1", Fugl.TextLabel("Content 1", style=demo_text())),
+                    ("Tab 2", Fugl.TextLabel("Content 2", style=demo_text())),
+                    ("Tab 3", Fugl.TextLabel("Content 3", style=demo_text()))
                 ];
                 selected_index=tab_state1[],
                 on_tab_change=(i) -> tab_state1[] = i,
@@ -91,12 +91,12 @@ function MyApp()
                     text_style=TextStyle(size_points=14, color=TEXT),
                 ),
             ),
-            Fugl.Text("Rounded corners (12px)"; style=TextStyle(size_points=14, color=TEXT)),
+            Fugl.TextLabel("Rounded corners (12px)"; style=TextStyle(size_points=14, color=TEXT)),
             Tabs(
                 [
-                    ("Tab 1", Fugl.Text("Content 1", style=demo_text())),
-                    ("Tab 2", Fugl.Text("Content 2", style=demo_text())),
-                    ("Tab 3", Fugl.Text("Content 3", style=demo_text()))
+                    ("Tab 1", Fugl.TextLabel("Content 1", style=demo_text())),
+                    ("Tab 2", Fugl.TextLabel("Content 2", style=demo_text())),
+                    ("Tab 3", Fugl.TextLabel("Content 3", style=demo_text()))
                 ];
                 selected_index=tab_state2[],
                 on_tab_change=(i) -> tab_state2[] = i,
@@ -134,9 +134,9 @@ function MyApp()
     Container(
         Tabs(
             [
-                ("Home", Fugl.Text("Home page content", style=demo_text())),
-                ("Profile", Fugl.Text("User profile", style=demo_text())),
-                ("Settings", Fugl.Text("Application settings", style=demo_text()))
+                ("Home", Fugl.TextLabel("Home page content", style=demo_text())),
+                ("Profile", Fugl.TextLabel("User profile", style=demo_text())),
+                ("Settings", Fugl.TextLabel("Application settings", style=demo_text()))
             ];
             selected_index=tab_custom[],
             on_tab_change=(i) -> tab_custom[] = i,
@@ -174,9 +174,9 @@ function MyApp()
     Container(
         Tabs(
             [
-                ("Home",     Fugl.Text("Home page content", style=demo_text())),
-                ("Profile",  Fugl.Text("User profile", style=demo_text())),
-                ("Settings", Fugl.Text("Application settings", style=demo_text()))
+                ("Home",     Fugl.TextLabel("Home page content", style=demo_text())),
+                ("Profile",  Fugl.TextLabel("User profile", style=demo_text())),
+                ("Settings", Fugl.TextLabel("Application settings", style=demo_text()))
             ];
             selected_index=tab_hover[],
             on_tab_change=(i) -> tab_hover[] = i,
@@ -222,8 +222,8 @@ Tabs can have fixed or flexible widths. Use `NaN32` for flexible tabs that share
 
 selected_tab_fixed = Ref(1)
 tab_list = Ref([
-    ("Tab 1", Fugl.Text("First tab content"; style=TextStyle(color=TEXT)), NaN32),
-    ("Tab 2", Fugl.Text("Second tab content"; style=TextStyle(color=TEXT)), NaN32),
+    ("Tab 1", Fugl.TextLabel("First tab content"; style=TextStyle(color=TEXT)), NaN32),
+    ("Tab 2", Fugl.TextLabel("Second tab content"; style=TextStyle(color=TEXT)), NaN32),
     ("+", Empty(), 40.0f0)
 ])
 
@@ -233,7 +233,7 @@ function MyApp()
         if index == length(tab_list[])  # Clicked the "+" tab
             # Add a new tab before the "+" tab
             new_tab_num = length(tab_list[]) 
-            new_tab = ("Tab $new_tab_num", Fugl.Text("Content $new_tab_num"; style=TextStyle(color=TEXT)), NaN32)
+            new_tab = ("Tab $new_tab_num", Fugl.TextLabel("Content $new_tab_num"; style=TextStyle(color=TEXT)), NaN32)
             tab_list[] = vcat(tab_list[][1:end-1], [new_tab], [tab_list[][end]])
             selected_tab_fixed[] = new_tab_num
         else
@@ -243,7 +243,7 @@ function MyApp()
 
     Container(
         Column([
-            Fugl.Text("Click + to add new tabs"; style=TextStyle(size_points=14, color=TEXT)),
+            Fugl.TextLabel("Click + to add new tabs"; style=TextStyle(size_points=14, color=TEXT)),
             Tabs(
                 tab_list[];
                 selected_index=selected_tab_fixed[],

@@ -10,7 +10,7 @@ label_has_math(text::AbstractString)::Bool = occursin('$', text) && any(span -> 
 
 """
 A label's extent: its width, and how far it reaches above and below its baseline. A plain label's
-are `Text`'s — the size above, three tenths of it below — and a formula reaching further adds to them.
+are `TextLabel`'s — the size above, three tenths of it below — and a formula reaching further adds to them.
 """
 struct LabelMetrics
     width::Float32

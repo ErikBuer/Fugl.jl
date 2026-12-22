@@ -1,5 +1,5 @@
 using Fugl
-using Fugl: Text, TextStyle, TextField, TextBoxStyle, EditorState, Vec4f, Container, ContainerStyle,
+using Fugl: TextStyle, TextField, TextBoxStyle, EditorState, Vec4f, Container, ContainerStyle,
     IntrinsicColumn, IntrinsicRow, IntrinsicHeight, FixedWidth,
     SphericalPlot, PatternElement, Plot3Style, Plot3State, SphericalAxes, SphericalAxesStyle,
     Scatter3Element, Line3Element, Point3f, spherical_state, spherical_style, plot3_radial_limits
@@ -109,8 +109,8 @@ function spherical_plot_demo()
     azimuth_field = Ref(EditorState("0, 360"))
 
     label(text) = FixedWidth(IntrinsicHeight(
-            Text(text; style=TextStyle(size_points=13, color=INK), horizontal_align=:left)), 120.0f0)
-    hint(text) = IntrinsicHeight(Text(text; style=TextStyle(size_points=13, color=INK)))
+            TextLabel(text; style=TextStyle(size_points=13, color=INK), horizontal_align=:left)), 120.0f0)
+    hint(text) = IntrinsicHeight(TextLabel(text; style=TextStyle(size_points=13, color=INK)))
 
     function ui()
         # The typed planes are the spokes the plot names; the typed range is what it shows of the

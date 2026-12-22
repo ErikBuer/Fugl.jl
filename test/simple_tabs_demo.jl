@@ -6,9 +6,9 @@ function main()
     function MyApp()
         Tabs(
             [
-                ("First", Fugl.Text("Content of first tab")),
-                ("Second", Fugl.Text("Content of second tab")),
-                ("Third", Fugl.Text("Content of third tab"))
+                ("First", Fugl.TextLabel("Content of first tab")),
+                ("Second", Fugl.TextLabel("Content of second tab")),
+                ("Third", Fugl.TextLabel("Content of third tab"))
             ];
             selected_index=selected_tab[],
             on_tab_change=(index) -> selected_tab[] = index

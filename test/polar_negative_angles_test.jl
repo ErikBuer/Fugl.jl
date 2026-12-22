@@ -1,5 +1,4 @@
 using Fugl
-using Fugl: Text
 
 # Test that polar plots handle negative angles seamlessly
 # Common use case: plotting from -π to π

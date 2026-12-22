@@ -10,7 +10,7 @@ menu_state = Ref(PopupMenuState(is_open=true, anchor_x=295.0f0, anchor_y=30.0f0)
 
 function MyApp()
     PopupMenu(
-        Container(Fugl.Text("Right-click area", style=demo_text()), style=demo_page()),
+        Container(Fugl.TextLabel("Right-click area", style=demo_text()), style=demo_page()),
         ["Cut", "Copy", "Paste", "Delete"],
         width=95.0f0,
         style=demo_menu(),

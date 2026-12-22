@@ -6,7 +6,7 @@ numberstate = Ref(EditorState("123"))
 
 function test_delete_key()
     IntrinsicColumn([
-            Fugl.Text("NumberField Delete Test"),
+            Fugl.TextLabel("NumberField Delete Test"),
 
             # Regular TextBox for comparison
             Card("Regular TextBox",
@@ -30,7 +30,7 @@ function test_delete_key()
                     end,
                     on_change=(value) -> println("NumberField parsed: $value")
                 )
-            ), Fugl.Text("Instructions: Select text and press Delete key")
+            ), Fugl.TextLabel("Instructions: Select text and press Delete key")
         ]; spacing=10.0f0)
 end
 

@@ -34,8 +34,8 @@ function test_table_clipping()
 
         # Create layout with both examples
         IntrinsicColumn([
-                IntrinsicHeight(Container(Text("Character-level clipping with ellipsis (max_wrapped_rows=0):"))),
-                IntrinsicHeight(Table(headers, data, style=clipping_style)), IntrinsicHeight(Container(Text("Word wrapping with final line clipping (max_wrapped_rows=2):"))),
+                IntrinsicHeight(Container(TextLabel("Character-level clipping with ellipsis (max_wrapped_rows=0):"))),
+                IntrinsicHeight(Table(headers, data, style=clipping_style)), IntrinsicHeight(Container(TextLabel("Word wrapping with final line clipping (max_wrapped_rows=2):"))),
                 IntrinsicHeight(Table(headers, data, style=wrapping_style)),
             ], spacing=20.0f0)
     end

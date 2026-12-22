@@ -49,7 +49,7 @@ Spinner(
 current_symbol_text(view::SpinnerView)::String =
     string(spinner_frame(view.symbols; interval_seconds=view.interval_seconds))
 
-spinner_text(view::SpinnerView) = Text(current_symbol_text(view), style=view.text_style)
+spinner_text(view::SpinnerView) = TextLabel(current_symbol_text(view), style=view.text_style)
 
 function measure(view::SpinnerView)::Tuple{Float32,Float32}
     return (measure_width(view, 0.0f0), measure_height(view, 0.0f0))

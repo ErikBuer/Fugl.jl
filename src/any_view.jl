@@ -34,12 +34,12 @@ Containers convert their children themselves, so user code rarely names it. Wher
 list of children of different types, built at run time:
 
 ```julia
-rows = AnyView[Text("Name"), TextButton("Save"; on_click=save)]
+rows = AnyView[TextLabel("Name"), TextButton("Save"; on_click=save)]
 Column(rows)
 ```
 
 (`AbstractView[...]` works too, but in a trimmed program that converts each child by dynamic
-dispatch.) A list of one type, like `[Text("row \$i") for i in 1:n]`, needs nothing.
+dispatch.) A list of one type, like `[TextLabel("row \$i") for i in 1:n]`, needs nothing.
 """
 struct AnyView <: AbstractView
     view::Any

@@ -1,5 +1,4 @@
 using Fugl
-using Fugl: Text
 
 # Move it by the title bar, resize it by a corner or a side, close it with the ✕; the pointer changes over each.
 dialog_state = Ref(DialogState())
@@ -8,7 +7,7 @@ dialog_open = Ref(true)
 background_state = Ref(InteractionState())
 
 function MyApp()
-    background = Container(Text("Close the dialog, then click here to open it again");
+    background = Container(TextLabel("Close the dialog, then click here to open it again");
         on_click=() -> dialog_open[] = true,
         interaction_state=background_state[],
         on_interaction_state_change=(new_state) -> background_state[] = new_state)
@@ -16,7 +15,7 @@ function MyApp()
 
     return Dialog(
         background,
-        Container(Text("Dialog content fills whatever size the dialog is dragged to.")),
+        Container(TextLabel("Dialog content fills whatever size the dialog is dragged to.")),
         title="A dialog",
         child_width=360.0f0,
         child_height=220.0f0,

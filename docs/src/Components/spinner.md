@@ -21,27 +21,27 @@ function MyApp()
             IntrinsicColumn([
                 IntrinsicRow([
                     FixedWidth(Spinner(text_style = spinner_style), 32.0f0),
-                    Fugl.Text("Spinner  (default)", style = label_style)
+                    Fugl.TextLabel("Spinner  (default)", style = label_style)
                 ], spacing = 10.0f0),
                 IntrinsicRow([
                     FixedWidth(DotsSpinner(text_style = spinner_style), 32.0f0),
-                    Fugl.Text("DotsSpinner", style = label_style)
+                    Fugl.TextLabel("DotsSpinner", style = label_style)
                 ], spacing = 10.0f0),
                 IntrinsicRow([
                     FixedWidth(DotsLongSpinner(text_style = spinner_style), 32.0f0),
-                    Fugl.Text("DotsLongSpinner", style = label_style)
+                    Fugl.TextLabel("DotsLongSpinner", style = label_style)
                 ], spacing = 10.0f0),
                 IntrinsicRow([
                     FixedWidth(CircleSpinner(text_style = spinner_style), 32.0f0),
-                    Fugl.Text("CircleSpinner", style = label_style)
+                    Fugl.TextLabel("CircleSpinner", style = label_style)
                 ], spacing = 10.0f0),
                 IntrinsicRow([
                     FixedWidth(ArrowsSpinner(text_style = spinner_style), 32.0f0),
-                    Fugl.Text("ArrowsSpinner", style = label_style)
+                    Fugl.TextLabel("ArrowsSpinner", style = label_style)
                 ], spacing = 10.0f0),
                 IntrinsicRow([
                     FixedWidth(BarsSpinner(text_style = spinner_style), 32.0f0),
-                    Fugl.Text("BarsSpinner", style = label_style)
+                    Fugl.TextLabel("BarsSpinner", style = label_style)
                 ], spacing = 10.0f0),
             ], spacing = 12.0f0),
             style = ContainerStyle(
@@ -78,7 +78,7 @@ function MyApp()
                     spinning[] ? Spinner(interval_seconds = 0.1, text_style = spinner_style) : Fugl.Empty(),
                     36.0f0
                 ),
-                Fugl.Text("Loading…", style = label_style),
+                Fugl.TextLabel("Loading…", style = label_style),
                 FixedWidth(
                     TextButton(
                         spinning[] ? "Pause" : "Resume",

@@ -1,5 +1,5 @@
 using Fugl
-using Fugl: Text, Point3f, Point2f, LinePlotElement, XAreaElement, SOLID, DASH, DOT, CIRCLE
+using Fugl: Point3f, Point2f, LinePlotElement, XAreaElement, SOLID, DASH, DOT, CIRCLE
 
 # The docs examples' palette, so this looks like the docs.
 include(joinpath(@__DIR__, "..", "docs", "src", "palette.jl"))
@@ -35,9 +35,9 @@ value_style = demo_muted_text(size_points=13)
 
 function slider_section(title, slider, value_text)
     IntrinsicColumn([
-        IntrinsicHeight(Text(title; style=demo_text(size_points=14), horizontal_align=:left)),
+        IntrinsicHeight(TextLabel(title; style=demo_text(size_points=14), horizontal_align=:left)),
         slider,
-        IntrinsicHeight(Text(value_text; style=value_style, horizontal_align=:left)),
+        IntrinsicHeight(TextLabel(value_text; style=value_style, horizontal_align=:left)),
     ], spacing=6.0)
 end
 
@@ -156,7 +156,7 @@ end
 # One line's settings on one row: style, colour (a swatch opening the picker), width in points.
 function line_controls(line::LineSettings)
     IntrinsicColumn([
-        IntrinsicHeight(Text(line.name; style=demo_text(size_points=14), horizontal_align=:left)),
+        IntrinsicHeight(TextLabel(line.name; style=demo_text(size_points=14), horizontal_align=:left)),
         IntrinsicHeight(IntrinsicRow([
             Dropdown(line.style[]; style=demo_dropdown(), on_state_change=(s) -> line.style[] = s),
             IntrinsicWidth(ColorField(line.color[];
@@ -215,7 +215,7 @@ function PlotPanel()
         LinePlot(),
         IntrinsicHeight(IntrinsicRow([
             [export_button(f) for f in export_formats]...,
-            Text(export_message[]; style=value_style, horizontal_align=:left),
+            TextLabel(export_message[]; style=value_style, horizontal_align=:left),
         ], spacing=10.0)),
     ], spacing=10.0)
 end

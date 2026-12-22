@@ -1,5 +1,5 @@
 using Fugl
-using Fugl: Text, LinePlotElement, ScatterPlotElement, StemPlotElement
+using Fugl: LinePlotElement, ScatterPlotElement, StemPlotElement
 
 function main()
     # User manages all state - no internal mutation
@@ -56,10 +56,10 @@ function main()
 
 
         IntrinsicColumn([
-                IntrinsicHeight(Container(Text("Multi-Type Plot Demo - User-Managed State"))),
+                IntrinsicHeight(Container(TextLabel("Multi-Type Plot Demo - User-Managed State"))),
 
                 # Mixed plot with line elements
-                IntrinsicHeight(Container(Text("Mixed Line Plot (sin + cos)"))),
+                IntrinsicHeight(Container(TextLabel("Mixed Line Plot (sin + cos)"))),
                 Container(
                     Plot(
                         mixed_elements,
