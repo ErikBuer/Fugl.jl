@@ -1,5 +1,4 @@
 using Fugl
-using Fugl: Text
 
 # One point at r = 1, θ = 60° (π/3), with the polar plot's defaults: θ = 0 to the right, counter-clockwise.
 # It should sit on the unit circle up and to the right, two thirds of the way from 0° to 90° — at
@@ -25,7 +24,7 @@ function MyApp()
             polar_state[],
             (new_state) -> polar_state[] = new_state
         ),
-        Fugl.Text("r = 1, θ = 60°: on the unit circle, up and to the right, at (0.5, 0.866)",
+        Fugl.TextLabel("r = 1, θ = 60°: on the unit circle, up and to the right, at (0.5, 0.866)",
             style=TextStyle(size_points=14, color=Vec4f(0.9, 0.9, 0.95, 1.0)))
     )
 end

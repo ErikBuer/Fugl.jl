@@ -38,7 +38,7 @@ function measure(view::LegendView)::Tuple{Float32,Float32}
     # Calculate maximum text width
     max_text_width = 0.0f0
     for element in labeled_elements
-        text_view = Text(plot_element_label(element), style=view.text_style)
+        text_view = TextLabel(plot_element_label(element), style=view.text_style)
         text_measure = measure(text_view)
         max_text_width = max(max_text_width, text_measure[1])
     end
@@ -95,7 +95,7 @@ function interpret_view(view::LegendView, x::Float32, y::Float32, width::Float32
         else
             base_style
         end
-        text_view = Text(plot_element_label(element), style=text_style, horizontal_align=:left, wrap_text=false)
+        text_view = TextLabel(plot_element_label(element), style=text_style, horizontal_align=:left, wrap_text=false)
         text_measure = measure(text_view)
 
         # Center text vertically within item height

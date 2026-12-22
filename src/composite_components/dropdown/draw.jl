@@ -32,7 +32,7 @@ function draw_dropdown_button(view::DropdownView, x::Float32, y::Float32, width:
 
     # One line, culled to the style's limit and clipped rather than wrapped — see
     # `max_label_characters`.
-    text_component = Text(
+    text_component = TextLabel(
         dropdown_label(view.style, display_text);
         style=view.style.text_style,
         horizontal_align=:left,
@@ -118,7 +118,7 @@ function draw_dropdown_list(view::DropdownView, x::Float32, y::Float32, width::F
 
         # Draw option text (use actual option index)
         option_text = view.state.options[actual_option_index]
-        text_component = Text(
+        text_component = TextLabel(
             dropdown_list_label(view.style, option_text);
             style=view.style.text_style,
             horizontal_align=:left,
@@ -140,7 +140,7 @@ function draw_dropdown_arrow(view::DropdownView, x::Float32, y::Float32, project
     # Simple arrow indicator using text
     arrow_text = view.state.is_open ? "▲" : "▼"
 
-    arrow_component = Text(
+    arrow_component = TextLabel(
         arrow_text;
         style=TextStyle(size_points=12, color=view.style.arrow_color),
         horizontal_align=:center,

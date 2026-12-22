@@ -21,9 +21,9 @@ function component_zoo()::AbstractView
         TreeNode("README.md"; is_folder=false)])
 
     controls = IntrinsicColumn(AnyView[
-        Text("Heading", style=TextStyle(size_points=20)),
+        TextLabel("Heading", style=TextStyle(size_points=20)),
         HLine(),
-        Text("Wrapped body text that is long enough to need more than a single line."),
+        TextLabel("Wrapped body text that is long enough to need more than a single line."),
         Markdown("# Title\n\nSome *emphasis* and `code`.\n"),
         # Mathematics: inline and displayed, and a formula of its own — the parser, the box layout
         # and every kind of stroke (radical, stretched brackets, accents, a fraction's bar).
@@ -33,7 +33,7 @@ function component_zoo()::AbstractView
         CheckBox(false; label="Unchecked"),
         HorizontalSlider(SliderState(0.4f0, 0.0f0, 1.0f0)),
         Spinner(),
-        CursorSpinner(Text("busy"); active=true),
+        CursorSpinner(TextLabel("busy"); active=true),
         TextButton("Press me"),
         TextField(EditorState("editable text")),
         NumberField(EditorState("1.25")),
@@ -45,10 +45,10 @@ function component_zoo()::AbstractView
     ])
 
     content = IntrinsicColumn(AnyView[
-        Card("A card", Text("card body")),
+        Card("A card", TextLabel("card body")),
         Table(["first", "second"], [["r1c1", "r1c2"], ["r2c1", "r2c2"]]),
-        Tabs([("one", Text("tab one")), ("two", Text("tab two"))]),
-        Rotate(Text("rotated"); rotation_degrees=90.0f0),
+        Tabs([("one", TextLabel("tab one")), ("two", TextLabel("tab two"))]),
+        Rotate(TextLabel("rotated"); rotation_degrees=90.0f0),
         FixedHeight(Plot(lines), 120.0f0),
         Legend(lines),
         # A bus, whose text is placed per frame by what fits between its crossings.
@@ -72,9 +72,9 @@ function component_zoo()::AbstractView
         Container(content),
     ])
 
-    zoo = Container(IntrinsicColumn(AnyView[Text("Fugl component zoo"), body]))
+    zoo = Container(IntrinsicColumn(AnyView[TextLabel("Fugl component zoo"), body]))
     # Over everything, as a dialog is: its frame, title bar, close button and content.
-    return Dialog(zoo, Text("dialog body"); title="A dialog", child_width=220.0f0, child_height=120.0f0)
+    return Dialog(zoo, TextLabel("dialog body"); title="A dialog", child_width=220.0f0, child_height=120.0f0)
 end
 
 @setup_workload begin

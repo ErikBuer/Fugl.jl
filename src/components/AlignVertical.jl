@@ -15,7 +15,7 @@ Aligns a sized child component vertically within its container.
 # Example
 ```julia
 AlignVertical(IntrinsicSize(Image("logo.png")), :top)
-AlignVertical(FixedSize(Text("Hello"), 100.0f0, 50.0f0), :middle)
+AlignVertical(FixedSize(TextLabel("Hello"), 100.0f0, 50.0f0), :middle)
 ```
 """
 function AlignVertical(child::AbstractView, alignment::Symbol=:middle)

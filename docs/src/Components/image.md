@@ -141,7 +141,6 @@ Images naturally use their intrinsic size (original dimensions). You can wrap th
 
 ``` @example IntrinsicSizeExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function MyApp()
@@ -165,7 +164,6 @@ You can control the exact size of images using `FixedSize`. The image will scale
 
 ``` @example FixedSizeExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function MyApp()
@@ -206,7 +204,6 @@ You can control how images are aligned within their containers using `AlignVerti
 
 ``` @example AlignmentExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function MyApp()

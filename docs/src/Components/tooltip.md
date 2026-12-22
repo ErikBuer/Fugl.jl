@@ -33,12 +33,12 @@ function MyApp()
         "Basic Tooltip Demo",
         Container(
             IntrinsicColumn([
-                Fugl.Text("Hover over the button below to see a basic tooltip:", 
+                Fugl.TextLabel("Hover over the button below to see a basic tooltip:", 
                         style=TextStyle(color=TEXT)),
                 Tooltip(
                     "This is a helpful tooltip!",
                     Container(
-                        Fugl.Text("Hover Me", style=TextStyle(color=TEXT)),
+                        Fugl.TextLabel("Hover Me", style=TextStyle(color=TEXT)),
                         style=ContainerStyle(
                             background_color=PRIMARY_LIGHT,
                             padding=15.0f0,
@@ -103,13 +103,13 @@ function MyApp()
         "Tooltip Positioning",
         Container(
             IntrinsicColumn([
-                Fugl.Text("Tooltips can be positioned on different sides:", 
+                Fugl.TextLabel("Tooltips can be positioned on different sides:", 
                         style=TextStyle(color=TEXT)),
                 IntrinsicColumn([
                     Tooltip(
                         "I appear above!",
                         Container(
-                            Fugl.Text("Top", style=TextStyle(color=TEXT)),
+                            Fugl.TextLabel("Top", style=TextStyle(color=TEXT)),
                             style=button_style
                         ),
                         position=:top,
@@ -127,7 +127,7 @@ function MyApp()
                     Tooltip(
                         "I appear below!",
                         Container(
-                            Fugl.Text("Bottom", style=TextStyle(color=TEXT)),
+                            Fugl.TextLabel("Bottom", style=TextStyle(color=TEXT)),
                             style=button_style
                         ),
                         position=:bottom,
@@ -188,7 +188,7 @@ function MyApp()
         "Tooltip Timing Control",
         Container(
             IntrinsicColumn([
-                Fugl.Text("Tooltip show and hide delays can be customized:", 
+                Fugl.TextLabel("Tooltip show and hide delays can be customized:", 
                         style=TextStyle(color=TEXT)),
 
                 IntrinsicRow([
@@ -196,7 +196,7 @@ function MyApp()
                     Tooltip(
                         "I appear quickly (0.1s) and hide quickly too!",
                         Container(
-                            Fugl.Text("Fast Tooltip", style=TextStyle(color=TEXT)),
+                            Fugl.TextLabel("Fast Tooltip", style=TextStyle(color=TEXT)),
                             style=ContainerStyle(
                                 background_color=SECONDARY,
                                 padding=15.0f0,
@@ -219,7 +219,7 @@ function MyApp()
                     Tooltip(
                         "I take a full second to appear (1.0s show delay) but hide after 0.5s.",
                         Container(
-                            Fugl.Text("Slow Tooltip", style=TextStyle(color=TEXT)),
+                            Fugl.TextLabel("Slow Tooltip", style=TextStyle(color=TEXT)),
                             style=ContainerStyle(
                                 background_color=PRIMARY_LIGHT,
                                 padding=15.0f0,

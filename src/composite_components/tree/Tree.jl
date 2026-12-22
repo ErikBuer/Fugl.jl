@@ -261,7 +261,7 @@ function draw_tree_row(view::TreeView, node::TreeNode, depth::Int, current_path:
         view.style.normal_text
     end
 
-    interpret_view(Text(text; style=style, horizontal_align=:left, wrap_text=false), x + view.indent * depth, row_y, width - view.indent * depth, 22f0, projection_matrix, cursor_position, window_size)
+    interpret_view(TextLabel(text; style=style, horizontal_align=:left, wrap_text=false), x + view.indent * depth, row_y, width - view.indent * depth, 22f0, projection_matrix, cursor_position, window_size)
     return nothing
 end
 

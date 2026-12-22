@@ -2,7 +2,6 @@
 
 ``` @example PolarPlotExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 # Create a rose curve: r = 1 + 0.5*cos(5θ)
@@ -74,7 +73,6 @@ nothing #hide
 
 ``` @example PolarOrientationExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 # Create spiral pattern
@@ -148,7 +146,6 @@ nothing #hide
 
 ``` @example PolarMultiSeriesExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 # Create three different polar patterns
@@ -239,7 +236,6 @@ nothing #hide
 
 ``` @example PolarStemExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 # Create data points at regular angular intervals

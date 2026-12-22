@@ -11,7 +11,7 @@ using Main.DocsPalette
 function MyApp()
     Card(
         "Card Title",
-        Fugl.Text("Card contents", style=demo_text()),
+        Fugl.TextLabel("Card contents", style=demo_text()),
         style=demo_card(),
         title_style=demo_title()
     )
@@ -32,7 +32,7 @@ using Main.DocsPalette
 function MyApp()
     Card(
         MathLabel(raw"Gain $|H(j\omega)|^2 = 1 / (1 + (\omega/\omega_c)^{2n})$"; style=demo_title(), horizontal_align=:left),
-        Fugl.Text("A title is a string or any view: here a label with a formula.", style=demo_text()),
+        Fugl.TextLabel("A title is a string or any view: here a label with a formula.", style=demo_text()),
         style=demo_card()
     )
 end

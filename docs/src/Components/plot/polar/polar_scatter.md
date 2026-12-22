@@ -2,7 +2,6 @@
 
 ``` @example PolarScatterBasic
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 # Create scatter points at regular angular intervals
@@ -76,7 +75,6 @@ nothing #hide
 
 ``` @example PolarScatterMulti
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 # Create two sets of scatter points
@@ -160,7 +158,6 @@ nothing #hide
 
 ``` @example PolarScatterCombined
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 # Create continuous spiral curve

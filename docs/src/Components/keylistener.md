@@ -15,7 +15,7 @@ function MyApp()
     Container(
         KeyListener(
             Container(
-                Fugl.Text(message[], style=TextStyle(size_points=16, color=TEXT)),
+                Fugl.TextLabel(message[], style=TextStyle(size_points=16, color=TEXT)),
                 style=ContainerStyle(
                     padding=20.0f0,
                     background_color=SURFACE,
@@ -47,7 +47,7 @@ function MyApp()
     Container(
         KeyListener(
             Container(
-                Fugl.Text(message[], style=TextStyle(size_points=16, color=TEXT)),
+                Fugl.TextLabel(message[], style=TextStyle(size_points=16, color=TEXT)),
                 style=ContainerStyle(
                     padding=20.0f0,
                     background_color=SURFACE,
@@ -80,7 +80,7 @@ function MyApp()
     Container(
         KeyListener(
             Container(
-                Fugl.Text(message[], style=TextStyle(size_points=16, color=TEXT)),
+                Fugl.TextLabel(message[], style=TextStyle(size_points=16, color=TEXT)),
                 style=ContainerStyle(
                     padding=20.0f0,
                     background_color=SURFACE,
@@ -126,9 +126,9 @@ function MyApp()
             KeyListener(
                 Container(
                     IntrinsicColumn([
-                        Fugl.Text("Multi-Key Demo", style=TextStyle(size_points=16, color=TEXT)),
-                        Fugl.Text("Try: A, Ctrl+S, Ctrl+O, Ctrl+Shift+N, Escape", style=TextStyle(size_points=12, color=TEXT)),
-                        Fugl.Text(status[], style=TextStyle(size_points=14, color=PRIMARY_LIGHT))
+                        Fugl.TextLabel("Multi-Key Demo", style=TextStyle(size_points=16, color=TEXT)),
+                        Fugl.TextLabel("Try: A, Ctrl+S, Ctrl+O, Ctrl+Shift+N, Escape", style=TextStyle(size_points=12, color=TEXT)),
+                        Fugl.TextLabel(status[], style=TextStyle(size_points=14, color=PRIMARY_LIGHT))
                     ], spacing=8.0f0),
                     style=ContainerStyle(
                         padding=20.0f0,

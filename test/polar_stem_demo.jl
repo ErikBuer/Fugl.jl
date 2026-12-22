@@ -1,5 +1,4 @@
 using Fugl
-using Fugl: Text
 
 # Create data points at regular angular intervals
 theta = range(0, 2π, length=12)
@@ -54,7 +53,7 @@ function MyApp()
             ),
             title_style=TextStyle(size_points=18, color=Vec4f(0.9, 0.9, 0.95, 1.0))  # Light title text
         ),
-        Fugl.Text("Stem lines from origin to each data point", style=TextStyle(size_points=14, color=Vec4f(0.9, 0.9, 0.95, 1.0)))
+        Fugl.TextLabel("Stem lines from origin to each data point", style=TextStyle(size_points=14, color=Vec4f(0.9, 0.9, 0.95, 1.0)))
     )
 end
 

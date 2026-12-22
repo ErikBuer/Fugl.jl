@@ -177,7 +177,7 @@ function gradient_resolution_demo()
 
     ui = Container(
         IntrinsicColumn([
-            IntrinsicHeight(Fugl.Text("Different Gradient Resolutions", style=demo_text())),
+            IntrinsicHeight(Fugl.TextLabel("Different Gradient Resolutions", style=demo_text())),
             IntrinsicRow([
                 Card(
                     "10 pixels",

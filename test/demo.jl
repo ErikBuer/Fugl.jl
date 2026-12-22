@@ -1,7 +1,7 @@
 # AI generated demo. Intended to showcase Fugl.jl capabilities. Math is likely incorrect.
 
 using Fugl
-using Fugl: Text, TextButton, Table, TableStyle, TextStyle, LinePlotElement, SOLID, ContainerStyle, FixedHeight
+using Fugl: TextButton, Table, TableStyle, TextStyle, LinePlotElement, SOLID, ContainerStyle, FixedHeight
 using FFTW
 using Printf
 using Statistics

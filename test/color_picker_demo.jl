@@ -1,5 +1,5 @@
 using Fugl
-using Fugl: Text, TextButton
+using Fugl: TextButton
 
 # Two ways to use the picker, side by side:
 #  - `ColorField`: the compact form control — a swatch plus a hex field, picker opens on click.
@@ -50,7 +50,7 @@ function ColorPickerDemo()
     field_column = Card(
         "ColorField (click the swatch)",
         IntrinsicColumn([
-                Text("A swatch + hex field. The picker opens in a floating panel."; style=label_text),
+                TextLabel("A swatch + hex field. The picker opens in a floating panel."; style=label_text),
                 IntrinsicHeight(
                     ColorField(
                         color_field_state[];
@@ -59,7 +59,7 @@ function ColorPickerDemo()
                         on_change=(_) -> last_changed[] = "ColorField"
                     )
                 ),
-                Text("Type a hex value (#RGB, #RRGGBB or #RRGGBBAA) and press Enter."; style=label_text),
+                TextLabel("Type a hex value (#RGB, #RRGGBB or #RRGGBBAA) and press Enter."; style=label_text),
             ], spacing=10.0f0),
         style=card_style,
         title_style=title_text
@@ -68,7 +68,7 @@ function ColorPickerDemo()
     inline_column = Card(
         "ColorPicker (embedded)",
         IntrinsicColumn([
-                Text("Click or drag inside the gradient, hue strip, or alpha strip."; style=label_text),
+                TextLabel("Click or drag inside the gradient, hue strip, or alpha strip."; style=label_text),
                 ColorPicker(
                     inline_picker_state[];
                     on_state_change=(new_state) -> inline_picker_state[] = new_state,
@@ -88,8 +88,8 @@ function ColorPickerDemo()
                     80.0f0, 40.0f0
                 ),
                 IntrinsicColumn([
-                        Text("$(color_to_hex(color; include_alpha=true))  (from $(last_changed[]))"; style=dark_text),
-                        Text("H $(round(hue, digits=1))°   S $(round(saturation, digits=3))   V $(round(value, digits=3))   A $(round(alpha, digits=3))"; style=label_text),
+                        TextLabel("$(color_to_hex(color; include_alpha=true))  (from $(last_changed[]))"; style=dark_text),
+                        TextLabel("H $(round(hue, digits=1))°   S $(round(saturation, digits=3))   V $(round(value, digits=3))   A $(round(alpha, digits=3))"; style=label_text),
                     ], spacing=6.0f0),
             ], spacing=14.0f0),
         style=card_style,

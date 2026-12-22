@@ -1,5 +1,4 @@
 using Fugl
-using Fugl: Text
 
 # Create editor states for both components
 code_editor_state = Ref(EditorState("""function hello_world()

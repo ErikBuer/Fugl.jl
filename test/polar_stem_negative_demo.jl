@@ -1,5 +1,5 @@
 using Fugl
-using Fugl: Text, TextButton
+using Fugl: TextButton
 
 # Create data with some negative and positive values
 # This tests that stems correctly go to r=0, not to the plot center
@@ -61,7 +61,7 @@ function MyApp()
         ),
         IntrinsicHeight(
             Row([
-                    Fugl.Text("Data ranges from -0.9 to 0.3 | Stems originate at r=0",
+                    Fugl.TextLabel("Data ranges from -0.9 to 0.3 | Stems originate at r=0",
                         style=TextStyle(size_points=14, color=Vec4f(0.9, 0.9, 0.95, 1.0))),
                     TextButton("Reset View",
                         on_click=() -> begin

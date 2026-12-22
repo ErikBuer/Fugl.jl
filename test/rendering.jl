@@ -17,11 +17,10 @@ using TestItems
 end
 
 @testitem "Test Text" begin
-    using Fugl: Text
 
     function MyApp()
         Container(
-            Text("Some text")
+            TextLabel("Some text")
         )
     end
 
@@ -31,14 +30,13 @@ end
 
 
 @testitem "Test Column Measure" begin
-    using Fugl: Text
 
     function MyApp()
         IntrinsicHeight(
             Container(
                 Row([
                     TextButton("Run", on_click=() -> println("Clicked")),
-                    Text("Top bar")
+                    TextLabel("Top bar")
                 ])
             )
         )
@@ -49,14 +47,13 @@ end
 end
 
 @testitem "Test Row Measure" begin
-    using Fugl: Text
 
     function MyApp()
         IntrinsicWidth(
             Container(
                 Column([
                     TextButton("Run", on_click=() -> println("Clicked")),
-                    Text("Side bar")
+                    TextLabel("Side bar")
                 ])
             )
         )

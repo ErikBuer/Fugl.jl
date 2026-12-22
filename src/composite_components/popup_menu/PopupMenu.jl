@@ -41,7 +41,7 @@ julia> using Fugl
 
 julia> state = PopupMenuState(is_open=true, anchor_x=40.0f0, anchor_y=60.0f0);
 
-julia> view = PopupMenu(Fugl.Text("Canvas"), ["Copy", "Cut"]; state=state);
+julia> view = PopupMenu(Fugl.TextLabel("Canvas"), ["Copy", "Cut"]; state=state);
 
 julia> view isa Fugl.AbstractView
 true

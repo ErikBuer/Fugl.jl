@@ -80,7 +80,7 @@ end
     else
         try
             style = Fugl.TextStyle(size_points=14, color=Fugl.Vec4f(0.9, 0.85, 0.6, 1.0))
-            label() = Fugl.Text("Costas.bs — θϕ", style=style, horizontal_align=:left)
+            label() = Fugl.TextLabel("Costas.bs — θϕ", style=style, horizontal_align=:left)
             background = Fugl.ContainerStyle(background_color=Fugl.Vec4f(0.1, 0.12, 0.15, 1.0))
 
             for (name, framed) in (("over transparency", identity),

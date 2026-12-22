@@ -1,5 +1,4 @@
 using Fugl
-using Fugl: Text
 
 # Demonstrates the shipped ContextMenu component (src/composite_components/context_menu/),
 # which wraps any child with right-click context-menu support, built on the FloatingMenu
@@ -59,16 +58,16 @@ function test_floating_menu()
 
     function MyApp()
         IntrinsicColumn([
-                IntrinsicHeight(Container(Text("Right-click either box below (hard scroll, 9 options over the visible rows)"))),
+                IntrinsicHeight(Container(TextLabel("Right-click either box below (hard scroll, 9 options over the visible rows)"))),
                 ContextMenu(
-                    Container(Text("Right-click me — default style")),
+                    Container(TextLabel("Right-click me — default style")),
                     options;
                     state=default_state[],
                     on_state_change=(new_state) -> default_state[] = new_state,
                     on_select=(idx) -> last_selection[] = options[idx]
                 ),
                 ContextMenu(
-                    Container(Text("Right-click me — custom dark style")),
+                    Container(TextLabel("Right-click me — custom dark style")),
                     options;
                     style=dark_menu_style,
                     width=220.0f0,
@@ -76,7 +75,7 @@ function test_floating_menu()
                     on_state_change=(new_state) -> dark_state[] = new_state,
                     on_select=(idx) -> last_selection[] = options[idx]
                 ),
-                IntrinsicHeight(Container(Text("Last selection: $(last_selection[])"))),
+                IntrinsicHeight(Container(TextLabel("Last selection: $(last_selection[])"))),
             ], spacing=8.0)
     end
 

@@ -17,7 +17,6 @@ PrecompileTools = "aea7be01-6a6a-4083-8856-8a6e6704d82a"
 Tokenize = "0796e94c-ce3b-5d07-9a54-7f471281c624"
 XML = "72c71f33-b9b6-44de-8c94-c961784809e2"
 Zlib_jll = "83775a58-1f1d-513f-b197-d71354ab007a"
-libpng_jll = "b53b4c65-9356-5827-b1ea-8c7a1a84506f"
 
 [compat]
 # Exactly 1.0.9: 1.0.10 is built on LazyJLLWrappers, whose library loading `juliac --trim` cannot
@@ -38,7 +37,6 @@ PrecompileTools = "1"
 Tokenize = "0.5"
 XML = "0.3"
 Zlib_jll = "1"
-libpng_jll = "1.6"
 julia = "1.12"
 
 [extras]

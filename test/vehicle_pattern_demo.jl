@@ -1,5 +1,5 @@
 using Fugl
-using Fugl: Text, IntrinsicColumn, IntrinsicHeight, Plot3, Plot3Style, Plot3State, BoxAxes, BoxAxesStyle,
+using Fugl: IntrinsicColumn, IntrinsicHeight, Plot3, Plot3Style, Plot3State, BoxAxes, BoxAxesStyle,
     AbstractPlotElement, Vec4, Mesh3Element, PatternElement, Vector3Element, Frame3, HorizontalSlider, SliderState
 using Fugl: Point3f
 
@@ -154,9 +154,9 @@ function vehicle_pattern_demo()
     function ui()
         elements = vehicle_pattern_elements(steer[].value, opacity[].value)
         return IntrinsicColumn(AbstractView[
-            IntrinsicHeight(Text("Antenna patterns on a vehicle — drag to turn, slider steers the front antenna")),
+            IntrinsicHeight(TextLabel("Antenna patterns on a vehicle — drag to turn, slider steers the front antenna")),
             IntrinsicHeight(HorizontalSlider(steer[]; on_state_change=(s) -> steer[] = s)),
-            IntrinsicHeight(Text("Pattern opacity")),
+            IntrinsicHeight(TextLabel("Pattern opacity")),
             IntrinsicHeight(HorizontalSlider(opacity[]; on_state_change=(s) -> opacity[] = s)),
             vehicle_pattern_plot(elements, state[], (s) -> state[] = s),
         ])

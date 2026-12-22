@@ -23,7 +23,7 @@ function TextButton(text::String;
     end
 
     return Container(
-        Text(text, style=active_text_style),
+        TextLabel(text, style=active_text_style),
         style=container_style,
         hover_style=hover_style,
         pressed_style=pressed_style,

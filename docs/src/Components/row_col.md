@@ -58,13 +58,12 @@ The `IntrinsicColumn` component uses the children's intrinsic heights while dist
 
 ``` @example IntrinsicColumnExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function MyApp()
     Container(
         IntrinsicColumn(
-            FixedSize(Container(Text("Clipping width", style=demo_text()), style=demo_card()), 900, 50),
+            FixedSize(Container(TextLabel("Clipping width", style=demo_text()), style=demo_card()), 900, 50),
             FixedSize(Container(style=demo_card()), 400, 50),
             FixedSize(Container(style=demo_card()), 200, 50),
         ),
@@ -84,13 +83,12 @@ The `IntrinsicRow` component uses the children's intrinsic width while distribut
 
 ``` @example IntrinsicColumnExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function MyApp()
     Container(
         IntrinsicRow(
-            FixedSize(Container(Text("Clipping Height", style=demo_text()), style=demo_card()), 150, 900),
+            FixedSize(Container(TextLabel("Clipping Height", style=demo_text()), style=demo_card()), 150, 900),
             FixedSize(Container(style=demo_card()), 150, 400),
             FixedSize(Container(style=demo_card()), 150, 200),
         ),

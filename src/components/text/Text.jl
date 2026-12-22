@@ -15,17 +15,21 @@ struct TextView <: AbstractView
     wrap_text::Bool           # Whether to wrap text to new lines or clip
 end
 
-# Declare that we're creating a new generic function, not extending Base.Text
-function Text end
-
 """
-    Text(text::String; style=TextStyle(), horizontal_align=:center, vertical_align=:middle, wrap_text=true)
+    TextLabel(text::String; style=TextStyle(), horizontal_align=:center, vertical_align=:middle, wrap_text=true)
 
-Create a Text component with the specified properties.
+A piece of text: `text` in `style`, aligned in the area it is given, wrapped at spaces to its
+width (or clipped, with `wrap_text=false`).
+
+`Fugl.Text` is the same function under its old name. It is not exported, because Base exports a
+`Text` too and `using Fugl` would leave the name undefined; `using Fugl: Text` still works.
 """
-function Text(text::String; style=TextStyle(), horizontal_align=:center, vertical_align=:middle, wrap_text=true)
+function TextLabel(text::String; style=TextStyle(), horizontal_align=:center, vertical_align=:middle, wrap_text=true)
     return TextView(text, style, horizontal_align, vertical_align, wrap_text)
 end
+
+# The old name, kept for code that imports it (`using Fugl: Text`). Not exported: see above.
+const Text = TextLabel
 
 """
     measure(view::TextView)::Tuple{Float32,Float32}

@@ -1,5 +1,4 @@
 using Fugl
-using Fugl: Text
 
 function grid_test()
     # Create sample data
@@ -21,7 +20,7 @@ function grid_test()
     ))
 
     ui = IntrinsicColumn([
-            IntrinsicHeight(Text("Grid Test: Only Grid Lines (No Axis Lines, No Tick Marks)", style=TextStyle(size_points=16))),
+            IntrinsicHeight(TextLabel("Grid Test: Only Grid Lines (No Axis Lines, No Tick Marks)", style=TextStyle(size_points=16))),
             plot
         ], spacing=10.0, padding=20.0)
 

@@ -1,5 +1,5 @@
 using Fugl
-using Fugl: Point2f, Text
+using Fugl: Point2f
 
 # Custom container that draws lines
 struct LineDrawContainer <: AbstractView
@@ -59,9 +59,9 @@ function MyApp()
     background_color = Vec4{Float32}(0.95, 0.95, 0.95, 1.0) # Light gray background
 
     IntrinsicColumn([
-            IntrinsicHeight(Container(Text("Line Drawing Demo"))),
+            IntrinsicHeight(Container(TextLabel("Line Drawing Demo"))),
             Container(LineDrawContainer(lines, background_color)),
-            IntrinsicHeight(Container(Text("Various line styles and shapes"))),
+            IntrinsicHeight(Container(TextLabel("Various line styles and shapes"))),
         ], padding=10.0, spacing=10.0)
 end
 

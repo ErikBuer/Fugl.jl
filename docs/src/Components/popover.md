@@ -13,7 +13,7 @@ function MyApp()
         Popover(
             IntrinsicSize(TextButton("Hover me"; container_style=demo_button(), text_style=demo_text())),
             IntrinsicColumn([
-                Fugl.Text("Any view", style=demo_text()),
+                Fugl.TextLabel("Any view", style=demo_text()),
                 CheckBox(true; label="Even controls", style=demo_checkbox()),
             ]),
             popover_width=180, popover_height=90,

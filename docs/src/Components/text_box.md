@@ -2,7 +2,6 @@
 
 ``` @example TextBoxExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 text_box_state = Ref(EditorState("Enter your text here..."))

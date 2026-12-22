@@ -4,7 +4,6 @@ Legends work with polar plots just like cartesian plots, thanks to the unified p
 
 ``` @example PolarLegendBasic
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 # Create three different polar patterns
@@ -147,7 +146,6 @@ The unified plot element system means polar plots use the same `LinePlotElement`
 
 ``` @example PolarLegendInteractive
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 # Create multiple data series

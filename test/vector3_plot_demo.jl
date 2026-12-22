@@ -1,5 +1,5 @@
 using Fugl
-using Fugl: Text, IntrinsicColumn, IntrinsicHeight, Plot3, SurfaceElement, Vector3Element,
+using Fugl: IntrinsicColumn, IntrinsicHeight, Plot3, SurfaceElement, Vector3Element,
     Plot3Style, BoxAxesStyle, Plot3State, AbstractPlotElement, Vec4
 using Fugl: Point3f
 
@@ -46,7 +46,7 @@ function vector3_plot_demo()
             (new_state) -> state[] = new_state)
 
         return IntrinsicColumn(AbstractView[
-            IntrinsicHeight(Text("Surface normals — those on the far slope hidden by the relief")),
+            IntrinsicHeight(TextLabel("Surface normals — those on the far slope hidden by the relief")),
             plot
         ])
     end

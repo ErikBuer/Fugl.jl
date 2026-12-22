@@ -6,7 +6,7 @@ The opposite of `Padding`: the child draws past the space its parent gives it.
 using Fugl
 using Main.DocsPalette
 
-row(label) = Container(Fugl.Text(label, style=demo_text()); style=demo_button(corner_radius=0.0f0))
+row(label) = Container(Fugl.TextLabel(label, style=demo_text()); style=demo_button(corner_radius=0.0f0))
 
 function MyApp()
     return Container(

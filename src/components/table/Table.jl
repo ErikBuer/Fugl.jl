@@ -310,7 +310,7 @@ function interpret_view(view::TableView, x::Float32, y::Float32, width::Float32,
         col_width = col_widths[col_idx]
 
         # Create text view for header
-        header_text = Text(header,
+        header_text = TextLabel(header,
             style=view.style.header_text_style,
             horizontal_align=table_column_alignment(view, col_idx, :center),
             vertical_align=:middle,
@@ -394,7 +394,7 @@ function interpret_view(view::TableView, x::Float32, y::Float32, width::Float32,
 
                 # A cell of one line is centred in its row, as its header is; wrapped lines run from the top.
                 if view.style.max_wrapped_rows == 0
-                    interpret_view(Text(only(wrapped_lines),
+                    interpret_view(TextLabel(only(wrapped_lines),
                         style=view.style.cell_text_style,
                         horizontal_align=table_column_alignment(view, col_idx, :left),
                         vertical_align=:middle,
@@ -414,7 +414,7 @@ function interpret_view(view::TableView, x::Float32, y::Float32, width::Float32,
                     # Only render if the line fits within the cell height
                     if line_y + line_height <= row_y + view.style.cell_height
                         # Create text view for this line
-                        line_text_view = Text(line,
+                        line_text_view = TextLabel(line,
                             style=view.style.cell_text_style,
                             horizontal_align=table_column_alignment(view, col_idx, :left),
                             vertical_align=:top,  # Use top alignment for multi-line

@@ -1,5 +1,4 @@
 using Fugl
-using Fugl: Text
 
 function main()
     # Create a long list to test scrolling
@@ -24,8 +23,8 @@ function main()
 
     function MyApp()
         Column([
-                Text("Scrollable MultiSelect Demo"),
-                Text("Use scroll wheel to navigate. Only 8 items visible at once."),
+                TextLabel("Scrollable MultiSelect Demo"),
+                TextLabel("Use scroll wheel to navigate. Only 8 items visible at once."),
                 FixedSize(
                     MultiSelectList(
                         options,

@@ -1,5 +1,5 @@
 using Fugl
-using Fugl: Text, TextButton, Row, TextStyle, ContainerStyle, InteractionState
+using Fugl: TextButton, Row, TextStyle, ContainerStyle, InteractionState
 
 function heatmap_plot_demo()
     # Create DPI scaling reference
@@ -91,7 +91,7 @@ function heatmap_plot_demo()
         manual_scale = get_manual_scaling(dpi_ref)
 
         IntrinsicColumn([
-                IntrinsicHeight(Container(Text("Heatmap Demo - 2D Gaussian + Waves"))),
+                IntrinsicHeight(Container(TextLabel("Heatmap Demo - 2D Gaussian + Waves"))),
                 # DPI Scaling controls
                 IntrinsicHeight(
                     Container(
@@ -106,7 +106,7 @@ function heatmap_plot_demo()
                                     on_interaction_state_change=(new_state) -> smaller_button_state[] = new_state
                                 ),
                                 Container(
-                                    Fugl.Text("Scale: $(round(manual_scale, digits=2))x", style=TextStyle(size_points=12)),
+                                    Fugl.TextLabel("Scale: $(round(manual_scale, digits=2))x", style=TextStyle(size_points=12)),
                                 ),
                                 TextButton("+ Larger",
                                     on_click=() -> adjust_manual_scaling!(0.25f0),

@@ -6,15 +6,14 @@ The alignment components allow you to position sized components within their con
 
 ``` @example AlignHorizontalExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function MyApp()
     Container(
         Column(
-            AlignHorizontal(FixedSize(Container(Text("Left", style=demo_text()), style=demo_card()), 100, 50), :left),
-            AlignHorizontal(FixedSize(Container(Text("Center", style=demo_text()), style=demo_card()), 100, 50), :center),
-            AlignHorizontal(FixedSize(Container(Text("Right", style=demo_text()), style=demo_card()), 100, 50), :right),
+            AlignHorizontal(FixedSize(Container(TextLabel("Left", style=demo_text()), style=demo_card()), 100, 50), :left),
+            AlignHorizontal(FixedSize(Container(TextLabel("Center", style=demo_text()), style=demo_card()), 100, 50), :center),
+            AlignHorizontal(FixedSize(Container(TextLabel("Right", style=demo_text()), style=demo_card()), 100, 50), :right),
         ),
         style=demo_page()
     )
@@ -30,15 +29,14 @@ nothing #hide
 
 ``` @example AlignVerticalExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function MyApp()
     Container(
         Row(
-            AlignVertical(IntrinsicSize(Container(Text("Top", style=demo_text()), style=demo_card())), :top),
-            AlignVertical(IntrinsicSize(Container(Text("Middle", style=demo_text()), style=demo_card())), :middle),
-            AlignVertical(IntrinsicSize(Container(Text("Bottom", style=demo_text()), style=demo_card())), :bottom),
+            AlignVertical(IntrinsicSize(Container(TextLabel("Top", style=demo_text()), style=demo_card())), :top),
+            AlignVertical(IntrinsicSize(Container(TextLabel("Middle", style=demo_text()), style=demo_card())), :middle),
+            AlignVertical(IntrinsicSize(Container(TextLabel("Bottom", style=demo_text()), style=demo_card())), :bottom),
         ),
         style=demo_page()
     )
@@ -56,21 +54,20 @@ For shorter code, you can use these convenience functions:
 
 ``` @example AlignConvenienceExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 function MyApp()
     Container(
         Column(
             # Horizontal alignment shortcuts
-            AlignLeft(FixedSize(Container(Text("Left", style=demo_text()), style=demo_card()), 100, 30)),
-            AlignCenter(FixedSize(Container(Text("Center", style=demo_text()), style=demo_card()), 100, 30)),
-            AlignRight(FixedSize(Container(Text("Right", style=demo_text()), style=demo_card()), 100, 30)),
+            AlignLeft(FixedSize(Container(TextLabel("Left", style=demo_text()), style=demo_card()), 100, 30)),
+            AlignCenter(FixedSize(Container(TextLabel("Center", style=demo_text()), style=demo_card()), 100, 30)),
+            AlignRight(FixedSize(Container(TextLabel("Right", style=demo_text()), style=demo_card()), 100, 30)),
             # Vertical alignment shortcuts
             Row(
-                AlignTop(IntrinsicSize(Container(Text("Top", style=demo_text()), style=demo_card()))),
-                AlignMiddle(IntrinsicSize(Container(Text("Middle", style=demo_text()), style=demo_card()))),
-                AlignBottom(IntrinsicSize(Container(Text("Bottom", style=demo_text()), style=demo_card()))),
+                AlignTop(IntrinsicSize(Container(TextLabel("Top", style=demo_text()), style=demo_card()))),
+                AlignMiddle(IntrinsicSize(Container(TextLabel("Middle", style=demo_text()), style=demo_card()))),
+                AlignBottom(IntrinsicSize(Container(TextLabel("Bottom", style=demo_text()), style=demo_card()))),
             )
         ),
         style=demo_page()

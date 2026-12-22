@@ -1,5 +1,5 @@
 using Fugl
-using Fugl: Text, IntrinsicColumn, IntrinsicHeight, Plot3, Scatter3Element, Plot3Style, BoxAxesStyle,
+using Fugl: IntrinsicColumn, IntrinsicHeight, Plot3, Scatter3Element, Plot3Style, BoxAxesStyle,
     Plot3State, AbstractPlotElement, Vec4
 using Fugl: Point3f
 
@@ -39,7 +39,7 @@ function scatter3_plot_demo()
             (new_state) -> state[] = new_state)
 
         return IntrinsicColumn(AbstractView[
-            IntrinsicHeight(Text("Two clouds, depth-sorted against each other point by point")),
+            IntrinsicHeight(TextLabel("Two clouds, depth-sorted against each other point by point")),
             plot
         ])
     end

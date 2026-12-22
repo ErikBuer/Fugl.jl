@@ -1,5 +1,5 @@
 using Fugl
-using Fugl: Text, TextButton
+using Fugl: TextButton
 
 # Create polar plot with theta_start pointing up (like many polar plot systems)
 # Spiral pattern
@@ -82,7 +82,7 @@ function MyApp()
         ),
         IntrinsicHeight(
             Row([
-                    Fugl.Text("θ starts at up/north (90°) | Blue=spiral, Red=scatter, Green=stem",
+                    Fugl.TextLabel("θ starts at up/north (90°) | Blue=spiral, Red=scatter, Green=stem",
                         style=TextStyle(size_points=14, color=Vec4f(0.9, 0.9, 0.95, 1.0))),
                     TextButton("Reset Zoom",
                         on_click=() -> begin

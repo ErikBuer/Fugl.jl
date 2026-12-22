@@ -1,5 +1,4 @@
 using Fugl
-using Fugl: Text  # Explicitly import Text to avoid ambiguity
 
 tooltip_state1 = Ref(TooltipState())
 tooltip_state2 = Ref(TooltipState())
@@ -40,7 +39,7 @@ function tooltip_demo_new()
         IntrinsicColumn(
             # Title
             Container(
-                Text("New Tooltip Demo - Wrapper Style", style=TextStyle(size_points=24.0f0)),
+                TextLabel("New Tooltip Demo - Wrapper Style", style=TextStyle(size_points=24.0f0)),
                 style=ContainerStyle(padding=20.0f0)
             ),
 
@@ -50,7 +49,7 @@ function tooltip_demo_new()
                     Tooltip(
                         "This is a simple tooltip that appears when hovering!",
                         Container(
-                            Text("Hover for simple tooltip"),
+                            TextLabel("Hover for simple tooltip"),
                             style=button_style
                         ),
                         style=standard_tooltip_style,
@@ -62,7 +61,7 @@ function tooltip_demo_new()
                     Tooltip(
                         "This is a much longer tooltip text that demonstrates text wrapping functionality. When text exceeds the specified width, it will automatically wrap to new lines to fit within the tooltip bounds.",
                         Container(
-                            Text("Hover for wrapping tooltip"),
+                            TextLabel("Hover for wrapping tooltip"),
                             style=button_style
                         ),
                         style=wide_tooltip_style,
@@ -74,7 +73,7 @@ function tooltip_demo_new()
                     Tooltip(
                         "Narrow tooltip with lots of text wrapping because the width is constrained",
                         Container(
-                            Text("Hover for narrow tooltip"),
+                            TextLabel("Hover for narrow tooltip"),
                             style=button_style
                         ),
                         style=narrow_tooltip_style,
@@ -85,7 +84,7 @@ function tooltip_demo_new()
                     # Example 4: Tooltip on a text element
                     Tooltip(
                         "You can add tooltips to any component, including plain text!",
-                        Text("This text has a tooltip - hover me!",
+                        TextLabel("This text has a tooltip - hover me!",
                             style=TextStyle(color=Vec4f(0.2, 0.2, 0.8, 1.0))),
                         style=TooltipStyle(width=250.0f0)
                     )
@@ -93,7 +92,7 @@ function tooltip_demo_new()
 
             # Instructions
             Container(
-                Text(
+                TextLabel(
                     "Instructions:\\n• Hover over any component to see its tooltip\\n• Tooltips automatically position next to components\\n• Much simpler API - just wrap any component!",
                     style=TextStyle(size_points=14.0f0)
                 ),

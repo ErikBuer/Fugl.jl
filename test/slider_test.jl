@@ -90,7 +90,7 @@ function main()
                                 end,
                                 on_change=(new_value) -> println("Basic value: ", new_value)
                             ),
-                            Fugl.Text("Value: $(round(basic_slider_state[].value, digits=3)) | Focused: $(basic_slider_state[].interaction_state.is_focused)", style=PRIMARY_TEXT_style)
+                            Fugl.TextLabel("Value: $(round(basic_slider_state[].value, digits=3)) | Focused: $(basic_slider_state[].interaction_state.is_focused)", style=PRIMARY_TEXT_style)
                         ]),
                         style=dark_card_style,
                         title_style=dark_card_title_style
@@ -110,7 +110,7 @@ function main()
                                 end,
                                 on_change=(new_value) -> println("Continuous value: ", new_value)
                             ),
-                            Fugl.Text("Value: $(round(continuous_state[].value, digits=3)) | Focused: $(continuous_state[].interaction_state.is_focused) | Dragging: $(continuous_state[].is_dragging)", style=PRIMARY_TEXT_style)
+                            Fugl.TextLabel("Value: $(round(continuous_state[].value, digits=3)) | Focused: $(continuous_state[].interaction_state.is_focused) | Dragging: $(continuous_state[].is_dragging)", style=PRIMARY_TEXT_style)
                         ]),
                         style=dark_card_style,
                         title_style=dark_card_title_style
@@ -130,7 +130,7 @@ function main()
                                 end,
                                 on_change=(new_value) -> println("Discrete value: ", new_value)
                             ),
-                            Fugl.Text("Value: $(Int(discrete_state[].value)) / 10", style=PRIMARY_TEXT_style)
+                            Fugl.TextLabel("Value: $(Int(discrete_state[].value)) / 10", style=PRIMARY_TEXT_style)
                         ]),
                         style=dark_card_style,
                         title_style=dark_card_title_style
@@ -150,7 +150,7 @@ function main()
                                 end,
                                 on_change=(new_value) -> println("Stepped value: ", new_value)
                             ),
-                            Fugl.Text("Value: $(stepped_state[].value)", style=PRIMARY_TEXT_style)
+                            Fugl.TextLabel("Value: $(stepped_state[].value)", style=PRIMARY_TEXT_style)
                         ]),
                         style=dark_card_style,
                         title_style=dark_card_title_style
@@ -163,7 +163,7 @@ function main()
                             # Red slider
                             Row([
                                 Container(
-                                    Fugl.Text("R:", style=TextStyle(color=Vec4f(1.0, 0.5, 0.5, 1.0), size_points=16)),
+                                    Fugl.TextLabel("R:", style=TextStyle(color=Vec4f(1.0, 0.5, 0.5, 1.0), size_points=16)),
                                     style=ContainerStyle(padding=5.0f0, background_color=Vec4f(0.0, 0.0, 0.0, 0.0))
                                 ),
                                 HorizontalSlider(
@@ -176,7 +176,7 @@ function main()
                                     end
                                 ),
                                 Container(
-                                    Fugl.Text("$(rgb_r_state[].value)", style=TextStyle(size_points=14, color=Vec4f(0.8, 0.8, 0.8, 1.0))),
+                                    Fugl.TextLabel("$(rgb_r_state[].value)", style=TextStyle(size_points=14, color=Vec4f(0.8, 0.8, 0.8, 1.0))),
                                     style=ContainerStyle(padding=5.0f0, background_color=Vec4f(0.0, 0.0, 0.0, 0.0))
                                 )
                             ]),
@@ -184,7 +184,7 @@ function main()
                             # Green slider
                             Row([
                                 Container(
-                                    Fugl.Text("G:", style=TextStyle(color=Vec4f(0.5, 1.0, 0.5, 1.0), size_points=16)),
+                                    Fugl.TextLabel("G:", style=TextStyle(color=Vec4f(0.5, 1.0, 0.5, 1.0), size_points=16)),
                                     style=ContainerStyle(padding=5.0f0, background_color=Vec4f(0.0, 0.0, 0.0, 0.0))
                                 ),
                                 HorizontalSlider(
@@ -197,7 +197,7 @@ function main()
                                     end
                                 ),
                                 Container(
-                                    Fugl.Text("$(rgb_g_state[].value)", style=TextStyle(size_points=14, color=Vec4f(0.8, 0.8, 0.8, 1.0))),
+                                    Fugl.TextLabel("$(rgb_g_state[].value)", style=TextStyle(size_points=14, color=Vec4f(0.8, 0.8, 0.8, 1.0))),
                                     style=ContainerStyle(padding=5.0f0, background_color=Vec4f(0.0, 0.0, 0.0, 0.0))
                                 )
                             ]),
@@ -205,7 +205,7 @@ function main()
                             # Blue slider
                             Row([
                                 Container(
-                                    Fugl.Text("B:", style=TextStyle(color=Vec4f(0.5, 0.5, 1.0, 1.0), size_points=16)),
+                                    Fugl.TextLabel("B:", style=TextStyle(color=Vec4f(0.5, 0.5, 1.0, 1.0), size_points=16)),
                                     style=ContainerStyle(padding=5.0f0, background_color=Vec4f(0.0, 0.0, 0.0, 0.0))
                                 ),
                                 HorizontalSlider(
@@ -218,7 +218,7 @@ function main()
                                     end
                                 ),
                                 Container(
-                                    Fugl.Text("$(rgb_b_state[].value)", style=TextStyle(size_points=14, color=Vec4f(0.8, 0.8, 0.8, 1.0))),
+                                    Fugl.TextLabel("$(rgb_b_state[].value)", style=TextStyle(size_points=14, color=Vec4f(0.8, 0.8, 0.8, 1.0))),
                                     style=ContainerStyle(padding=5.0f0, background_color=Vec4f(0.0, 0.0, 0.0, 0.0))
                                 )
                             ]),
@@ -226,7 +226,7 @@ function main()
                             # Color preview
                             FixedHeight(
                                 Container(
-                                    Fugl.Text(
+                                    Fugl.TextLabel(
                                         "Hex: #$(uppercase(string(rgb_r_state[].value, base=16, pad=2)))" *
                                         "$(uppercase(string(rgb_g_state[].value, base=16, pad=2)))" *
                                         "$(uppercase(string(rgb_b_state[].value, base=16, pad=2)))",

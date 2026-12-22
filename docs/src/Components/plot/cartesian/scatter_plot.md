@@ -2,7 +2,7 @@
 
 ``` @example ScatterPlotExample
 using Fugl
-using Fugl: Text, ScatterPlotElement, CIRCLE, TRIANGLE, RECTANGLE
+using Fugl: ScatterPlotElement, CIRCLE, TRIANGLE, RECTANGLE
 using Main.DocsPalette
 
 function MyApp()

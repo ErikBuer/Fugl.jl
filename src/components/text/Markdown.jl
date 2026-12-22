@@ -595,7 +595,7 @@ function _line_x_offset(line::MarkdownLine, style::MarkdownStyle)::Float32
 end
 
 markdown_text_view(view::MarkdownView, line::MarkdownLine; wrap_text::Bool) =
-    Text(line.text; style=line.style, horizontal_align=view.horizontal_align, vertical_align=:top, wrap_text=wrap_text)
+    TextLabel(line.text; style=line.style, horizontal_align=view.horizontal_align, vertical_align=:top, wrap_text=wrap_text)
 
 """
 Coloured code blocks, by code and language. Markdown is rebuilt and measured several times a frame,
@@ -693,8 +693,8 @@ markdown_block_natural_height(view::MarkdownView, line::MarkdownLine)::Float32 =
     has_inline_code(line) ? markdown_lines_height(line, 1) : measure(markdown_text_view(view, line; wrap_text=false))[2]
 
 # ── Lines holding `code` spans ───────────────────────────────────────────────
-# A line with no span is one `Text`, exactly as it always was. A line with one is laid out here,
-# span by span, with `Text`'s metrics — the same descender allowance and greedy wrap at spaces — so it
+# A line with no span is one `TextLabel`, exactly as it always was. A line with one is laid out here,
+# span by span, with `TextLabel`'s metrics — the same descender allowance and greedy wrap at spaces — so it
 # lines up with the prose around it. Its rows are set further apart than prose
 # (`MARKDOWN_INLINE_CODE_PITCH`), so the pills can stand clear of the text without touching the
 # pills of the row above.

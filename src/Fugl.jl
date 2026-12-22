@@ -19,7 +19,6 @@ export Vec4f, Vec4
 using ColorTypes
 using ColorTypes.FixedPointNumbers: N0f8
 using Zlib_jll: libz
-using libpng_jll: libpng
 using JpegTurbo_jll: libturbojpeg
 # Reading SVG documents into shapes and rasterizing them (`src/SVG/`), for `components/image/svg_picture.jl`.
 include("SVG/SVG.jl")

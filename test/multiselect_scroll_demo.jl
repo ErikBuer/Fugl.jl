@@ -25,8 +25,8 @@ function main()
     function MyApp()
         Container(
             IntrinsicColumn(
-                Fugl.Text("Scrollable MultiSelect Demo"; style=TextStyle(size_points=20, color=Vec4(1.0f0, 1.0f0, 1.0f0, 1.0f0))),
-                Fugl.Text("Use scroll wheel to navigate. Only 8 items visible at once."; style=TextStyle(size_points=14)),
+                Fugl.TextLabel("Scrollable MultiSelect Demo"; style=TextStyle(size_points=20, color=Vec4(1.0f0, 1.0f0, 1.0f0, 1.0f0))),
+                Fugl.TextLabel("Use scroll wheel to navigate. Only 8 items visible at once."; style=TextStyle(size_points=14)),
                 FixedSize(
                     MultiSelectList(
                         options,
@@ -37,7 +37,7 @@ function main()
                     ),
                     400.0f0, 300.0f0
                 ),
-                Fugl.Text("Selected items: " * join([options[i] for i in list_state[].selected_indices], ", "); style=TextStyle(size_points=12, color=Vec4(0.8f0, 0.8f0, 0.8f0, 1.0f0))), ;
+                Fugl.TextLabel("Selected items: " * join([options[i] for i in list_state[].selected_indices], ", "); style=TextStyle(size_points=12, color=Vec4(0.8f0, 0.8f0, 0.8f0, 1.0f0))), ;
                 spacing=20.0f0);
             style=ContainerStyle(
                 background_color=Vec4(0.15f0, 0.15f0, 0.15f0, 1.0f0),

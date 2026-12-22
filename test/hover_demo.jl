@@ -163,7 +163,7 @@ function HoverDemo()
     # Dark container with all elements
     Container(
         IntrinsicColumn([
-                Fugl.Text("Hover & Press Demo - Try hovering and clicking buttons",
+                Fugl.TextLabel("Hover & Press Demo - Try hovering and clicking buttons",
                     style=TITLE_TEXT_STYLE
                 ),
                 normal_button,
@@ -172,11 +172,11 @@ function HoverDemo()
                 disabled_effects_button,
                 mouse_down_button,
                 custom_button,
-                Fugl.Text("Check console for mouse down messages",
+                Fugl.TextLabel("Check console for mouse down messages",
                     style=INFO_TEXT_STYLE
                 ),
                 Container(
-                    Fugl.Text("Pressed style shows immediately, hover on mouse over",
+                    Fugl.TextLabel("Pressed style shows immediately, hover on mouse over",
                         style=HELP_TEXT_STYLE
                     ),
                     style=INFO_CONTAINER_STYLE

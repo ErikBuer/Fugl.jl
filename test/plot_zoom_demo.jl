@@ -1,5 +1,5 @@
 using Fugl
-using Fugl: Text, TextButton, ScatterPlotElement, CIRCLE, TRIANGLE, RECTANGLE
+using Fugl: TextButton, ScatterPlotElement, CIRCLE, TRIANGLE, RECTANGLE
 
 function plot_zoom_demo()
     # Create plot data

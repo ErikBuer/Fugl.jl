@@ -1,20 +1,19 @@
 #!/usr/bin/env julia
 
 using Fugl
-using Fugl: Text
 
 function test_rotated_component()
     function MyApp()
         Container(
             Padding(Column([
-                    Text("Normal Text"),
-                    Rotate(Text("90° Rotated Text"), rotation_degrees=90.0f0),
-                    Rotate(Text("45° Rotated Text"), rotation_degrees=45.0f0),
+                    TextLabel("Normal Text"),
+                    Rotate(TextLabel("90° Rotated Text"), rotation_degrees=90.0f0),
+                    Rotate(TextLabel("45° Rotated Text"), rotation_degrees=45.0f0),
                     Rotate(
                         Container(
                             Column([
-                                Text("Multi-line"),
-                                Text("Rotated Container")
+                                TextLabel("Multi-line"),
+                                TextLabel("Rotated Container")
                             ]),
                             style=ContainerStyle(
                                 background_color=Vec4{Float32}(0.2f0, 0.4f0, 0.6f0, 1.0f0),

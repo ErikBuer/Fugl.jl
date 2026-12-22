@@ -51,14 +51,14 @@ function main()
             # Top section
             Container(
                 Column([
-                        Fugl.Text("Scroll Area with Dropdowns and Buttons",
+                        Fugl.TextLabel("Scroll Area with Dropdowns and Buttons",
                             style=TextStyle(size_points=18, color=Vec4f(0.9, 0.9, 0.9, 1.0))),
-                        Fugl.Text("Test that dropdowns overlay properly and don't interfere with scrolling",
+                        Fugl.TextLabel("Test that dropdowns overlay properly and don't interfere with scrolling",
                             style=TextStyle(size_points=12, color=Vec4f(0.7, 0.7, 0.7, 1.0))),
 
                         # First dropdown
                         Row([
-                                Fugl.Text("Category:", style=TextStyle(size_points=14, color=Vec4f(0.85, 0.85, 0.85, 1.0))),
+                                Fugl.TextLabel("Category:", style=TextStyle(size_points=14, color=Vec4f(0.85, 0.85, 0.85, 1.0))),
                                 Dropdown(
                                     dropdown1_state[],
                                     on_state_change=(new_state) -> dropdown1_state[] = new_state,
@@ -97,10 +97,10 @@ function main()
             # Middle section with multiple interactive elements
             Container(
                 Column([
-                        Fugl.Text("Multiple Interactive Elements",
+                        Fugl.TextLabel("Multiple Interactive Elements",
                             style=TextStyle(size_points=16, color=Vec4f(0.9, 0.9, 0.9, 1.0))), Row([
                                 Column([
-                                        Fugl.Text("Color:", style=TextStyle(size_points=14, color=Vec4f(0.85, 0.85, 0.85, 1.0))),
+                                        Fugl.TextLabel("Color:", style=TextStyle(size_points=14, color=Vec4f(0.85, 0.85, 0.85, 1.0))),
                                         Dropdown(
                                             dropdown2_state[],
                                             on_state_change=(new_state) -> dropdown2_state[] = new_state,
@@ -159,9 +159,9 @@ function main()
             # Bottom section
             Container(
                 Column([
-                        Fugl.Text("Final Section",
+                        Fugl.TextLabel("Final Section",
                             style=TextStyle(size_points=16, color=Vec4f(0.9, 0.9, 0.9, 1.0))), Row([
-                                Fugl.Text("Size:", style=TextStyle(size_points=14, color=Vec4f(0.85, 0.85, 0.85, 1.0))),
+                                Fugl.TextLabel("Size:", style=TextStyle(size_points=14, color=Vec4f(0.85, 0.85, 0.85, 1.0))),
                                 Dropdown(
                                     dropdown3_state[],
                                     on_state_change=(new_state) -> dropdown3_state[] = new_state,

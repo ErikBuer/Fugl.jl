@@ -42,7 +42,7 @@ Draw the tooltip text with proper wrapping and layout.
 """
 function draw_tooltip_text(text::String, style::TooltipStyle, x::Float32, y::Float32, width::Float32, height::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)
     # Create text component with wrapping enabled
-    text_component = Text(
+    text_component = TextLabel(
         text;
         style=style.text_style,
         horizontal_align=:left,
@@ -65,7 +65,7 @@ Calculate the required height for the tooltip text given a specific width.
 """
 function calculate_tooltip_text_height(text::String, style::TooltipStyle, available_width::Float32)::Float32
     # Create a temporary text component to measure height
-    text_component = Text(
+    text_component = TextLabel(
         text;
         style=style.text_style,
         horizontal_align=:left,

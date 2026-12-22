@@ -43,9 +43,9 @@ function test_wrapping_modes()
             cell_background_color=Vec4f(1.0, 1.0, 1.0, 1.0)
         )        # Create three tables to show different modes
         IntrinsicColumn([
-                IntrinsicHeight(Container(Text("No Wrapping (max_wrapped_rows=0):"))),
-                IntrinsicHeight(Table(headers, [data[1]], style=no_wrap_style)), IntrinsicHeight(Container(Text("2 Row Wrapping (max_wrapped_rows=2):"))),
-                IntrinsicHeight(Table(headers, [data[2]], style=two_row_style)), IntrinsicHeight(Container(Text("3 Row Wrapping (max_wrapped_rows=3):"))),
+                IntrinsicHeight(Container(TextLabel("No Wrapping (max_wrapped_rows=0):"))),
+                IntrinsicHeight(Table(headers, [data[1]], style=no_wrap_style)), IntrinsicHeight(Container(TextLabel("2 Row Wrapping (max_wrapped_rows=2):"))),
+                IntrinsicHeight(Table(headers, [data[2]], style=two_row_style)), IntrinsicHeight(Container(TextLabel("3 Row Wrapping (max_wrapped_rows=3):"))),
                 IntrinsicHeight(Table(headers, [data[3]], style=three_row_style)),
             ], spacing=20.0f0)
     end

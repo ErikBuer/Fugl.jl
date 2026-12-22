@@ -2,7 +2,7 @@
 
 ``` @example HeatmapExample
 using Fugl
-using Fugl: Text, HeatmapElement
+using Fugl: HeatmapElement
 using Main.DocsPalette
 
 function MyApp()
@@ -96,7 +96,7 @@ NaN values in the data will be displayed in the specified `nan_color` regardless
 ## Multiple Colormaps Example
 
 ``` @example HeatmapExample
-using Fugl: Text, HeatmapElement
+using Fugl: HeatmapElement
 using Main.DocsPalette
 
 function MyApp()
@@ -169,7 +169,7 @@ nothing #hide
 The API support custom colors for NaN-values.
 
 ``` @example HeatmapExample
-using Fugl: Text, HeatmapElement
+using Fugl: HeatmapElement
 using Main.DocsPalette
 
 function MyApp()
@@ -228,7 +228,7 @@ nothing #hide
 You can also have a colored NaN cell in grayscale plots.
 
 ``` @example HeatmapExample
-using Fugl: Text, HeatmapElement
+using Fugl: HeatmapElement
 using Main.DocsPalette
 
 function MyApp()
@@ -283,7 +283,7 @@ nothing #hide
 ## Checkerboard Example
 
 ``` @example HeatmapExample
-using Fugl: Text, HeatmapElement
+using Fugl: HeatmapElement
 using Main.DocsPalette
 
 function MyApp()
@@ -325,7 +325,7 @@ nothing #hide
 ## No Axes Example
 
 ``` @example HeatmapExample
-using Fugl: Text, HeatmapElement
+using Fugl: HeatmapElement
 using Main.DocsPalette
 
 function MyApp()

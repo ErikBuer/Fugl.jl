@@ -2,7 +2,6 @@
 
 ``` @example TextBoxExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 # Create editor states for both components

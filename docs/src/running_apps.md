@@ -110,7 +110,7 @@ Use `screenshot()` for documentation and static image generation.
 ```julia
 function MyApp()
     Card("Documentation Example",
-         Text("This creates an SVG file"))
+         TextLabel("This creates an SVG file"))
 end
 
 # Generate static image
@@ -155,7 +155,7 @@ Fugl.load_default_font!()
 
 function MyApp()
     Container(
-        Text("Hello World")  # Uses the custom default font
+        TextLabel("Hello World")  # Uses the custom default font
     )
 end
 
@@ -179,8 +179,8 @@ body_style = TextStyle(font_cache_key=:body_font, size_points=16)
 
 function MyApp()
     Column(
-        Fugl.Text("Title"; style=title_style),
-        Fugl.Text("Body text"; style=body_style),
+        Fugl.TextLabel("Title"; style=title_style),
+        Fugl.TextLabel("Body text"; style=body_style),
     )
 end
 ```

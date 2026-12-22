@@ -309,7 +309,6 @@ Demonstrates all available interaction-state combinations: hover + press, hover 
 
 ``` @example HoverDemoExample
 using Fugl
-using Fugl: Text
 using Main.DocsPalette
 
 const DEFAULT_BTN_STYLE = demo_button()
@@ -397,9 +396,9 @@ function MyApp()
                 on_mouse_down=() -> println("Mouse down!")
             ),
 
-            Fugl.Text("Check the console for callback output", style=INFO_TEXT_STYLE),
+            Fugl.TextLabel("Check the console for callback output", style=INFO_TEXT_STYLE),
             Container(
-                Text("Pressed style activates immediately; hover activates on mouse-over",
+                TextLabel("Pressed style activates immediately; hover activates on mouse-over",
                     style=HINT_TEXT_STYLE),
                 style=INFO_BOX_STYLE
             ),

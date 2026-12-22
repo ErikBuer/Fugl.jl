@@ -1,5 +1,5 @@
 using Fugl
-using Fugl: Text, IntrinsicColumn, IntrinsicHeight, Plot3, SurfaceElement, Scatter3Element,
+using Fugl: IntrinsicColumn, IntrinsicHeight, Plot3, SurfaceElement, Scatter3Element,
     Vector3Element, Plot3Style, BoxAxesStyle, Plot3State, AbstractPlotElement, Vec4
 using Fugl: Point3f
 
@@ -39,7 +39,7 @@ function plot3_mixed_demo()
             (new_state) -> state[] = new_state)
 
         return IntrinsicColumn(AbstractView[
-            IntrinsicHeight(Text("Surface, scatter and vectors — one depth order, one draw call")),
+            IntrinsicHeight(TextLabel("Surface, scatter and vectors — one depth order, one draw call")),
             plot
         ])
     end

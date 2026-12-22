@@ -22,7 +22,7 @@ function Fugl.interpret_view(::EmbeddedScaleProbe, x::Float32, y::Float32, width
     window_size::Fugl.Size)
 
     Fugl.embed_scaled_view(
-        Fugl.Container(Fugl.Text("probe text")),
+        Fugl.Container(Fugl.TextLabel("probe text")),
         50.0f0, 60.0f0, 100.0f0, 80.0f0, 2.0f0, projection_matrix;
         cursor_position=cursor_position, window_size=window_size
     )
@@ -93,7 +93,7 @@ end
         plot = Plot(elements, PlotStyle(), state)
 
         offset_svg = Fugl.render_svg(
-            () -> Fugl.Column([Fugl.Container(Fugl.Text("header")), plot]);
+            () -> Fugl.Column([Fugl.Container(Fugl.TextLabel("header")), plot]);
             width=400.0f0, height=400.0f0
         )
 
@@ -109,7 +109,7 @@ end
 
     @testset "rotation becomes a transform, not a texture" begin
         rotated_svg = Fugl.render_svg(
-            () -> Fugl.Rotate(Fugl.Container(Fugl.Text("turned")); rotation_degrees=30.0f0);
+            () -> Fugl.Rotate(Fugl.Container(Fugl.TextLabel("turned")); rotation_degrees=30.0f0);
             width=300.0f0, height=300.0f0
         )
         # Data-space rotation is CCW while SVG's is CW, so the emitted angle is negated.
@@ -124,7 +124,7 @@ end
         # a `textLength` instead, which is far more widely implemented and degrades to "right
         # place, natural spacing" rather than to "wrong place".
         text_svg = Fugl.render_svg(
-            () -> Fugl.Container(Fugl.Text("positioned"));
+            () -> Fugl.Container(Fugl.TextLabel("positioned"));
             width=300.0f0, height=100.0f0
         )
 
@@ -157,7 +157,7 @@ end
 
     @testset "special characters are escaped" begin
         escaped_svg = Fugl.render_svg(
-            () -> Fugl.Container(Fugl.Text("a < b & c > d"));
+            () -> Fugl.Container(Fugl.TextLabel("a < b & c > d"));
             width=300.0f0, height=100.0f0
         )
         @test occursin("a &lt; b &amp; c &gt; d", escaped_svg)
@@ -361,7 +361,7 @@ end
         @test all(Int(Fugl.Abstraction.glyph_index(reread, c)) == g for (c, g) in characters)
         @test length(Fugl.woff_file(subset)) < length(subset)
 
-        svg = Fugl.render_svg(() -> Fugl.Text("Ab"); width=200.0f0, height=60.0f0, embed_fonts=true)
+        svg = Fugl.render_svg(() -> Fugl.TextLabel("Ab"); width=200.0f0, height=60.0f0, embed_fonts=true)
         @test occursin("data:font/woff;base64,", svg)
     end
 
@@ -369,7 +369,7 @@ end
         render(ui; kwargs...) = Fugl.render_svg(ui; width=300.0f0, height=60.0f0, kwargs...)
         # At 20 pt the face's advance is a whole 12 px, so text read back at the font's own advances
         # sits where Fugl's layout, whose advances are whole pixels, puts it.
-        ui() = Fugl.Text("ab ba"; style=Fugl.TextStyle(size_points=20))
+        ui() = Fugl.TextLabel("ab ba"; style=Fugl.TextStyle(size_points=20))
         svg = render(ui; text_as_outlines=true, embed_fonts=true)
         @test !occursin("<text", svg) && !occursin("font", svg)
         @test occurrence_count(svg, r"<path id=\"glyph") == 2
@@ -392,7 +392,7 @@ end
         @test occursin(r"<g clip-path=\"url\(#clip\d+\)\"><g transform=", Fugl.svg_string(document))
 
         # Without a face there are no outlines, and the line is still written.
-        @test occursin("<text", render(() -> Fugl.Text("ab"); text_as_outlines=true, freetype=false))
+        @test occursin("<text", render(() -> Fugl.TextLabel("ab"); text_as_outlines=true, freetype=false))
 
         zoo = Fugl.render_svg(Fugl.component_zoo; width=1280.0f0, height=800.0f0, text_as_outlines=true)
         @test !occursin("<text", zoo)

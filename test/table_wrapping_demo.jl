@@ -1,5 +1,5 @@
 using Fugl
-using Fugl: Text, Table, TableStyle, TextStyle
+using Fugl: Table, TableStyle, TextStyle
 
 function test_table_text_wrapping()
 

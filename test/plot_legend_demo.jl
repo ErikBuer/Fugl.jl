@@ -1,5 +1,5 @@
 using Fugl
-using Fugl: Text, LinePlotElement, ScatterPlotElement, StemPlotElement, SOLID, DASH, DOT, CIRCLE, TRIANGLE, RECTANGLE, XAreaElement, YAreaElement
+using Fugl: LinePlotElement, ScatterPlotElement, StemPlotElement, SOLID, DASH, DOT, CIRCLE, TRIANGLE, RECTANGLE, XAreaElement, YAreaElement
 
 # Modal state for legend position (nothing = centered)
 legend_modal_state = Ref(ModalState(
