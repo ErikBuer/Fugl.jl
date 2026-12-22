@@ -17,7 +17,7 @@ DocMeta.setdocmeta!(Fugl, :DocTestSetup, :(using Fugl); recursive=true)
 makedocs(
     modules=[Fugl],
     # Internal submodules: their docstrings are for the source, not the manual.
-    checkdocs_ignored_modules=[Fugl.GL, Fugl.SVG, Fugl.Math, Fugl.FreeType, Fugl.FreeType.Abstraction, Fugl.GLFW, Fugl.Geometry],
+    checkdocs_ignored_modules=[Fugl.GL, Fugl.SVG, Fugl.Math, Fugl.FreeType, Fugl.FreeType.Abstraction, Fugl.GLFW, Fugl.Geometry, Fugl.XML],
     format=Documenter.HTML(
         size_threshold=1024 * 1024,
         size_threshold_warn=1024 * 1024,
