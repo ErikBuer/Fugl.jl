@@ -536,7 +536,8 @@ icon is sharp at any size and DPI. The rasterizing runs above the backend seam; 
 and read a face's glyph slot in two steps, and a background read loading a glyph between them would
 hand them the wrong one; `clear_font_cache!` clears them too (`SVG.clear_text_fonts!`). Not read:
 masks, filters, patterns, markers, embedded images, `textPath`; group opacity is applied per member.
-XML.jl trims the whitespace at the edges of a text node, so a space just before a `<tspan>` is lost.
+The XML parser (`Fugl.XML`) trims the whitespace at the edges of a text node, so a space just before a
+`<tspan>` is lost.
 
 ### Rasterizing a view (src/backends/raster_export.jl)
 
@@ -640,5 +641,9 @@ Fonts come from the merged `FreeType` submodule (`src/FreeType/`, `Fugl.FreeType
 Windows and input come from the vendored `GLFW` submodule (`src/GLFW/`, `Fugl.GLFW`, GLFW.jl v4.0.1 on
 `GLFW_jll`), not from the GLFW.jl package; tests write `using Fugl: GLFW`. Its callbacks are kept in
 `CallbackSlot`s so a trimmed program can call them — `src/GLFW/README.md` says what changed and why.
+
+XML is parsed by the vendored `XML` submodule (`src/XML/`, `Fugl.XML`, XML.jl 0.3.8), not the XML.jl
+package: the SVG reader uses it, and so does Buer, through Fugl. The changes that make it trim are
+marked "For `juliac --trim`"; its own tests are `test/xml/`.
 
 Text has a second seam: `freetype_active()` is false when FreeType is unavailable (notably during JuliaC image generation, which does not run module `__init__`s), and font lookups then return `STUB_FONT` with synthesized metrics of the same types. Glyph packing writes into `atlas.atlas_data` unconditionally; the GPU upload is deferred to `ensure_atlas_texture!`, which is why `measure`/layout works with no context.
