@@ -15,6 +15,7 @@ include("test_callback_wrappers.jl")
 if FULL_TESTS
     include("freetype/runtests.jl")
     include("svg/runtests.jl")
+    include("xml/runtests.jl")
 
     include("test_geometry.jl")
     include("test_tick_label_formatting.jl")

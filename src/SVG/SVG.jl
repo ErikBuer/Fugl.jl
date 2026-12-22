@@ -5,7 +5,7 @@ using ColorTypes: RGBA
 using ColorTypes.FixedPointNumbers: N0f8
 using ..FreeType
 using ..FreeType.Abstraction: FTFont
-import XML
+import ..XML
 
 include("drawing.jl")
 include("geometry.jl")

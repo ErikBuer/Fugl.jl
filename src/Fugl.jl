@@ -20,6 +20,10 @@ using ColorTypes
 using ColorTypes.FixedPointNumbers: N0f8
 using Zlib_jll: libz
 using JpegTurbo_jll: libturbojpeg
+# XML.jl 0.3.8, moved into Fugl as `Fugl.XML` (`src/XML/`, upstream copyright in its License.md):
+# the SVG reader's parser, and Buer's. Before SVG, which reads with it.
+include("XML/XML.jl")
+import .XML
 # Reading SVG documents into shapes and rasterizing them (`src/SVG/`), for `components/image/svg_picture.jl`.
 include("SVG/SVG.jl")
 import .SVG
