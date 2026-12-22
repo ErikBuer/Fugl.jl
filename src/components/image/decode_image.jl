@@ -2,8 +2,8 @@
     decode_image(bytes)::Union{Nothing,Matrix{RGBA{N0f8}}}
 
 A PNG or JPEG file's picture, `(height, width)` with the top row first; `nothing` when `bytes` is
-neither, or is damaged. PNG goes through libpng's simplified API, which hands back RGBA whatever
-the file holds (palette, grey, 16 bits, interlaced); JPEG through libjpeg-turbo's TurboJPEG.
+neither, or is damaged. PNG is read in Julia, on the zlib Julia ships (`decode_png`: palette, grey,
+16 bits, interlaced); JPEG through libjpeg-turbo's TurboJPEG.
 
 Fugl decodes these itself rather than through FileIO, which loads a decoder package when it is
 first asked: `juliac --trim` cannot compile that, so a trimmed program could show no image. Other
@@ -22,40 +22,6 @@ const PNG_SIGNATURE = UInt8[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
 
 is_png(bytes::Vector{UInt8}) = length(bytes) >= 8 && view(bytes, 1:8) == PNG_SIGNATURE
 is_jpeg(bytes::Vector{UInt8}) = length(bytes) >= 3 && bytes[1] == 0xff && bytes[2] == 0xd8 && bytes[3] == 0xff
-
-"""libpng's `png_image` (png.h), the simplified API's whole state."""
-mutable struct PngImage
-    opaque::Ptr{Cvoid}
-    version::UInt32
-    width::UInt32
-    height::UInt32
-    format::UInt32
-    flags::UInt32
-    colormap_entries::UInt32
-    warning_or_error::UInt32
-    message::NTuple{64,UInt8}
-end
-
-const PNG_IMAGE_VERSION = UInt32(1)
-const PNG_FORMAT_RGBA = UInt32(3)  # PNG_FORMAT_FLAG_COLOR | PNG_FORMAT_FLAG_ALPHA, 8 bits, sRGB
-
-function decode_png(bytes::Vector{UInt8})::Union{Nothing,Matrix{RGBA{N0f8}}}
-    image = PngImage(C_NULL, PNG_IMAGE_VERSION, 0, 0, 0, 0, 0, 0, ntuple(_ -> 0x00, Val(64)))
-    GC.@preserve bytes begin
-        started = ccall((:png_image_begin_read_from_memory, libpng), Cint,
-            (Ref{PngImage}, Ptr{UInt8}, Csize_t), image, bytes, length(bytes))
-        started == 0 && return nothing  # libpng has released what it made
-        image.format = PNG_FORMAT_RGBA
-        width, height = Int(image.width), Int(image.height)
-        pixels = Vector{UInt8}(undef, 4 * width * height)
-        finished = ccall((:png_image_finish_read, libpng), Cint,
-            (Ref{PngImage}, Ptr{Cvoid}, Ptr{UInt8}, Int32, Ptr{Cvoid}),
-            image, C_NULL, pixels, Int32(4 * width), C_NULL)
-        # Released by the read whether it succeeded or not; freeing again is harmless.
-        ccall((:png_image_free, libpng), Cvoid, (Ref{PngImage},), image)
-        return finished == 0 ? nothing : rgba_rows_to_matrix(pixels, width, height)
-    end
-end
 
 const TJPF_RGBA = Cint(7)
 

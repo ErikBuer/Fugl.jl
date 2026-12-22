@@ -512,10 +512,13 @@ Every drawing primitive is three definitions: an argument-less wrapper forwardin
 
 ### Drawing SVG images (`src/components/image/svg_picture.jl`, the `SVG` module)
 
-Raster images are PNG and JPEG only, read by `decode_image` (`components/image/decode_image.jl`:
-libpng's simplified API, TurboJPEG) into `Matrix{RGBA{N0f8}}`; PNG is written by `encode_png`
-(`backends/png.jl`), which is what `screenshot`, `render_png` and SVG's embedded images use. FileIO
-and ImageIO are gone (they do not trim).
+Raster images are PNG and JPEG only, read by `decode_image` (`components/image/decode_image.jl`)
+into `Matrix{RGBA{N0f8}}`: PNG by `decode_png` (`decode_png.jl`, Julia on the zlib Julia ships —
+every colour type, depth, `tRNS` and Adam7; `gAMA`/`iCCP` ignored, samples taken as sRGB), JPEG by
+TurboJPEG. A damaged or hostile file must give `nothing`, never throw (`test/test_png_decode.jl`
+fuzzes it). PNG is written by `encode_png` (`backends/png.jl`), which is what `screenshot`,
+`render_png` and SVG's embedded images use. FileIO, ImageIO and libpng are gone (the first two do
+not trim).
 
 `Image("x.svg")` and a Markdown `![](x.svg)` draw an SVG document, the other direction from the
 SVG backend. Reading and rasterizing it are the **`SVG` submodule** (`src/SVG/`, `Fugl.SVG`), which knows
