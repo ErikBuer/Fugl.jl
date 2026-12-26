@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="500" viewBox="0 0 812 500">
+<defs>
+<clipPath id="clip1"><rect x="26" y="26" width="760" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="26" y="81.2" width="760" height="11.4"/></clipPath>
+<clipPath id="clip3"><rect x="26" y="102.6" width="760" height="11.4"/></clipPath>
+<clipPath id="clip4"><rect x="26" y="146" width="760" height="22.8"/></clipPath>
+<clipPath id="clip5"><rect x="26" y="211.9" width="760" height="22.1"/></clipPath>
+<clipPath id="clip6"><rect x="26" y="266" width="760" height="22.8"/></clipPath>
+<clipPath id="clip7"><rect x="26" y="331.9" width="760" height="22.1"/></clipPath>
+<clipPath id="clip8"><rect x="26" y="386" width="760" height="22.8"/></clipPath>
+<clipPath id="clip9"><rect x="26" y="451.9" width="760" height="22.1"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="499" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="771" height="99" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="26" y="43" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="360" lengthAdjust="spacing" clip-path="url(#clip1)">Interactive Slider with State Styles</text>
+<polygon points="21,53.8 791,53.8 791,54.8 21,54.8" fill="rgb(102,102,102)"/>
+<rect x="26.5" y="56" width="759" height="19" rx="3.5" ry="3.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<rect x="26" y="55.5" width="380" height="20" rx="4" ry="4" fill="rgb(153,179,204)" fill-opacity="0.6" stroke="none"/>
+<rect x="400.75" y="54.25" width="10.5" height="22.5" rx="4.25" ry="4.25" fill="rgb(153,179,204)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<text x="356" y="92" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="100" lengthAdjust="spacing" clip-path="url(#clip2)">Value: 0.5</text>
+<text x="270" y="112" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="273" lengthAdjust="spacing" clip-path="url(#clip3)">Hover and drag to see different styles!</text>
+<rect x="20.5" y="140.5" width="771" height="99" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="26" y="163" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="170" lengthAdjust="spacing" clip-path="url(#clip4)">Continuous Slider</text>
+<polygon points="21,173.8 791,173.8 791,174.8 21,174.8" fill="rgb(102,102,102)"/>
+<rect x="26.5" y="181.35" width="759" height="19" rx="3.5" ry="3.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<rect x="26" y="180.85" width="380" height="20" rx="4" ry="4" fill="rgb(153,179,204)" fill-opacity="0.6" stroke="none"/>
+<rect x="400.75" y="179.6" width="10.5" height="22.5" rx="4.25" ry="4.25" fill="rgb(153,179,204)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<text x="356" y="229" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="100" lengthAdjust="spacing" clip-path="url(#clip5)">Value: 0.5</text>
+<rect x="20.5" y="260.5" width="771" height="99" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="26" y="283" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="250" lengthAdjust="spacing" clip-path="url(#clip6)">Discrete Steps (10 steps)</text>
+<polygon points="21,293.8 791,293.8 791,294.8 21,294.8" fill="rgb(102,102,102)"/>
+<rect x="26.5" y="301.35" width="759" height="19" rx="3.5" ry="3.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<rect x="26" y="300.85" width="380" height="20" rx="4" ry="4" fill="rgb(153,179,204)" fill-opacity="0.6" stroke="none"/>
+<polyline points="106.8,302.85 106.8,318.85" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="181.6,302.85 181.6,318.85" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="256.4,302.85 256.4,318.85" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="331.2,302.85 331.2,318.85" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="406,302.85 406,318.85" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="480.8,302.85 480.8,318.85" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="555.6,302.85 555.6,318.85" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="630.4,302.85 630.4,318.85" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="705.2,302.85 705.2,318.85" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<rect x="400.75" y="299.6" width="10.5" height="22.5" rx="4.25" ry="4.25" fill="rgb(153,179,204)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<text x="361" y="349" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="90" lengthAdjust="spacing" clip-path="url(#clip7)">Value: 50</text>
+<rect x="20.5" y="380.5" width="771" height="99" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="26" y="403" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="210" lengthAdjust="spacing" clip-path="url(#clip8)">Fixed Step Size (0.1)</text>
+<polygon points="21,413.8 791,413.8 791,414.8 21,414.8" fill="rgb(102,102,102)"/>
+<rect x="26.5" y="421.35" width="759" height="19" rx="3.5" ry="3.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<rect x="26" y="420.85" width="152" height="20" rx="4" ry="4" fill="rgb(153,179,204)" fill-opacity="0.6" stroke="none"/>
+<polyline points="106.8,422.85 106.8,438.85" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="181.6,422.85 181.6,438.85" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="256.4,422.85 256.4,438.85" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="331.2,422.85 331.2,438.85" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="406,422.85 406,438.85" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="480.8,422.85 480.8,438.85" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="555.6,422.85 555.6,438.85" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="630.4,422.85 630.4,438.85" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="705.2,422.85 705.2,438.85" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<rect x="176.35" y="419.6" width="10.5" height="22.5" rx="4.25" ry="4.25" fill="rgb(153,179,204)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<text x="356" y="469" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="100" lengthAdjust="spacing" clip-path="url(#clip9)">Value: 0.2</text>
+</svg>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="400" viewBox="0 0 812 400">
+<defs>
+<clipPath id="clip1"><rect x="15" y="15" width="782" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="42" y="57.6" width="748" height="296.8"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="399" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="15" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="70" lengthAdjust="spacing" clip-path="url(#clip1)">Heatmap</text>
+<polygon points="1,42.8 811,42.8 811,43.8 1,43.8" fill="rgb(102,102,102)"/>
+<polygon points="15,48.8 15,385 797,385 797,48.8" fill="rgb(38,38,38)"/>
+<polyline points="42,354.4 42,57.6" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="191.6,354.4 191.6,57.6" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="341.2,354.4 341.2,57.6" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="490.8,354.4 490.8,57.6" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="640.4,354.4 640.4,57.6" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="790,354.4 790,57.6" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="42,354.4 790,354.4" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="42,295.04 790,295.04" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="42,235.68 790,235.68" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="42,176.32 790,176.32" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="42,116.96 790,116.96" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="42,57.6 790,57.6" fill="none" stroke="rgb(102,102,102)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,4"/>
+<polyline points="42,354.4 790,354.4" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="42,354.4 42,57.6" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="42,354.4 42,346.4" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="191.6,354.4 191.6,346.4" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="341.2,354.4 341.2,346.4" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="490.8,354.4 490.8,346.4" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="640.4,354.4 640.4,346.4" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="790,354.4 790,346.4" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="42,354.4 50,354.4" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="42,295.04 50,295.04" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="42,235.68 50,235.68" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="42,176.32 50,176.32" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="42,116.96 50,116.96" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="42,57.6 50,57.6" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="38.5" y="379.4" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve">0</text>
+<text x="188.1" y="379.4" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve">2</text>
+<text x="337.7" y="379.4" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve">4</text>
+<text x="487.3" y="379.4" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve">6</text>
+<text x="636.9" y="379.4" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve">8</text>
+<text x="783" y="379.4" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing">10</text>
+<text x="22" y="358.6" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve">0</text>
+<text x="22" y="299.24" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve">2</text>
+<text x="22" y="239.88" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve">4</text>
+<text x="22" y="180.52" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve">6</text>
+<text x="22" y="121.16" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve">8</text>
+<text x="15" y="61.8" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing">10</text>
+<g clip-path="url(#clip2)">
+<image x="0" y="0" width="748" height="296.8" preserveAspectRatio="none" image-rendering="pixelated" transform="matrix(1,0,0,1,42,57.6)" xlink:href="data:image/png;base64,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"/>
+</g>
+</svg>

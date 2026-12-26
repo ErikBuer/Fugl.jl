@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="300" viewBox="0 0 600 300">
+<defs>
+<clipPath id="clip1"><rect x="6" y="6" width="588" height="139"/></clipPath>
+<clipPath id="clip2"><rect x="16" y="165" width="186.667" height="34"/></clipPath>
+<clipPath id="clip3"><rect x="206.667" y="165" width="186.667" height="34"/></clipPath>
+<clipPath id="clip4"><rect x="397.333" y="165" width="186.667" height="34"/></clipPath>
+<clipPath id="clip5"><rect x="14" y="201" width="572" height="85"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="599" height="299" rx="4.5" ry="4.5" fill="rgb(20,20,20)" stroke="rgb(128,128,128)" stroke-width="1"/>
+<text x="274" y="83" font-family="JuliaMono, monospace" font-size="22" fill="rgb(230,230,230)" xml:space="preserve" textLength="52" lengthAdjust="spacing" clip-path="url(#clip1)">Tabs</text>
+<rect x="6.5" y="155.5" width="587" height="138" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(128,128,128)" stroke-width="1"/>
+<path d="M20,164 L198.667,164 A5,5 0 0 1 203.667,169 L203.667,200 L203.667,200 L15,200 L15,200 L15,169 A5,5 0 0 1 20,164 Z" fill="rgb(38,38,38)" stroke="rgb(153,179,204)" stroke-width="2"/>
+<text x="77.333" y="189" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="64" lengthAdjust="spacing" clip-path="url(#clip2)">Overview</text>
+<path d="M210.667,164 L389.333,164 A5,5 0 0 1 394.333,169 L394.333,200 L394.333,200 L205.667,200 L205.667,200 L205.667,169 A5,5 0 0 1 210.667,164 Z" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="2"/>
+<text x="268" y="189" font-family="JuliaMono, monospace" font-size="14" fill="rgb(179,179,179)" xml:space="preserve" textLength="64" lengthAdjust="spacing" clip-path="url(#clip3)">Settings</text>
+<path d="M401.333,164 L580,164 A5,5 0 0 1 585,169 L585,200 L585,200 L396.333,200 L396.333,200 L396.333,169 A5,5 0 0 1 401.333,164 Z" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="2"/>
+<text x="470.667" y="189" font-family="JuliaMono, monospace" font-size="14" fill="rgb(179,179,179)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip4)">About</text>
+<text x="185" y="249" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="230" lengthAdjust="spacing" clip-path="url(#clip5)">Content of overview tab</text>
+</svg>

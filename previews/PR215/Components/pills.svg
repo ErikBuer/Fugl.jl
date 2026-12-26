@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="120" viewBox="0 0 400 120">
+<defs>
+<clipPath id="clip1"><rect x="26" y="26" width="30" height="20.8"/></clipPath>
+<clipPath id="clip2"><rect x="74" y="26" width="50" height="20.8"/></clipPath>
+<clipPath id="clip3"><rect x="142" y="26" width="80" height="20.8"/></clipPath>
+<clipPath id="clip4"><rect x="240" y="26" width="70" height="20.8"/></clipPath>
+<clipPath id="clip5"><rect x="26" y="64.8" width="100" height="20.8"/></clipPath>
+<clipPath id="clip6"><rect x="144" y="64.8" width="50" height="20.8"/></clipPath>
+<clipPath id="clip7"><rect x="212" y="64.8" width="50" height="20.8"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="399" height="119" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="41" height="31.8" rx="14.9" ry="14.9" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="26" y="42" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="30" lengthAdjust="spacing" clip-path="url(#clip1)">DSP</text>
+<rect x="68.5" y="20.5" width="61" height="31.8" rx="14.9" ry="14.9" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="74" y="42" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="50" lengthAdjust="spacing" clip-path="url(#clip2)">Radar</text>
+<rect x="136.5" y="20.5" width="91" height="31.8" rx="14.9" ry="14.9" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="142" y="42" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip3)">Antennas</text>
+<rect x="234.5" y="20.5" width="81" height="31.8" rx="14.9" ry="14.9" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="240" y="42" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="70" lengthAdjust="spacing" clip-path="url(#clip4)">Filters</text>
+<rect x="20.5" y="59.3" width="111" height="31.8" rx="14.9" ry="14.9" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="26" y="81" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="100" lengthAdjust="spacing" clip-path="url(#clip5)">Modulation</text>
+<rect x="138.5" y="59.3" width="61" height="31.8" rx="14.9" ry="14.9" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="144" y="81" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="50" lengthAdjust="spacing" clip-path="url(#clip6)">Plots</text>
+<rect x="206.5" y="59.3" width="61" height="31.8" rx="14.9" ry="14.9" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="212" y="81" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="50" lengthAdjust="spacing" clip-path="url(#clip7)">Julia</text>
+</svg>

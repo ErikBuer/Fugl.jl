@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="150" viewBox="0 0 300 150">
+<defs>
+<clipPath id="clip1"><rect x="0" y="0" width="22" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="0" y="0" width="32" height="22.8"/></clipPath>
+<clipPath id="clip3"><rect x="0" y="0" width="32" height="22.8"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="299" height="149" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<g transform="matrix(1,0,0,1,59,63.6)">
+<text x="1" y="17" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="20" lengthAdjust="spacing" clip-path="url(#clip1)">0°</text>
+</g>
+<g transform="matrix(0.707,0.707,-0.707,0.707,146.747,55.625)">
+<text x="1" y="17" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="30" lengthAdjust="spacing" clip-path="url(#clip2)">45°</text>
+</g>
+<g transform="matrix(-0,1,-1,-0,241.4,59)">
+<text x="1" y="17" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="30" lengthAdjust="spacing" clip-path="url(#clip3)">90°</text>
+</g>
+</svg>

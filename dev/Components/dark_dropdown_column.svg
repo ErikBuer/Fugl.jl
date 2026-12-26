@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="400" viewBox="0 0 812 400">
+<defs>
+<clipPath id="clip1"><rect x="12" y="12" width="788" height="25.4"/></clipPath>
+<clipPath id="clip2"><rect x="24" y="60.4" width="744" height="15"/></clipPath>
+<clipPath id="clip3"><rect x="770" y="59.9" width="16" height="16"/></clipPath>
+<clipPath id="clip4"><rect x="24" y="107.4" width="744" height="15"/></clipPath>
+<clipPath id="clip5"><rect x="770" y="106.9" width="16" height="16"/></clipPath>
+</defs>
+<rect x="0.75" y="0.75" width="810.5" height="398.5" rx="5.25" ry="5.25" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<text x="12" y="31" font-family="JuliaMono, monospace" font-size="18" fill="rgb(230,230,230)" xml:space="preserve" textLength="418" lengthAdjust="spacing" clip-path="url(#clip1)">Multiple Dropdowns in IntrinsicColumn:</text>
+<polygon points="1.5,42.4 810.5,42.4 810.5,43.4 1.5,43.4" fill="rgb(102,102,102)"/>
+<rect x="12.75" y="49.15" width="786.5" height="37.5" rx="5.25" ry="5.25" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<text x="24" y="73" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="48" lengthAdjust="spacing" clip-path="url(#clip2)">Medium</text>
+<text x="774" y="72" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip3)">▼</text>
+<rect x="12.75" y="96.15" width="786.5" height="37.5" rx="5.25" ry="5.25" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<text x="24" y="120" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="24" lengthAdjust="spacing" clip-path="url(#clip4)">Red</text>
+<text x="774" y="119" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip5)">▼</text>
+</svg>

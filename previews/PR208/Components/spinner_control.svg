@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="130" viewBox="0 0 812 130">
+<defs>
+<clipPath id="clip1"><rect x="40" y="40" width="36" height="50"/></clipPath>
+<clipPath id="clip2"><rect x="88" y="40" width="66" height="50"/></clipPath>
+<clipPath id="clip3"><rect x="176" y="50" width="60" height="30"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="129" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="771" height="89" rx="4.5" ry="4.5" fill="rgb(38,38,38)" stroke="rgb(128,128,128)" stroke-width="1"/>
+<text x="51" y="73" font-family="JuliaMono, monospace" font-size="24" fill="rgb(153,179,204)" xml:space="preserve" clip-path="url(#clip1)"></text>
+<text x="89" y="70" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="64" lengthAdjust="spacing" clip-path="url(#clip2)">Loading…</text>
+<rect x="166.5" y="40.5" width="79" height="49" rx="5.5" ry="5.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="181" y="71" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="50" lengthAdjust="spacing" clip-path="url(#clip3)">Pause</text>
+</svg>

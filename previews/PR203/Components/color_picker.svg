@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="320" height="320" viewBox="0 0 320 320">
+<defs>
+<linearGradient id="grad1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgb(255,255,255)" stop-opacity="1"/><stop offset="1" stop-color="rgb(0,128,255)" stop-opacity="1"/></linearGradient>
+<linearGradient id="grad2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb(0,0,0)" stop-opacity="0"/><stop offset="1" stop-color="rgb(0,0,0)" stop-opacity="1"/></linearGradient>
+<linearGradient id="grad3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgb(255,0,0)" stop-opacity="1"/><stop offset="1" stop-color="rgb(255,255,0)" stop-opacity="1"/></linearGradient>
+<linearGradient id="grad4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgb(255,255,0)" stop-opacity="1"/><stop offset="1" stop-color="rgb(0,255,0)" stop-opacity="1"/></linearGradient>
+<linearGradient id="grad5" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgb(0,255,0)" stop-opacity="1"/><stop offset="1" stop-color="rgb(0,255,255)" stop-opacity="1"/></linearGradient>
+<linearGradient id="grad6" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgb(0,255,255)" stop-opacity="1"/><stop offset="1" stop-color="rgb(0,0,255)" stop-opacity="1"/></linearGradient>
+<linearGradient id="grad7" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgb(0,0,255)" stop-opacity="1"/><stop offset="1" stop-color="rgb(255,0,255)" stop-opacity="1"/></linearGradient>
+<linearGradient id="grad8" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgb(255,0,255)" stop-opacity="1"/><stop offset="1" stop-color="rgb(255,0,0)" stop-opacity="1"/></linearGradient>
+<linearGradient id="grad9" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgb(102,153,204)" stop-opacity="0"/><stop offset="1" stop-color="rgb(102,153,204)" stop-opacity="1"/></linearGradient>
+</defs>
+<rect x="0.5" y="0.5" width="319" height="319" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<polygon points="20,20 20,256 300,256 300,20" fill="url(#grad1)"/>
+<polygon points="20,20 20,256 300,256 300,20" fill="url(#grad2)"/>
+<rect x="20.5" y="20.5" width="279" height="235" rx="2.5" ry="2.5" fill="rgb(0,0,0)" fill-opacity="0" stroke="rgb(102,102,102)" stroke-width="1"/>
+<rect x="153" y="60.2" width="14" height="14" rx="7" ry="7" fill="rgb(0,0,0)" fill-opacity="0" stroke="rgb(0,0,0)" stroke-opacity="0.65" stroke-width="2"/>
+<rect x="155" y="62.2" width="10" height="10" rx="5" ry="5" fill="rgb(0,0,0)" fill-opacity="0" stroke="rgb(255,255,255)" stroke-width="2"/>
+<polygon points="20,264 20,278 67.167,278 67.167,264" fill="url(#grad3)"/>
+<polygon points="66.667,264 66.667,278 113.833,278 113.833,264" fill="url(#grad4)"/>
+<polygon points="113.333,264 113.333,278 160.5,278 160.5,264" fill="url(#grad5)"/>
+<polygon points="160,264 160,278 207.167,278 207.167,264" fill="url(#grad6)"/>
+<polygon points="206.667,264 206.667,278 253.833,278 253.833,264" fill="url(#grad7)"/>
+<polygon points="253.333,264 253.333,278 300.5,278 300.5,264" fill="url(#grad8)"/>
+<rect x="20.5" y="264.5" width="279" height="13" rx="2.5" ry="2.5" fill="rgb(0,0,0)" fill-opacity="0" stroke="rgb(102,102,102)" stroke-width="1"/>
+<rect x="179.333" y="261" width="8" height="20" rx="2" ry="2" fill="rgb(0,0,0)" fill-opacity="0" stroke="rgb(0,0,0)" stroke-opacity="0.65" stroke-width="2"/>
+<rect x="181.333" y="263" width="4" height="16" rx="2" ry="2" fill="rgb(0,0,0)" fill-opacity="0" stroke="rgb(255,255,255)" stroke-width="2"/>
+<polygon points="20,286 20,292 26,292 26,286" fill="rgb(20,20,20)"/>
+<polygon points="26,286 26,292 32,292 32,286" fill="rgb(38,38,38)"/>
+<polygon points="32,286 32,292 38,292 38,286" fill="rgb(20,20,20)"/>
+<polygon points="38,286 38,292 44,292 44,286" fill="rgb(38,38,38)"/>
+<polygon points="44,286 44,292 50,292 50,286" fill="rgb(20,20,20)"/>
+<polygon points="50,286 50,292 56,292 56,286" fill="rgb(38,38,38)"/>
+<polygon points="56,286 56,292 62,292 62,286" fill="rgb(20,20,20)"/>
+<polygon points="62,286 62,292 68,292 68,286" fill="rgb(38,38,38)"/>
+<polygon points="68,286 68,292 74,292 74,286" fill="rgb(20,20,20)"/>
+<polygon points="74,286 74,292 80,292 80,286" fill="rgb(38,38,38)"/>
+<polygon points="80,286 80,292 86,292 86,286" fill="rgb(20,20,20)"/>
+<polygon points="86,286 86,292 92,292 92,286" fill="rgb(38,38,38)"/>
+<polygon points="92,286 92,292 98,292 98,286" fill="rgb(20,20,20)"/>
+<polygon points="98,286 98,292 104,292 104,286" fill="rgb(38,38,38)"/>
+<polygon points="104,286 104,292 110,292 110,286" fill="rgb(20,20,20)"/>
+<polygon points="110,286 110,292 116,292 116,286" fill="rgb(38,38,38)"/>
+<polygon points="116,286 116,292 122,292 122,286" fill="rgb(20,20,20)"/>
+<polygon points="122,286 122,292 128,292 128,286" fill="rgb(38,38,38)"/>
+<polygon points="128,286 128,292 134,292 134,286" fill="rgb(20,20,20)"/>
+<polygon points="134,286 134,292 140,292 140,286" fill="rgb(38,38,38)"/>
+<polygon points="140,286 140,292 146,292 146,286" fill="rgb(20,20,20)"/>
+<polygon points="146,286 146,292 152,292 152,286" fill="rgb(38,38,38)"/>
+<polygon points="152,286 152,292 158,292 158,286" fill="rgb(20,20,20)"/>
+<polygon points="158,286 158,292 164,292 164,286" fill="rgb(38,38,38)"/>
+<polygon points="164,286 164,292 170,292 170,286" fill="rgb(20,20,20)"/>
+<polygon points="170,286 170,292 176,292 176,286" fill="rgb(38,38,38)"/>
+<polygon points="176,286 176,292 182,292 182,286" fill="rgb(20,20,20)"/>
+<polygon points="182,286 182,292 188,292 188,286" fill="rgb(38,38,38)"/>
+<polygon points="188,286 188,292 194,292 194,286" fill="rgb(20,20,20)"/>
+<polygon points="194,286 194,292 200,292 200,286" fill="rgb(38,38,38)"/>
+<polygon points="200,286 200,292 206,292 206,286" fill="rgb(20,20,20)"/>
+<polygon points="206,286 206,292 212,292 212,286" fill="rgb(38,38,38)"/>
+<polygon points="212,286 212,292 218,292 218,286" fill="rgb(20,20,20)"/>
+<polygon points="218,286 218,292 224,292 224,286" fill="rgb(38,38,38)"/>
+<polygon points="224,286 224,292 230,292 230,286" fill="rgb(20,20,20)"/>
+<polygon points="230,286 230,292 236,292 236,286" fill="rgb(38,38,38)"/>
+<polygon points="236,286 236,292 242,292 242,286" fill="rgb(20,20,20)"/>
+<polygon points="242,286 242,292 248,292 248,286" fill="rgb(38,38,38)"/>
+<polygon points="248,286 248,292 254,292 254,286" fill="rgb(20,20,20)"/>
+<polygon points="254,286 254,292 260,292 260,286" fill="rgb(38,38,38)"/>
+<polygon points="260,286 260,292 266,292 266,286" fill="rgb(20,20,20)"/>
+<polygon points="266,286 266,292 272,292 272,286" fill="rgb(38,38,38)"/>
+<polygon points="272,286 272,292 278,292 278,286" fill="rgb(20,20,20)"/>
+<polygon points="278,286 278,292 284,292 284,286" fill="rgb(38,38,38)"/>
+<polygon points="284,286 284,292 290,292 290,286" fill="rgb(20,20,20)"/>
+<polygon points="290,286 290,292 296,292 296,286" fill="rgb(38,38,38)"/>
+<polygon points="296,286 296,292 300,292 300,286" fill="rgb(20,20,20)"/>
+<polygon points="20,292 20,298 26,298 26,292" fill="rgb(38,38,38)"/>
+<polygon points="26,292 26,298 32,298 32,292" fill="rgb(20,20,20)"/>
+<polygon points="32,292 32,298 38,298 38,292" fill="rgb(38,38,38)"/>
+<polygon points="38,292 38,298 44,298 44,292" fill="rgb(20,20,20)"/>
+<polygon points="44,292 44,298 50,298 50,292" fill="rgb(38,38,38)"/>
+<polygon points="50,292 50,298 56,298 56,292" fill="rgb(20,20,20)"/>
+<polygon points="56,292 56,298 62,298 62,292" fill="rgb(38,38,38)"/>
+<polygon points="62,292 62,298 68,298 68,292" fill="rgb(20,20,20)"/>
+<polygon points="68,292 68,298 74,298 74,292" fill="rgb(38,38,38)"/>
+<polygon points="74,292 74,298 80,298 80,292" fill="rgb(20,20,20)"/>
+<polygon points="80,292 80,298 86,298 86,292" fill="rgb(38,38,38)"/>
+<polygon points="86,292 86,298 92,298 92,292" fill="rgb(20,20,20)"/>
+<polygon points="92,292 92,298 98,298 98,292" fill="rgb(38,38,38)"/>
+<polygon points="98,292 98,298 104,298 104,292" fill="rgb(20,20,20)"/>
+<polygon points="104,292 104,298 110,298 110,292" fill="rgb(38,38,38)"/>
+<polygon points="110,292 110,298 116,298 116,292" fill="rgb(20,20,20)"/>
+<polygon points="116,292 116,298 122,298 122,292" fill="rgb(38,38,38)"/>
+<polygon points="122,292 122,298 128,298 128,292" fill="rgb(20,20,20)"/>
+<polygon points="128,292 128,298 134,298 134,292" fill="rgb(38,38,38)"/>
+<polygon points="134,292 134,298 140,298 140,292" fill="rgb(20,20,20)"/>
+<polygon points="140,292 140,298 146,298 146,292" fill="rgb(38,38,38)"/>
+<polygon points="146,292 146,298 152,298 152,292" fill="rgb(20,20,20)"/>
+<polygon points="152,292 152,298 158,298 158,292" fill="rgb(38,38,38)"/>
+<polygon points="158,292 158,298 164,298 164,292" fill="rgb(20,20,20)"/>
+<polygon points="164,292 164,298 170,298 170,292" fill="rgb(38,38,38)"/>
+<polygon points="170,292 170,298 176,298 176,292" fill="rgb(20,20,20)"/>
+<polygon points="176,292 176,298 182,298 182,292" fill="rgb(38,38,38)"/>
+<polygon points="182,292 182,298 188,298 188,292" fill="rgb(20,20,20)"/>
+<polygon points="188,292 188,298 194,298 194,292" fill="rgb(38,38,38)"/>
+<polygon points="194,292 194,298 200,298 200,292" fill="rgb(20,20,20)"/>
+<polygon points="200,292 200,298 206,298 206,292" fill="rgb(38,38,38)"/>
+<polygon points="206,292 206,298 212,298 212,292" fill="rgb(20,20,20)"/>
+<polygon points="212,292 212,298 218,298 218,292" fill="rgb(38,38,38)"/>
+<polygon points="218,292 218,298 224,298 224,292" fill="rgb(20,20,20)"/>
+<polygon points="224,292 224,298 230,298 230,292" fill="rgb(38,38,38)"/>
+<polygon points="230,292 230,298 236,298 236,292" fill="rgb(20,20,20)"/>
+<polygon points="236,292 236,298 242,298 242,292" fill="rgb(38,38,38)"/>
+<polygon points="242,292 242,298 248,298 248,292" fill="rgb(20,20,20)"/>
+<polygon points="248,292 248,298 254,298 254,292" fill="rgb(38,38,38)"/>
+<polygon points="254,292 254,298 260,298 260,292" fill="rgb(20,20,20)"/>
+<polygon points="260,292 260,298 266,298 266,292" fill="rgb(38,38,38)"/>
+<polygon points="266,292 266,298 272,298 272,292" fill="rgb(20,20,20)"/>
+<polygon points="272,292 272,298 278,298 278,292" fill="rgb(38,38,38)"/>
+<polygon points="278,292 278,298 284,298 284,292" fill="rgb(20,20,20)"/>
+<polygon points="284,292 284,298 290,298 290,292" fill="rgb(38,38,38)"/>
+<polygon points="290,292 290,298 296,298 296,292" fill="rgb(20,20,20)"/>
+<polygon points="296,292 296,298 300,298 300,292" fill="rgb(38,38,38)"/>
+<polygon points="20,298 20,300 26,300 26,298" fill="rgb(20,20,20)"/>
+<polygon points="26,298 26,300 32,300 32,298" fill="rgb(38,38,38)"/>
+<polygon points="32,298 32,300 38,300 38,298" fill="rgb(20,20,20)"/>
+<polygon points="38,298 38,300 44,300 44,298" fill="rgb(38,38,38)"/>
+<polygon points="44,298 44,300 50,300 50,298" fill="rgb(20,20,20)"/>
+<polygon points="50,298 50,300 56,300 56,298" fill="rgb(38,38,38)"/>
+<polygon points="56,298 56,300 62,300 62,298" fill="rgb(20,20,20)"/>
+<polygon points="62,298 62,300 68,300 68,298" fill="rgb(38,38,38)"/>
+<polygon points="68,298 68,300 74,300 74,298" fill="rgb(20,20,20)"/>
+<polygon points="74,298 74,300 80,300 80,298" fill="rgb(38,38,38)"/>
+<polygon points="80,298 80,300 86,300 86,298" fill="rgb(20,20,20)"/>
+<polygon points="86,298 86,300 92,300 92,298" fill="rgb(38,38,38)"/>
+<polygon points="92,298 92,300 98,300 98,298" fill="rgb(20,20,20)"/>
+<polygon points="98,298 98,300 104,300 104,298" fill="rgb(38,38,38)"/>
+<polygon points="104,298 104,300 110,300 110,298" fill="rgb(20,20,20)"/>
+<polygon points="110,298 110,300 116,300 116,298" fill="rgb(38,38,38)"/>
+<polygon points="116,298 116,300 122,300 122,298" fill="rgb(20,20,20)"/>
+<polygon points="122,298 122,300 128,300 128,298" fill="rgb(38,38,38)"/>
+<polygon points="128,298 128,300 134,300 134,298" fill="rgb(20,20,20)"/>
+<polygon points="134,298 134,300 140,300 140,298" fill="rgb(38,38,38)"/>
+<polygon points="140,298 140,300 146,300 146,298" fill="rgb(20,20,20)"/>
+<polygon points="146,298 146,300 152,300 152,298" fill="rgb(38,38,38)"/>
+<polygon points="152,298 152,300 158,300 158,298" fill="rgb(20,20,20)"/>
+<polygon points="158,298 158,300 164,300 164,298" fill="rgb(38,38,38)"/>
+<polygon points="164,298 164,300 170,300 170,298" fill="rgb(20,20,20)"/>
+<polygon points="170,298 170,300 176,300 176,298" fill="rgb(38,38,38)"/>
+<polygon points="176,298 176,300 182,300 182,298" fill="rgb(20,20,20)"/>
+<polygon points="182,298 182,300 188,300 188,298" fill="rgb(38,38,38)"/>
+<polygon points="188,298 188,300 194,300 194,298" fill="rgb(20,20,20)"/>
+<polygon points="194,298 194,300 200,300 200,298" fill="rgb(38,38,38)"/>
+<polygon points="200,298 200,300 206,300 206,298" fill="rgb(20,20,20)"/>
+<polygon points="206,298 206,300 212,300 212,298" fill="rgb(38,38,38)"/>
+<polygon points="212,298 212,300 218,300 218,298" fill="rgb(20,20,20)"/>
+<polygon points="218,298 218,300 224,300 224,298" fill="rgb(38,38,38)"/>
+<polygon points="224,298 224,300 230,300 230,298" fill="rgb(20,20,20)"/>
+<polygon points="230,298 230,300 236,300 236,298" fill="rgb(38,38,38)"/>
+<polygon points="236,298 236,300 242,300 242,298" fill="rgb(20,20,20)"/>
+<polygon points="242,298 242,300 248,300 248,298" fill="rgb(38,38,38)"/>
+<polygon points="248,298 248,300 254,300 254,298" fill="rgb(20,20,20)"/>
+<polygon points="254,298 254,300 260,300 260,298" fill="rgb(38,38,38)"/>
+<polygon points="260,298 260,300 266,300 266,298" fill="rgb(20,20,20)"/>
+<polygon points="266,298 266,300 272,300 272,298" fill="rgb(38,38,38)"/>
+<polygon points="272,298 272,300 278,300 278,298" fill="rgb(20,20,20)"/>
+<polygon points="278,298 278,300 284,300 284,298" fill="rgb(38,38,38)"/>
+<polygon points="284,298 284,300 290,300 290,298" fill="rgb(20,20,20)"/>
+<polygon points="290,298 290,300 296,300 296,298" fill="rgb(38,38,38)"/>
+<polygon points="296,298 296,300 300,300 300,298" fill="rgb(20,20,20)"/>
+<polygon points="20,286 20,300 300,300 300,286" fill="url(#grad9)"/>
+<rect x="20.5" y="286.5" width="279" height="13" rx="2.5" ry="2.5" fill="rgb(0,0,0)" fill-opacity="0" stroke="rgb(102,102,102)" stroke-width="1"/>
+<rect x="296" y="283" width="8" height="20" rx="2" ry="2" fill="rgb(0,0,0)" fill-opacity="0" stroke="rgb(0,0,0)" stroke-opacity="0.65" stroke-width="2"/>
+<rect x="298" y="285" width="4" height="16" rx="2" ry="2" fill="rgb(0,0,0)" fill-opacity="0" stroke="rgb(255,255,255)" stroke-width="2"/>
+</svg>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="400" viewBox="0 0 812 400">
+<defs>
+<clipPath id="clip1"><rect x="15" y="15" width="782" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="27" y="50.8" width="273.366" height="35"/></clipPath>
+<clipPath id="clip3"><rect x="321.366" y="50.8" width="263.902" height="35"/></clipPath>
+<clipPath id="clip4"><rect x="606.268" y="50.8" width="178.732" height="35"/></clipPath>
+<clipPath id="clip5"><rect x="27" y="86.8" width="273.366" height="30"/></clipPath>
+<clipPath id="clip6"><rect x="321.366" y="86.8" width="263.902" height="30"/></clipPath>
+<clipPath id="clip7"><rect x="606.268" y="86.8" width="178.732" height="30"/></clipPath>
+<clipPath id="clip8"><rect x="27" y="117.8" width="273.366" height="30"/></clipPath>
+<clipPath id="clip9"><rect x="321.366" y="117.8" width="263.902" height="30"/></clipPath>
+<clipPath id="clip10"><rect x="606.268" y="117.8" width="178.732" height="30"/></clipPath>
+<clipPath id="clip11"><rect x="27" y="148.8" width="273.366" height="30"/></clipPath>
+<clipPath id="clip12"><rect x="321.366" y="148.8" width="263.902" height="30"/></clipPath>
+<clipPath id="clip13"><rect x="606.268" y="148.8" width="178.732" height="30"/></clipPath>
+<clipPath id="clip14"><rect x="27" y="179.8" width="273.366" height="30"/></clipPath>
+<clipPath id="clip15"><rect x="321.366" y="179.8" width="263.902" height="30"/></clipPath>
+<clipPath id="clip16"><rect x="606.268" y="179.8" width="178.732" height="30"/></clipPath>
+<clipPath id="clip17"><rect x="27" y="210.8" width="273.366" height="30"/></clipPath>
+<clipPath id="clip18"><rect x="321.366" y="210.8" width="263.902" height="30"/></clipPath>
+<clipPath id="clip19"><rect x="606.268" y="210.8" width="178.732" height="30"/></clipPath>
+<clipPath id="clip20"><rect x="27" y="241.8" width="273.366" height="30"/></clipPath>
+<clipPath id="clip21"><rect x="321.366" y="241.8" width="263.902" height="30"/></clipPath>
+<clipPath id="clip22"><rect x="606.268" y="241.8" width="178.732" height="30"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="399" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="15" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="240" lengthAdjust="spacing" clip-path="url(#clip1)">Styled Table with Colors</text>
+<polygon points="1,42.8 811,42.8 811,43.8 1,43.8" fill="rgb(102,102,102)"/>
+<rect x="16" y="49.8" width="780" height="223" rx="4" ry="4" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="2"/>
+<path d="M20,50.8 L792,50.8 A3,3 0 0 1 795,53.8 L795,85.8 L795,85.8 L17,85.8 L17,85.8 L17,53.8 A3,3 0 0 1 20,50.8 Z" fill="rgb(204,153,102)" stroke="none"/>
+<text x="144" y="74" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip2)">Name</text>
+<text x="403" y="74" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="100" lengthAdjust="spacing" clip-path="url(#clip3)">Department</text>
+<text x="666" y="74" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="60" lengthAdjust="spacing" clip-path="url(#clip4)">Status</text>
+<polygon points="17,85.8 17,86.8 795,86.8 795,85.8" fill="rgb(102,102,102)"/>
+<polygon points="17,86.8 17,116.8 795,116.8 795,86.8" fill="rgb(38,38,38)"/>
+<text x="27" y="107" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="104" lengthAdjust="spacing" clip-path="url(#clip5)">Alice Johnson</text>
+<text x="321" y="107" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="88" lengthAdjust="spacing" clip-path="url(#clip6)">Engineering</text>
+<text x="606" y="107" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="48" lengthAdjust="spacing" clip-path="url(#clip7)">Active</text>
+<polygon points="17,116.8 17,117.8 795,117.8 795,116.8" fill="rgb(102,102,102)"/>
+<polygon points="17,117.8 17,147.8 795,147.8 795,117.8" fill="rgb(38,38,38)"/>
+<text x="27" y="138" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="72" lengthAdjust="spacing" clip-path="url(#clip8)">Bob Smith</text>
+<text x="321" y="138" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="48" lengthAdjust="spacing" clip-path="url(#clip9)">Design</text>
+<text x="606" y="138" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="48" lengthAdjust="spacing" clip-path="url(#clip10)">Active</text>
+<polygon points="17,147.8 17,148.8 795,148.8 795,147.8" fill="rgb(102,102,102)"/>
+<polygon points="17,148.8 17,178.8 795,178.8 795,148.8" fill="rgb(38,38,38)"/>
+<text x="27" y="169" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="88" lengthAdjust="spacing" clip-path="url(#clip11)">Carol Davis</text>
+<text x="321" y="169" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip12)">Management</text>
+<text x="606" y="169" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="64" lengthAdjust="spacing" clip-path="url(#clip13)">On Leave</text>
+<polygon points="17,178.8 17,179.8 795,179.8 795,178.8" fill="rgb(102,102,102)"/>
+<polygon points="17,179.8 17,209.8 795,209.8 795,179.8" fill="rgb(38,38,38)"/>
+<text x="27" y="200" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="96" lengthAdjust="spacing" clip-path="url(#clip14)">David Wilson</text>
+<text x="321" y="200" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="88" lengthAdjust="spacing" clip-path="url(#clip15)">Engineering</text>
+<text x="606" y="200" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="48" lengthAdjust="spacing" clip-path="url(#clip16)">Active</text>
+<polygon points="17,209.8 17,210.8 795,210.8 795,209.8" fill="rgb(102,102,102)"/>
+<polygon points="17,210.8 17,240.8 795,240.8 795,210.8" fill="rgb(38,38,38)"/>
+<text x="27" y="231" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="72" lengthAdjust="spacing" clip-path="url(#clip17)">Eve Brown</text>
+<text x="321" y="231" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="88" lengthAdjust="spacing" clip-path="url(#clip18)">Engineering</text>
+<text x="606" y="231" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="48" lengthAdjust="spacing" clip-path="url(#clip19)">Active</text>
+<polygon points="17,240.8 17,241.8 795,241.8 795,240.8" fill="rgb(102,102,102)"/>
+<path d="M17,241.8 L795,241.8 L795,241.8 L795,268.8 A3,3 0 0 1 792,271.8 L20,271.8 A3,3 0 0 1 17,268.8 L17,241.8 L17,241.8 Z" fill="rgb(38,38,38)" stroke="none"/>
+<text x="27" y="262" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="96" lengthAdjust="spacing" clip-path="url(#clip20)">Frank Miller</text>
+<text x="321" y="262" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="48" lengthAdjust="spacing" clip-path="url(#clip21)">Design</text>
+<text x="606" y="262" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="48" lengthAdjust="spacing" clip-path="url(#clip22)">Active</text>
+<polygon points="310.366,50.8 311.366,50.8 311.366,271.8 310.366,271.8" fill="rgb(102,102,102)"/>
+<polygon points="595.268,50.8 596.268,50.8 596.268,271.8 595.268,271.8" fill="rgb(102,102,102)"/>
+</svg>

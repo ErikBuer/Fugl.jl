@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="250" viewBox="0 0 600 250">
+<defs>
+<clipPath id="clip1"><rect x="20" y="20" width="560" height="45"/></clipPath>
+<clipPath id="clip2"><rect x="20" y="75" width="186.667" height="35"/></clipPath>
+<clipPath id="clip3"><rect x="206.667" y="75" width="186.667" height="35"/></clipPath>
+<clipPath id="clip4"><rect x="393.333" y="75" width="186.667" height="35"/></clipPath>
+<clipPath id="clip5"><rect x="20" y="110" width="560" height="10"/></clipPath>
+<clipPath id="clip6"><rect x="20" y="130" width="560" height="45"/></clipPath>
+<clipPath id="clip7"><rect x="20" y="185" width="186.667" height="35"/></clipPath>
+<clipPath id="clip8"><rect x="206.667" y="185" width="186.667" height="35"/></clipPath>
+<clipPath id="clip9"><rect x="393.333" y="185" width="186.667" height="35"/></clipPath>
+<clipPath id="clip10"><rect x="20" y="220" width="560" height="10"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="599" height="249" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<text x="228" y="47" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="144" lengthAdjust="spacing" clip-path="url(#clip1)">No rounded corners</text>
+<polygon points="20,75 20,110 206.667,110 206.667,75" fill="rgb(102,102,102)"/>
+<polygon points="206.667,110 206.667,75 207.667,75 207.667,110" fill="rgb(77,77,77)"/>
+<text x="93.333" y="99.5" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip2)">Tab 1</text>
+<polygon points="206.667,75 206.667,110 393.333,110 393.333,75" fill="rgb(51,51,51)"/>
+<polygon points="393.333,110 393.333,75 394.333,75 394.333,110" fill="rgb(77,77,77)"/>
+<text x="280" y="99.5" font-family="JuliaMono, monospace" font-size="14" fill="rgb(179,179,179)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip3)">Tab 2</text>
+<polygon points="393.333,75 393.333,110 580,110 580,75" fill="rgb(51,51,51)"/>
+<text x="466.667" y="99.5" font-family="JuliaMono, monospace" font-size="14" fill="rgb(179,179,179)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip4)">Tab 3</text>
+<text x="255" y="121" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="90" lengthAdjust="spacing" clip-path="url(#clip5)">Content 1</text>
+<text x="212" y="157" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="176" lengthAdjust="spacing" clip-path="url(#clip6)">Rounded corners (12px)</text>
+<path d="M32,185 L194.667,185 A12,12 0 0 1 206.667,197 L206.667,220 L206.667,220 L20,220 L20,220 L20,197 A12,12 0 0 1 32,185 Z" fill="rgb(102,102,102)" stroke="none"/>
+<polygon points="206.667,220 206.667,185 207.667,185 207.667,220" fill="rgb(77,77,77)"/>
+<text x="93.333" y="209.5" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip7)">Tab 1</text>
+<path d="M218.667,185 L381.333,185 A12,12 0 0 1 393.333,197 L393.333,220 L393.333,220 L206.667,220 L206.667,220 L206.667,197 A12,12 0 0 1 218.667,185 Z" fill="rgb(51,51,51)" stroke="none"/>
+<polygon points="393.333,220 393.333,185 394.333,185 394.333,220" fill="rgb(77,77,77)"/>
+<text x="280" y="209.5" font-family="JuliaMono, monospace" font-size="14" fill="rgb(179,179,179)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip8)">Tab 2</text>
+<path d="M405.333,185 L568,185 A12,12 0 0 1 580,197 L580,220 L580,220 L393.333,220 L393.333,220 L393.333,197 A12,12 0 0 1 405.333,185 Z" fill="rgb(51,51,51)" stroke="none"/>
+<text x="466.667" y="209.5" font-family="JuliaMono, monospace" font-size="14" fill="rgb(179,179,179)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip9)">Tab 3</text>
+<text x="255" y="231" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="90" lengthAdjust="spacing" clip-path="url(#clip10)">Content 1</text>
+</svg>

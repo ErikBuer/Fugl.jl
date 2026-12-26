@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="300" viewBox="0 0 812 300">
+<defs>
+<clipPath id="clip1"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip2"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip3"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip4"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip5"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip6"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip7"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip8"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip9"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip10"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip11"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip12"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip13"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip14"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip15"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip16"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip17"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip18"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip19"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip20"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip21"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip22"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip23"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip24"><rect x="15" y="15" width="782" height="23.85"/></clipPath>
+<clipPath id="clip25"><rect x="15" y="49.85" width="782" height="22.8"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="299" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="15" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="50" lengthAdjust="spacing" clip-path="url(#clip1)">Gain </text>
+<text x="65" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip2)">|</text>
+<text x="74.625" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip3)">𝐻</text>
+<text x="84.25" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip4)">(</text>
+<text x="93.875" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip5)">𝑗</text>
+<text x="103.5" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip6)">𝜔</text>
+<text x="113.125" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip7)">)</text>
+<text x="122.75" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip8)">|</text>
+<text x="132.375" y="26.192" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip9)">2</text>
+<text x="144.357" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip10)">=</text>
+<text x="158.426" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip11)">1</text>
+<text x="168.051" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip12)">/</text>
+<text x="177.676" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip13)">(</text>
+<text x="187.301" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip14)">1</text>
+<text x="200.482" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip15)">+</text>
+<text x="213.663" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip16)">(</text>
+<text x="223.288" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip17)">𝜔</text>
+<text x="232.913" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip18)">/</text>
+<text x="242.538" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip19)">𝜔</text>
+<text x="252.163" y="34.4" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip20)">𝑐</text>
+<text x="259.7" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip21)">)</text>
+<text x="269.325" y="26.192" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip22)">2</text>
+<text x="276.062" y="26.192" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip23)">𝑛</text>
+<text x="283.6" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip24)">)</text>
+<polygon points="1,43.85 811,43.85 811,44.85 1,44.85" fill="rgb(102,102,102)"/>
+<text x="101" y="67" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="610" lengthAdjust="spacing" clip-path="url(#clip25)">A title is a string or any view: here a label with a formula.</text>
+</svg>

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="640" viewBox="0 0 812 640">
+<defs>
+<clipPath id="clip1"><rect x="35" y="35" width="742" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="44" y="69.8" width="53.351" height="30"/></clipPath>
+<clipPath id="clip3"><rect x="114.351" y="69.8" width="524.415" height="30"/></clipPath>
+<clipPath id="clip4"><rect x="655.766" y="69.8" width="112.234" height="30"/></clipPath>
+<clipPath id="clip5"><rect x="44" y="100.8" width="53.351" height="30"/></clipPath>
+<clipPath id="clip6"><rect x="114.351" y="100.8" width="524.415" height="30"/></clipPath>
+<clipPath id="clip7"><rect x="655.766" y="100.8" width="112.234" height="30"/></clipPath>
+<clipPath id="clip8"><rect x="44" y="131.8" width="53.351" height="30"/></clipPath>
+<clipPath id="clip9"><rect x="114.351" y="131.8" width="524.415" height="30"/></clipPath>
+<clipPath id="clip10"><rect x="655.766" y="131.8" width="112.234" height="30"/></clipPath>
+<clipPath id="clip11"><rect x="44" y="162.8" width="53.351" height="30"/></clipPath>
+<clipPath id="clip12"><rect x="114.351" y="162.8" width="524.415" height="30"/></clipPath>
+<clipPath id="clip13"><rect x="655.766" y="162.8" width="112.234" height="30"/></clipPath>
+<clipPath id="clip14"><rect x="35" y="233.8" width="742" height="22.8"/></clipPath>
+<clipPath id="clip15"><rect x="44" y="268.6" width="53.351" height="30"/></clipPath>
+<clipPath id="clip16"><rect x="114.351" y="268.6" width="524.415" height="30"/></clipPath>
+<clipPath id="clip17"><rect x="655.766" y="268.6" width="112.234" height="30"/></clipPath>
+<clipPath id="clip18"><rect x="44" y="299.6" width="53.351" height="16"/></clipPath>
+<clipPath id="clip19"><rect x="44" y="315.6" width="53.351" height="16"/></clipPath>
+<clipPath id="clip20"><rect x="114.351" y="299.6" width="524.415" height="16"/></clipPath>
+<clipPath id="clip21"><rect x="114.351" y="315.6" width="524.415" height="16"/></clipPath>
+<clipPath id="clip22"><rect x="655.766" y="299.6" width="112.234" height="16"/></clipPath>
+<clipPath id="clip23"><rect x="44" y="350.6" width="53.351" height="16"/></clipPath>
+<clipPath id="clip24"><rect x="44" y="366.6" width="53.351" height="16"/></clipPath>
+<clipPath id="clip25"><rect x="114.351" y="350.6" width="524.415" height="16"/></clipPath>
+<clipPath id="clip26"><rect x="114.351" y="366.6" width="524.415" height="16"/></clipPath>
+<clipPath id="clip27"><rect x="655.766" y="350.6" width="112.234" height="16"/></clipPath>
+<clipPath id="clip28"><rect x="655.766" y="366.6" width="112.234" height="16"/></clipPath>
+<clipPath id="clip29"><rect x="44" y="401.6" width="53.351" height="16"/></clipPath>
+<clipPath id="clip30"><rect x="44" y="417.6" width="53.351" height="16"/></clipPath>
+<clipPath id="clip31"><rect x="114.351" y="401.6" width="524.415" height="16"/></clipPath>
+<clipPath id="clip32"><rect x="655.766" y="401.6" width="112.234" height="16"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="639" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="771" height="187.8" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="35" y="52" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="340" lengthAdjust="spacing" clip-path="url(#clip1)">Text Clipping (max_wrapped_rows=0)</text>
+<polygon points="21,62.8 791,62.8 791,63.8 21,63.8" fill="rgb(102,102,102)"/>
+<rect x="35.5" y="69.3" width="741" height="124" rx="4.5" ry="4.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<path d="M40,69.8 L772,69.8 A4,4 0 0 1 776,73.8 L776,99.8 L776,99.8 L36,99.8 L36,99.8 L36,73.8 A4,4 0 0 1 40,69.8 Z" fill="rgb(204,153,102)" stroke="none"/>
+<text x="55" y="90" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="32" lengthAdjust="spacing" clip-path="url(#clip2)">Name</text>
+<text x="333" y="90" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="88" lengthAdjust="spacing" clip-path="url(#clip3)">Description</text>
+<text x="692" y="90" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip4)">Notes</text>
+<polygon points="36,99.8 36,100.8 776,100.8 776,99.8" fill="rgb(102,102,102)"/>
+<polygon points="36,100.8 36,130.8 776,130.8 776,100.8" fill="rgb(38,38,38)"/>
+<text x="44" y="121" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="50" lengthAdjust="spacing" clip-path="url(#clip5)">Pr...</text>
+<text x="114" y="121" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="520" lengthAdjust="spacing" clip-path="url(#clip6)">This is a very long description that will demonst...</text>
+<text x="656" y="121" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="100" lengthAdjust="spacing" clip-path="url(#clip7)">Short note</text>
+<polygon points="36,130.8 36,131.8 776,131.8 776,130.8" fill="rgb(102,102,102)"/>
+<polygon points="36,131.8 36,161.8 776,161.8 776,131.8" fill="rgb(38,38,38)"/>
+<text x="44" y="152" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="50" lengthAdjust="spacing" clip-path="url(#clip8)">Pr...</text>
+<text x="114" y="152" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="520" lengthAdjust="spacing" clip-path="url(#clip9)">Another long description that exceeds the availab...</text>
+<text x="656" y="152" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="110" lengthAdjust="spacing" clip-path="url(#clip10)">Another ...</text>
+<polygon points="36,161.8 36,162.8 776,162.8 776,161.8" fill="rgb(102,102,102)"/>
+<path d="M36,162.8 L776,162.8 L776,162.8 L776,188.8 A4,4 0 0 1 772,192.8 L40,192.8 A4,4 0 0 1 36,188.8 L36,162.8 L36,162.8 Z" fill="rgb(38,38,38)" stroke="none"/>
+<text x="44" y="183" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="50" lengthAdjust="spacing" clip-path="url(#clip11)">Pr...</text>
+<text x="114" y="183" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="520" lengthAdjust="spacing" clip-path="url(#clip12)">Yet another lengthy description for testing purposes</text>
+<text x="656" y="183" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="100" lengthAdjust="spacing" clip-path="url(#clip13)">Final note</text>
+<polygon points="105.351,69.8 106.351,69.8 106.351,192.8 105.351,192.8" fill="rgb(102,102,102)"/>
+<polygon points="646.766,69.8 647.766,69.8 647.766,192.8 646.766,192.8" fill="rgb(102,102,102)"/>
+<rect x="20.5" y="219.3" width="771" height="247.8" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="35" y="251" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="340" lengthAdjust="spacing" clip-path="url(#clip14)">Text Wrapping (max_wrapped_rows=2)</text>
+<polygon points="21,261.6 791,261.6 791,262.6 21,262.6" fill="rgb(102,102,102)"/>
+<rect x="35.5" y="268.1" width="741" height="184" rx="4.5" ry="4.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<path d="M40,268.6 L772,268.6 A4,4 0 0 1 776,272.6 L776,298.6 L776,298.6 L36,298.6 L36,298.6 L36,272.6 A4,4 0 0 1 40,268.6 Z" fill="rgb(102,153,204)" stroke="none"/>
+<text x="55" y="288" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="32" lengthAdjust="spacing" clip-path="url(#clip15)">Name</text>
+<text x="333" y="288" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="88" lengthAdjust="spacing" clip-path="url(#clip16)">Description</text>
+<text x="692" y="288" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip17)">Notes</text>
+<polygon points="36,298.6 36,299.6 776,299.6 776,298.6" fill="rgb(102,102,102)"/>
+<polygon points="36,299.6 36,349.6 776,349.6 776,299.6" fill="rgb(38,38,38)"/>
+<text x="44" y="316" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="70" lengthAdjust="spacing" clip-path="url(#clip18)">Product</text>
+<text x="44" y="332" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip19)">A</text>
+<text x="114" y="316" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="410" lengthAdjust="spacing" clip-path="url(#clip20)">This is a very long description that will</text>
+<text x="114" y="332" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="390" lengthAdjust="spacing" clip-path="url(#clip21)">demonstrate text clipping with ellipsis</text>
+<text x="656" y="316" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="100" lengthAdjust="spacing" clip-path="url(#clip22)">Short note</text>
+<polygon points="36,349.6 36,350.6 776,350.6 776,349.6" fill="rgb(102,102,102)"/>
+<polygon points="36,350.6 36,400.6 776,400.6 776,350.6" fill="rgb(38,38,38)"/>
+<text x="44" y="367" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="70" lengthAdjust="spacing" clip-path="url(#clip23)">Product</text>
+<text x="44" y="383" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip24)">B</text>
+<text x="114" y="367" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="510" lengthAdjust="spacing" clip-path="url(#clip25)">Another long description that exceeds the available</text>
+<text x="114" y="383" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="100" lengthAdjust="spacing" clip-path="url(#clip26)">cell width</text>
+<text x="656" y="367" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="70" lengthAdjust="spacing" clip-path="url(#clip27)">Another</text>
+<text x="656" y="383" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="100" lengthAdjust="spacing" clip-path="url(#clip28)">short note</text>
+<polygon points="36,400.6 36,401.6 776,401.6 776,400.6" fill="rgb(102,102,102)"/>
+<path d="M36,401.6 L776,401.6 L776,401.6 L776,447.6 A4,4 0 0 1 772,451.6 L40,451.6 A4,4 0 0 1 36,447.6 L36,401.6 L36,401.6 Z" fill="rgb(38,38,38)" stroke="none"/>
+<text x="44" y="418" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="70" lengthAdjust="spacing" clip-path="url(#clip29)">Product</text>
+<text x="44" y="434" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip30)">C</text>
+<text x="114" y="418" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="520" lengthAdjust="spacing" clip-path="url(#clip31)">Yet another lengthy description for testing purposes</text>
+<text x="656" y="418" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="100" lengthAdjust="spacing" clip-path="url(#clip32)">Final note</text>
+<polygon points="105.351,268.6 106.351,268.6 106.351,451.6 105.351,451.6" fill="rgb(102,102,102)"/>
+<polygon points="646.766,268.6 647.766,268.6 647.766,451.6 646.766,451.6" fill="rgb(102,102,102)"/>
+</svg>

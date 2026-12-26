@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="150" viewBox="0 0 812 150">
+<defs>
+<clipPath id="clip1"><rect x="318" y="62" width="176" height="26"/></clipPath>
+<clipPath id="clip2"><rect x="318" y="62" width="176" height="26"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="149" rx="4.5" ry="4.5" fill="rgb(20,20,20)" stroke="rgb(128,128,128)" stroke-width="1"/>
+<rect x="306.5" y="50.5" width="199" height="49" rx="5.5" ry="5.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="351" y="73" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="110" lengthAdjust="spacing" clip-path="url(#clip1)">Interactive</text>
+<text x="376" y="89" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="60" lengthAdjust="spacing" clip-path="url(#clip2)">Button</text>
+</svg>

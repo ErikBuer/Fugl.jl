@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="350" viewBox="0 0 812 350">
+<defs>
+<clipPath id="clip1"><rect x="40" y="40" width="32" height="28"/></clipPath>
+<clipPath id="clip2"><rect x="82" y="40" width="146" height="28"/></clipPath>
+<clipPath id="clip3"><rect x="40" y="80" width="32" height="28"/></clipPath>
+<clipPath id="clip4"><rect x="82" y="80" width="90" height="28"/></clipPath>
+<clipPath id="clip5"><rect x="40" y="120" width="32" height="28"/></clipPath>
+<clipPath id="clip6"><rect x="82" y="120" width="122" height="28"/></clipPath>
+<clipPath id="clip7"><rect x="40" y="160" width="32" height="28"/></clipPath>
+<clipPath id="clip8"><rect x="82" y="160" width="106" height="28"/></clipPath>
+<clipPath id="clip9"><rect x="40" y="200" width="32" height="28"/></clipPath>
+<clipPath id="clip10"><rect x="82" y="200" width="106" height="28"/></clipPath>
+<clipPath id="clip11"><rect x="40" y="240" width="32" height="28"/></clipPath>
+<clipPath id="clip12"><rect x="82" y="240" width="90" height="28"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="349" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="771" height="309" rx="4.5" ry="4.5" fill="rgb(38,38,38)" stroke="rgb(128,128,128)" stroke-width="1"/>
+<text x="50" y="61" font-family="JuliaMono, monospace" font-size="20" fill="rgb(153,179,204)" xml:space="preserve" clip-path="url(#clip1)"></text>
+<text x="83" y="59" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="144" lengthAdjust="spacing" clip-path="url(#clip2)">Spinner  (default)</text>
+<text x="50" y="101" font-family="JuliaMono, monospace" font-size="20" fill="rgb(153,179,204)" xml:space="preserve" clip-path="url(#clip3)">⣷</text>
+<text x="83" y="99" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="88" lengthAdjust="spacing" clip-path="url(#clip4)">DotsSpinner</text>
+<text x="50" y="141" font-family="JuliaMono, monospace" font-size="20" fill="rgb(153,179,204)" xml:space="preserve" clip-path="url(#clip5)">⠸</text>
+<text x="83" y="139" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="120" lengthAdjust="spacing" clip-path="url(#clip6)">DotsLongSpinner</text>
+<text x="50" y="181" font-family="JuliaMono, monospace" font-size="20" fill="rgb(153,179,204)" xml:space="preserve" clip-path="url(#clip7)"></text>
+<text x="83" y="179" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="104" lengthAdjust="spacing" clip-path="url(#clip8)">CircleSpinner</text>
+<text x="50" y="221" font-family="JuliaMono, monospace" font-size="20" fill="rgb(153,179,204)" xml:space="preserve" clip-path="url(#clip9)">↙</text>
+<text x="83" y="219" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="104" lengthAdjust="spacing" clip-path="url(#clip10)">ArrowsSpinner</text>
+<text x="50" y="261" font-family="JuliaMono, monospace" font-size="20" fill="rgb(153,179,204)" xml:space="preserve" clip-path="url(#clip11)">\</text>
+<text x="83" y="259" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="88" lengthAdjust="spacing" clip-path="url(#clip12)">BarsSpinner</text>
+</svg>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="220" viewBox="0 0 400 220">
+<defs>
+<clipPath id="clip1"><rect x="20" y="20" width="360" height="180"/></clipPath>
+<clipPath id="clip2"><rect x="302" y="37" width="81" height="17"/></clipPath>
+<clipPath id="clip3"><rect x="302" y="66" width="81" height="18"/></clipPath>
+<clipPath id="clip4"><rect x="302" y="96" width="81" height="18"/></clipPath>
+<clipPath id="clip5"><rect x="302" y="126" width="81" height="17"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="399" height="219" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<text x="120" y="116" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="160" lengthAdjust="spacing" clip-path="url(#clip1)">Right-click area</text>
+<rect x="295.5" y="30.5" width="94" height="119" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<rect x="296" y="31" width="93" height="29" rx="0" ry="0" fill="rgb(0,0,0)" fill-opacity="0" stroke="none"/>
+<text x="302" y="51" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="30" lengthAdjust="spacing" clip-path="url(#clip2)">Cut</text>
+<rect x="296" y="60" width="93" height="30" rx="0" ry="0" fill="rgb(0,0,0)" fill-opacity="0" stroke="none"/>
+<text x="302" y="81" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip3)">Copy</text>
+<rect x="296" y="90" width="93" height="30" rx="0" ry="0" fill="rgb(0,0,0)" fill-opacity="0" stroke="none"/>
+<text x="302" y="111" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="50" lengthAdjust="spacing" clip-path="url(#clip4)">Paste</text>
+<rect x="296" y="120" width="93" height="29" rx="0" ry="0" fill="rgb(0,0,0)" fill-opacity="0" stroke="none"/>
+<text x="302" y="140" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="60" lengthAdjust="spacing" clip-path="url(#clip5)">Delete</text>
+</svg>
