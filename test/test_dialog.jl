@@ -8,9 +8,9 @@ const PARENT_W = 800.0f0
 const PARENT_H = 600.0f0
 
 """A dialog 200×100 in an 800×600 parent, reporting its state and whether it was closed."""
-function test_dialog(state::DialogState, latest::Ref{DialogState}, closed::Ref{Bool})
+function test_dialog(state::DialogState, latest::Ref{DialogState}, closed::Ref{Bool}; resizable=true)
     return Dialog(Fugl.EmptyView(), Fugl.EmptyView();
-        title="Test", child_width=200.0f0, child_height=100.0f0, state=state,
+        title="Test", child_width=200.0f0, child_height=100.0f0, state=state, resizable=resizable,
         on_state_change=(new_state) -> latest[] = new_state,
         on_close=() -> closed[] = true)
 end
@@ -19,7 +19,7 @@ end
 One frame of input: the pointer at `(px, py)`, the left button `pressed`, with `down`/`up` for the
 frame it went down or came up. Returns the state after the frame and the cursor it asked for.
 """
-function dialog_frame(state::DialogState, closed::Ref{Bool}, px, py; pressed=false, down=false, up=false)
+function dialog_frame(state::DialogState, closed::Ref{Bool}, px, py; pressed=false, down=false, up=false, double=false)
     latest = Ref(state)
     input = InputState()
     input.x = Float32(px)
@@ -27,6 +27,7 @@ function dialog_frame(state::DialogState, closed::Ref{Bool}, px, py; pressed=fal
     input.button_state[LeftButton] = pressed ? IsPressed : IsReleased
     input.mouse_down[LeftButton] = down
     input.mouse_up[LeftButton] = up
+    input.was_double_clicked[LeftButton] = double
     reset_input_clip!()
     begin_pointer_frame!()
     result = detect_click(test_dialog(state, latest, closed), input, 0.0f0, 0.0f0, PARENT_W, PARENT_H, Int32(0))
@@ -118,6 +119,56 @@ end
         @test pressed.gesture == ResizeBottom
         @test dialog_frame(pressed, closed, fx, fy + fh + 38; pressed=true)[1].height == fh + 40
         @test dialog_frame(pressed, closed, fx, fy; pressed=true)[1].height == fh
+    end
+
+    @testset "maximizing by a double-click on the title bar" begin
+        rect_of(state) = dialog_rect(test_dialog(state, Ref(state), closed), 0.0f0, 0.0f0, PARENT_W, PARENT_H)
+        full = (0.0f0, 0.0f0, PARENT_W, PARENT_H)
+        start = DialogState(offset_x=40, offset_y=30, width=320, height=200)
+
+        double_click(state, px, py) = begin
+            pressed, _ = dialog_frame(state, closed, px, py; pressed=true, down=true)
+            dialog_frame(pressed, closed, px, py; up=true, double=true)[1]
+        end
+        maximized = double_click(start, 140, 30 + title_y - fy)
+        @test maximized.gesture == NoDialogGesture
+        @test rect_of(maximized) == full
+        # The size and place it had are kept, and a second double-click gives them back.
+        @test rect_of(double_click(maximized, 400, title_y - fy)) == (40.0f0, 30.0f0, 320.0f0, 200.0f0)
+
+        # The top's resize band counts; a single click, a side and the content do not.
+        @test double_click(start, 140, 32).maximized
+        single, _ = dialog_frame(start, closed, 140, 30 + title_y - fy; pressed=true, down=true)
+        @test !dialog_frame(single, closed, 140, 30 + title_y - fy; up=true)[1].maximized
+        @test !double_click(start, 42, 130).maximized
+        @test !double_click(start, 140, 130).maximized
+
+        # Pressed and released within one frame, as a trackpad tap can be.
+        tapped, _ = dialog_frame(start, closed, 140, 30 + title_y - fy; down=true, up=true, double=true)
+        @test tapped.maximized && tapped.gesture == NoDialogGesture
+
+        # Maximized, it has no resize grips: its very edge is title bar.
+        @test dialog_frame(maximized, closed, 1, 1)[2] == MovePointer
+        @test dialog_frame(maximized, closed, PARENT_W - 1, PARENT_H - 1)[2] == ArrowPointer
+
+        # Dragged, it comes off at its old size under the pointer; a slip of the hand does not do it.
+        pressed, _ = dialog_frame(maximized, closed, 400, 10; pressed=true, down=true)
+        @test dialog_frame(pressed, closed, 402, 12; pressed=true)[1].maximized
+        torn, _ = dialog_frame(pressed, closed, 400, 60; pressed=true)
+        @test !torn.maximized && rect_of(torn) == (240.0f0, 50.0f0, 320.0f0, 200.0f0)
+        moved, _ = dialog_frame(torn, closed, 420, 70; pressed=true)
+        @test rect_of(moved) == (260.0f0, 60.0f0, 320.0f0, 200.0f0)
+
+        # A dialog that cannot be resized cannot be maximized either.
+        latest = Ref(DialogState(gesture=MoveDialog))
+        input = InputState()
+        input.mouse_up[LeftButton] = true
+        input.was_double_clicked[LeftButton] = true
+        detect_click(test_dialog(latest[], latest, closed; resizable=false), input,
+            0.0f0, 0.0f0, PARENT_W, PARENT_H, Int32(0)).action()
+        @test latest[].gesture == NoDialogGesture && !latest[].maximized
+
+        @test !dialog_at_default_size(maximized).maximized
     end
 
     @testset "closing on release over the close button" begin

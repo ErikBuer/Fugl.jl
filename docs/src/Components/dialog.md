@@ -1,6 +1,7 @@
 # Dialog
 
 A window over the view behind it. Drag the title bar to move it, an edge or corner to resize it.
+Double-click the title bar to fill the whole available space, and again to put it back.
 
 ```@example Dialog
 using Fugl

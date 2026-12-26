@@ -198,7 +198,8 @@ the `$`, which is what a copy gives), and a line holding one grows its row pitch
 and ✕, and so knows which part is which — the title bar moves it, the ✕ closes it (on release, if
 the press began there), each corner or side resizes it with the opposite one fixed, never below its
 `min_width`/`min_height` (by default the size it was given). Moves and resizes are anchored to the
-press in `DialogState`, not accumulated per frame. `show_title=false` drops the title bar, line and
+press in `DialogState`, not accumulated per frame. A double-click on the title bar sets
+`DialogState.maximized`: the dialog fills its parent, its offset and size kept for the way back. `show_title=false` drops the title bar, line and
 ✕ (the content brings its own close), and the margin around the content moves it instead.
 
 The pointer's shape is a property of the frame (`pointer_shape.jl`): the run loop resets it to the

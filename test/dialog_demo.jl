@@ -1,6 +1,7 @@
 using Fugl
 
-# Move it by the title bar, resize it by a corner or a side, close it with the ✕; the pointer changes over each.
+# Move it by the title bar, resize it by a corner or a side, close it with the ✕, double-click
+# the title bar to fill the window and again to put it back; the pointer changes over each.
 dialog_state = Ref(DialogState())
 dialog_open = Ref(true)
 # A click is a press and a release on different frames, so the reopen area's state must persist.

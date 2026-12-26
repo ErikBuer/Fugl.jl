@@ -30,12 +30,15 @@ are `nothing` for the size the dialog was given. A move or a resize is *anchored
 the dialog's rectangle at the press are kept (`press_x`, `press_y`, `press_rect`), and every frame
 of the drag places the dialog from the pointer's total travel since then — adding each frame's
 delta instead re-reads the value it is integrating, and clamping at an edge would then lose travel.
+
+While `maximized` the dialog fills its parent, and the offset and size are what it goes back to.
 """
 struct DialogState
     offset_x::Union{Nothing,Float32}
     offset_y::Union{Nothing,Float32}
     width::Union{Nothing,Float32}
     height::Union{Nothing,Float32}
+    maximized::Bool                 # Fills the parent; the four above are kept for when it is restored
     gesture::DialogGesture
     press_x::Float32
     press_y::Float32
@@ -47,6 +50,7 @@ function DialogState(;
     offset_y::Union{Nothing,Real}=nothing,
     width::Union{Nothing,Real}=nothing,
     height::Union{Nothing,Real}=nothing,
+    maximized::Bool=false,
     gesture::DialogGesture=NoDialogGesture,
     press_x::Real=0.0f0,
     press_y::Real=0.0f0,
@@ -55,7 +59,7 @@ function DialogState(;
     return DialogState(
         optional_float32(offset_x), optional_float32(offset_y),
         optional_float32(width), optional_float32(height),
-        gesture, Float32(press_x), Float32(press_y), Float32.(press_rect)
+        maximized, gesture, Float32(press_x), Float32(press_y), Float32.(press_rect)
     )
 end
 
@@ -64,12 +68,13 @@ function DialogState(state::DialogState;
     offset_y=state.offset_y,
     width=state.width,
     height=state.height,
+    maximized=state.maximized,
     gesture=state.gesture,
     press_x=state.press_x,
     press_y=state.press_y,
     press_rect=state.press_rect
 )
-    return DialogState(; offset_x, offset_y, width, height, gesture, press_x, press_y, press_rect)
+    return DialogState(; offset_x, offset_y, width, height, maximized, gesture, press_x, press_y, press_rect)
 end
 
 optional_float32(::Nothing) = nothing
@@ -77,4 +82,4 @@ optional_float32(value::Real) = Float32(value)
 
 """The same dialog at its given size, keeping where it was moved to — for when it shows something else."""
 dialog_at_default_size(state::DialogState) =
-    DialogState(state; width=nothing, height=nothing, gesture=NoDialogGesture)
+    DialogState(state; width=nothing, height=nothing, maximized=false, gesture=NoDialogGesture)
