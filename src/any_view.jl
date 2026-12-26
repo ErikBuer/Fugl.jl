@@ -68,7 +68,7 @@ table_interpret_view(view, x::Float32, y::Float32, width::Float32, height::Float
     (interpret_view(view, x, y, width, height, projection_matrix, cursor_position, window_size); nothing)
 table_detect_click(view, input_state::InputState, x::Float32, y::Float32, width::Float32, height::Float32, parent_z::Int32)::Any =
     detect_click(view, input_state, x, y, width, height, parent_z)::Union{ClickResult,Nothing}
-table_measure(view) = (size = measure(view); (Float32(size[1]), Float32(size[2])))
+table_measure(view) = (size=measure(view); (Float32(size[1]), Float32(size[2])))
 table_measure_width(view, available_height::Float32) = Float32(measure_width(view, available_height))
 table_measure_height(view, available_width::Float32) = Float32(measure_height(view, available_width))
 table_preferred_width(view) = Bool(preferred_width(view))
@@ -82,7 +82,7 @@ The [`ViewTable`](@ref) of view type `V`. Each `@cfunction` names `V` in its arg
 it is compiled for `V`; `Ref{V}` is how a boxed view arrives (as the `Any` it is passed as).
 `InputState` is mutable and arrives the same way, as a reference rather than a copy.
 """
-function view_table(::Type{V}) where {V<:AbstractView}
+@noinline function view_table(::Type{V}) where {V<:AbstractView}
     return ViewTable(
         @cfunction(table_interpret_view, Cvoid,
             (Ref{V}, Float32, Float32, Float32, Float32, Mat4{Float32}, Point2f, Size)),
@@ -100,7 +100,7 @@ end
 # A view built during precompilation and kept in a global would come back with null pointers.
 @noinline function null_view_table(view::AnyView)
     error("An AnyView was stored during precompilation, which empties its table. Build views " *
-          "in the UI function, or keep the view itself and wrap it when it is used.")
+        "in the UI function, or keep the view itself and wrap it when it is used.")
 end
 
 @inline function table_entry(view::AnyView, entry::Symbol)::Ptr{Cvoid}
@@ -143,8 +143,8 @@ layout_weight(view::AnyView)::Float32 =
 # built from themselves forever), so it is told not to limit it.
 let dont_limit = (args...) -> true
     for f in (AnyView, view_table, any_views, table_interpret_view, table_detect_click, table_measure,
-            table_measure_width, table_measure_height, table_preferred_width, table_preferred_height,
-            table_layout_weight)
+        table_measure_width, table_measure_height, table_preferred_width, table_preferred_height,
+        table_layout_weight)
         for method in methods(f)
             method.recursion_relation = dont_limit
         end

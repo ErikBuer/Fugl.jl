@@ -92,15 +92,15 @@ because `@cfunction` takes its types written out, and these come from `Args`.
 @generated function callback_pointer(::Type{R}, ::Type{Args}, ::Type{F}) where {R,Args,F}
     argument_types = Expr(:tuple, Ref{F}, map(receiving_type, Args.parameters)...)
     return quote
-        $(Expr(:meta, :inline))
+        $(Expr(:meta, :noinline))
         @cfunction($(CallAs{R}()), $(returned_type(R)), $argument_types)
     end
 end
 
 @noinline function null_callback_pointer()
     error("A callback built while a precompile or JuliaC image was generated was kept in a global, " *
-          "and the image emptied its pointer. Build callbacks when the program runs, in the UI " *
-          "function or an `__init__`.")
+        "and the image emptied its pointer. Build callbacks when the program runs, in the UI " *
+        "function or an `__init__`.")
 end
 
 @generated function (callback::Callback{R,Args})(arguments::Vararg{Any,N}) where {R,Args,N}
