@@ -42,27 +42,27 @@
 <polyline points="579.5,724.711 582.5,729.907" fill="none" stroke="rgb(51,51,51)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="706.511,597.7 711.707,600.7" fill="none" stroke="rgb(51,51,51)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="759,424.2 758.303,446.365 756.216,468.443 752.747,490.346 747.91,511.988 741.723,533.283 734.211,554.148 725.404,574.5 715.336,594.259 704.048,613.347 691.583,631.688 677.991,649.211 663.326,665.845 647.645,681.526 631.011,696.191 613.488,709.783 595.147,722.248 576.059,733.536 556.3,743.604 535.948,752.411 515.083,759.923 493.788,766.11 472.146,770.947 450.243,774.417 428.165,776.503 406,777.2 383.835,776.503 361.757,774.416 339.854,770.947 318.212,766.11 296.917,759.923 276.052,752.411 255.7,743.604 235.941,733.536 216.853,722.248 198.512,709.783 180.989,696.191 164.355,681.526 148.674,665.845 134.009,649.211 120.417,631.688 107.952,613.347 96.664,594.259 86.596,574.5 77.789,554.148 70.277,533.283 64.09,511.988 59.253,490.345 55.784,468.443 53.697,446.365 53,424.2 53.697,402.035 55.784,379.957 59.253,358.054 64.09,336.412 70.277,315.117 77.789,294.252 86.596,273.9 96.664,254.141 107.952,235.053 120.417,216.712 134.009,199.189 148.674,182.555 164.355,166.874 180.989,152.209 198.512,138.617 216.853,126.152 235.941,114.864 255.7,104.796 276.052,95.989 296.917,88.477 318.212,82.29 339.854,77.453 361.757,73.983 383.835,71.897 406,71.2 428.165,71.897 450.243,73.983 472.146,77.453 493.788,82.29 515.083,88.477 535.948,95.989 556.3,104.796 576.059,114.864 595.147,126.152 613.488,138.617 631.011,152.209 647.645,166.874 663.326,182.555 677.991,199.189 691.583,216.712 704.048,235.053 715.336,254.141 725.404,273.9 734.211,294.252 741.723,315.117 747.91,336.412 752.747,358.054 756.217,379.958 758.303,402.035 759,424.2" fill="none" stroke="rgb(230,230,230)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="706.045" cy="424.2" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
-<circle cx="621.501" cy="328.253" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
-<circle cx="593.201" cy="216.293" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
-<circle cx="500.266" cy="134.08" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
-<circle cx="377.436" cy="152.434" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
-<circle cx="259.393" cy="170.269" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
-<circle cx="158.878" cy="244.656" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
-<circle cx="180.122" cy="376.188" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
-<circle cx="97.004" cy="489.879" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
-<circle cx="218.997" cy="560.066" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
-<circle cx="280.62" cy="641.364" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
-<circle cx="376.292" cy="706.851" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
-<circle cx="490.896" cy="685.482" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
-<circle cx="620.73" cy="662.682" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
-<circle cx="642.36" cy="529.434" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
-<circle cx="636.31" cy="424.2" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
-<text x="385" y="504" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="42" lengthAdjust="spacing">0.1971</text>
-<text x="385" y="574.6" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="42" lengthAdjust="spacing">0.3942</text>
-<text x="385" y="645.2" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="42" lengthAdjust="spacing">0.5913</text>
-<text x="385" y="715.8" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="42" lengthAdjust="spacing">0.7884</text>
-<text x="385" y="786.4" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="42" lengthAdjust="spacing">0.9854</text>
+<circle cx="676.078" cy="424.2" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<circle cx="677.245" cy="303.434" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<circle cx="574.315" cy="237.268" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<circle cx="484.084" cy="183.881" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<circle cx="375.741" cy="136.308" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<circle cx="295.046" cy="232.022" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<circle cx="218.224" cy="287.773" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<circle cx="187.286" cy="377.711" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<circle cx="156.728" cy="477.184" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<circle cx="216.047" cy="562.209" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<circle cx="245.545" cy="702.115" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<circle cx="375.678" cy="712.694" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<circle cx="500.941" cy="716.398" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<circle cx="602.287" cy="642.199" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<circle cx="604.976" cy="512.79" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<circle cx="712.068" cy="424.2" r="11.25" fill="rgb(204,102,102)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<text x="381.5" y="504" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing">0.19674</text>
+<text x="381.5" y="574.6" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing">0.39348</text>
+<text x="381.5" y="645.2" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing">0.59023</text>
+<text x="381.5" y="715.8" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing">0.78697</text>
+<text x="381.5" y="786.4" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing">0.98371</text>
 <text x="767" y="428.4" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing">0°</text>
 <text x="714.197" y="244.4" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="21" lengthAdjust="spacing">30°</text>
 <text x="579.5" y="109.703" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="21" lengthAdjust="spacing">60°</text>
