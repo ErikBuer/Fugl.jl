@@ -53,6 +53,12 @@ function component_zoo()::AbstractView
         Legend(lines),
         # A bus, whose text is placed per frame by what fits between its crossings.
         FixedHeight(Plot(AbstractPlotElement[BusPlotElement([0, 8, 16], [8, 16, 24], ["7E", "A5", "0F"])]), 60.0f0),
+        # A triangle mesh, coloured by value and with its edges.
+        FixedHeight(Plot(AbstractPlotElement[MeshPlotElement(Point2f[(0, 0), (1, 0), (1, 1), (0, 1)],
+            [(1, 2, 3), (1, 3, 4)]; vertex_values=Float32[0, 1, 2, 1], show_edges=true)]), 60.0f0),
+        # Arrows, coloured by their length.
+        FixedHeight(Plot(AbstractPlotElement[VectorPlotElement(Point2f[(0, 0), (1, 0)], Point2f[(1, 1), (0, 2)];
+            color_by_magnitude=true)]), 60.0f0),
         # A tiny surface, so the 3D path — the projection, the facet sort and the batched mesh —
         # is compiled and exercised by every backend the zoo is rendered through.
         FixedHeight(Plot3(AbstractPlotElement[SurfaceElement(surface_z)]), 120.0f0),
