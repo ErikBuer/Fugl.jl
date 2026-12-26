@@ -116,10 +116,23 @@ delay, an easing. Each wake draws `SETTLE_FRAMES`, since a click's effect shows 
 window still draws every `idle_redraw_interval` (1 s) as a safety net. **Anything that changes on screen
 without input must ask** — otherwise it waits for that safety net.
 
+### Animation (`src/Transition.jl`)
+
+A value that moves is a `Transition{T}` in the component's state — `from`, `to`, start, duration,
+`Easing` — and where it is now is a function of the clock, so animating changes no state and fires no
+callback per frame. `retarget(t, to; duration)` from the action that changes the destination (it starts
+from the current value, so an interrupted animation turns around); `transition_value(t)` in layout and
+hit testing; `animate!(t)` in `interpret_view`, which also asks for the next frame. All read
+`frame_time()`, one time per frame (`begin_frame_time!` sets it, in tests too), never `time()`, so
+`detect_click` and drawing agree. Animate a *fraction* where the ends can move meanwhile (`Dialog`'s
+`expansion`), the value itself where they cannot (a color). `Easing` is an enum, not a function, so
+that it trims.
+
 ### Component organization
 
 - `src/components/` — primitives: layout (Row, Column, Align*, Padding, Fixed*/Intrinsic*/Flexible* sizing wrappers), Container/BaseContainer, text, text_editor, table, scroll_area, slider, image, etc. Registered and exported via `src/components.jl` (include order matters — files depend on earlier ones).
 - `src/composite_components/` — built from primitives: buttons, TextField, NumberField, dropdown, modal, tooltip, tree, file_explorer, and the plot family (cartesian `plot/`, `polar_plot/`, `smith_plot/`, and `plot3/` — the one 3D plot, `Plot3`, whose axes (`plot3/axes/`) make it a box, spherical or cylindrical plot).
+- **A new file for a struct and its methods is named after the struct**, capitals included (`DialogState.jl`, `Transition.jl`); lowercase names are for files of functions. Older `*_state.jl` and `*_style.jl` files keep their names.
 - **A one-line control is `control_height(style)` tall** (`text_editor_style.jl`): text size, padding above and below, and a point. `TextField`, `FormattedTextField` and the dropdown's button all measure through it, so controls given the same text size and padding line up in a row; a new one-line control measures through it too, never through its own sum.
 - Interactive components follow the Container pattern: a base style plus optional `hover_style`/`pressed_style`/`disabled_style`, selected per-frame from an `InteractionState` (an immutable struct with copy-with-modifications constructors).
 
@@ -198,7 +211,9 @@ the `$`, which is what a copy gives), and a line holding one grows its row pitch
 and ✕, and so knows which part is which — the title bar moves it, the ✕ closes it (on release, if
 the press began there), each corner or side resizes it with the opposite one fixed, never below its
 `min_width`/`min_height` (by default the size it was given). Moves and resizes are anchored to the
-press in `DialogState`, not accumulated per frame. `show_title=false` drops the title bar, line and
+press in `DialogState`, not accumulated per frame. A double-click on the title bar sets
+`DialogState.maximized`: the dialog fills its parent, its offset and size kept for the way back,
+and `expansion` the `Transition` between the two (`DialogStyle.maximize_duration`). `show_title=false` drops the title bar, line and
 ✕ (the content brings its own close), and the margin around the content moves it instead.
 
 The pointer's shape is a property of the frame (`pointer_shape.jl`): the run loop resets it to the

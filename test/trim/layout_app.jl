@@ -1,8 +1,8 @@
 # A program that `juliac --trim=safe` compiles with no verifier errors, and that runs: it lays out,
 # clicks, sends a key to and draws (under `NullBackend`) the converted containers around a view of
-# its own. What TODO.md's items are checked against; add to it as more of Fugl trims.
+# its own.
 #
-#   julia --project=<env with JuliaC and Fugl> -m JuliaC --output-exe layout_app --project <env> \
+#   julia --project=test/trim -m JuliaC --output-exe layout_app --project test/trim \
 #       --trim=safe --experimental test/trim/layout_app.jl
 #   ./layout_app    # clicks: 11, pressed: false, swatches drawn: 20  (as `julia test/trim/layout_app.jl`)
 #
@@ -20,7 +20,7 @@ Fugl.measure_height(view::Swatch, ::Float32) = view.height
 Fugl.preferred_height(::Swatch) = true
 const drawn = Ref(0)
 function Fugl.interpret_view(view::Swatch, x::Float32, y::Float32, width::Float32, height::Float32,
-        projection::Fugl.Mat4{Float32}, cursor::Fugl.Point2f, window::Fugl.Size)
+    projection::Fugl.Mat4{Float32}, cursor::Fugl.Point2f, window::Fugl.Size)
     drawn[] += 1
     Fugl.draw_rectangle(Fugl.current_backend(), Fugl.generate_rectangle_vertices(x, y, width, height),
         Fugl.Vec4f(1, 0, 0, 1), projection)
