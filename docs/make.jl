@@ -82,6 +82,8 @@ makedocs(
                     "Components/plot/cartesian/colorbar.md",
                     "Components/plot/cartesian/area_elements.md",
                     "Components/plot/cartesian/rectangles.md",
+                    "Components/plot/cartesian/mesh.md",
+                    "Components/plot/cartesian/vectors.md",
                     "Components/plot/cartesian/bus_plot.md",
                     "Components/plot/cartesian/text_annotation.md",
                     "Components/plot/cartesian/plot_style.md",

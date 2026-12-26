@@ -135,7 +135,8 @@ end
     element_content_hash(element, seed) -> UInt64
 
 One element's part of `plot_elements_hash`: its type, then each field — a `Float32` array through
-`words_hash`, anything else through `hash`. Generated per element type, so each field is read as
+`words_hash`, points and a mesh's faces through `plot3_bits_hash` (`Base.hash` samples a large
+array), anything else through `hash`. Generated per element type, so each field is read as
 its own type.
 """
 @generated function element_content_hash(element, seed::UInt64)::UInt64
@@ -143,7 +144,13 @@ its own type.
     for name in fieldnames(element)
         push!(steps, quote
             value = getfield(element, $(QuoteNode(name)))
-            h = value isa Array{Float32} ? words_hash(vec(value), h) : hash_step(h, UInt64(hash(value)))
+            h = if value isa Array{Float32}
+                words_hash(vec(value), h)
+            elseif value isa Union{Vector{Point2f},Vector{NTuple{3,Int32}}}
+                plot3_bits_hash(value, h)
+            else
+                hash_step(h, UInt64(hash(value)))
+            end
         end)
     end
     return quote

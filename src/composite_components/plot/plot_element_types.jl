@@ -7,7 +7,7 @@ The plot element types a 2D `Plot` draws, in the order `as_plot_element` asks fo
 """
 const PLOT2_ELEMENT_TYPES = (LinePlotElement, ScatterPlotElement, StemPlotElement, XAreaElement, YAreaElement,
     RectanglesPlotElement, PlotTextElement, VerticalColorbar, HorizontalColorbar, BusPlotElement, HeatmapElement,
-    MapTilesElement)
+    MeshPlotElement, VectorPlotElement, MapTilesElement)
 
 """
 The element types a `Plot3` draws, in the order `as_plot3_element` asks for them.

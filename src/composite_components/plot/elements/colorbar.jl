@@ -37,9 +37,9 @@ function VerticalColorbar(
     return VerticalColorbar(colormap, value_range_f32, label, Int32(gradient_pixels), muted, hovered)
 end
 
-# Convenience constructor to extract from heatmap
+# Convenience constructor to extract from a heatmap, a mesh or arrows coloured by value
 function VerticalColorbar(
-    heatmap::HeatmapElement;
+    heatmap::Union{HeatmapElement,MeshPlotElement,VectorPlotElement};
     label::String="",
     gradient_pixels::Int=240,
     muted::Bool=false,
@@ -92,9 +92,9 @@ function HorizontalColorbar(
     return HorizontalColorbar(colormap, value_range_f32, label, Int32(gradient_pixels), muted, hovered)
 end
 
-# Convenience constructor to extract from heatmap
+# Convenience constructor to extract from a heatmap, a mesh or arrows coloured by value
 function HorizontalColorbar(
-    heatmap::HeatmapElement;
+    heatmap::Union{HeatmapElement,MeshPlotElement,VectorPlotElement};
     label::String="",
     gradient_pixels::Int=240,
     muted::Bool=false,

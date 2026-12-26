@@ -221,6 +221,39 @@ function render_legend_sample(element::StemPlotElement, center_x::Float32, cente
     draw_markers(current_backend(), batch, projection_matrix)
 end
 
+function render_legend_sample(element::MeshPlotElement, center_x::Float32, center_y::Float32, sample_width::Float32, sample_height::Float32, projection_matrix::Mat4{Float32})
+    # A swatch of the fill: its colour, or the colormap from low to high in a few steps
+    width = sample_width * 2.0f0 / 3.0f0
+    half_height = sample_height / 4.0f0
+    left = center_x - width / 2.0f0
+    steps = isempty(element.values) ? 1 : 8
+    mesh = TriangleMesh()
+    for step in 1:steps
+        x0 = left + width * (step - 1) / steps
+        x1 = left + width * step / steps
+        red, green, blue = colormap_color(element.colormap, (step - 0.5f0) / steps)
+        color = steps == 1 ? element.color : Vec4f(red, green, blue, 1.0f0)
+        element.muted && (color = Vec4f(color[1], color[2], color[3], color[4] * 0.4f0))
+        add_quad!(mesh, Point2f(x0, center_y - half_height), Point2f(x1, center_y - half_height),
+            Point2f(x1, center_y + half_height), Point2f(x0, center_y + half_height), color)
+    end
+    draw_triangle_mesh(current_backend(), mesh, projection_matrix)
+end
+
+function render_legend_sample(element::VectorPlotElement, center_x::Float32, center_y::Float32, sample_width::Float32, sample_height::Float32, projection_matrix::Mat4{Float32})
+    # One arrow in the element's style, from the middle of the scale when it is coloured by magnitude
+    low, high = element.value_range
+    color = vector_color(element, (low + high) / 2.0f0)
+    element.muted && (color = Vec4f(color[1], color[2], color[3], color[4] * 0.4f0))
+    shafts, heads = LineBatch(), TriangleMesh()
+    reach = Point2f(sample_width / 3.0f0, 0.0f0)
+    center = Point2f(center_x, center_y)
+    add_arrow!(shafts, heads, center - reach, center + reach, color, element.width, element.head_size,
+        element.line_style, arrow_softness())
+    draw_lines(current_backend(), shafts, projection_matrix)
+    draw_triangle_mesh(current_backend(), heads, projection_matrix)
+end
+
 # Fallback for other element types
 function render_legend_sample(element::AbstractPlotElement, center_x::Float32, center_y::Float32, sample_width::Float32, sample_height::Float32, projection_matrix::Mat4{Float32})
     # Default: draw nothing

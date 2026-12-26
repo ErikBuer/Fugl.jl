@@ -20,6 +20,8 @@ if FULL_TESTS
     include("test_geometry.jl")
     include("test_tick_label_formatting.jl")
     include("test_plot_data.jl")
+    include("test_plot_mesh.jl")
+    include("test_plot_vectors.jl")
     include("test_input_clip.jl")
     include("test_animation.jl")
     include("test_dialog.jl")

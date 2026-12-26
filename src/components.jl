@@ -212,7 +212,7 @@ export Plot, PlotView, PlotStyle
 export AbstractTickFormat, NumericTickFormat, UnitTickFormat, NUMERIC_TICKS, PiTicks, TurnTicks, NegatedTickFormat, LogTickFormat
 export PlotState, reset_plot_view_bounds, calculate_bounds_from_elements
 export LinePlotElement, ScatterPlotElement, StemPlotElement, HeatmapElement
-export XAreaElement, YAreaElement, PlotTextElement, BusPlotElement, RectanglesPlotElement
+export XAreaElement, YAreaElement, PlotTextElement, BusPlotElement, RectanglesPlotElement, MeshPlotElement, VectorPlotElement
 export AbstractPlotElement
 export toggle_mute, toggle_hover
 export MarkerType, CIRCLE, TRIANGLE, RECTANGLE, CROSS
