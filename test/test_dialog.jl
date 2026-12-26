@@ -125,16 +125,44 @@ end
         rect_of(state) = dialog_rect(test_dialog(state, Ref(state), closed), 0.0f0, 0.0f0, PARENT_W, PARENT_H)
         full = (0.0f0, 0.0f0, PARENT_W, PARENT_H)
         start = DialogState(offset_x=40, offset_y=30, width=320, height=200)
+        # The clock is the test's: `settle` gives a state's animation the time to finish.
+        clock = 100.0
+        Fugl.begin_frame_time!(clock)
+        settle(state) = (clock += 1.0; Fugl.begin_frame_time!(clock); state)
 
         double_click(state, px, py) = begin
             pressed, _ = dialog_frame(state, closed, px, py; pressed=true, down=true)
             dialog_frame(pressed, closed, px, py; up=true, double=true)[1]
         end
         maximized = double_click(start, 140, 30 + title_y - fy)
+
+        # On its way: at its own place first, then growing, and turned around without a jump.
+        @test rect_of(maximized) == (40.0f0, 30.0f0, 320.0f0, 200.0f0)
+        Fugl.begin_frame_time!(clock + 0.05)
+        halfway = rect_of(maximized)
+        @test 0 < halfway[1] < 40 && 320 < halfway[3] < PARENT_W
+        turned = Fugl.toggle_dialog_maximized(maximized; duration=0.2)
+        @test !turned.maximized && all(isapprox.(rect_of(turned), halfway; atol=0.01))
+        # Drawing it asks for the next frame while it moves, and for none once it is there.
+        draw(state) = (Fugl.begin_redraw_requests!();
+            render_headless(() -> test_dialog(state, Ref(state), closed); width=PARENT_W, height=PARENT_H);
+            Fugl.NEXT_REDRAW_DEADLINE[] < Inf)
+        @test draw(maximized)
+        settle(maximized)
+        @test !draw(maximized)
+
+        # Grabbed on its way back, it is dragged from its own place, without a jump.
+        returning = Fugl.toggle_dialog_maximized(maximized; duration=0.2)
+        Fugl.begin_frame_time!(clock + 0.1)
+        grabbed, _ = dialog_frame(returning, closed, 200, rect_of(returning)[2] + title_y - fy; pressed=true, down=true)
+        @test grabbed.gesture == MoveDialog && rect_of(grabbed) == rect_of(returning)
+        dragged, _ = dialog_frame(grabbed, closed, 210, rect_of(returning)[2] + title_y - fy; pressed=true)
+        @test rect_of(settle(dragged)) == (50.0f0, 30.0f0, 320.0f0, 200.0f0)
+
         @test maximized.gesture == NoDialogGesture
         @test rect_of(maximized) == full
         # The size and place it had are kept, and a second double-click gives them back.
-        @test rect_of(double_click(maximized, 400, title_y - fy)) == (40.0f0, 30.0f0, 320.0f0, 200.0f0)
+        @test rect_of(settle(double_click(maximized, 400, title_y - fy))) == (40.0f0, 30.0f0, 320.0f0, 200.0f0)
 
         # The top's resize band counts; a single click, a side and the content do not.
         @test double_click(start, 140, 32).maximized
@@ -155,6 +183,7 @@ end
         pressed, _ = dialog_frame(maximized, closed, 400, 10; pressed=true, down=true)
         @test dialog_frame(pressed, closed, 402, 12; pressed=true)[1].maximized
         torn, _ = dialog_frame(pressed, closed, 400, 60; pressed=true)
+        settle(torn)
         @test !torn.maximized && rect_of(torn) == (240.0f0, 50.0f0, 320.0f0, 200.0f0)
         moved, _ = dialog_frame(torn, closed, 420, 70; pressed=true)
         @test rect_of(moved) == (260.0f0, 60.0f0, 320.0f0, 200.0f0)
@@ -168,7 +197,9 @@ end
             0.0f0, 0.0f0, PARENT_W, PARENT_H, Int32(0)).action()
         @test latest[].gesture == NoDialogGesture && !latest[].maximized
 
-        @test !dialog_at_default_size(maximized).maximized
+        @test rect_of(dialog_at_default_size(maximized))[3:4] == (200.0f0, 100.0f0)
+        @test rect_of(DialogState(maximized=true)) == full  # Set from code: there at once
+        Fugl.end_frame_time!()
     end
 
     @testset "closing on release over the close button" begin

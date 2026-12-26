@@ -21,6 +21,7 @@ if FULL_TESTS
     include("test_tick_label_formatting.jl")
     include("test_plot_data.jl")
     include("test_input_clip.jl")
+    include("test_animation.jl")
     include("test_dialog.jl")
     include("test_content_scale.jl")
     include("test_any_view.jl")

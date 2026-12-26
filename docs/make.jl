@@ -108,6 +108,7 @@ makedocs(
         "exporting.md",
         "adding_shaders.md",
         "interaction.md",
+        "animation.md",
         "api_reference.md",
     ],
     doctest=true,

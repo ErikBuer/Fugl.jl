@@ -1,5 +1,5 @@
-include("dialog_state.jl")
-include("dialog_style.jl")
+include("DialogState.jl")
+include("DialogStyle.jl")
 
 """
 A window over the rest of the view: a frame with a title bar, a close button in its upper right
@@ -77,11 +77,16 @@ apply_layout(::DialogView, x::Float32, y::Float32, width::Float32, height::Float
 
 Where the dialog's frame is in a parent at `x, y, width, height`: at its state's size (its given
 size until resized), no smaller than its minimum, and kept wholly inside the parent — or all of the
-parent while it is maximized.
+parent while it is maximized, and in between while it moves from one to the other.
 """
 function dialog_rect(view::DialogView, x::Float32, y::Float32, width::Float32, height::Float32)
+    restored = dialog_restored_rect(view, x, y, width, height)
+    return interpolate(restored, (x, y, width, height), transition_value(view.state.expansion))
+end
+
+"""Where the dialog's frame is when it is not maximized."""
+function dialog_restored_rect(view::DialogView, x::Float32, y::Float32, width::Float32, height::Float32)
     state = view.state
-    state.maximized && return (x, y, width, height)
     (frame_width, frame_height) = dialog_restored_size(view, width, height)
     offset_x = something(state.offset_x, (width - frame_width) / 2.0f0)
     offset_y = something(state.offset_y, (height - frame_height) / 2.0f0)
@@ -206,7 +211,8 @@ function dragged_maximized_state(view::DialogView, pointer_x::Float32, pointer_y
     (width, height) = dialog_restored_size(view, parent_width, parent_height)
     offset_x = clamp(pointer_x - state.press_x / parent_width * width, 0.0f0, parent_width - width)
     offset_y = clamp(pointer_y - state.press_y, 0.0f0, parent_height - height)
-    return DialogState(state; offset_x, offset_y, maximized=false,
+    restored = toggle_dialog_maximized(state; duration=view.style.maximize_duration)
+    return DialogState(restored; offset_x, offset_y,
         press_x=pointer_x, press_y=pointer_y, press_rect=(offset_x, offset_y, width, height))
 end
 
@@ -260,6 +266,7 @@ end
 function interpret_view(view::DialogView, x::Float32, y::Float32, width::Float32, height::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)
     interpret_view(view.background, x, y, width, height, projection_matrix, cursor_position, window_size)
 
+    animate!(view.state.expansion)  # `dialog_rect` reads it; this asks for the frames it takes.
     style = view.style
     draw_rectangle(current_backend(), generate_rectangle_vertices(x, y, width, height), style.overlay_color, projection_matrix)
 
@@ -346,8 +353,9 @@ function detect_click(view::DialogView, input_state::InputState, x::Float32, y::
         request_pointer!(dialog_gesture_pointer(state.gesture))
 
         if input_state.mouse_up[LeftButton] || input_state.button_state[LeftButton] != IsPressed
-            maximized = xor(state.maximized, toggles_maximized(view, state.gesture, input_state))
-            finished = DialogState(state; maximized, gesture=NoDialogGesture)
+            toggled = toggles_maximized(view, state.gesture, input_state) ?
+                      toggle_dialog_maximized(state; duration=view.style.maximize_duration) : state
+            finished = DialogState(toggled; gesture=NoDialogGesture)
             close = state.gesture == PressCloseButton &&
                     dialog_gesture_at(view, frame, pointer_x, pointer_y) == PressCloseButton
             return ClickResult(z, () -> begin
@@ -367,11 +375,13 @@ function detect_click(view::DialogView, input_state::InputState, x::Float32, y::
     if zone != NoDialogGesture && input_state.mouse_down[LeftButton]
         if toggles_maximized(view, zone, input_state)
             # A trackpad tap can go down and up within one frame: there is no gesture left to start.
-            toggled = DialogState(state; maximized=!state.maximized)
+            toggled = toggle_dialog_maximized(state; duration=view.style.maximize_duration)
             blur(view.background)
             return ClickResult(z, () -> view.on_state_change(toggled))
         end
-        (frame_x, frame_y, frame_width, frame_height) = frame
+        # Its own place, not where it is drawn: the two differ while it is still on its way back, and
+        # the drag moves the place it is on its way to.
+        (frame_x, frame_y, frame_width, frame_height) = dialog_restored_rect(view, x, y, width, height)
         pressed = DialogState(state;
             gesture=zone,
             press_x=pointer_x - x,

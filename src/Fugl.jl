@@ -47,6 +47,9 @@ include("gcsafe_io.jl")
 # Upating frames on changes
 include("frame_pacing.jl")
 export request_redraw!, request_redraw_after!, @spawn_redrawing, close_window!
+include("Transition.jl")
+export Transition, Easing, LinearEasing, EaseOut, EaseInOut
+export transition_value, retarget, animate!, is_animating, frame_time
 export RenderBackend, GLBackend, NullBackend
 export current_backend, with_backend, render_headless, reset_all_caches!
 export vector_output
@@ -305,6 +308,7 @@ function run(ui_function::Function;
             frames_owed = wait_for_next_frame(gl_window, frames_owed - 1, idle_interval)
         end
     finally
+        end_frame_time!()  # A frame that threw did not get to it.
         # No wake may be posted to a window being destroyed.
         set_wake_target_open!(false)
         # Clean up - destroy window first to release OpenGL context
@@ -345,6 +349,7 @@ function draw_frame!(ui_function::F, gl_window::GLFW.Window, input::InputState, 
     frame_count::Int, fps::Float64, debug_overlay::O, frames_between_gc::Int) where {F,O}
     begin_render_cache_frame!()
     begin_redraw_requests!()
+    begin_frame_time!()
 
     # Update window size and DPI scaling
     window_width, window_height = GLFW.GetWindowSize(gl_window)
@@ -436,6 +441,7 @@ function draw_frame!(ui_function::F, gl_window::GLFW.Window, input::InputState, 
         # Swap buffers and poll events
         GLFW.SwapBuffers(gl_window)
     end
+    end_frame_time!()
     return nothing
 end
 

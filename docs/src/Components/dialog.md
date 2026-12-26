@@ -2,6 +2,7 @@
 
 A window over the view behind it. Drag the title bar to move it, an edge or corner to resize it.
 Double-click the title bar to fill the whole available space, and again to put it back.
+`DialogStyle(maximize_duration=...)` sets how many seconds that takes, `0` for at once.
 
 ```@example Dialog
 using Fugl
