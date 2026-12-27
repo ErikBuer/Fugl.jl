@@ -33,6 +33,7 @@ function component_zoo()::AbstractView
         CheckBox(false; label="Unchecked"),
         HorizontalSlider(SliderState(0.4f0, 0.0f0, 1.0f0)),
         FixedHeight(VerticalSlider(SliderState(0.6f0, 0.0f0, 1.0f0); steps=5), 80.0f0),
+        Row(AnyView[RotarySlider(RotarySliderState(0.7f0, 0.0f0, 1.0f0)), RotarySlider(RotarySliderState(Int, -20, -50, 50; default_value=0); bipolar=true, steps=11)]),
         Spinner(),
         CursorSpinner(TextLabel("busy"); active=true),
         TextButton("Press me"),

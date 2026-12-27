@@ -89,7 +89,9 @@ export DropArea
 
 include("components/slider/HorizontalSlider.jl")
 include("components/slider/VerticalSlider.jl")
+include("components/slider/RotarySlider.jl")
 export HorizontalSlider, VerticalSlider, SliderState, SliderStyle
+export RotarySlider, RotarySliderState, RotarySliderStyle
 
 include("components/text/Text.jl")
 export TextLabel, TextStyle
