@@ -1,6 +1,6 @@
-# HorizontalSlider
+# Sliders
 
-The HorizontalSlider component provides interactive value selection with support for state management, visual feedback, and discrete step snapping.
+`HorizontalSlider` and `VerticalSlider` using `SliderState` and `SliderStyle`.
 
 ## Slider with State Management and Steps
 
@@ -483,3 +483,142 @@ nothing #hide
 ```
 
 ![Slider Sizing Examples](slider_sizes.svg)
+
+## VerticalSlider: an equalizer
+
+`VerticalSlider` is `HorizontalSlider` stood upright: the minimum at the bottom, the maximum at the top,
+the fill rising from the bottom. It takes the same `SliderState` and `SliderStyle`, the style's sizes
+read across: `track_height` is the track's width, `handle_width` the handle's height, and
+`min_width` the slider's minimum height. It keeps its own width and takes the height it is given, so
+in an `IntrinsicColumn` it fills what the labels leave.
+
+``` @example SliderEqualizer
+using Fugl
+using Main.DocsPalette
+
+bands = ["31", "63", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"]
+band_states = [Ref(SliderState(Float32(g), -12.0f0, 12.0f0)) for g in (4, 3, 1, 0, -2, -1, 1, 3, 5, 6)]
+master_state = Ref(SliderState(Int, 80, 0, 100))
+
+band_slider = demo_slider(radius=1.5f0, track_height=14.0f0, handle_width=10.0f0)
+master_slider = demo_slider(radius=1.5f0, track_height=20.0f0, handle_width=14.0f0,
+    handle_color=SECONDARY, fill_color=with_alpha(SECONDARY, 0.6f0), marker_color=nothing)
+
+# A fader: the value on top, the slider taking the height between, the name underneath.
+function fader(name, value_text, slider)
+    IntrinsicColumn([
+            IntrinsicHeight(AlignCenter(IntrinsicSize(TextLabel(value_text; style=demo_muted_text(size_points=12))))),
+            slider,
+            IntrinsicHeight(AlignCenter(IntrinsicSize(TextLabel(name; style=demo_text(size_points=12))))),
+        ], spacing=4.0f0)
+end
+
+function equalizer()
+    faders = [fader(bands[i], string(round(band_states[i][].value; digits=1)),
+                  VerticalSlider(band_states[i][]; steps=25, style=band_slider,
+                      on_state_change=s -> band_states[i][] = s))
+              for i in eachindex(bands)]
+    master = fader("Master", "$(master_state[].value) %",
+        VerticalSlider(master_state[]; style=master_slider,
+            on_state_change=s -> master_state[] = s))
+
+    Container(
+        IntrinsicColumn([
+                IntrinsicHeight(TextLabel("Equalizer (dB)"; style=demo_title())),
+                Row([faders..., master], spacing=6.0f0),
+            ], spacing=10.0f0),
+        style=demo_page()
+    )
+end
+
+screenshot(equalizer, "slider_equalizer.svg", 700, 360);
+nothing #hide
+```
+
+![Equalizer of vertical sliders](slider_equalizer.svg)
+
+## RotarySlider
+
+`RotarySlider`, lika a knob, as on a synthesizer.
+
+``` @example SliderRotary
+using Fugl
+using Main.DocsPalette
+
+# A synthesizer's device panel, the knobs in groups. Drag a knob up or down, scroll over it, or
+# double-click it to return it to its default.
+cutoff = Ref(RotarySliderState(0.6f0, 0.0f0, 1.0f0))          # Mapped to 20 Hz … 20 kHz
+resonance = Ref(RotarySliderState(Int, 30, 0, 100; default_value=0))
+drive = Ref(RotarySliderState(4.0f0, 0.0f0, 24.0f0; default_value=0.0f0))
+attack = Ref(RotarySliderState(10.0f0, 0.0f0, 2000.0f0))
+release = Ref(RotarySliderState(300.0f0, 0.0f0, 5000.0f0))
+pan = Ref(RotarySliderState(Int, 0, -50, 50))
+volume = Ref(RotarySliderState(-6.0f0, -36.0f0, 6.0f0; default_value=0.0f0))
+dry_wet = Ref(RotarySliderState(Int, 100, 0, 100))
+
+KNOB = RotarySliderStyle(diameter=44.0f0, track_color=BORDER, fill_color=SECONDARY,
+    body_color=RAISED, border_color=with_alpha(BORDER, 0.8f0), pointer_color=TEXT)
+KNOB_DRAGGING = RotarySliderStyle(diameter=44.0f0, track_color=BORDER, fill_color=SECONDARY,
+    body_color=RAISED, border_color=SECONDARY, pointer_color=TEXT)
+BIG_KNOB = RotarySliderStyle(diameter=64.0f0, arc_width=5.0f0, track_color=BORDER, fill_color=PRIMARY,
+    body_color=RAISED, border_color=with_alpha(BORDER, 0.8f0), pointer_color=TEXT, pointer_width=2.5f0)
+
+centered(view) = IntrinsicHeight(AlignCenter(IntrinsicSize(view)))
+
+# A knob with its name above and its value underneath, as on a device.
+function knob(name, state::Ref, value_text; style=KNOB, kwargs...)
+    IntrinsicColumn([
+            centered(TextLabel(name; style=demo_muted_text(size_points=11))),
+            centered(RotarySlider(state[]; style=style, dragging_style=KNOB_DRAGGING,
+                on_state_change=s -> state[] = s, kwargs...)),
+            centered(TextLabel(value_text; style=demo_text(size_points=12))),
+        ], spacing=4.0f0)
+end
+
+frequency_text(fraction) = (hz = 20 * 1000^fraction; hz < 1000 ? "$(round(Int, hz)) Hz" : "$(round(hz / 1000; digits=2)) kHz")
+time_text(ms) = ms < 1000 ? "$(round(Int, ms)) ms" : "$(round(ms / 1000; digits=2)) s"
+pan_text(p) = p == 0 ? "C" : p < 0 ? "$(-p)L" : "$(p)R"
+db_text(db) = "$(round(db; digits=1)) dB"
+
+function group(title, knobs)
+    Container(
+        IntrinsicColumn([
+                IntrinsicHeight(TextLabel(title; style=demo_title(size_points=13))),
+                IntrinsicHeight(Row(knobs, spacing=8.0f0)),
+            ], spacing=8.0f0),
+        style=demo_card()
+    )
+end
+
+function device()
+    Container(
+        IntrinsicColumn([
+                IntrinsicHeight(TextLabel("Analog Voice"; style=demo_title())),
+                IntrinsicHeight(Row([
+                    group("Filter", [
+                        knob("Cutoff", cutoff, frequency_text(cutoff[].value); style=BIG_KNOB),
+                        knob("Res", resonance, "$(resonance[].value) %"),
+                        knob("Drive", drive, db_text(drive[].value)),
+                    ]),
+                    group("Envelope", [
+                        knob("Attack", attack, time_text(attack[].value)),
+                        knob("Release", release, time_text(release[].value)),
+                    ]),
+                    group("Output", [
+                        knob("Pan", pan, pan_text(pan[].value); bipolar=true),
+                        knob("Volume", volume, db_text(volume[].value)),
+                        knob("Dry/Wet", dry_wet, "$(dry_wet[].value) %"; steps=11),
+                    ]),
+                ], spacing=10.0f0)),
+                IntrinsicHeight(TextLabel("Drag up or down · scroll · double-click to reset";
+                    style=demo_muted_text(size_points=11))),
+            ], spacing=10.0f0),
+        style=demo_page()
+    )
+end
+
+screenshot(device, "slider_rotary.svg", 760, 240);
+nothing #hide
+```
+
+![Device panel of rotary sliders](slider_rotary.svg)
