@@ -88,7 +88,8 @@ include("components/DropArea.jl")
 export DropArea
 
 include("components/slider/HorizontalSlider.jl")
-export HorizontalSlider, SliderState, SliderStyle
+include("components/slider/VerticalSlider.jl")
+export HorizontalSlider, VerticalSlider, SliderState, SliderStyle
 
 include("components/text/Text.jl")
 export TextLabel, TextStyle
