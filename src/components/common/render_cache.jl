@@ -8,12 +8,11 @@ mutable struct RenderCache
     cache_width::Int32                      # Cached framebuffer width
     cache_height::Int32                     # Cached framebuffer height
     is_valid::Bool                          # Whether cache is valid
-    last_bounds::Tuple{Float32,Float32,Float32,Float32}  # Last render bounds
     last_content_hash::UInt                 # Hash of content for change detection
     last_access::Float64                    # Timestamp of last access (for cleanup)
     last_access_frame::Int64                # Frame number of last access (for eviction)
 
-    RenderCache() = new(nothing, nothing, nothing, 0, 0, false, (0.0f0, 0.0f0, 0.0f0, 0.0f0), 0x0, time(), _render_cache_frame[])
+    RenderCache() = new(nothing, nothing, nothing, 0, 0, false, 0x0, time(), _render_cache_frame[])
 end
 
 # Global cache storage - maps cache IDs to their caches
@@ -101,9 +100,7 @@ end
 The framebuffer size a view of `width_points × height_points` caches itself at: its size in
 device pixels, scaled down uniformly when that would exceed the driver's largest framebuffer or
 [`RENDER_CACHE_MAX_PIXELS`](@ref). The view renders into it with a projection in points and the
-blit stretches it back over the view, so a capped cache is only softer, never misplaced. The
-width and height of the bounds handed to `should_invalidate_cache`/`update_cache!` must be these
-numbers, since those compare the bounds against the framebuffer's size.
+blit stretches it back over the view, so a capped cache is only softer, never misplaced.
 """
 function render_cache_pixel_size(width_points::Real, height_points::Real, scale_factor::Real)::Tuple{Int32,Int32}
     width = Float64(width_points) * Float64(scale_factor)
@@ -222,92 +219,6 @@ function is_framebuffer_valid(framebuffer_id::UInt32)::Bool
     ModernGL.glBindFramebuffer(ModernGL.GL_FRAMEBUFFER, current_fbo[])
 
     return is_complete
-end
-
-"""
-Check if a cache needs to be invalidated based on content hash and bounds.
-Each component should provide its own content_hash_func that captures all
-the state that affects rendering.
-"""
-function should_invalidate_cache(cache::RenderCache, content_hash::UInt, bounds::Tuple{Float32,Float32,Float32,Float32})::Bool
-    # Check if cache exists and is valid
-    if !cache.is_valid || cache.framebuffer === nothing
-        return true
-    end
-
-    # Check if framebuffer is still valid (important for window resize on macOS)
-    if !is_framebuffer_valid(cache.framebuffer)
-        return true
-    end
-
-    # Check if size changed
-    current_width = Int32(round(bounds[3]))  # Use round() for consistent sizing
-    current_height = Int32(round(bounds[4]))  # Use round() for consistent sizing
-    if cache.cache_width != current_width || cache.cache_height != current_height
-        return true
-    end
-
-    # Check if bounds changed (with small tolerance for floating point precision)
-    bounds_tolerance = 1.0f0
-    if abs(cache.last_bounds[1] - bounds[1]) > bounds_tolerance ||
-       abs(cache.last_bounds[2] - bounds[2]) > bounds_tolerance ||
-       abs(cache.last_bounds[3] - bounds[3]) > bounds_tolerance ||
-       abs(cache.last_bounds[4] - bounds[4]) > bounds_tolerance
-        return true
-    end
-
-    # Check if content changed
-    if cache.last_content_hash != content_hash
-        return true
-    end
-
-    return false
-end
-
-"""
-Update a cache that keeps the framebuffer it has with a new content hash and bounds.
-"""
-update_cache!(cache::RenderCache, content_hash::UInt, bounds::Tuple{Float32,Float32,Float32,Float32}) =
-    update_cache!(cache, something(cache.framebuffer), something(cache.color_texture), cache.depth_texture,
-        content_hash, bounds)
-
-"""
-Update a cache with new framebuffer, content hash, and bounds
-"""
-function update_cache!(cache::RenderCache, framebuffer::UInt32, color_texture::UInt32, depth_texture::Union{UInt32,Nothing},
-    content_hash::UInt, bounds::Tuple{Float32,Float32,Float32,Float32})
-    # Without GL the ids are all zero and there is nothing to reuse or free. Record the geometry
-    # so callers can still push a viewport, but leave the entry invalid so every frame re-renders
-    # its content instead of blitting a texture that does not exist.
-    if !gl_active()
-        cache.framebuffer = framebuffer
-        cache.color_texture = color_texture
-        cache.depth_texture = depth_texture
-        cache.cache_width = Int32(round(bounds[3]))
-        cache.cache_height = Int32(round(bounds[4]))
-        cache.is_valid = false
-        cache.last_bounds = bounds
-        cache.last_content_hash = content_hash
-        cache.last_access = time()
-        cache.last_access_frame = _render_cache_frame[]
-        return
-    end
-
-    # Clean up old framebuffer if it exists
-    if cache.framebuffer !== nothing && cache.framebuffer != framebuffer
-        cleanup_render_cache(cache)
-    end
-
-    cache.framebuffer = framebuffer
-    cache.color_texture = color_texture
-    cache.depth_texture = depth_texture
-    cache.cache_width = Int32(round(bounds[3]))  # Pixel, not points
-    cache.cache_height = Int32(round(bounds[4])) # Pixel, not points
-    cache.is_valid = true
-    cache.last_bounds = bounds
-    cache.last_content_hash = content_hash
-    cache.last_access = time()
-    cache.last_access_frame = _render_cache_frame[]
 end
 
 """
@@ -556,4 +467,175 @@ function draw_cached_texture(::GLBackend, texture_id::UInt32, x::Float32, y::Flo
             projection_matrix, texture_id)
     end
     return nothing
+end
+
+"""
+What [`refresh_render_cache!`](@ref) found: an area of no pixels (`CACHE_EMPTY`), no framebuffer
+to be had (`CACHE_UNAVAILABLE`), a framebuffer whose picture is out of date (`CACHE_STALE`), or
+one to blit as it is (`CACHE_FRESH`).
+"""
+@enum RenderCacheStatus CACHE_EMPTY CACHE_UNAVAILABLE CACHE_STALE CACHE_FRESH
+
+"""
+    refresh_render_cache!(cache, content_hash, width, height, with_depth)::RenderCacheStatus
+
+Bring `cache` up to date for a view of `width` × `height` points, short of drawing into it:
+whether its picture still holds, and if not its framebuffer made — or made again at a new size, or
+with the depth buffer it lacks — and the content hash recorded. The part of [`cached_draw`](@ref)
+that does not depend on what is drawn, and so is compiled once.
+
+The picture holds while the content hash and the size in pixels are what they were, and the
+framebuffer still exists — a window resize on macOS can take it away. Where the view is drawn is
+not asked: the picture is drawn at the framebuffer's origin, so a view that only moves is blitted
+at its new place.
+"""
+function refresh_render_cache!(cache::RenderCache, content_hash::UInt, width::Float32, height::Float32,
+    with_depth::Bool)::RenderCacheStatus
+    # In device pixels, so the texture is blitted one texel to a pixel.
+    width_pixels, height_pixels = render_cache_pixel_size(width, height, render_scale())
+    (width_pixels > 0 && height_pixels > 0) || return CACHE_EMPTY
+
+    framebuffer = cache.framebuffer
+    fits = cache.cache_width == width_pixels && cache.cache_height == height_pixels
+    if framebuffer !== nothing && fits && cache.is_valid && cache.last_content_hash == content_hash &&
+       is_framebuffer_valid(framebuffer)
+        return CACHE_FRESH
+    end
+
+    if framebuffer === nothing || !fits || (with_depth && cache.depth_texture === nothing)
+        new_framebuffer, color_texture, depth_texture = try
+            create_render_framebuffer(width_pixels, height_pixels; with_depth=with_depth)
+        catch e
+            @warn "Failed to create a render cache's framebuffer: $e"
+            return CACHE_UNAVAILABLE
+        end
+        # The framebuffer and textures it had. Without OpenGL there were none.
+        gl_active() && framebuffer !== nothing && cleanup_render_cache(cache)
+        cache.framebuffer = new_framebuffer
+        cache.color_texture = color_texture
+        cache.depth_texture = depth_texture
+        cache.cache_width = width_pixels
+        cache.cache_height = height_pixels
+    end
+
+    # Without OpenGL the ids are all zero and there is no picture to blit: the entry stays invalid,
+    # so every frame draws its content again.
+    cache.is_valid = gl_active()
+    cache.last_content_hash = content_hash
+    return CACHE_STALE
+end
+
+"""
+    cached_draw(draw, cache_id, content_hash, x, y, width, height, projection_matrix;
+        background=(0, 0, 0, 0), with_depth=false, cached=true)
+
+Draw a view through its render cache: into a framebuffer of its own when `content_hash` or its
+size has changed, and from that framebuffer's texture otherwise. `cache_id` names the cache, and
+is kept in the view's state (see `PlotState`'s `cache_id` for why it must be stable).
+
+`content_hash` covers everything the picture depends on. Where the view is drawn is not part of
+it: a view that only moves — in a scrolling page — is blitted at its new place, not drawn again.
+A `draw` whose picture does depend on its place (it captures the cursor's position, say) puts
+that in the hash.
+
+`draw(x, y, width, height, projection_matrix)` draws the content in the rectangle and with the
+projection it is handed — the framebuffer's own, with the origin at its corner, or the view's own
+when there is no framebuffer to draw into. It draws no background: the framebuffer is cleared to
+`background`, and where there is none `background` is drawn as a rectangle first (not at all when
+it is transparent, as it is by default).
+
+The content is drawn straight to its place, uncached:
+
+- on a vector backend ([`vector_output`](@ref)), which has no texture to blit, and where content
+  drawn into the cache's framebuffer would land at that framebuffer's origin;
+- with `cached=false`;
+- when the framebuffer cannot be made.
+
+`with_depth` gives the framebuffer a depth buffer, cleared with the colour;
+[`drawing_into_depth_cache`](@ref) tells `draw` whether it has one. A scissor clip around the view
+does not reach into the framebuffer (`push_framebuffer!` suspends it); it clips the blit.
+
+```julia
+cached_draw(view.state.cache_id, content_hash, x, y, width, height, projection_matrix;
+    background=view.style.background_color) do x, y, width, height, projection_matrix
+    draw_my_content(view, x, y, width, height, projection_matrix)
+end
+```
+"""
+function cached_draw(draw::F, cache_id::UInt64, content_hash::UInt, x::Float32, y::Float32, width::Float32,
+    height::Float32, projection_matrix::Mat4{Float32};
+    background=(0.0f0, 0.0f0, 0.0f0, 0.0f0), with_depth::Bool=false, cached::Bool=true) where {F}
+    # Styles disagree on whether a colour is a `Vec4` or a plain tuple.
+    color = Vec4{Float32}(background[1], background[2], background[3], background[4])
+
+    if !cached || vector_output(current_backend())
+        draw_uncached(draw, color, x, y, width, height, projection_matrix)
+        return nothing
+    end
+
+    cache = get_render_cache(cache_id)
+    status = refresh_render_cache!(cache, content_hash, width, height, with_depth)
+    status == CACHE_EMPTY && return nothing
+    if status == CACHE_UNAVAILABLE
+        draw_uncached(draw, color, x, y, width, height, projection_matrix)
+        return nothing
+    end
+
+    if status == CACHE_STALE
+        push_framebuffer!(something(cache.framebuffer))
+        push_viewport!(Int32(0), Int32(0), cache.cache_width, cache.cache_height)
+        try
+            clear_color_buffer(color[1], color[2], color[3], color[4]; depth=with_depth)
+            # In points, like the view's own, so the content is drawn as it would be in place.
+            framebuffer_projection = get_orthographic_matrix(0.0f0, width, height, 0.0f0, -1.0f0, 1.0f0)
+            draw(0.0f0, 0.0f0, width, height, framebuffer_projection)
+        finally
+            # Whatever `draw` threw, or every later frame draws into this framebuffer.
+            pop_viewport!()
+            pop_framebuffer!()
+        end
+    end
+
+    blit_render_cache(cache, x, y, width, height, projection_matrix)
+    return nothing
+end
+
+# [`cached_draw`](@ref) with no framebuffer. The background is a rectangle here: a clear would
+# mean the whole page, or the whole window.
+function draw_uncached(draw::F, color::Vec4{Float32}, x::Float32, y::Float32, width::Float32, height::Float32,
+    projection_matrix::Mat4{Float32}) where {F}
+    if color[4] > 0.0f0
+        draw_rectangle(current_backend(), generate_rectangle_vertices(x, y, width, height), color, projection_matrix)
+    end
+    draw(x, y, width, height, projection_matrix)
+    return nothing
+end
+
+"""
+    blit_render_cache(cache, x, y, width, height, projection_matrix)
+
+Draw `cache`'s texture over the rectangle, if it holds a picture. Without OpenGL it never does
+(`refresh_render_cache!`), and nothing is drawn.
+"""
+function blit_render_cache(cache::RenderCache, x::Float32, y::Float32, width::Float32, height::Float32,
+    projection_matrix::Mat4{Float32})
+    texture = cache.color_texture
+    (cache.is_valid && texture !== nothing) || return nothing
+    draw_cached_texture(current_backend(), texture, x, y, width, height, projection_matrix)
+    return nothing
+end
+
+"""
+    drawing_into_depth_cache(cache_id)::Bool
+
+Whether what is drawn now goes into `cache_id`'s framebuffer, and that has a depth buffer: true
+inside the `draw` of a [`cached_draw`](@ref) with `with_depth=true` on the GL backend, false where
+that `draw` is called to draw straight to its place — a vector export, or a framebuffer that could
+not be made — and so must sort what it draws itself.
+"""
+function drawing_into_depth_cache(cache_id::UInt64)::Bool
+    gl_active() || return false
+    cache = get(_render_caches, cache_id, nothing)
+    cache === nothing && return false
+    return cache.depth_texture !== nothing && cache.framebuffer === get_current_framebuffer()
 end

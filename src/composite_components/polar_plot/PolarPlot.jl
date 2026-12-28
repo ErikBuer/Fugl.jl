@@ -81,76 +81,10 @@ function interpret_view(
     cursor_position::Point2f,
     window_size::Size
 )
-    # A vector backend has no texture to cache or blit, and content rendered into the cache's
-    # framebuffer would land at that framebuffer's origin. Draw straight to the destination
-    # instead (see `vector_output`).
-    if vector_output(current_backend()) || !PLOT_RENDER_CACHE[]
-        draw_plot_background(view.style.background_color, x_points, y_points, width_points, height_points, projection_matrix)
-        render_polar_content(view, x_points, y_points, width_points, height_points, projection_matrix)
-        return
-    end
-
-    # Get DPI scaling to convert logical points to pixel coordinates
-    scale_factor = render_scale()
-
-    # The framebuffer is rendered in pixel coordinates to get the highest quality
-    cache_width_pixels, cache_height_pixels = render_cache_pixel_size(width_points, height_points, scale_factor)
-
-    if cache_width_pixels <= 0 || cache_height_pixels <= 0
-        return
-    end
-
-    # Get plot render cache
-    cache = get_render_cache(view.state.cache_id)
-
-    # Generate content hash
     content_hash = hash((plot_elements_hash(view.elements), view.state, view.style))
-    bounds_points = (x_points, y_points, width_points, height_points)
-    bounds_pixels = (Float32(x_points) * scale_factor, Float32(y_points) * scale_factor, Float32(cache_width_pixels), Float32(cache_height_pixels))
-
-    # Check if we need to redraw
-    needs_redraw = should_invalidate_cache(cache, content_hash, bounds_pixels)
-
-    if needs_redraw || !cache.is_valid
-        if cache.framebuffer === nothing || cache.cache_width != cache_width_pixels || cache.cache_height != cache_height_pixels
-            (framebuffer, color_texture, depth_texture) = create_render_framebuffer(cache_width_pixels, cache_height_pixels; with_depth=false)
-            update_cache!(cache, framebuffer, color_texture, depth_texture, content_hash, bounds_pixels)
-        else
-            update_cache!(cache, content_hash, bounds_pixels)
-        end
-
-        # Render to framebuffer
-        render_polar_plot_to_framebuffer(view, cache, width_points, height_points, projection_matrix)
-    end
-
-    if cache.is_valid && cache.color_texture !== nothing && cache_width_pixels > 0 && cache_height_pixels > 0
-        draw_cached_texture(current_backend(), cache.color_texture, x_points, y_points, width_points, height_points, projection_matrix)
-    end
-end
-
-function render_polar_plot_to_framebuffer(
-    view::PolarPlotView,
-    cache::RenderCache,
-    width_points::Float32,
-    height_points::Float32,
-    projection_matrix::Mat4{Float32}
-)
-    push_framebuffer!(cache.framebuffer)
-    push_viewport!(Int32(0), Int32(0), cache.cache_width, cache.cache_height)
-
-    try
-        # Clear framebuffer
-        bg = view.style.background_color
-        clear_color_buffer(bg[1], bg[2], bg[3], bg[4]; depth=true)
-
-        # Create framebuffer-specific projection matrix in points
-        fb_projection = get_orthographic_matrix(0.0f0, width_points, height_points, 0.0f0, -1.0f0, 1.0f0)
-
-        # Render content
-        render_polar_content(view, 0.0f0, 0.0f0, width_points, height_points, fb_projection)
-    finally
-        pop_viewport!()
-        pop_framebuffer!()
+    cached_draw(view.state.cache_id, content_hash, x_points, y_points, width_points, height_points, projection_matrix;
+        background=view.style.background_color, cached=PLOT_RENDER_CACHE[]) do x, y, width, height, projection
+        render_polar_content(view, x, y, width, height, projection)
     end
 end
 

@@ -74,7 +74,7 @@ Whether the backend records resolution-independent geometry.
 A vector backend cannot use the offscreen-framebuffer caches that `Plot`, `Rotate`, `TextBox`
 and friends rasterize into: there is no texture to blit, and the content would be emitted at the
 framebuffer's origin rather than where the component actually sits. Those components ask this
-and render their content directly at its final position instead — which is also what a vector
+(through [`cached_draw`](@ref)) and render their content directly at its final position instead — which is also what a vector
 target wants, since caching a texture buys nothing when the output is a list of shapes.
 """
 vector_output(::RenderBackend) = false

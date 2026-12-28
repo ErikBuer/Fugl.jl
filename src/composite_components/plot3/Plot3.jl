@@ -91,64 +91,14 @@ function interpret_view(
     cursor_position::Point2f,
     window_size::Size
 )
-    # A vector backend has no texture to cache or blit, and content rendered into the cache's
-    # framebuffer would land at that framebuffer's origin. Draw straight to the destination
-    # instead (see `vector_output`).
-    if vector_output(current_backend())
-        draw_plot_background(view.style.background_color, x_points, y_points, width_points, height_points, projection_matrix)
-        render_plot3_content(view, x_points, y_points, width_points, height_points, projection_matrix)
-        return
-    end
-
-    scale_factor = render_scale()
-    cache_width_pixels, cache_height_pixels = render_cache_pixel_size(width_points, height_points, scale_factor)
-    (cache_width_pixels > 0 && cache_height_pixels > 0) || return
-
-    cache = get_render_cache(view.state.cache_id)
     # With what has arrived in the background since (a globe's tiles), which changes the picture
     # without changing anything handed in.
     content_hash = hash((plot_elements_identity_hash(view.elements), view.state, view.style, PLOT_ASYNC_GENERATION[]))
-    bounds_pixels = (x_points * scale_factor, y_points * scale_factor,
-        Float32(cache_width_pixels), Float32(cache_height_pixels))
-
-    if should_invalidate_cache(cache, content_hash, bounds_pixels) || !cache.is_valid
-        # With a depth buffer, which the GPU path draws against (`plot3_gpu_draw.jl`).
-        if cache.framebuffer === nothing || cache.depth_texture === nothing ||
-           cache.cache_width != cache_width_pixels || cache.cache_height != cache_height_pixels
-            (framebuffer, color_texture, depth_texture) = create_render_framebuffer(cache_width_pixels, cache_height_pixels; with_depth=true)
-            update_cache!(cache, framebuffer, color_texture, depth_texture, content_hash, bounds_pixels)
-        else
-            update_cache!(cache, content_hash, bounds_pixels)
-        end
-
-        render_plot3_to_framebuffer(view, cache, width_points, height_points, projection_matrix)
-    end
-
-    if cache.is_valid && cache.color_texture !== nothing
-        draw_cached_texture(current_backend(), cache.color_texture, x_points, y_points, width_points, height_points, projection_matrix)
-    end
-end
-
-function render_plot3_to_framebuffer(
-    view::Plot3View,
-    cache::RenderCache,
-    width_points::Float32,
-    height_points::Float32,
-    projection_matrix::Mat4{Float32}
-)
-    push_framebuffer!(cache.framebuffer)
-    push_viewport!(Int32(0), Int32(0), cache.cache_width, cache.cache_height)
-
-    try
-        background = view.style.background_color
-        clear_color_buffer(background[1], background[2], background[3], background[4]; depth=true)
-
-        framebuffer_projection = get_orthographic_matrix(0.0f0, width_points, height_points, 0.0f0, -1.0f0, 1.0f0)
-        render_plot3_content(view, 0.0f0, 0.0f0, width_points, height_points, framebuffer_projection;
-            gpu=cache.depth_texture !== nothing)
-    finally
-        pop_viewport!()
-        pop_framebuffer!()
+    # With a depth buffer, which the GPU path draws against (`plot3_gpu_draw.jl`). Where there is
+    # none — a vector export — the plot sorts what it draws itself.
+    cached_draw(view.state.cache_id, content_hash, x_points, y_points, width_points, height_points, projection_matrix;
+        background=view.style.background_color, with_depth=true) do x, y, width, height, projection
+        render_plot3_content(view, x, y, width, height, projection; gpu=drawing_into_depth_cache(view.state.cache_id))
     end
 end
 

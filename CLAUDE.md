@@ -597,12 +597,18 @@ Two things make that work beyond the primitive methods:
   left, y down — which is exactly SVG user space, so no projection matrix is applied on the way out.
   Keep that equivalence in mind before changing the root projection.
 - **`vector_output(backend)`.** Components that rasterize into an offscreen framebuffer and blit the
-  texture (`Plot`, `PolarPlot`, `SmithPlot`, `TextBox`, `CodeEditor`, `Tree`) cannot do
+  texture (`Plot`, `PolarPlot`, `SmithPlot`, `Plot3`, `TextBox`, `CodeEditor`) cannot do
   that here: there is no texture, and the content would be emitted at the framebuffer's origin
-  instead of where the component sits. Each has an early branch that renders its content directly at
-  its real position when `vector_output` is true. **A new framebuffer-caching component needs that
-  branch**, or it exports at the top-left corner. Its background must be drawn explicitly too — a
-  vector backend's `clear_color_buffer` means the whole page (`draw_plot_background` does this).
+  instead of where the component sits. They all draw through **`cached_draw`**
+  (`components/common/render_cache.jl`), which draws the content straight to its real position when
+  `vector_output` is true, over its background as an explicit rectangle — a vector backend's
+  `clear_color_buffer` means the whole page. **A new framebuffer-caching component calls
+  `cached_draw`** with its cache id, a content hash and a `draw(x, y, width, height, projection)`;
+  it does not handle the framebuffer, the hash comparison or this branch itself. The hash covers
+  everything the picture depends on; where the view is drawn is not part of the key, so a view that
+  only moves (a scrolling page) is blitted, not drawn again. A `draw` that needs
+  a depth buffer asks for one (`with_depth=true`) and checks `drawing_into_depth_cache`, false where
+  it is drawing straight to the page.
 
 Clipping rides on the scissor stack: `push_scissor!`/`pop_scissor!` call `begin_clip`/`end_clip`,
 which the SVG backend turns into nested `<g clip-path>` groups. The pairs are always balanced,

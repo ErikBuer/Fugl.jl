@@ -94,69 +94,13 @@ function apply_layout(view::CodeEditorView, x::Float32, y::Float32, width::Float
 end
 
 function interpret_view(view::CodeEditorView, x_points::Float32, y_points::Float32, width_points::Float32, height_points::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)
-    # A vector backend has no texture to cache or blit, and content rendered into the cache's
-    # framebuffer would land at that framebuffer's origin. Draw straight to the destination
-    # instead (see `vector_output`).
-    if vector_output(current_backend())
-        render_codeeditor_content(view, x_points, y_points, width_points, height_points, projection_matrix)
-        return
-    end
-
-    # Get DPI scaling to convert logical points to pixel coordinates
-    scale_factor = render_scale()
-
-    # The framebuffer is rendered in pixel coordinates to get the highest quality
-    cache_width_pixels, cache_height_pixels = render_cache_pixel_size(width_points, height_points, scale_factor)
-
-    bounds_points = (x_points, y_points, width_points, height_points)
-    bounds_pixels = (Float32(x_points) * scale_factor, Float32(y_points) * scale_factor, Float32(cache_width_pixels), Float32(cache_height_pixels))
-
-    # Get text render cache using state's cache ID
-    cache = get_render_cache(view.state.cache_id)
-
-    # Generate content hash for this code editor component
     content_hash = hash((view.highlighted_lines, view.language, view.line_numbers,
         view.style.line_number_color, view.style.current_line_number_color,
         view.spelling === nothing ? UInt(0) : objectid(spelling_identity(view.spelling)), spelling_generation()),
         hash_text_content(view.state.text, view.style, view.state.is_focused, view.state.cursor, view.state.selection_start, view.state.selection_end, view.state.scroll_offset_y, view.state.scroll_offset_x))
-
-    # Check if we need to invalidate cache
-    needs_redraw = should_invalidate_cache(cache, content_hash, bounds_pixels)
-
-    if needs_redraw
-        # Create new framebuffer if needed
-        if cache.framebuffer === nothing || cache.cache_width != cache_width_pixels || cache.cache_height != cache_height_pixels
-            if cache_width_pixels > 0 && cache_height_pixels > 0
-                try
-                    (framebuffer, color_texture, depth_texture) = create_render_framebuffer(cache_width_pixels, cache_height_pixels; with_depth=false)
-
-                    # Update cache with new framebuffer and content hash
-                    update_cache!(cache, framebuffer, color_texture, depth_texture, content_hash, bounds_pixels)
-                catch e
-                    @warn "Failed to create code editor framebuffer: $e"
-                    # Fall back to immediate rendering
-                    render_codeeditor_immediate(view, x_points, y_points, width_points, height_points, projection_matrix)
-                    return
-                end
-            else
-                # Invalid size, skip rendering
-                return
-            end
-        else
-            # Update cache with existing framebuffer and new content hash
-            update_cache!(cache, content_hash, bounds_pixels)
-        end
-
-        # Render to framebuffer
-        render_codeeditor_to_framebuffer(view, cache, width_points, height_points, projection_matrix)
-    end
-
-    # Draw cached texture to screen
-    if cache.is_valid && cache.color_texture !== nothing
-        draw_cached_texture(current_backend(), cache.color_texture, x_points, y_points, width_points, height_points, projection_matrix)
-    else
-        # Fallback to immediate rendering if cache failed
-        render_codeeditor_immediate(view, x_points, y_points, width_points, height_points, projection_matrix)
+    cached_draw(view.state.cache_id, content_hash, x_points, y_points, width_points, height_points,
+        projection_matrix) do x, y, width, height, projection
+        render_codeeditor_content(view, x, y, width, height, projection)
     end
 
     # The completion menu is an overlay, so it is never in the cached texture and may hang below the editor.
@@ -174,31 +118,6 @@ function completion_placement(view::CodeEditorView, x::Float32, y::Float32, heig
     padding = view.style.padding
     return CompletionPlacement(x + padding + line_number_gutter_width(view, get_line_count(view.state)),
         y + size_points + padding, Float32(size_points * 1.2), y + padding, y + height - padding)
-end
-
-function render_codeeditor_to_framebuffer(view::CodeEditorView, cache::RenderCache, width_points::Float32, height_points::Float32, projection_matrix::Mat4{Float32})
-    # Push current framebuffer and viewport onto stacks
-    push_framebuffer!(cache.framebuffer)
-    push_viewport!(Int32(0), Int32(0), cache.cache_width, cache.cache_height)
-
-    try
-        # Clear framebuffer with transparent background
-        clear_color_buffer(0.0f0, 0.0f0, 0.0f0, 0.0f0)
-
-        # Create framebuffer-specific projection matrix in points
-        fb_projection = get_orthographic_matrix(0.0f0, width_points, height_points, 0.0f0, -1.0f0, 1.0f0)
-
-        # Render CodeEditor content with syntax highlighting to framebuffer
-        render_codeeditor_content(view, 0.0f0, 0.0f0, width_points, height_points, fb_projection)
-    finally
-        # Always restore previous framebuffer and viewport, even if there's an exception
-        pop_viewport!()
-        pop_framebuffer!()
-    end
-end
-
-function render_codeeditor_immediate(view::CodeEditorView, x::Float32, y::Float32, width::Float32, height::Float32, projection_matrix::Mat4{Float32})
-    render_codeeditor_content(view, x, y, width, height, projection_matrix)
 end
 
 function render_codeeditor_content(view::CodeEditorView, x::Float32, y::Float32, width::Float32, height::Float32, projection_matrix::Mat4{Float32})

@@ -854,67 +854,17 @@ function interpret_view(
     cursor_position::Point2f,
     window_size::Size
 )
-    # A vector backend has no texture to cache or blit, and content rendered into the cache's
-    # framebuffer would land at that framebuffer's origin. Draw straight to the destination
-    # instead (see `vector_output`).
-    if vector_output(current_backend())
-        draw_plot_background(view.style.background_color, x_points, y_points, width_points, height_points, projection_matrix)
-        # Zoomed in, the chart is larger than its rectangle; the framebuffer path is clipped by the
-        # framebuffer's own edges, this one has to be told.
-        if smith_view_is_zoomed(view.state)
-            with_local_clip(Rectangle(x_points, y_points, width_points, height_points)) do
-                render_smith_content(view, x_points, y_points, width_points, height_points, projection_matrix)
+    content_hash = hash((view.traces, view.style, view.state))
+    cached_draw(view.state.cache_id, content_hash, x_points, y_points, width_points, height_points, projection_matrix;
+        background=view.style.background_color) do x, y, width, height, projection
+        # Zoomed in, the chart is larger than its rectangle. A framebuffer clips it by its own
+        # edges; a vector backend, drawing straight to the page, has to be told.
+        if vector_output(current_backend()) && smith_view_is_zoomed(view.state)
+            with_local_clip(Rectangle(x, y, width, height)) do
+                render_smith_content(view, x, y, width, height, projection)
             end
         else
-            render_smith_content(view, x_points, y_points, width_points, height_points, projection_matrix)
+            render_smith_content(view, x, y, width, height, projection)
         end
-        return
-    end
-
-    # Use same render-cache approach as Plot/PolarPlot for performance.
-    scale_factor = render_scale()
-
-    cache_width_pixels, cache_height_pixels = render_cache_pixel_size(width_points, height_points, scale_factor)
-
-    if cache_width_pixels <= 0 || cache_height_pixels <= 0
-        return
-    end
-
-    cache = get_render_cache(view.state.cache_id)
-    content_hash = hash((view.traces, view.style, view.state))
-    bounds_pixels = (
-        Float32(x_points) * scale_factor,
-        Float32(y_points) * scale_factor,
-        Float32(cache_width_pixels),
-        Float32(cache_height_pixels)
-    )
-
-    needs_redraw = should_invalidate_cache(cache, content_hash, bounds_pixels)
-
-    if needs_redraw || !cache.is_valid
-        if cache.framebuffer === nothing || cache.cache_width != cache_width_pixels || cache.cache_height != cache_height_pixels
-            framebuffer, color_texture, depth_texture = create_render_framebuffer(cache_width_pixels, cache_height_pixels; with_depth=false)
-            update_cache!(cache, framebuffer, color_texture, depth_texture, content_hash, bounds_pixels)
-        else
-            update_cache!(cache, content_hash, bounds_pixels)
-        end
-
-        push_framebuffer!(cache.framebuffer)
-        push_viewport!(Int32(0), Int32(0), cache.cache_width, cache.cache_height)
-
-        try
-            s = view.style
-            clear_color_buffer(s.background_color[1], s.background_color[2], s.background_color[3], s.background_color[4]; depth=true)
-
-            fb_projection = get_orthographic_matrix(0.0f0, width_points, height_points, 0.0f0, -1.0f0, 1.0f0)
-            render_smith_content(view, 0.0f0, 0.0f0, width_points, height_points, fb_projection)
-        finally
-            pop_viewport!()
-            pop_framebuffer!()
-        end
-    end
-
-    if cache.is_valid && cache.color_texture !== nothing
-        draw_cached_texture(current_backend(), cache.color_texture, x_points, y_points, width_points, height_points, projection_matrix)
     end
 end

@@ -99,107 +99,12 @@ draw straight into the frame every time it is drawn (`false`). A switch for meas
 const PLOT_RENDER_CACHE = Ref(true)
 
 function interpret_view(view::PlotView, x_points::Float32, y_points::Float32, width_points::Float32, height_points::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)
-    # A vector backend has no texture to cache or blit, and content rendered into the cache's
-    # framebuffer would land at that framebuffer's origin. Draw straight to the destination
-    # instead; the background, which the framebuffer path gets from its clear, becomes an
-    # explicit rectangle.
-    if vector_output(current_backend()) || !PLOT_RENDER_CACHE[]
-        draw_plot_background(view.style.background_color, x_points, y_points, width_points, height_points, projection_matrix)
-        render_plot_content(view, x_points, y_points, width_points, height_points, projection_matrix)
-        return
-    end
-
-    # Get DPI scaling to convert logical points to pixel coordinates
-    scale_factor = render_scale()
-
-    # The framebuffer is rendered in pixel coordinates to get the highest quality.
-    cache_width_pixels, cache_height_pixels = render_cache_pixel_size(width_points, height_points, scale_factor)
-
-    bounds_points = (x_points, y_points, width_points, height_points)
-    bounds_pixels = (Float32(x_points) * scale_factor, Float32(y_points) * scale_factor, Float32(cache_width_pixels), Float32(cache_height_pixels))
-
-    # Ensure minimum cache size to avoid zero-sized framebuffers
-    if cache_width_pixels <= 0 || cache_height_pixels <= 0
-        return  # Skip rendering if size is invalid
-    end
-
-    # Get plot render cache using state's cache ID
-    cache = get_render_cache(view.state.cache_id)
-
-    # Generate content hash for this plot (same approach as PolarPlot)
     # With what has arrived in the background since (a map's tiles), which changes the picture
     # without changing anything handed in.
     content_hash = hash((plot_elements_hash(view.elements), view.state, view.style, PLOT_ASYNC_GENERATION[]))
-
-    # Check if we need to invalidate cache
-    needs_redraw = should_invalidate_cache(cache, content_hash, bounds_pixels)
-
-    if needs_redraw || !cache.is_valid
-        if cache.framebuffer === nothing || cache.cache_width != cache_width_pixels || cache.cache_height != cache_height_pixels
-            (framebuffer, color_texture, depth_texture) = create_render_framebuffer(cache_width_pixels, cache_height_pixels; with_depth=false)
-
-            # Update cache with new framebuffer and content hash
-            update_cache!(cache, framebuffer, color_texture, depth_texture, content_hash, bounds_pixels)
-        else
-            # Update cache with existing framebuffer and new content hash
-            update_cache!(cache, content_hash, bounds_pixels)
-        end
-
-        # Render to framebuffer
-        render_plot_to_framebuffer(view, cache, width_points, height_points, projection_matrix)
-    end
-
-    if cache.is_valid && cache.color_texture !== nothing && cache_width_pixels > 0 && cache_height_pixels > 0 # TODO this seems to be the same check as above
-        draw_cached_texture(current_backend(), cache.color_texture, x_points, y_points, width_points, height_points, projection_matrix)
-    end
-end
-
-"""
-Fill a component's rectangle with its background colour.
-
-The framebuffer paths get this from `clear_color_buffer` on their own render target; a vector
-backend draws content directly into the page, where a clear would mean the whole document, so
-the background has to be an explicit shape.
-"""
-function draw_plot_background(background_color, x_points::Float32, y_points::Float32,
-    width_points::Float32, height_points::Float32, projection_matrix::Mat4{Float32})
-
-    # Styles disagree on whether a colour is a `Vec4` or a plain tuple, so normalize rather than
-    # dispatching on either.
-    color = Vec4{Float32}(background_color[1], background_color[2], background_color[3], background_color[4])
-    color[4] <= 0.0f0 && return nothing
-
-    draw_rectangle(
-        current_backend(),
-        generate_rectangle_vertices(x_points, y_points, width_points, height_points),
-        color,
-        projection_matrix
-    )
-    return nothing
-end
-
-function render_plot_to_framebuffer(view::PlotView, cache::RenderCache, width_points::Float32, height_points::Float32, projection_matrix::Mat4{Float32})
-    state = view.state
-    style = view.style
-    elements = view.elements
-
-    # Push current framebuffer and viewport onto stacks
-    push_framebuffer!(cache.framebuffer)
-    push_viewport!(Int32(0), Int32(0), cache.cache_width, cache.cache_height)
-
-    try
-        # Clear framebuffer
-        clear_color_buffer(style.background_color[1], style.background_color[2], style.background_color[3], style.background_color[4]; depth=true)
-
-        # Create framebuffer-specific projection matrix
-        fb_projection = get_orthographic_matrix(0.0f0, width_points, height_points, 0.0f0, -1.0f0, 1.0f0)
-
-        # Render plot content to framebuffer
-        render_plot_content(view, 0.0f0, 0.0f0, width_points, height_points, fb_projection)
-    finally
-        # Always restore previous framebuffer and viewport, even if there's an exception
-        pop_viewport!()
-        pop_framebuffer!()
+    cached_draw(view.state.cache_id, content_hash, x_points, y_points, width_points, height_points, projection_matrix;
+        background=view.style.background_color, cached=PLOT_RENDER_CACHE[]) do x, y, width, height, projection
+        render_plot_content(view, x, y, width, height, projection)
     end
 end
 
@@ -427,7 +332,7 @@ Run `f` with the GPU scissor clipped to `area`.
 the component's full size in those coordinates. The scale from points to the pixels
 `push_scissor!` wants is recovered from the active viewport rather than from `render_scale()`,
 so this stays correct inside a render cache's framebuffer without threading its dimensions down
-from `render_plot_to_framebuffer`.
+from `cached_draw`.
 
 The y axis flips on the way: plot points measure y from the top, GL measures it from the bottom
 of the viewport.

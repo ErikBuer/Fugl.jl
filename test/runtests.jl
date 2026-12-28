@@ -33,6 +33,7 @@ if FULL_TESTS
     include("test_raster_export.jl")
     include("test_png_decode.jl")
     include("test_custom_draw.jl")
+    include("test_cached_draw.jl")
     include("test_svg_image.jl")
     include("test_rotate_clip.jl")
     include("test_framebuffer_text.jl")
