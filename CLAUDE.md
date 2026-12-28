@@ -316,7 +316,7 @@ third axis, and `collect_plot3_primitives!` to contribute projected primitives �
 Two things about that are load-bearing. **An element never draws itself**: it appends to a shared
 list that the plot sorts once, because a scatter drawn after a surface would float in front of
 relief it is behind — one list, one sort, one mesh, one draw call is the whole hidden-surface
-algorithm. And **the sort is stable** (`alg=MergeSort`): a facet's mesh lines are
+algorithm. And **the sort is stable** (`sort_plot3_primitives!`, `DEFAULT_STABLE`): a facet's mesh lines are
 pushed straight after the fill they outline and carry its exact depth, so an unstable sort would
 scatter some edges behind their own fills — an intermittent, camera-angle-dependent flicker.
 
@@ -465,6 +465,15 @@ in index order, so a mesh appended far-to-near draws exactly as one call per fac
 share edge vertices exactly and are not anti-aliased, so they tile without a seam; the vector
 backends stroke each triangle in its own fill colour, because an SVG/PDF reader anti-aliases every
 polygon and would otherwise show a hairline along every shared edge.
+
+**Buffers built for one draw come from a `ScratchPool`** (`components/common/ScratchPool.jl`): a
+3D plot's primitive lists and screen mesh, a line plot's `LineBatch` and points. `take_scratch!`,
+fill, draw, `give_back_scratch!` — a redrawn plot otherwise rebuilds them from empty each frame,
+which was most of what a frame allocated while a plot moved. Only give back what nothing keeps
+(uploads, the flat batch and the vector backends all copy before the draw returns); a new pool joins
+`clear_scratch_pools!`. Sort with a pooled buffer as `sort_plot3_primitives!` does: `MergeSort`
+ignores `scratch` and allocates half the list per sort, `DEFAULT_STABLE` takes it. A two-point line
+is `add_line!(batch, a, b, …)`, not a vector of two.
 
 ### File access off the render thread (`src/gcsafe_io.jl`)
 

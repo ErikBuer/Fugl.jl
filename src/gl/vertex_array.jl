@@ -62,7 +62,9 @@ end
 function vertex_attribute(program::Program, name::Symbol, value, vertex_count::Int)::VertexAttribute
     location = get(program.attributes, name, GLint(-1))
     location == -1 && error("The program has no vertex attribute `$name`.")
-    data = value isa AbstractVector ? collect(value) : fill(value, vertex_count)
+    # A `Vector` is uploaded as it is: `glBufferData` copies it, so a copy here would only be
+    # garbage. Any other vector (a view, a range) is collected into one first.
+    data = value isa Vector ? value : value isa AbstractVector ? collect(value) : fill(value, vertex_count)
     count_transient_buffer!()
     T = eltype(data)
     return VertexAttribute(name, location, attribute_components(T), component_type(element_type(T)), Buffer(data))

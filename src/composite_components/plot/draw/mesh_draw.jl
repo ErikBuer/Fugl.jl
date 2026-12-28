@@ -12,6 +12,19 @@ end
 
 TriangleMesh() = TriangleMesh(Point2f[], Vec4{Float32}[], NgonFace{3,UInt32}[])
 
+function empty_scratch!(mesh::TriangleMesh)
+    empty!(mesh.positions)
+    empty!(mesh.colors)
+    empty!(mesh.indices)
+    return mesh
+end
+
+"""Meshes built for one draw (`ScratchPool`)."""
+const TRIANGLE_MESH_SCRATCH = ScratchPool{TriangleMesh}()
+
+"""`Float32` vectors built for one draw, such as a mesh's per-vertex depths (`ScratchPool`)."""
+const FLOAT32_SCRATCH = ScratchPool{Vector{Float32}}()
+
 """
 How many triangles the mesh holds.
 """

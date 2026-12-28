@@ -199,24 +199,24 @@ function render_plot3_content(view::Plot3View, axes::A, x::Float32, y::Float32, 
 
     draw_plot3_axes_backdrop(layout, axes_style, style, projection, projection_matrix)
 
-    decoration = Plot3Primitive[]
-    collect_plot3_axes_primitives!(decoration, layout, axes_style, style, projection)
-
+    primitives = take_scratch!(PLOT3_PRIMITIVE_SCRATCH)
     if gpu
-        geometries, layers, primitives = surface_gpu_parts(elements, projection, state, style)
-        append!(primitives, decoration)
-        # Stable, for the reason `build_surface_mesh` gives.
-        sort!(primitives; by=primitive -> primitive.depth, alg=MergeSort)
+        # The elements' screen primitives, then the axes' decoration (a shell, rings), sorted together.
+        geometries, layers = collect_surface_gpu_parts!(primitives, elements, projection, state, style)
+        collect_plot3_axes_primitives!(primitives, layout, axes_style, style, projection)
+        sort_plot3_primitives!(primitives)
         draw_plot3_gpu(geometries, primitives, projection, surface_light_direction(projection),
             style.shading, x, y, width, height, projection_matrix; layers=layers)
     else
         # A vector export: one mesh, far facets first — split around a layer where there is one,
         # which on SVG and PDF there is not: a globe is facets there.
-        for draw in build_surface_draws(elements, projection, state, style; extra=decoration)
+        collect_plot3_axes_primitives!(primitives, layout, axes_style, style, projection)
+        for draw in build_surface_draws(elements, projection, state, style; extra=primitives)
             draw isa TriangleMesh ? draw_triangle_mesh(current_backend(), draw, projection_matrix) :
             draw_plot3_layer(current_backend(), draw, projection_matrix)
         end
     end
+    give_back_scratch!(PLOT3_PRIMITIVE_SCRATCH, primitives)
 
     draw_plot3_axes_labels(layout, axes_style, style, elements, projection, projection_matrix)
     return
@@ -266,10 +266,10 @@ function build_surface_mesh(elements::Vector{<:AbstractPlotElement}, projection:
 
     # **Stable**, and that is load-bearing. A surface contributes each facet's fill and then its
     # mesh lines at exactly the same depth, relying on the lines being emitted after the fill they
-    # belong to. Julia's default sort is not stable, so an unstable sort here would scatter some
+    # belong to. An unstable sort (`QuickSort`) here would scatter some
     # facets' edges behind their own fills — an intermittent, camera-angle-dependent flicker of
     # missing mesh lines, which is a miserable thing to track down later.
-    sort!(primitives; by=primitive -> primitive.depth, alg=MergeSort)
+    sort_plot3_primitives!(primitives)
 
     mesh = TriangleMesh()
     for primitive in primitives
@@ -279,16 +279,16 @@ function build_surface_mesh(elements::Vector{<:AbstractPlotElement}, projection:
 end
 
 """
-    surface_gpu_parts(elements, projection, state, style) -> (geometries, layers, screen_primitives)
+    collect_surface_gpu_parts!(primitives, elements, projection, state, style) -> (geometries, layers)
 
 What the GPU pass draws: the geometry of every element that has it, keyed for the GPU's buffers,
-the layers (a textured globe, which writes its own depth), and the projected primitives of every
-element without geometry, sorted far to near (stable, as on the CPU).
+and the layers (a textured globe, which writes its own depth); the projected primitives of every
+element without geometry are appended to `primitives`, unsorted — the caller adds the axes' and
+sorts them all once (`sort_plot3_primitives!`).
 """
-function surface_gpu_parts(elements::Vector{<:AbstractPlotElement}, projection::SurfaceProjection,
-    state::Plot3State, style::Plot3Style)
+function collect_surface_gpu_parts!(primitives::Vector{Plot3Primitive}, elements::Vector{<:AbstractPlotElement},
+    projection::SurfaceProjection, state::Plot3State, style::Plot3Style)
     geometries = Tuple{UInt,Plot3Geometry}[]
-    primitives = Plot3Primitive[]
     layers = AbstractPlot3Layer[]
     light = surface_light_direction(projection)
     for element in elements
@@ -307,8 +307,7 @@ function surface_gpu_parts(elements::Vector{<:AbstractPlotElement}, projection::
             return
         end
     end
-    sort!(primitives; by=primitive -> primitive.depth, alg=MergeSort)
-    return (geometries, layers, primitives)
+    return (geometries, layers)
 end
 
 """
@@ -343,7 +342,7 @@ function build_surface_draws(elements::Vector{<:AbstractPlotElement}, projection
         end
     end
     # Stable, for the reason `build_surface_mesh` gives.
-    sort!(primitives; by=primitive -> primitive.depth, alg=MergeSort)
+    sort_plot3_primitives!(primitives)
     sort!(layers; by=plot3_layer_depth, alg=MergeSort)
 
     draws = Union{TriangleMesh,AbstractPlot3Layer}[]

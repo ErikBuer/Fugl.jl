@@ -56,30 +56,26 @@ function draw_line_plot(
         return
     end
 
-    # Create batch
-    batch = LineBatch()
-
-    # Split data at NaN values and process each segment separately
-    segments = split_line_at_nan(x_data, y_data)
-
-    for (seg_x, seg_y) in segments
-        if length(seg_x) >= 2  # Need at least 2 points for a line
-            # Transform data points to screen coordinates
-            screen_points = Vector{Point2f}()
-            sizehint!(screen_points, length(seg_x))
-
-            for i in 1:length(seg_x)
-                screen_x, screen_y = transform_func(seg_x[i], seg_y[i])
-                push!(screen_points, Point2f(screen_x, screen_y))
-            end
-
-            # Add this line segment to the batch
+    # Each run of points between NaNs is a line of its own (what `split_line_at_nan` gives), its
+    # screen points gathered into one reused vector rather than copied out run by run.
+    batch = take_scratch!(LINE_BATCH_SCRATCH)
+    screen_points = take_scratch!(POINT2F_SCRATCH)
+    for i in eachindex(x_data, y_data)
+        x_value, y_value = x_data[i], y_data[i]
+        if isnan(x_value) || isnan(y_value)
             add_line!(batch, screen_points, color, width, line_style)
+            empty!(screen_points)
+        else
+            screen_x, screen_y = transform_func(x_value, y_value)
+            push!(screen_points, Point2f(screen_x, screen_y))
         end
     end
+    add_line!(batch, screen_points, color, width, line_style)
 
-    # Draw the batch
     draw_lines(current_backend(), batch, projection_matrix; anti_aliasing_width=anti_aliasing_width)
+    give_back_scratch!(POINT2F_SCRATCH, screen_points)
+    give_back_scratch!(LINE_BATCH_SCRATCH, batch)
+    return nothing
 end
 
 """
@@ -159,7 +155,7 @@ function draw_grid(
     projection_matrix::Mat4{Float32};
     anti_aliasing_width::Float32=1.5f0
 )
-    batch = LineBatch()
+    batch = take_scratch!(LINE_BATCH_SCRATCH)
 
     # Draw vertical grid lines (constant x, varying y)
     for x_tick in x_ticks
@@ -168,8 +164,7 @@ function draw_grid(
             start_screen_x, start_screen_y = transform_func(x_tick, plot_bounds.y)
             end_screen_x, end_screen_y = transform_func(x_tick, plot_bounds.y + plot_bounds.height)
 
-            grid_points = [Point2f(start_screen_x, start_screen_y), Point2f(end_screen_x, end_screen_y)]
-            add_line!(batch, grid_points, color, width, line_style)
+            add_line!(batch, Point2f(start_screen_x, start_screen_y), Point2f(end_screen_x, end_screen_y), color, width, line_style)
         end
     end
 
@@ -180,13 +175,14 @@ function draw_grid(
             start_screen_x, start_screen_y = transform_func(plot_bounds.x, y_tick)
             end_screen_x, end_screen_y = transform_func(plot_bounds.x + plot_bounds.width, y_tick)
 
-            grid_points = [Point2f(start_screen_x, start_screen_y), Point2f(end_screen_x, end_screen_y)]
-            add_line!(batch, grid_points, color, width, line_style)
+            add_line!(batch, Point2f(start_screen_x, start_screen_y), Point2f(end_screen_x, end_screen_y), color, width, line_style)
         end
     end
 
     # Draw all grid lines
     draw_lines(current_backend(), batch, projection_matrix; anti_aliasing_width=anti_aliasing_width)
+    give_back_scratch!(LINE_BATCH_SCRATCH, batch)
+    return nothing
 end
 
 
@@ -232,7 +228,7 @@ function draw_axes_with_labels(
     show_y_label::Bool=false
 )
     # Draw axis lines and tick marks at plot edges
-    axis_batch = LineBatch()
+    axis_batch = take_scratch!(LINE_BATCH_SCRATCH)
 
     # Draw individual axis lines if enabled
     if show_bottom_axis
@@ -240,8 +236,7 @@ function draw_axes_with_labels(
         bottom_y = plot_bounds.y
         bottom_start_x, bottom_start_y = transform_func(plot_bounds.x, bottom_y)
         bottom_end_x, bottom_end_y = transform_func(plot_bounds.x + plot_bounds.width, bottom_y)
-        bottom_axis_points = [Point2f(bottom_start_x, bottom_start_y), Point2f(bottom_end_x, bottom_end_y)]
-        add_line!(axis_batch, bottom_axis_points, axis_color, axis_width, SOLID)
+        add_line!(axis_batch, Point2f(bottom_start_x, bottom_start_y), Point2f(bottom_end_x, bottom_end_y), axis_color, axis_width, SOLID)
     end
 
     if show_left_axis
@@ -249,8 +244,7 @@ function draw_axes_with_labels(
         left_x = plot_bounds.x
         left_start_x, left_start_y = transform_func(left_x, plot_bounds.y)
         left_end_x, left_end_y = transform_func(left_x, plot_bounds.y + plot_bounds.height)
-        left_axis_points = [Point2f(left_start_x, left_start_y), Point2f(left_end_x, left_end_y)]
-        add_line!(axis_batch, left_axis_points, axis_color, axis_width, SOLID)
+        add_line!(axis_batch, Point2f(left_start_x, left_start_y), Point2f(left_end_x, left_end_y), axis_color, axis_width, SOLID)
     end
 
     if show_right_axis
@@ -258,8 +252,7 @@ function draw_axes_with_labels(
         right_x = plot_bounds.x + plot_bounds.width
         right_start_x, right_start_y = transform_func(right_x, plot_bounds.y)
         right_end_x, right_end_y = transform_func(right_x, plot_bounds.y + plot_bounds.height)
-        right_axis_points = [Point2f(right_start_x, right_start_y), Point2f(right_end_x, right_end_y)]
-        add_line!(axis_batch, right_axis_points, axis_color, axis_width, SOLID)
+        add_line!(axis_batch, Point2f(right_start_x, right_start_y), Point2f(right_end_x, right_end_y), axis_color, axis_width, SOLID)
     end
 
     if show_top_axis
@@ -267,8 +260,7 @@ function draw_axes_with_labels(
         top_y = plot_bounds.y + plot_bounds.height
         top_start_x, top_start_y = transform_func(plot_bounds.x, top_y)
         top_end_x, top_end_y = transform_func(plot_bounds.x + plot_bounds.width, top_y)
-        top_axis_points = [Point2f(top_start_x, top_start_y), Point2f(top_end_x, top_end_y)]
-        add_line!(axis_batch, top_axis_points, axis_color, axis_width, SOLID)
+        add_line!(axis_batch, Point2f(top_start_x, top_start_y), Point2f(top_end_x, top_end_y), axis_color, axis_width, SOLID)
     end
 
     # Add tick marks for x-axis if enabled
@@ -281,8 +273,7 @@ function draw_axes_with_labels(
                 # Create small vertical tick mark
                 tick_start = Point2f(tick_screen_x, tick_screen_y)
                 tick_end = Point2f(tick_screen_x, tick_screen_y - tick_length_px)
-                tick_points = [tick_start, tick_end]
-                add_line!(axis_batch, tick_points, axis_color, axis_width, SOLID)
+                add_line!(axis_batch, tick_start, tick_end, axis_color, axis_width, SOLID)
             end
         end
     end
@@ -297,14 +288,14 @@ function draw_axes_with_labels(
                 # Create small horizontal tick mark
                 tick_start = Point2f(tick_screen_x, tick_screen_y)
                 tick_end = Point2f(tick_screen_x + tick_length_px, tick_screen_y)
-                tick_points = [tick_start, tick_end]
-                add_line!(axis_batch, tick_points, axis_color, axis_width, SOLID)
+                add_line!(axis_batch, tick_start, tick_end, axis_color, axis_width, SOLID)
             end
         end
     end
 
     # Draw the axis lines and tick marks
     draw_lines(current_backend(), axis_batch, projection_matrix_points; anti_aliasing_width=anti_aliasing_width)
+    give_back_scratch!(LINE_BATCH_SCRATCH, axis_batch)
 
     # Get font once for all label rendering — avoids repeated Dict lookups
     font = get_default_font()

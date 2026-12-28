@@ -163,7 +163,7 @@ function mesh_edges(element::MeshPlotElement, data_to_screen::D, bounds::Rectang
             edge in drawn && continue
             push!(drawn, edge)
             start, stop = element.vertices[from], element.vertices[to]
-            add_line!(batch, Point2f[Point2f(data_to_screen(start[1], start[2])...), Point2f(data_to_screen(stop[1], stop[2])...)],
+            add_line!(batch, Point2f(data_to_screen(start[1], start[2])...), Point2f(data_to_screen(stop[1], stop[2])...),
                 element.edge_color, element.edge_width)
         end
     end

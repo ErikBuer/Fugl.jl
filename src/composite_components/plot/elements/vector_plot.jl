@@ -143,7 +143,7 @@ function add_arrow!(shafts::LineBatch, heads::TriangleMesh, origin::Point2f, tip
     direction = (tip - origin) / arrow_length
     head_length = min(head_size, arrow_length)
     base = tip - head_length * direction
-    arrow_length > head_length && add_line!(shafts, Point2f[origin, base], color, width, line_style, BUTT_CAP)
+    arrow_length > head_length && add_line!(shafts, origin, base, color, width, line_style, BUTT_CAP)
     across = VECTOR_HEAD_RADIUS_FRACTION * head_length * Point2f(-direction[2], direction[1])
     head_length > 0.0f0 && add_soft_triangle!(heads, tip, base + across, base - across, color, softness)
     return nothing

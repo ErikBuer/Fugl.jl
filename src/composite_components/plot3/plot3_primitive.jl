@@ -72,6 +72,24 @@ call a dynamic dispatch. Julia splits a union of at most four types, so a fifth 
 """
 const Plot3Primitive = Union{Plot3Quad,Plot3Triangle,Plot3Segment,Plot3Disc}
 
+"""Primitive lists built for one draw, and the buffers they are sorted with (`ScratchPool`)."""
+const PLOT3_PRIMITIVE_SCRATCH = ScratchPool{Vector{Plot3Primitive}}()
+
+"""
+    sort_plot3_primitives!(primitives) -> primitives
+
+Far to near, and **stable**: a facet's mesh lines are pushed straight after the fill they outline,
+at its exact depth, and an unstable sort would put some of them behind it. `DEFAULT_STABLE`, Julia's
+own stable sort, takes a scratch buffer, so a pooled one makes the sort allocate nothing;
+`MergeSort` ignores one and allocates half the list on every sort.
+"""
+function sort_plot3_primitives!(primitives::Vector{Plot3Primitive})::Vector{Plot3Primitive}
+    buffer = take_scratch!(PLOT3_PRIMITIVE_SCRATCH)
+    sort!(primitives; by=primitive -> primitive.depth, alg=Base.Sort.DEFAULT_STABLE, scratch=buffer)
+    give_back_scratch!(PLOT3_PRIMITIVE_SCRATCH, buffer)
+    return primitives
+end
+
 """
     push_plot3_line!(primitives, depth, a, b, width, color, line_style; phase=0) -> phase
 

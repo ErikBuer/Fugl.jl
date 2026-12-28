@@ -505,16 +505,20 @@ of the surface around it nearer than its centre, which on a curved one is most o
 """
 function plot3_screen_vertex_array(primitives::AbstractVector{Plot3Primitive}, scale::Float32)::Union{Nothing,GL.VertexArray}
     isempty(primitives) && return nothing
-    mesh = TriangleMesh()
-    depths = Float32[]
+    mesh = take_scratch!(TRIANGLE_MESH_SCRATCH)
+    depths = take_scratch!(FLOAT32_SCRATCH)
     for primitive in primitives
         emit_plot3_primitive!(mesh, primitive)
         depth = primitive.depth + plot3_primitive_reach(primitive) / scale
         append!(depths, Iterators.repeated(depth, length(mesh.positions) - length(depths)))
     end
-    isempty(mesh.indices) && return nothing
-    buffers = GL.generate_buffers(plot3_screen_prog[]; position=mesh.positions, depth=depths, color=mesh.colors)
-    return GL.VertexArray(buffers, mesh.indices)
+    # Uploading copies them, so they go back to the pools as soon as the vertex array is made.
+    vertices = isempty(mesh.indices) ? nothing :
+        GL.VertexArray(GL.generate_buffers(plot3_screen_prog[]; position=mesh.positions, depth=depths,
+            color=mesh.colors), mesh.indices)
+    give_back_scratch!(FLOAT32_SCRATCH, depths)
+    give_back_scratch!(TRIANGLE_MESH_SCRATCH, mesh)
+    return vertices
 end
 
 """
@@ -552,8 +556,11 @@ function draw_plot3_gpu(geometries::Vector{Tuple{UInt,Plot3Geometry}},
     (isempty(geometries) && isempty(screen_primitives) && isempty(layers)) && return nothing
     custom_draw(x, y, width, height, projection_matrix) do _
         meshes = [plot3_gpu_mesh(key, geometry) for (key, geometry) in geometries]
-        opaque_primitives = filter(primitive -> !plot3_translucent(primitive.color), screen_primitives)
-        translucent_primitives = filter(primitive -> plot3_translucent(primitive.color), screen_primitives)
+        opaque_primitives = take_scratch!(PLOT3_PRIMITIVE_SCRATCH)
+        translucent_primitives = take_scratch!(PLOT3_PRIMITIVE_SCRATCH)
+        for primitive in screen_primitives
+            push!(plot3_translucent(primitive.color) ? translucent_primitives : opaque_primitives, primitive)
+        end
 
         # Uniforms stay with their program, so each is set once and the passes below only bind.
         triangle_program = plot3_triangle_prog[]
@@ -597,6 +604,8 @@ function draw_plot3_gpu(geometries::Vector{Tuple{UInt,Plot3Geometry}},
 
         draw_plot3_translucent(geometries, meshes, translucent_primitives, projection,
             triangle_program, edge_program)
+        give_back_scratch!(PLOT3_PRIMITIVE_SCRATCH, translucent_primitives)
+        give_back_scratch!(PLOT3_PRIMITIVE_SCRATCH, opaque_primitives)
     end
     return nothing
 end

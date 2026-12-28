@@ -1,4 +1,5 @@
 include("components/common/utilities.jl")
+include("components/common/ScratchPool.jl")
 include("components/common/gl_resources.jl")
 include("components/common/quad_stream.jl")
 include("components/common/flat_batch.jl")
