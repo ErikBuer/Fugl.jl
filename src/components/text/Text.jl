@@ -65,6 +65,47 @@ function measure_width(view::TextView, available_height::Float32)::Float32
     return text_width
 end
 
+"""
+Lines of text laid out for one draw (`ScratchPool`).
+"""
+const TEXT_LINE_SCRATCH = ScratchPool{Vector{SubString{String}}}()
+
+"""
+    wrap_text_lines!(lines, font, text, size_points, width) -> lines
+
+`text` broken at single spaces into lines no wider than `width`, appended to `lines`. Each line is
+a `SubString` of `text`: the spaces between its words are kept as written, the one a line breaks at
+is dropped, and a word wider than the line gets a line to itself (clipped where it is drawn). An
+empty word (two spaces) is as wide as nothing, and a line that has only empty words so far starts
+over at the next word — the rule the old `split`-and-concatenate code followed, kept so that
+layouts don't move.
+"""
+function wrap_text_lines!(lines::Vector{SubString{String}}, font::FontHandle, text::String,
+    size_points::Real, width::Float32)::Vector{SubString{String}}
+    space_width = measure_word_width_cached(font, " ", size_points)
+    line_start, line_last = 1, 0  # empty while line_last < line_start
+    line_width = 0.0f0
+    word_start = 1
+    while true
+        space = findnext(==(' '), text, word_start)
+        word_last = space === nothing ? lastindex(text) : prevind(text, space)
+        word_width = measure_word_width_cached(font, SubString(text, word_start, word_last), size_points)
+        if line_last < line_start
+            line_start, line_last, line_width = word_start, word_last, word_width
+        elseif line_width + space_width + word_width > width
+            push!(lines, SubString(text, line_start, line_last))
+            line_start, line_last, line_width = word_start, word_last, word_width
+        else
+            line_last = word_last < word_start ? prevind(text, word_start) : word_last
+            line_width += space_width + word_width
+        end
+        space === nothing && break
+        word_start = space + 1
+    end
+    push!(lines, SubString(text, line_start, line_last))
+    return lines
+end
+
 function measure_height(view::TextView, available_width::Float32)::Float32
     font = get_font(view.style)
     size_points = view.style.size_points
@@ -75,33 +116,11 @@ function measure_height(view::TextView, available_width::Float32)::Float32
         return line_height * 1.3f0 + 2.0f0
     end
 
-    words = split(view.text, " ")
-    lines = String[]
-    current_line = ""
-    current_width = 0.0f0
-    space_width = measure_word_width_cached(font, " ", size_points)
+    lines = wrap_text_lines!(take_scratch!(TEXT_LINE_SCRATCH), font, view.text, size_points, available_width)
+    line_count = length(lines)
+    give_back_scratch!(TEXT_LINE_SCRATCH, lines)
 
-    for word in words
-        word_width = measure_word_width_cached(font, word, size_points)
-
-        if current_line == ""
-            current_line = word
-            current_width = word_width
-        else
-            if current_width + space_width + word_width > available_width
-                push!(lines, current_line)
-                current_line = word
-                current_width = word_width
-            else
-                current_line *= " " * word
-                current_width += space_width + word_width
-            end
-        end
-    end
-
-    push!(lines, current_line)
-
-    return length(lines) * line_height + line_height * 0.3f0 + 2.0f0
+    return line_count * line_height + line_height * 0.3f0 + 2.0f0
 end
 
 function apply_layout(view::TextView, x::Float32, y::Float32, width::Float32, height::Float32)
@@ -115,46 +134,12 @@ function interpret_view(view::TextView, x::Float32, y::Float32, width::Float32, 
     size_points = view.style.size_points
     color = view.style.color
 
-    # Split text into words
-    words = split(view.text, " ")
-
-    # Calculate line breaks based on wrap_text setting
-    lines = String[]
-
-    if !view.wrap_text
-        # No wrapping - treat entire text as a single line (will be clipped during rendering)
-        push!(lines, view.text)
+    # Lines as they are drawn: the whole text clipped, or wrapped to the width.
+    lines = take_scratch!(TEXT_LINE_SCRATCH)
+    if view.wrap_text
+        wrap_text_lines!(lines, font, view.text, size_points, width)
     else
-        # Word wrapping logic
-        current_line = ""
-        current_width = 0.0f0
-
-        space_width = measure_word_width_cached(font, " ", size_points)
-
-        for word in words
-            # Measure the width of the word
-            word_width = measure_word_width_cached(font, word, size_points)
-
-            if current_line == ""
-                # First word on a line - always place it, even if it doesn't fit (will be clipped)
-                current_line = word
-                current_width = word_width
-            else
-                # Check if word + space fits on current line
-                if current_width + space_width + word_width > width
-                    # Move to a new line
-                    push!(lines, current_line)
-                    current_line = word  # Start new line with this word
-                    current_width = word_width
-                else
-                    current_line *= " " * word
-                    current_width += space_width + word_width
-                end
-            end
-        end
-
-        # Push the last line
-        push!(lines, current_line)
+        push!(lines, SubString(view.text))
     end
 
     # Calculate total text height (include descender space: ~30% of em below baseline)
@@ -165,8 +150,8 @@ function interpret_view(view::TextView, x::Float32, y::Float32, width::Float32, 
     vertical_offset = calculate_text_vertical_offset(height, total_height, line_height, view.vertical_align)
 
     # Collect positions for all lines for batched rendering
-    x_positions = Float32[]
-    y_positions = Float32[]
+    x_positions = take_scratch!(FLOAT32_SCRATCH)
+    y_positions = take_scratch!(FLOAT32_SCRATCH)
 
     # Start from the top of the text block (y + vertical_offset gives us the baseline of the first line)
     current_y = y + vertical_offset
@@ -196,6 +181,10 @@ function interpret_view(view::TextView, x::Float32, y::Float32, width::Float32, 
         color;                    # Text color
         clip_bounds_points=Rectangle(x, y, width, height)
     )
+    give_back_scratch!(FLOAT32_SCRATCH, y_positions)
+    give_back_scratch!(FLOAT32_SCRATCH, x_positions)
+    give_back_scratch!(TEXT_LINE_SCRATCH, lines)
+    return nothing
 end
 
 """

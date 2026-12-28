@@ -97,26 +97,36 @@ shader fades an edge inside the quad, so the stroke is widened by half that fade
 """
 function draw_formula_stroke(stroke::Math.MathStroke, x::Float32, baseline::Float32, size::Float32,
     color::Vec4{Float32}, projection_matrix::Mat4{Float32})
-    points = [Point2f(x + px * size, baseline + py * size) for (px, py) in stroke.points]
+    # Both vectors are pooled: every line draw copies its points before it returns.
+    points = take_scratch!(POINT2F_SCRATCH)
+    for (px, py) in stroke.points
+        push!(points, Point2f(x + px * size, baseline + py * size))
+    end
     backend = current_backend()
     if vector_output(backend)
         draw_line(backend, points, color, stroke.width * size, SOLID, projection_matrix)
-        return
+    else
+        width = max(stroke.width * size, 1.0f0 / render_scale()) + anti_aliasing_width_points() / 2
+        if length(points) == 2
+            draw_line(backend, points, color, width, SOLID, projection_matrix)
+        else
+            # Segment by segment, into the same flat batch as `draw_lines` would put them.
+            segment = take_scratch!(POINT2F_SCRATCH)
+            for k in 1:(length(points)-1)
+                a, b = points[k], points[k+1]
+                direction = b - a
+                span = norm(direction)
+                span > 0 || continue
+                reach = direction / span * (width / 2)
+                empty!(segment)
+                push!(segment, k > 1 ? a - reach : a, k < length(points) - 1 ? b + reach : b)
+                draw_line(backend, segment, color, width, SOLID, projection_matrix)
+            end
+            give_back_scratch!(POINT2F_SCRATCH, segment)
+        end
     end
-    width = max(stroke.width * size, 1.0f0 / render_scale()) + anti_aliasing_width_points() / 2
-    length(points) == 2 && return draw_line(backend, points, color, width, SOLID, projection_matrix)
-    segments = SimpleLine[]
-    for k in 1:(length(points)-1)
-        a, b = points[k], points[k+1]
-        direction = b - a
-        span = norm(direction)
-        span > 0 || continue
-        reach = direction / span * (width / 2)
-        start = k > 1 ? a - reach : a
-        finish = k < length(points) - 1 ? b + reach : b
-        push!(segments, SimpleLine([start, finish], color, width, SOLID))
-    end
-    draw_lines(backend, segments, projection_matrix)
+    give_back_scratch!(POINT2F_SCRATCH, points)
+    return nothing
 end
 
 # ── The view ─────────────────────────────────────────────────────────────────

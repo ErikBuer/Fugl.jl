@@ -58,8 +58,8 @@ function draw_text(backend::PDFBackend, font_face::FontHandle, text::AbstractStr
 end
 
 function draw_multiline_text_batched(backend::PDFBackend, font_face::FontHandle,
-    lines::Vector{String}, x_positions::Vector{Float32}, y_positions::Vector{Float32},
-    size_points::Real, ::Mat4{Float32}, color::Vec4{Float32}, batch::GlyphBatch=GlyphBatch();
+    lines::AbstractVector{<:AbstractString}, x_positions::AbstractVector{Float32}, y_positions::AbstractVector{Float32},
+    size_points::Real, ::Mat4{Float32}, color::Vec4{Float32}, batch::GlyphBatch=get_global_text_batch();
     clip_bounds_points::Union{Rectangle,Nothing}=nothing)
 
     doc = backend.document

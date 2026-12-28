@@ -541,18 +541,49 @@ function markdown_display_math(raw_lines::Vector{<:AbstractString}, i::Int)::Uni
 end
 
 """
+Parsed texts, by text and the three text styles a parse reads (`parse_markdown_blocks`).
+"""
+const MarkdownParseKey = Tuple{String,TextStyle,TextStyle,TextStyle}
+
+"""
+Parsed Markdown, by `MarkdownParseKey`. A view is measured and laid out several times a frame, and
+every frame rebuilds it, so without this the same text is split and matched four times a frame for
+as long as it is on screen. A text with an image line is never kept: its block changes as the file
+loads (a spinner, then the picture) with no change to the text. Like `MARKDOWN_CODE_CACHE`, emptied
+when it grows past a screenful of texts.
+"""
+const MARKDOWN_PARSE_CACHE = Dict{MarkdownParseKey,Vector{MarkdownBlock}}()
+const MARKDOWN_PARSE_CACHE_LIMIT = 64
+
+"""
 The text as blocks: a `MarkdownLine` per line of prose, a `MarkdownCodeBlock` per fenced block.
 A block closes at a fence of the same character at least as long as the one that opened it, or at
 the end of the text. Each code line loses as much indentation as its opening fence had.
+
+The result is shared (`MARKDOWN_PARSE_CACHE`): read it, never change it.
 """
 function parse_markdown_blocks(view::MarkdownView)::Vector{MarkdownBlock}
+    key = (view.text, view.style.normal, view.style.heading, view.style.subheading)
+    cached = get(MARKDOWN_PARSE_CACHE, key, nothing)
+    cached === nothing || return cached
+    blocks, has_image = read_markdown_blocks(view)
+    has_image && return blocks
+    length(MARKDOWN_PARSE_CACHE) >= MARKDOWN_PARSE_CACHE_LIMIT && empty!(MARKDOWN_PARSE_CACHE)
+    MARKDOWN_PARSE_CACHE[key] = blocks
+    return blocks
+end
+
+"""What `parse_markdown_blocks` returns, parsed afresh, and whether the text has an image line."""
+function read_markdown_blocks(view::MarkdownView)::Tuple{Vector{MarkdownBlock},Bool}
     blocks = MarkdownBlock[]
+    has_image = false
     raw_lines = split(view.text, '\n')
     i = 1
     while i <= length(raw_lines)
         image = match(MARKDOWN_IMAGE_LINE, raw_lines[i])
         if image !== nothing
             push!(blocks, markdown_image_block(view, image))
+            has_image = true
             i += 1
             continue
         end
@@ -587,7 +618,7 @@ function parse_markdown_blocks(view::MarkdownView)::Vector{MarkdownBlock}
         end
         i += 1  # past the closing fence
     end
-    return blocks
+    return (blocks, has_image)
 end
 
 function _line_x_offset(line::MarkdownLine, style::MarkdownStyle)::Float32

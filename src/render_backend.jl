@@ -306,6 +306,8 @@ function reset_all_caches!()
     clear_render_caches!()
     clear_text_batch!()
     clear_scratch_pools!()
+    empty!(MARKDOWN_PARSE_CACHE)
+    empty!(MARKDOWN_CODE_CACHE)
     # Each holds a `Callback` (its plot's refit), which a package image would keep with its pointer
     # zeroed — and the precompile workload draws 3D plots.
     empty!(SURFACE_LAST_PROJECTIONS)

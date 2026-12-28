@@ -74,5 +74,6 @@ function clear_scratch_pools!()::Nothing
     clear_scratch_pool!(POINT2F_SCRATCH)
     clear_scratch_pool!(FLOAT32_SCRATCH)
     clear_scratch_pool!(PLOT3_PRIMITIVE_SCRATCH)
+    clear_scratch_pool!(TEXT_LINE_SCRATCH)
     return nothing
 end

@@ -112,11 +112,16 @@ end
 # Global batch for reuse across text rendering calls to minimize allocations
 const GLOBAL_TEXT_BATCH = Ref{Union{Nothing,GlyphBatch}}(nothing)
 
-function get_global_text_batch()
-    if GLOBAL_TEXT_BATCH[] === nothing
-        GLOBAL_TEXT_BATCH[] = GlyphBatch()
-    end
-    return GLOBAL_TEXT_BATCH[]
+"""
+The one glyph batch text is laid out in. Each draw clears it, fills it and copies it into the flat
+batch (`render_glyph_batch!`) before it returns, so one serves every draw.
+"""
+function get_global_text_batch()::GlyphBatch
+    batch = GLOBAL_TEXT_BATCH[]
+    batch === nothing || return batch
+    batch = GlyphBatch()
+    GLOBAL_TEXT_BATCH[] = batch
+    return batch
 end
 
 """
