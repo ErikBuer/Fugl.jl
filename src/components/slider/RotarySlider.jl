@@ -33,9 +33,9 @@ function RotarySlider(
     bipolar::Bool=false,
     style::RotarySliderStyle=RotarySliderStyle(),
     dragging_style::Union{Nothing,RotarySliderStyle}=nothing,
-    on_state_change=(new_state) -> nothing,
-    on_change=(new_value) -> nothing
-) where T<:Real
+    on_state_change::F1=(new_state) -> nothing,
+    on_change::F2=(new_value) -> nothing
+) where {T<:Real,F1,F2}  # `F1`, `F2`: an argument only passed on is compiled for `Function` otherwise
     return RotarySliderView{T}(state, steps, bipolar, style, dragging_style,
         wrap_callback(StateCallback{RotarySliderState{T}}, on_state_change),
         wrap_callback(Callback{Nothing,Tuple{T}}, on_change))

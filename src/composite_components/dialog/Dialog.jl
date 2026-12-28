@@ -55,11 +55,11 @@ function Dialog(
     show_title::Bool=true,
     state::DialogState=DialogState(),
     style::DialogStyle=DialogStyle(),
-    on_state_change=(new_state) -> nothing,
-    on_close=() -> nothing,
-    on_click_outside=() -> nothing,
+    on_state_change::F1=(new_state) -> nothing,
+    on_close::F2=() -> nothing,
+    on_click_outside::F3=() -> nothing,
     capture_clicks_outside::Bool=true
-)
+) where {F1,F2,F3}  # `F1`, `F2`, `F3`: an argument only passed on is compiled for `Function` otherwise
     return DialogView(background, child, String(title), Float32(child_width), Float32(child_height),
         Float32(min_width), Float32(min_height), resizable, show_title, state, style,
         wrap_callback(StateCallback{DialogState}, on_state_change),

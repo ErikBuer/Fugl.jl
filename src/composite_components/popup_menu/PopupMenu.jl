@@ -53,9 +53,9 @@ function PopupMenu(
     style::FloatingMenuStyle=FloatingMenuStyle(),
     width::Float32=200.0f0,
     state::PopupMenuState=PopupMenuState(),
-    on_state_change=(new_state) -> nothing,
-    on_select=(index) -> nothing
-)::PopupMenuView
+    on_state_change::F1=(new_state) -> nothing,
+    on_select::F2=(index) -> nothing
+)::PopupMenuView where {F1,F2}  # `F1`, `F2`: an argument only passed on is compiled for `Function` otherwise
     return PopupMenuView(child, options, style, width, state,
         wrap_callback(StateCallback{PopupMenuState}, on_state_change),
         wrap_callback(IntCallback, on_select))

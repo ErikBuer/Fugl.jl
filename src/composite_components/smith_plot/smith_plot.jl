@@ -205,8 +205,8 @@ function SmithPlot(
     traces::Vector{SmithTrace},
     style::SmithStyle=SmithStyle(),
     state::SmithState=SmithState(),
-    on_state_change=(new_state) -> nothing
-)::SmithPlotView
+    on_state_change::F=(new_state) -> nothing
+)::SmithPlotView where {F}  # `F`: an argument only passed on is compiled for `Function` otherwise
     return SmithPlotView(traces, style, state, wrap_callback(StateCallback{SmithState}, on_state_change))
 end
 

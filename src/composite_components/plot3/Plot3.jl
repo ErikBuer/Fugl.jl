@@ -70,8 +70,8 @@ function Plot3(
     elements::Vector{<:AbstractPlotElement},
     style::Plot3Style=Plot3Style(),
     state::Plot3State=Plot3State(),
-    on_state_change=(new_state) -> nothing
-)::Plot3View
+    on_state_change::F=(new_state) -> nothing
+)::Plot3View where {F}  # `F`: an argument only passed on is compiled for `Function` otherwise
     return Plot3View(Vector{AbstractPlotElement}(elements), state, style,
         wrap_callback(StateCallback{Plot3State}, on_state_change))
 end

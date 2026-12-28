@@ -89,7 +89,7 @@ function Tabs(
     selected_style::TabStyle=_DEFAULT_SELECTED_TAB_STYLE,
     hover_style::Union{Nothing,TabStyle}=nothing,
     on_tab_change::F=(index) -> nothing,
-) where {F}
+) where {F}  # `F`: an argument only passed on is compiled for `Function` otherwise
     tabs_with_width = [(name, view, NaN32) for (name, view) in tabs]
     return Tabs(tabs_with_width; selected_index, style, normal_style, selected_style, hover_style, on_tab_change)
 end

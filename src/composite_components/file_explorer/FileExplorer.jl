@@ -28,10 +28,10 @@ function FileExplorer(
     extension_icons::Dict{String,Char}=Dict{String,Char}(),
     dir_icon::Char=(''),
     file_icon::Char=(''),
-    on_state_change=(ns) -> nothing,
-    on_select=(abs_path, name, is_dir) -> nothing,
-    on_open=(abs_path, name, is_dir) -> nothing,
-)
+    on_state_change::F1=(ns) -> nothing,
+    on_select::F2=(abs_path, name, is_dir) -> nothing,
+    on_open::F3=(abs_path, name, is_dir) -> nothing,
+) where {F1,F2,F3}  # `F1`, `F2`, `F3`: an argument only passed on is compiled for `Function` otherwise
     return FileExplorerView(state, style, extension_icons, dir_icon, file_icon,
         wrap_callback(StateCallback{FileExplorerState}, on_state_change),
         wrap_callback(Callback{Nothing,Tuple{String,String,Bool}}, on_select),

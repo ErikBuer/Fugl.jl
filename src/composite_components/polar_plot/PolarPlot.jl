@@ -38,7 +38,7 @@ function PolarPlot(
     state::PolarState=PolarState(),
     on_state_change::F=(new_state) -> nothing;
     on_element_hover::H=nothing
-)::PolarPlotView where {F,H}
+)::PolarPlotView where {F,H}  # `F`, `H`: an argument only passed on is compiled for `Function` otherwise
     # Auto-scale r_max if enabled and elements exist
     if state.auto_scale_r && !isempty(elements)
         max_r = 0.0f0

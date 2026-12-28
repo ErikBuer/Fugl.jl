@@ -46,9 +46,9 @@ function VerticalScrollArea(
     style::ScrollAreaStyle=ScrollAreaStyle(),
     show_scrollbar::Bool=true,
     invert_scroll::Bool=true,
-    on_scroll_change=(new_state) -> nothing,
-    on_click=(x, y) -> nothing
-)
+    on_scroll_change::F1=(new_state) -> nothing,
+    on_click::F2=(x, y) -> nothing
+) where {F1,F2}  # `F1`, `F2`: an argument only passed on is compiled for `Function` otherwise
     return VerticalScrollAreaView(
         content, scroll_state, style, show_scrollbar, invert_scroll,
         wrap_callback(StateCallback{VerticalScrollState}, on_scroll_change),
@@ -75,9 +75,9 @@ function HorizontalScrollArea(
     style::ScrollAreaStyle=ScrollAreaStyle(),
     show_scrollbar::Bool=true,
     invert_scroll::Bool=true,
-    on_scroll_change=(new_state) -> nothing,
-    on_click=(x, y) -> nothing
-)
+    on_scroll_change::F1=(new_state) -> nothing,
+    on_click::F2=(x, y) -> nothing
+) where {F1,F2}  # `F1`, `F2`: an argument only passed on is compiled for `Function` otherwise
     return HorizontalScrollAreaView(
         content, scroll_state, style, show_scrollbar, invert_scroll,
         wrap_callback(StateCallback{HorizontalScrollState}, on_scroll_change),

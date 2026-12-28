@@ -19,9 +19,9 @@ function Legend(
     spacing::Float32=8.0f0,
     item_height::Float32=20.0f0,
     sample_width::Float32=30.0f0,
-    on_click=nothing,
-    on_element_hover=nothing
-)
+    on_click::F1=nothing,
+    on_element_hover::F2=nothing
+) where {F1,F2}  # `F1`, `F2`: an argument only passed on is compiled for `Function` otherwise
     return LegendView(elements, text_style, text_style_hover, spacing, item_height, sample_width,
         on_click === nothing ? nothing : wrap_callback(IntCallback, on_click),
         on_element_hover === nothing ? nothing : wrap_callback(Callback{Nothing,Tuple{Any}}, on_element_hover))

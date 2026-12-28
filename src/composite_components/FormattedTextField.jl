@@ -57,22 +57,37 @@ FormattedTextField(
 function FormattedTextField(
     state::EditorState=EditorState();
     max_length::Union{Int,Nothing}=nothing,
-    parser::Union{Function,Nothing}=nothing,
-    validator::Union{Function,Nothing}=nothing,
+    parser::P=nothing,
+    validator::V=nothing,
     style::TextEditorStyle=TextBoxStyle(border_width=1.0f0),
     invalid_style::Union{TextEditorStyle,Nothing}=nothing,
     is_valid::Union{Function,Nothing}=nothing,
-    on_state_change=(new_state::EditorState) -> nothing,
-    on_change=(parsed_value) -> nothing,
-    on_focus=() -> nothing,
-    on_blur=() -> nothing
-)
-    height = control_height(style)
+    on_state_change::F1=(new_state::EditorState) -> nothing,
+    on_change::F2=(parsed_value) -> nothing,
+    on_focus::F3=() -> nothing,
+    on_blur::F4=() -> nothing
+) where {P<:Union{Function,Nothing},V<:Union{Function,Nothing},F1,F2,F3,F4}  # `P`, `V`, `F1`, `F2`, `F3`, `F4`: an argument only passed on is compiled for `Function` otherwise
     # The text as it stands, typed or committed, judged every frame: an illegal value is drawn in
-    # `invalid_style` (a red border, say) until it is corrected or committed.
+    # `invalid_style` (a red border, say) until it is corrected or committed. Judged here, where
+    # `is_valid` is called, so this method is compiled for its type.
     if invalid_style !== nothing && is_valid !== nothing && !is_valid(state.text)
         style = invalid_style
     end
+    # The callbacks are wrapped here, so the body below is not compiled again for each of their
+    # closure types. Not `on_change`: what it is handed is the parser's, of a type only the parser
+    # knows, and a `Callback{Nothing,Tuple{Any}}` of it does not trim.
+    return formatted_text_field(state, max_length, parser, validator, style,
+        wrap_callback(StateCallback{EditorState}, on_state_change),
+        on_change,
+        wrap_callback(VoidCallback, on_focus),
+        wrap_callback(VoidCallback, on_blur))
+end
+
+function formatted_text_field(state::EditorState, max_length::Union{Int,Nothing},
+    parser::P, validator::V, style::TextEditorStyle,
+    on_state_change::StateCallback{EditorState}, on_change::C,
+    on_focus::VoidCallback, on_blur::VoidCallback) where {P<:Union{Function,Nothing},V<:Union{Function,Nothing},C}
+    height = control_height(style)
 
     return (
         FixedHeight(

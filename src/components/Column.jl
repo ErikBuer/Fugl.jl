@@ -4,11 +4,11 @@ struct ColumnView <: AbstractView
     on_click::VoidCallback
 end
 
-function Column(children::Vector{<:AbstractView}; spacing=10.0, on_click=() -> nothing)
+function Column(children::Vector{<:AbstractView}; spacing=10.0, on_click::F=() -> nothing) where {F}  # `F`: an argument only passed on is compiled for `Function` otherwise
     return ColumnView(any_views(children), spacing, wrap_callback(VoidCallback, on_click))
 end
 
-@inline function Column(children::AbstractView...; spacing=10.0, on_click=() -> nothing)
+@inline function Column(children::AbstractView...; spacing=10.0, on_click::F=() -> nothing) where {F}  # `F`: an argument only passed on is compiled for `Function` otherwise
     return ColumnView(any_views(children), spacing, wrap_callback(VoidCallback, on_click))
 end
 

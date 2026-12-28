@@ -19,11 +19,11 @@ Or with keyword argument:
 DropArea(my_component; on_drop = paths -> println(paths))
 ```
 """
-function DropArea(child::AbstractView; on_drop=(_) -> nothing)
+function DropArea(child::AbstractView; on_drop::F=(_) -> nothing) where {F}  # `F`: an argument only passed on is compiled for `Function` otherwise
     return DropAreaView(child, wrap_callback(Callback{Nothing,Tuple{Vector{String}}}, on_drop))
 end
 
-function DropArea(on_drop, child::AbstractView)
+function DropArea(on_drop::F, child::AbstractView) where {F}  # `F`: an argument only passed on is compiled for `Function` otherwise
     return DropAreaView(child, wrap_callback(Callback{Nothing,Tuple{Vector{String}}}, on_drop))
 end
 

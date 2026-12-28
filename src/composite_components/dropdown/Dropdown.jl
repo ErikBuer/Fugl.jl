@@ -12,10 +12,10 @@ end
 function Dropdown(
     state::DropdownState;
     style=DropdownStyle(),
-    on_state_change=(new_state) -> nothing,
-    on_select=(selected_value, selected_index) -> nothing,
+    on_state_change::F1=(new_state) -> nothing,
+    on_select::F2=(selected_value, selected_index) -> nothing,
     placeholder_text="Select option..."
-)::DropdownView
+)::DropdownView where {F1,F2}  # `F1`, `F2`: an argument only passed on is compiled for `Function` otherwise
     return DropdownView(state, style,
         wrap_callback(StateCallback{DropdownState}, on_state_change),
         wrap_callback(Callback{Nothing,Tuple{String,Int}}, on_select),

@@ -24,8 +24,9 @@ CustomDraw() do area
 end
 ```
 """
-CustomDraw(draw)::CustomDrawView =
-    CustomDrawView(wrap_callback(Callback{Nothing,Tuple{CustomDrawArea}}, draw))
+function CustomDraw(draw::F)::CustomDrawView where {F}  # `F`: an argument only passed on is compiled for `Function` otherwise
+    return CustomDrawView(wrap_callback(Callback{Nothing,Tuple{CustomDrawArea}}, draw))
+end
 
 function interpret_view(view::CustomDrawView, x::Float32, y::Float32, width::Float32, height::Float32,
     projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)

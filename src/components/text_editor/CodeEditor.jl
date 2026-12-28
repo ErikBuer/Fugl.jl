@@ -44,10 +44,10 @@ opened — a Markdown code fence, a block comment — are not checked. None by d
 function CodeEditor(
     state::EditorState;
     style=CodeEditorStyle(),  # Use the CodeEditor-specific default style
-    on_state_change=(new_state) -> nothing,
-    on_change=(new_text) -> nothing,
-    on_focus=() -> nothing,
-    on_blur=() -> nothing,
+    on_state_change::F1=(new_state) -> nothing,
+    on_change::F2=(new_text) -> nothing,
+    on_focus::F3=() -> nothing,
+    on_blur::F4=() -> nothing,
     highlighted_lines::Vector{UnitRange{Int}}=UnitRange{Int}[],
     read_only::Bool=false,
     language::Symbol=:julia,
@@ -55,7 +55,7 @@ function CodeEditor(
     completion::Union{Nothing,CompletionSource}=nothing,
     completion_style::CompletionMenuStyle=CompletionMenuStyle(),
     spelling::Union{Nothing,SpellChecker}=nothing
-)
+) where {F1,F2,F3,F4}  # `F1`, `F2`, `F3`, `F4`: an argument only passed on is compiled for `Function` otherwise
     return CodeEditorView(state, style,
         wrap_callback(StateCallback{EditorState}, on_state_change),
         wrap_callback(Callback{Nothing,Tuple{String}}, on_change),

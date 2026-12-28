@@ -28,10 +28,10 @@ function HorizontalSlider(
     style=SliderStyle(),
     focused_style::Union{Nothing,SliderStyle}=nothing,
     dragging_style::Union{Nothing,SliderStyle}=nothing,
-    on_state_change=(new_state) -> nothing,
-    on_change=(new_value) -> nothing,
-    on_interaction_state_change=(new_interaction_state) -> nothing
-) where T<:Real
+    on_state_change::F1=(new_state) -> nothing,
+    on_change::F2=(new_value) -> nothing,
+    on_interaction_state_change::F3=(new_interaction_state) -> nothing
+) where {T<:Real,F1,F2,F3}  # `F1`, `F2`, `F3`: an argument only passed on is compiled for `Function` otherwise
     return HorizontalSliderView{T}(state, steps, style, focused_style, dragging_style,
         wrap_callback(StateCallback{SliderState{T}}, on_state_change),
         wrap_callback(Callback{Nothing,Tuple{T}}, on_change),

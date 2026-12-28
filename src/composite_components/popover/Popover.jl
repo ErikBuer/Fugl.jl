@@ -34,8 +34,8 @@ function Popover(
     show_delay::Float64=0.3,
     hide_delay::Float64=0.2,
     state::PopoverState=PopoverState(),
-    on_state_change=(new_state) -> nothing
-)::PopoverView
+    on_state_change::F=(new_state) -> nothing
+)::PopoverView where {F}  # `F`: an argument only passed on is compiled for `Function` otherwise
     return PopoverView(wrapped_component, popover_content, Float32(popover_width), Float32(popover_height), position, style, show_delay, hide_delay, state, wrap_callback(StateCallback{PopoverState}, on_state_change))
 end
 

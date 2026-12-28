@@ -34,9 +34,9 @@ function Table(
     column_alignments::Vector{Symbol}=Symbol[],
     style::TableStyle=TableStyle(),
     state::TableState=TableState(),
-    on_cell_click=(row, col) -> nothing,
-    on_state_change=(new_state) -> nothing
-)
+    on_cell_click::F1=(row, col) -> nothing,
+    on_state_change::F2=(new_state) -> nothing
+) where {F1,F2}  # `F1`, `F2`: an argument only passed on is compiled for `Function` otherwise
     return TableView(headers, data, column_alignments, style, state,
         wrap_callback(Callback{Nothing,Tuple{Int,Int}}, on_cell_click),
         wrap_callback(StateCallback{TableState}, on_state_change))

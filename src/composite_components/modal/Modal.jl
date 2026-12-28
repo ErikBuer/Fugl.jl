@@ -20,10 +20,10 @@ function Modal(
     child_height::Real=100.0f0,
     state::ModalState=ModalState(),
     style::ModalStyle=ModalStyle(),
-    on_state_change=(new_state) -> nothing,
-    on_click_outside=() -> nothing,
+    on_state_change::F1=(new_state) -> nothing,
+    on_click_outside::F2=() -> nothing,
     capture_clicks_outside::Bool=true
-)
+) where {F1,F2}  # `F1`, `F2`: an argument only passed on is compiled for `Function` otherwise
     return ModalView(background, child, Float32(child_width), Float32(child_height), state, style,
         wrap_callback(StateCallback{ModalState}, on_state_change),
         wrap_callback(VoidCallback, on_click_outside),

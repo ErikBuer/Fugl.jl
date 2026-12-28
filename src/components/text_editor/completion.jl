@@ -11,7 +11,7 @@ struct CompletionItem
     on_accept::Union{Nothing,VoidCallback}
 end
 
-CompletionItem(label::AbstractString, replacement::AbstractString; on_accept=nothing) =
+CompletionItem(label::AbstractString, replacement::AbstractString; on_accept::F=nothing) where {F} =  # `F`: an argument only passed on is compiled for `Function` otherwise
     CompletionItem(String(label), String(replacement),
         on_accept === nothing ? nothing : wrap_callback(VoidCallback, on_accept))
 
