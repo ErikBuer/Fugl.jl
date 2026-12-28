@@ -85,11 +85,11 @@ function CheckBox(
     pressed_style::Union{Nothing,CheckBoxStyle}=nothing,
     disabled::Bool=false,
     disabled_style::Union{Nothing,CheckBoxStyle}=nothing,
-    on_change=(new_value::Bool) -> nothing,
-    on_click=() -> nothing,
+    on_change::F1=(new_value::Bool) -> nothing,
+    on_click::F2=() -> nothing,
     interaction_state::Union{Nothing,InteractionState}=nothing,
-    on_interaction_state_change=(new_state) -> nothing
-)
+    on_interaction_state_change::F3=(new_state) -> nothing
+) where {F1,F2,F3}  # `F1`, `F2`, `F3`: an argument only passed on is compiled for `Function` otherwise
     return CheckBoxView(checked, style, hover_style, pressed_style, disabled, disabled_style, label,
         wrap_callback(BoolCallback, on_change),
         wrap_callback(VoidCallback, on_click),

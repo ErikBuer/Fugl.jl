@@ -192,7 +192,7 @@ function draw_text_batched(
     size_points::Real,
     projection_matrix::Mat4{Float32},
     color::Vec4{Float32},
-    batch::GlyphBatch=GlyphBatch();
+    batch::GlyphBatch=get_global_text_batch();
     clip_bounds_px::Union{NTuple{4,Float32},Nothing}=nothing
 )
     # Resolve the requested size to an atlas rasterization size plus a residual scale, at the full
@@ -287,13 +287,13 @@ rendered correctly rather than being fully omitted.
 """
 draw_multiline_text_batched(
     font_face::FontHandle,
-    lines::Vector{String},
-    x_positions::Vector{Float32},
-    y_positions::Vector{Float32},
+    lines::AbstractVector{<:AbstractString},
+    x_positions::AbstractVector{Float32},
+    y_positions::AbstractVector{Float32},
     size_points::Real,
     projection_matrix_points::Mat4{Float32},
     color::Vec4{Float32},
-    batch::GlyphBatch=GlyphBatch();
+    batch::GlyphBatch=get_global_text_batch();
     clip_bounds_points::Union{Rectangle,Nothing}=nothing
 ) = draw_multiline_text_batched(current_backend(), font_face, lines, x_positions, y_positions,
     size_points, projection_matrix_points, color, batch; clip_bounds_points=clip_bounds_points)
@@ -302,13 +302,13 @@ draw_multiline_text_batched(
 function draw_multiline_text_batched(
     ::RenderBackend,
     font_face::FontHandle,
-    lines::Vector{String},
-    x_positions::Vector{Float32},
-    y_positions::Vector{Float32},
+    lines::AbstractVector{<:AbstractString},
+    x_positions::AbstractVector{Float32},
+    y_positions::AbstractVector{Float32},
     size_points::Real,
     projection_matrix_points::Mat4{Float32},
     color::Vec4{Float32},
-    batch::GlyphBatch=GlyphBatch();
+    batch::GlyphBatch=get_global_text_batch();
     clip_bounds_points::Union{Rectangle,Nothing}=nothing
 )
     # Use pixel-based scaling for crisp rendering (matches draw_text_batched)
@@ -316,10 +316,6 @@ function draw_multiline_text_batched(
     scaling = resolve_glyph_scaling(size_points)
     glyph_scale = scaling.scale
 
-    # Convert position arrays from effective coordinates to pixel coordinates
-    # (matches draw_text coordinate conversion)
-    pixel_x_positions = [snap_text_position(x * total_scale) for x in x_positions]
-    pixel_y_positions = [snap_text_position(y * total_scale) for y in y_positions]
 
     # Pre-compute clip bounds in pixel space (if provided)
     clip_x_min_px = clip_x_max_px = clip_y_min_px = clip_y_max_px = 0.0f0
@@ -340,12 +336,13 @@ function draw_multiline_text_batched(
 
     # Process all lines and collect all glyphs into the batch
     for (line_idx, line) in enumerate(lines)
-        if line_idx > length(pixel_x_positions) || line_idx > length(pixel_y_positions)
+        if line_idx > length(x_positions) || line_idx > length(y_positions)
             break
         end
 
-        line_origin_x = pixel_x_positions[line_idx]
-        line_origin_y = pixel_y_positions[line_idx]
+        # From effective coordinates to pixels, as `draw_text` converts.
+        line_origin_x = snap_text_position(x_positions[line_idx] * total_scale)
+        line_origin_y = snap_text_position(y_positions[line_idx] * total_scale)
         current_x = 0.0f0  # Start at 0, will be transformed relative to line origin
         prev_char::Union{Char,Nothing} = nothing
 

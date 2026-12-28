@@ -28,9 +28,10 @@ Focus(
 """
 function Focus(child::AbstractView;
     is_focused::Bool=false,
-    on_focus_change=(focused::Bool) -> nothing,
-    on_focus=() -> nothing,
-    on_blur=() -> nothing)
+    on_focus_change::F1=(focused::Bool) -> nothing,
+    on_focus::F2=() -> nothing,
+    on_blur::F3=() -> nothing
+) where {F1,F2,F3}  # `F1`, `F2`, `F3`: an argument only passed on is compiled for `Function` otherwise
     return FocusView(child, is_focused,
         wrap_callback(BoolCallback, on_focus_change),
         wrap_callback(VoidCallback, on_focus),

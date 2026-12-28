@@ -75,7 +75,9 @@ function plot_panel()
 end
 
 formula_page() = Container(Row([
-        Column([editor_panel(), gallery_panel()]),
+        # The gallery as tall as its formulas, the editor what is left: an even split ran the
+        # last formula out of its card on a short window.
+        IntrinsicColumn([FlexibleHeight(editor_panel()), IntrinsicHeight(gallery_panel())]),
         Column([markdown_panel(), plot_panel()]),
     ]); style=demo_page(padding=8.0f0))
 

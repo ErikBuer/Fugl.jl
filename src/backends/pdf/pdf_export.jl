@@ -98,7 +98,7 @@ function resource_dictionary(doc::PDFDocument)::String
 
     gstates = isempty(doc.ext_gstates) ? "" : string(" /ExtGState << ",
         join((string("/", name, " << /Type /ExtGState /ca ", pdf_number(alphas[1]),
-                " /CA ", pdf_number(alphas[2]), " >>")
+            " /CA ", pdf_number(alphas[2]), " >>")
               for (alphas, name) in doc.ext_gstates), " "), " >>")
 
     xobjects = isempty(doc.images) ? "" : string(" /XObject << ",
@@ -225,11 +225,12 @@ struct PDFPage
     page_height_mm::Union{Float32,Nothing}
 end
 
-function PDFPage(ui;
+function PDFPage(ui::F;
     width::Float32=1280.0f0,
     height::Float32=800.0f0,
     page_width_mm::Union{Float32,Nothing}=nothing,
-    page_height_mm::Union{Float32,Nothing}=nothing)
+    page_height_mm::Union{Float32,Nothing}=nothing
+) where {F}  # `F`: an argument only passed on is compiled for `Function` otherwise
 
     return PDFPage(wrap_callback(Callback{AnyView,Tuple{}}, ui),
         width, height, page_width_mm, page_height_mm)

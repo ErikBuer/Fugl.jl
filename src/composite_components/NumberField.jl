@@ -12,7 +12,7 @@ function smart_parse(type::Type, text::String)
     end
 end
 
-function create_number_parser(type::Type)
+function create_number_parser(type::Type{T}) where {T}  # `T`: an argument only passed on is compiled for `Type` otherwise
     return function (text::String)
         try
             parsed_value = smart_parse(type, text)
@@ -24,7 +24,7 @@ function create_number_parser(type::Type)
     end
 end
 
-function create_number_validator(type::Type)
+function create_number_validator(type::Type{T}) where {T}  # `T`: an argument only passed on is compiled for `Type` otherwise
     return function (text::String)
         # Replace comma with decimal point
         text = replace(text, ',' => '.')
@@ -57,13 +57,13 @@ Form field for entering numbers. New values are parsed on focus loss.
 """
 function NumberField(
     state::EditorState=EditorState();
-    type::Type=Float64,
+    type::Type{T}=Float64,
     style::TextEditorStyle=TextBoxStyle(border_width=1.0f0),
-    on_state_change=(new_state::EditorState) -> nothing,
-    on_change=(parsed_value) -> nothing,
-    on_focus=() -> nothing,
-    on_blur=() -> nothing
-)
+    on_state_change::F1=(new_state::EditorState) -> nothing,
+    on_change::F2=(parsed_value) -> nothing,
+    on_focus::F3=() -> nothing,
+    on_blur::F4=() -> nothing
+) where {T,F1,F2,F3,F4}  # `T`, `F1`, `F2`, `F3`, `F4`: an argument only passed on is compiled for `Type` or `Function` otherwise
     return FormattedTextField(
         state;
         parser=create_number_parser(type),

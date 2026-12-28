@@ -75,8 +75,8 @@ function HorizontalSplitContainer(
     right::AbstractView;
     style::SplitContainerStyle=SplitContainerStyle(),
     state::SplitContainerState=SplitContainerState(),
-    on_state_change=(new_state) -> nothing
-)
+    on_state_change::F=(new_state) -> nothing
+) where {F}  # `F`: an argument only passed on is compiled for `Function` otherwise
     return HorizontalSplitContainerView(left, right, style, state, wrap_callback(StateCallback{SplitContainerState}, on_state_change))
 end
 
@@ -97,8 +97,8 @@ function VerticalSplitContainer(
     bottom::AbstractView;
     style::SplitContainerStyle=SplitContainerStyle(),
     state::SplitContainerState=SplitContainerState(),
-    on_state_change=(new_state) -> nothing
-)
+    on_state_change::F=(new_state) -> nothing
+) where {F}  # `F`: an argument only passed on is compiled for `Function` otherwise
     return VerticalSplitContainerView(top, bottom, style, state, wrap_callback(StateCallback{SplitContainerState}, on_state_change))
 end
 

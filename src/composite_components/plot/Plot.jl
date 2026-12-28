@@ -71,8 +71,8 @@ function Plot(
     style::PlotStyle=PlotStyle(),
     state::PlotState=PlotState(),
     on_state_change::F=(new_state) -> nothing;
-    on_element_hover=nothing
-)::PlotView where {F}  # `F`: an argument only passed on is compiled for `Function` otherwise
+    on_element_hover::H=nothing
+)::PlotView where {F,H}  # `F`, `H`: an argument only passed on is compiled for `Function` otherwise
     # If state has no initial bounds and auto_scale is true, calculate bounds from elements
     if isnothing(state.initial_bounds) && state.auto_scale && !isempty(elements)
         calculated_bounds = calculate_bounds_from_elements(Vector{AbstractPlotElement}(elements))

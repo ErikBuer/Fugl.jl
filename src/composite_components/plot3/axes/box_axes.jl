@@ -210,7 +210,7 @@ function draw_surface_panes(projection::SurfaceProjection, axes_style::BoxAxesSt
 
     (axes_style.show_panes || axes_style.show_grid || axes_style.show_box) || return
 
-    grid_batch = LineBatch()
+    grid_batch = take_scratch!(LINE_BATCH_SCRATCH)
 
     for fixed_axis in 1:3, side in (-1.0f0, 1.0f0)
         # Outward normal of this wall, in box coordinates, dotted with the direction to the camera.
@@ -237,23 +237,24 @@ function draw_surface_panes(projection::SurfaceProjection, axes_style::BoxAxesSt
                 for tick in ticks[tick_axis]
                     coordinate = surface_axis_coordinate(projection, tick_axis, tick)
                     abs(coordinate) <= surface_half_extent(projection, tick_axis) + 1.0f-4 || continue
-                    add_line!(grid_batch, Point2f[
-                            surface_project_cube(projection, surface_face_point(fixed_axis, fixed_value, tick_axis, coordinate, other_axis, -other_extent)),
-                            surface_project_cube(projection, surface_face_point(fixed_axis, fixed_value, tick_axis, coordinate, other_axis, other_extent))
-                        ], axes_style.grid_color, axes_style.grid_width, SOLID)
+                    add_line!(grid_batch,
+                        surface_project_cube(projection, surface_face_point(fixed_axis, fixed_value, tick_axis, coordinate, other_axis, -other_extent)),
+                        surface_project_cube(projection, surface_face_point(fixed_axis, fixed_value, tick_axis, coordinate, other_axis, other_extent)),
+                        axes_style.grid_color, axes_style.grid_width, SOLID)
                 end
             end
         end
 
         if axes_style.show_box
             for index in 1:4
-                add_line!(grid_batch, Point2f[corners[index], corners[mod1(index + 1, 4)]],
+                add_line!(grid_batch, corners[index], corners[mod1(index + 1, 4)],
                     axes_style.axis_color, axes_style.axis_width, SOLID)
             end
         end
     end
 
     draw_lines(current_backend(), grid_batch, projection_matrix; anti_aliasing_width=style.anti_aliasing_width)
+    give_back_scratch!(LINE_BATCH_SCRATCH, grid_batch)
     return
 end
 
@@ -318,7 +319,7 @@ function draw_surface_tick_labels(projection::SurfaceProjection, axes_style::Box
 
     font = get_default_font()
     center = surface_project_cube(projection, (0.0f0, 0.0f0, 0.0f0))
-    tick_batch = LineBatch()
+    tick_batch = take_scratch!(LINE_BATCH_SCRATCH)
     axis_names = (axes_style.x_label, axes_style.y_label, axes_style.z_label)
 
     for axis in 1:3
@@ -344,8 +345,8 @@ function draw_surface_tick_labels(projection::SurfaceProjection, axes_style::Box
             point = surface_face_point(axis, coordinate, axis_a, low[axis_a], axis_b, low[axis_b])
             anchor = surface_project_cube(projection, point)
 
-            add_line!(tick_batch, Point2f[anchor,
-                    Point2f(anchor[1] + away_x * SURFACE_TICK_LENGTH, anchor[2] + away_y * SURFACE_TICK_LENGTH)],
+            add_line!(tick_batch, anchor,
+                Point2f(anchor[1] + away_x * SURFACE_TICK_LENGTH, anchor[2] + away_y * SURFACE_TICK_LENGTH),
                 axes_style.axis_color, axes_style.axis_width, SOLID)
 
             offset = SURFACE_TICK_LENGTH + SURFACE_TICK_LABEL_GAP + style.label_size_points / 2.0f0
@@ -369,6 +370,7 @@ function draw_surface_tick_labels(projection::SurfaceProjection, axes_style::Box
     end
 
     draw_lines(current_backend(), tick_batch, projection_matrix; anti_aliasing_width=style.anti_aliasing_width)
+    give_back_scratch!(LINE_BATCH_SCRATCH, tick_batch)
     return
 end
 

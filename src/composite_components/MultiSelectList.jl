@@ -131,9 +131,9 @@ function MultiSelectList(
     options::Vector{String},
     state::MultiSelectState;
     style::MultiSelectListStyle=MultiSelectListStyle(),
-    on_state_change=(new_state) -> nothing,
-    on_change=(selected_indices::Set{Int}) -> nothing,
-)
+    on_state_change::F1=(new_state) -> nothing,
+    on_change::F2=(selected_indices::Set{Int}) -> nothing,
+) where {F1,F2}  # `F1`, `F2`: an argument only passed on is compiled for `Function` otherwise
     n = length(options)
     row_states = _multiselect_resize_states(state.row_states, n)
     initial_state = MultiSelectState(state; row_states=row_states)

@@ -5,11 +5,11 @@ struct IntrinsicRowView <: AbstractView
     on_click::VoidCallback
 end
 
-function IntrinsicRow(children::Vector{<:AbstractView}; spacing=10.0, reduce_spacing_on_overflow=true, on_click=() -> nothing)
+function IntrinsicRow(children::Vector{<:AbstractView}; spacing=10.0, reduce_spacing_on_overflow=true, on_click::F=() -> nothing) where {F}  # `F`: an argument only passed on is compiled for `Function` otherwise
     return IntrinsicRowView(any_views(children), spacing, reduce_spacing_on_overflow, wrap_callback(VoidCallback, on_click))
 end
 
-@inline function IntrinsicRow(children::AbstractView...; spacing=10.0, reduce_spacing_on_overflow=true, on_click=() -> nothing)
+@inline function IntrinsicRow(children::AbstractView...; spacing=10.0, reduce_spacing_on_overflow=true, on_click::F=() -> nothing) where {F}  # `F`: an argument only passed on is compiled for `Function` otherwise
     return IntrinsicRowView(any_views(children), spacing, reduce_spacing_on_overflow, wrap_callback(VoidCallback, on_click))
 end
 

@@ -23,12 +23,12 @@ function Container(child::AbstractView=EmptyView();
     pressed_style::Union{Nothing,ContainerStyle}=nothing,
     disabled::Bool=false,
     disabled_style::Union{Nothing,ContainerStyle}=nothing,
-    on_click=() -> nothing,
-    on_mouse_down=() -> nothing,
-    on_mouse_up=() -> nothing,
+    on_click::F1=() -> nothing,
+    on_mouse_down::F2=() -> nothing,
+    on_mouse_up::F3=() -> nothing,
     interaction_state::Union{Nothing,InteractionState}=nothing,
-    on_interaction_state_change=(new_state) -> nothing
-)
+    on_interaction_state_change::F4=(new_state) -> nothing
+) where {F1,F2,F3,F4}  # `F1`, `F2`, `F3`, `F4`: an argument only passed on is compiled for `Function` otherwise
     return ContainerView(child, style, hover_style, pressed_style, disabled, disabled_style,
         wrap_callback(VoidCallback, on_click),
         wrap_callback(VoidCallback, on_mouse_down),

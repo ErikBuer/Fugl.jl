@@ -36,20 +36,35 @@ function TextField(
     style::TextEditorStyle=TextBoxStyle(border_width=1.0f0),
     invalid_style::Union{TextEditorStyle,Nothing}=nothing,
     is_valid::Union{Function,Nothing}=nothing,
-    on_state_change=(new_state::EditorState) -> nothing,
-    on_change=(new_text) -> nothing,
-    on_focus=() -> nothing,
-    on_blur=() -> nothing,
+    on_state_change::F1=(new_state::EditorState) -> nothing,
+    on_change::F2=(new_text) -> nothing,
+    on_focus::F3=() -> nothing,
+    on_blur::F4=() -> nothing,
     completion::Union{Nothing,CompletionSource}=nothing,
     completion_style::CompletionMenuStyle=CompletionMenuStyle(),
     spelling::Union{Nothing,SpellChecker}=nothing
-)
-    height = control_height(style)
+) where {F1,F2,F3,F4}  # `F1`, `F2`, `F3`, `F4`: an argument only passed on is compiled for `Function` otherwise
     # The text as it stands, typed or committed, judged every frame: an illegal value is drawn in
-    # `invalid_style` (a red border, say) until it is corrected or committed.
+    # `invalid_style` (a red border, say) until it is corrected or committed. Judged here, where
+    # `is_valid` is called, so this method is compiled for its type.
     if invalid_style !== nothing && is_valid !== nothing && !is_valid(state.text)
         style = invalid_style
     end
+    # Wrapped here, so the body below is compiled once rather than once per closure type.
+    return text_field(state, max_length, style,
+        wrap_callback(StateCallback{EditorState}, on_state_change),
+        wrap_callback(Callback{Nothing,Tuple{String}}, on_change),
+        wrap_callback(VoidCallback, on_focus),
+        wrap_callback(VoidCallback, on_blur),
+        completion, completion_style, spelling)
+end
+
+function text_field(state::EditorState, max_length::Union{Int,Nothing}, style::TextEditorStyle,
+    on_state_change::StateCallback{EditorState}, on_change::Callback{Nothing,Tuple{String}},
+    on_focus::VoidCallback, on_blur::VoidCallback,
+    completion::Union{Nothing,CompletionSource}, completion_style::CompletionMenuStyle,
+    spelling::Union{Nothing,SpellChecker})
+    height = control_height(style)
 
     return (
         FixedHeight(

@@ -38,11 +38,18 @@ function ColorField(
     show_hex::Bool=true,
     style::ColorFieldStyle=ColorFieldStyle(),
     picker_style::ColorPickerStyle=ColorPickerStyle(),
-    on_state_change=(new_state) -> nothing,
-    on_change=(new_color) -> nothing
-)::ColorFieldView
-    wrapped_state_change = wrap_callback(StateCallback{ColorFieldState}, on_state_change)
-    wrapped_change = wrap_callback(Callback{Nothing,Tuple{Vec4{Float32}}}, on_change)
+    on_state_change::F1=(new_state) -> nothing,
+    on_change::F2=(new_color) -> nothing
+)::ColorFieldView where {F1,F2}  # `F1`, `F2`: an argument only passed on is compiled for `Function` otherwise
+    # Wrapped here, so the body below is compiled once rather than once per closure type.
+    return color_field(state, show_hex, style, picker_style,
+        wrap_callback(StateCallback{ColorFieldState}, on_state_change),
+        wrap_callback(Callback{Nothing,Tuple{Vec4{Float32}}}, on_change))
+end
+
+function color_field(state::ColorFieldState, show_hex::Bool, style::ColorFieldStyle,
+    picker_style::ColorPickerStyle, wrapped_state_change::StateCallback{ColorFieldState},
+    wrapped_change::Callback{Nothing,Tuple{Vec4{Float32}}})::ColorFieldView
 
     hex_field = if show_hex
         TextField(

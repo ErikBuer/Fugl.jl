@@ -10,7 +10,9 @@
 # It renders `component_zoo()` headless and through `screenshot` as PNG, SVG and PDF, so the GL, SVG
 # and PDF backends are compiled and verified too. The components that read files — `Image` of a PNG
 # and of an SVG, `FileExplorer`, a globe and a flat map — are in a second view, over files it writes
-# itself, so the zoo Fugl precompiles never touches the disk.
+# itself, so the zoo Fugl precompiles never touches the disk. That view also has a `TextField` whose
+# callbacks capture a local, as an application's do: the path through `TextField` to `wrap_callback`
+# that is compiled for `Function` if a constructor's callback argument is left untyped.
 using Fugl
 using Fugl: RGBA, N0f8, rgba_n0f8, encode_png, GlobeTileSet
 
@@ -44,8 +46,15 @@ end
 
 function files_zoo(directory::String)::AbstractView
     tiles = GlobeTileSet(joinpath(directory, "tiles"), 16, 1)
+    edited = Ref("")
+    field = TextField(EditorState("A text field");
+        on_state_change=state -> (edited[] = state.text; nothing),
+        on_change=text -> (edited[] = text; nothing),
+        on_focus=() -> (edited[] = directory; nothing),
+        on_blur=() -> (edited[] = ""; nothing))
     return Container(Row(AnyView[
         IntrinsicColumn(AnyView[
+            FixedWidth(field, 200.0f0),
             FixedHeight(Image(joinpath(directory, "picture.png")), 60.0f0),
             FixedHeight(Image(joinpath(directory, "drawing.svg")), 60.0f0),
             FileExplorer(FileExplorerState(directory)),

@@ -13,14 +13,14 @@ Usage:
 - `KeyListener(my_component, [(GLFW.KEY_A, nothing, callback1), (GLFW.KEY_S, GLFW.MOD_CONTROL, callback2)])` Multiple keys
 - `KeyListener(my_component, [(GLFW.KEY_A, callback1), (GLFW.KEY_B, callback2)])` Multiple simple keys
 """
-function KeyListener(child::AbstractView, target_key::GLFW.Key, on_key_press::Function)
+function KeyListener(child::AbstractView, target_key::GLFW.Key, on_key_press::F) where {F<:Function}  # `F`: an argument only passed on is compiled for `Function` otherwise
     key_map = Dict{Tuple{Int32,Union{Nothing,Int32}},VoidCallback}()
     key_map[(Int32(target_key), nothing)] = wrap_callback(VoidCallback, on_key_press)
     return KeyListenerView(child, key_map)
 end
 
 # Single key with modifiers  
-function KeyListener(child::AbstractView, target_key::GLFW.Key, modifiers::Union{Int32,UInt16}, on_key_press::Function)
+function KeyListener(child::AbstractView, target_key::GLFW.Key, modifiers::Union{Int32,UInt16}, on_key_press::F) where {F<:Function}  # `F`: an argument only passed on is compiled for `Function` otherwise
     key_map = Dict{Tuple{Int32,Union{Nothing,Int32}},VoidCallback}()
     key_map[(Int32(target_key), Int32(modifiers))] = wrap_callback(VoidCallback, on_key_press)
     return KeyListenerView(child, key_map)

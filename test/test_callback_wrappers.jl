@@ -102,3 +102,130 @@ end
     @test runtime_dispatches((c, s) -> c(s), (StateCallback{Fugl.EditorState}, Fugl.EditorState)) == String[]
     @test runtime_dispatches((c, t) -> c(t), (Fugl.Callback{Union{Nothing,AbstractView},Tuple{String}}, String)) == String[]
 end
+
+"""
+    widened_invokes!(found, types, depth, seen)
+
+What, below a call of `types`, was compiled for `Function` instead of a closure's own type:
+every invoke of a Fugl method (or a keyword sorter) with a `Function` in its signature, and every
+`wrap_callback` left to run-time dispatch, followed through the invokes five deep. Julia compiles
+an argument a method only passes on, never calls, for `Function`, unless it is typed with a
+parameter (`on_change::F … where {F}`); building the `Callback` is then a dispatch at run time.
+"""
+function widened_invokes!(found, @nospecialize(types), depth, seen)
+    (depth > 5 || types in seen) && return found
+    push!(seen, types)
+    for result in Base.code_typed_by_type(types)
+        for statement in result.first.code
+            statement isa Expr || continue
+            statement.head === :(=) && (statement = statement.args[2])
+            statement isa Expr || continue
+            if statement.head === :invoke
+                instance = statement.args[1]
+                instance isa Core.CodeInstance && (instance = instance.def)
+                method = instance.def
+                method isa Method || continue
+                parentmodule(method) === Fugl || method.name === :kwcall || continue
+                parameters = Base.unwrap_unionall(instance.specTypes).parameters
+                any(p -> p === Function, parameters) && push!(found, string(method.name))
+                widened_invokes!(found, instance.specTypes, depth + 1, seen)
+            elseif statement.head === :call
+                callee = statement.args[1]
+                callee isa GlobalRef && callee.name === :wrap_callback && push!(found, "dynamic wrap_callback")
+            end
+        end
+    end
+    return found
+end
+
+@testset "Constructors specialize on the callbacks they pass on" begin
+    # One call of each constructor that takes callbacks, every callback a closure capturing a
+    # local, as an application's would. A constructor that grows past the inlining threshold
+    # without `F` parameters shows up here.
+    E = Fugl.EmptyView()
+    nop = nothing
+    callers = Pair{String,Any}[
+        "TextField" => (n::Int) -> TextField(EditorState("a"); invalid_style=TextBoxStyle(), is_valid=t -> (n; true),
+            on_state_change=s -> (n; nop), on_change=t -> (n; nop), on_focus=() -> (n; nop), on_blur=() -> (n; nop)),
+        "FormattedTextField" => (n::Int) -> FormattedTextField(EditorState("1"); parser=t -> (n; (t, t)), validator=t -> (n; t),
+            invalid_style=TextBoxStyle(), is_valid=t -> (n; true),
+            on_state_change=s -> (n; nop), on_change=t -> (n; nop), on_focus=() -> (n; nop), on_blur=() -> (n; nop)),
+        "NumberField" => (n::Int) -> NumberField(EditorState("1");
+            on_state_change=s -> (n; nop), on_change=t -> (n; nop), on_focus=() -> (n; nop), on_blur=() -> (n; nop)),
+        "TextBox" => (n::Int) -> TextBox(EditorState("a");
+            on_state_change=s -> (n; nop), on_change=t -> (n; nop), on_focus=() -> (n; nop), on_blur=() -> (n; nop)),
+        "CodeEditor" => (n::Int) -> CodeEditor(EditorState("a");
+            on_state_change=s -> (n; nop), on_change=t -> (n; nop), on_focus=() -> (n; nop), on_blur=() -> (n; nop)),
+        "Container" => (n::Int) -> Container(E; on_click=() -> (n; nop), on_mouse_down=() -> (n; nop),
+            on_mouse_up=() -> (n; nop), on_interaction_state_change=s -> (n; nop)),
+        "TextButton" => (n::Int) -> TextButton("a"; on_click=() -> (n; nop), on_mouse_down=() -> (n; nop),
+            on_mouse_up=() -> (n; nop), on_interaction_state_change=s -> (n; nop)),
+        "IconButton" => (n::Int) -> IconButton("a.png"; on_click=() -> (n; nop), on_mouse_down=() -> (n; nop),
+            on_mouse_up=() -> (n; nop), on_interaction_state_change=s -> (n; nop)),
+        "CheckBox" => (n::Int) -> CheckBox(true; on_change=v -> (n; nop), on_click=() -> (n; nop),
+            on_interaction_state_change=s -> (n; nop)),
+        "HorizontalSlider" => (n::Int) -> HorizontalSlider(SliderState(0.5, 0.0, 1.0);
+            on_state_change=s -> (n; nop), on_change=v -> (n; nop), on_interaction_state_change=s -> (n; nop)),
+        "VerticalSlider" => (n::Int) -> VerticalSlider(SliderState(0.5, 0.0, 1.0);
+            on_state_change=s -> (n; nop), on_change=v -> (n; nop), on_interaction_state_change=s -> (n; nop)),
+        "RotarySlider" => (n::Int) -> RotarySlider(RotarySliderState(0.5, 0.0, 1.0);
+            on_state_change=s -> (n; nop), on_change=v -> (n; nop)),
+        "Dropdown" => (n::Int) -> Dropdown(DropdownState(["a"]); on_state_change=s -> (n; nop), on_select=(v, i) -> (n; nop)),
+        "Tree" => (n::Int) -> Tree(TreeState(nothing); on_state_change=s -> (n; nop), on_select=(p, q) -> (n; nop),
+            on_context_menu=(p, f, x, y) -> (n; nop)),
+        "Modal" => (n::Int) -> Modal(E, E; on_state_change=s -> (n; nop), on_click_outside=() -> (n; nop)),
+        "Dialog" => (n::Int) -> Dialog(E, E; on_state_change=s -> (n; nop), on_close=() -> (n; nop),
+            on_click_outside=() -> (n; nop)),
+        "FileExplorer" => (n::Int) -> FileExplorer(FileExplorerState("."); on_state_change=s -> (n; nop),
+            on_select=(a, b, c) -> (n; nop), on_open=(a, b, c) -> (n; nop)),
+        "ContextMenu" => (n::Int) -> ContextMenu(E, ["a"]; on_state_change=s -> (n; nop), on_select=i -> (n; nop)),
+        "PopupMenu" => (n::Int) -> PopupMenu(E, ["a"]; on_state_change=s -> (n; nop), on_select=i -> (n; nop)),
+        "Row" => (n::Int) -> Row([E]; on_click=() -> (n; nop)),
+        "Row..." => (n::Int) -> Row(E, E; on_click=() -> (n; nop)),
+        "Column" => (n::Int) -> Column([E]; on_click=() -> (n; nop)),
+        "Column..." => (n::Int) -> Column(E, E; on_click=() -> (n; nop)),
+        "IntrinsicRow" => (n::Int) -> IntrinsicRow([E]; on_click=() -> (n; nop)),
+        "IntrinsicRow..." => (n::Int) -> IntrinsicRow(E, E; on_click=() -> (n; nop)),
+        "IntrinsicColumn" => (n::Int) -> IntrinsicColumn([E]; on_click=() -> (n; nop)),
+        "IntrinsicColumn..." => (n::Int) -> IntrinsicColumn(E, E; on_click=() -> (n; nop)),
+        "DropArea" => (n::Int) -> DropArea(E; on_drop=p -> (n; nop)),
+        "DropArea(on_drop, child)" => (n::Int) -> DropArea(p -> (n; nop), E),
+        "CustomDraw" => (n::Int) -> CustomDraw(a -> (n; nop)),
+        "KeyListener" => (n::Int) -> KeyListener(E, Fugl.GLFW.KEY_A, () -> (n; nop)),
+        "KeyListener with modifiers" => (n::Int) -> KeyListener(E, Fugl.GLFW.KEY_A, Fugl.GLFW.MOD_CONTROL, () -> (n; nop)),
+        "Focus" => (n::Int) -> Focus(E; on_focus_change=f -> (n; nop), on_focus=() -> (n; nop), on_blur=() -> (n; nop)),
+        "HorizontalSplitContainer" => (n::Int) -> HorizontalSplitContainer(E, E; on_state_change=s -> (n; nop)),
+        "VerticalSplitContainer" => (n::Int) -> VerticalSplitContainer(E, E; on_state_change=s -> (n; nop)),
+        "Table" => (n::Int) -> Table(["a"], [["b"]]; on_cell_click=(r, c) -> (n; nop), on_state_change=s -> (n; nop)),
+        "VerticalScrollArea" => (n::Int) -> VerticalScrollArea(E; on_scroll_change=s -> (n; nop), on_click=(x, y) -> (n; nop)),
+        "HorizontalScrollArea" => (n::Int) -> HorizontalScrollArea(E; on_scroll_change=s -> (n; nop), on_click=(x, y) -> (n; nop)),
+        "CompletionItem" => (n::Int) -> Fugl.CompletionItem("a", "b"; on_accept=() -> (n; nop)),
+        "MultiSelectList" => (n::Int) -> MultiSelectList(["a"], MultiSelectState(1); on_state_change=s -> (n; nop),
+            on_change=s -> (n; nop)),
+        "ColorPicker" => (n::Int) -> ColorPicker(ColorPickerState(); on_state_change=s -> (n; nop), on_change=c -> (n; nop)),
+        "ColorField" => (n::Int) -> ColorField(ColorFieldState(); on_state_change=s -> (n; nop), on_change=c -> (n; nop)),
+        "Tooltip" => (n::Int) -> Tooltip("a", E; on_state_change=s -> (n; nop)),
+        "Popover" => (n::Int) -> Popover(E, E; on_state_change=s -> (n; nop)),
+        "SmithPlot" => (n::Int) -> SmithPlot(SmithTrace[], SmithStyle(), SmithState(), s -> (n; nop)),
+        "Plot3" => (n::Int) -> Plot3(Fugl.AbstractPlotElement[], Plot3Style(), Plot3State(), s -> (n; nop)),
+        "Legend" => (n::Int) -> Legend(Fugl.AbstractPlotElement[]; on_click=i -> (n; nop), on_element_hover=i -> (n; nop)),
+        "Plot" => (n::Int) -> Plot(Fugl.AbstractPlotElement[], PlotStyle(), PlotState(), s -> (n; nop);
+            on_element_hover=i -> (n; nop)),
+        "PolarPlot" => (n::Int) -> PolarPlot(Fugl.AbstractPlotElement[], PolarStyle(), PolarState(), s -> (n; nop);
+            on_element_hover=i -> (n; nop)),
+        "Tabs" => (n::Int) -> Tabs([("a", E)]; on_tab_change=i -> (n; nop)),
+        "Markdown" => (n::Int) -> Markdown("a"; on_selection_change=s -> (n; nop)),
+        "PDFPage" => (n::Int) -> Fugl.PDFPage(() -> (n; E)),
+    ]
+    offenders = String[]
+    for (name, caller) in callers
+        found = unique(widened_invokes!(String[], Tuple{typeof(caller),Int}, 0, Set{Any}()))
+        isempty(found) || push!(offenders, name * ": " * join(found, ", "))
+    end
+    if !isempty(offenders)
+        @error "Constructors compiled for `Function` rather than the closure they were given — type each " *
+               "callback argument they only pass on with a parameter (`on_change::F=… ) where {F}`):\n" *
+               join(["  - $o" for o in offenders], "\n")
+    end
+    @test isempty(offenders)
+end

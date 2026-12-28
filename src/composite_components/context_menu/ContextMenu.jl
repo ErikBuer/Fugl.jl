@@ -47,9 +47,9 @@ function ContextMenu(
     style::FloatingMenuStyle=FloatingMenuStyle(),
     width::Float32=200.0f0,
     state::ContextMenuState=ContextMenuState(),
-    on_state_change=(new_state) -> nothing,
-    on_select=(index) -> nothing
-)::ContextMenuView
+    on_state_change::F1=(new_state) -> nothing,
+    on_select::F2=(index) -> nothing
+)::ContextMenuView where {F1,F2}  # `F1`, `F2`: an argument only passed on is compiled for `Function` otherwise
     return ContextMenuView(child, options, style, width, state,
         wrap_callback(StateCallback{ContextMenuState}, on_state_change),
         wrap_callback(IntCallback, on_select))

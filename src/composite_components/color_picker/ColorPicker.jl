@@ -35,9 +35,9 @@ being dragged) and must be stored for the picker to work at all.
 function ColorPicker(
     state::ColorPickerState=ColorPickerState();
     style::ColorPickerStyle=ColorPickerStyle(),
-    on_state_change=(new_state) -> nothing,
-    on_change=(new_color) -> nothing
-)::ColorPickerView
+    on_state_change::F1=(new_state) -> nothing,
+    on_change::F2=(new_color) -> nothing
+)::ColorPickerView where {F1,F2}  # `F1`, `F2`: an argument only passed on is compiled for `Function` otherwise
     return ColorPickerView(
         state, style,
         wrap_callback(StateCallback{ColorPickerState}, on_state_change),

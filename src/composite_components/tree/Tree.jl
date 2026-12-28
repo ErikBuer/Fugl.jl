@@ -29,12 +29,12 @@ function Tree(
     state::TreeState;
     indent=18f0,
     style=TreeStyle(),
-    on_state_change=(new_state) -> nothing,
-    on_select=(path, name) -> nothing,
-    on_context_menu=(path, is_folder, x, y) -> nothing,
+    on_state_change::F1=(new_state) -> nothing,
+    on_select::F2=(path, name) -> nothing,
+    on_context_menu::F3=(path, is_folder, x, y) -> nothing,
     drop_target::Union{Nothing,String}=nothing,
     menu_item::Union{Nothing,String}=nothing
-)
+) where {F1,F2,F3}  # `F1`, `F2`, `F3`: an argument only passed on is compiled for `Function` otherwise
     return TreeView(state, indent, style,
         wrap_callback(StateCallback{TreeState}, on_state_change),
         wrap_callback(Callback{Nothing,Tuple{String,String}}, on_select),

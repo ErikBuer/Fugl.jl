@@ -175,13 +175,13 @@ function draw_plot3_axes_labels(layout::CylindricalAxesLayout, axes_style::Cylin
     end
 
     font = get_default_font()
-    tick_batch = LineBatch()
+    tick_batch = take_scratch!(LINE_BATCH_SCRATCH)
     labels = axis_tick_labels(axes_style.z_tick_format, layout.ticks, style.tick_significant_digits)
     for (index, tick) in enumerate(layout.ticks)
         z = cylindrical_box_z(layout, tick)
         abs(z) <= half + 1.0f-4 || continue
         anchor = surface_project_cube(projection, cylinder_cube_point(1.0f0, edge_phi, z))
-        add_line!(tick_batch, Point2f[anchor, Point2f(anchor[1] - SURFACE_TICK_LENGTH, anchor[2])],
+        add_line!(tick_batch, anchor, Point2f(anchor[1] - SURFACE_TICK_LENGTH, anchor[2]),
             axes_style.axis_color, axes_style.axis_width, SOLID)
         draw_text_anchored(font,
             labels[index],
@@ -189,6 +189,7 @@ function draw_plot3_axes_labels(layout::CylindricalAxesLayout, axes_style::Cylin
             style.label_size_points, projection_matrix, style.label_color; anchor_x=:right, anchor_y=:middle)
     end
     draw_lines(current_backend(), tick_batch, projection_matrix; anti_aliasing_width=style.anti_aliasing_width)
+    give_back_scratch!(LINE_BATCH_SCRATCH, tick_batch)
 
     if !isempty(axes_style.z_label)
         top = surface_project_cube(projection, cylinder_cube_point(1.0f0, edge_phi, half))

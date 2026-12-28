@@ -37,7 +37,7 @@ The core rule: **all view structs must be immutable**. `test/test_view_immutabil
 
 ### Callbacks are `Callback`s (src/callbacks.jl)
 
-View structs must NOT store callbacks in `::Function` fields (a test enforces this, `test/test_callback_wrappers.jl`). Type them with `VoidCallback`, `StateCallback{S}`, or an explicit `Callback{Nothing,Tuple{...}}`, and coerce constructor input with `wrap_callback` so users keep passing plain closures. A `Callback` is the callable plus a `@cfunction` pointer compiled for its type when it is built (`callback_pointer`), so the call is static — which is what `juliac --trim` needs; FunctionWrappers.jl, used before, does not trim. Note `cfunction` limits: argument type positions must be `Any` or a concrete type — small unions like `Union{Int,Nothing}` are not allowed (use `Tuple{Any}`). **Never keep a `Callback` in a global built at load time**: package and JuliaC images zero `Ptr` fields, and calling it then throws (`null_callback_pointer`). That is why `GL` reaches Fugl's batch flush through a function Fugl extends (`GL.draw_pending`), not a stored callback. Higher-order function *arguments* (e.g. `run`'s `ui_function`, plot `data_to_screen`) legitimately stay `::Function`.
+View structs must NOT store callbacks in `::Function` fields (a test enforces this, `test/test_callback_wrappers.jl`). Type them with `VoidCallback`, `StateCallback{S}`, or an explicit `Callback{Nothing,Tuple{...}}`, and coerce constructor input with `wrap_callback` so users keep passing plain closures. **A constructor argument that is only passed on (to `wrap_callback` or another constructor) is typed with a parameter** (`on_change::F=… ) where {F}`): Julia compiles an untyped one for `Function`, and the wrap becomes a run-time dispatch. Where the body is large (`TextField`), wrap at the top of the thin typed method and hand the `Callback`s to an inner function, compiled once; the same test checks every constructor's call. A `Callback` is the callable plus a `@cfunction` pointer compiled for its type when it is built (`callback_pointer`), so the call is static — which is what `juliac --trim` needs; FunctionWrappers.jl, used before, does not trim. Note `cfunction` limits: argument type positions must be `Any` or a concrete type — small unions like `Union{Int,Nothing}` are not allowed (use `Tuple{Any}`). **Never keep a `Callback` in a global built at load time**: package and JuliaC images zero `Ptr` fields, and calling it then throws (`null_callback_pointer`). That is why `GL` reaches Fugl's batch flush through a function Fugl extends (`GL.draw_pending`), not a stored callback. Higher-order function *arguments* (e.g. `run`'s `ui_function`, plot `data_to_screen`) legitimately stay `::Function`.
 
 ### Hashes are `UInt`, not `UInt64`
 
@@ -316,7 +316,7 @@ third axis, and `collect_plot3_primitives!` to contribute projected primitives �
 Two things about that are load-bearing. **An element never draws itself**: it appends to a shared
 list that the plot sorts once, because a scatter drawn after a surface would float in front of
 relief it is behind — one list, one sort, one mesh, one draw call is the whole hidden-surface
-algorithm. And **the sort is stable** (`alg=MergeSort`): a facet's mesh lines are
+algorithm. And **the sort is stable** (`sort_plot3_primitives!`, `DEFAULT_STABLE`): a facet's mesh lines are
 pushed straight after the fill they outline and carry its exact depth, so an unstable sort would
 scatter some edges behind their own fills — an intermittent, camera-angle-dependent flicker.
 
@@ -465,6 +465,18 @@ in index order, so a mesh appended far-to-near draws exactly as one call per fac
 share edge vertices exactly and are not anti-aliased, so they tile without a seam; the vector
 backends stroke each triangle in its own fill colour, because an SVG/PDF reader anti-aliases every
 polygon and would otherwise show a hairline along every shared edge.
+
+**Buffers built for one draw come from a `ScratchPool`** (`components/common/ScratchPool.jl`): a
+3D plot's primitive lists and screen mesh, a line plot's `LineBatch` and points. `take_scratch!`,
+fill, draw, `give_back_scratch!` — a redrawn plot otherwise rebuilds them from empty each frame,
+which was most of what a frame allocated while a plot moved. Only give back what nothing keeps
+(uploads, the flat batch and the vector backends all copy before the draw returns); a new pool joins
+`clear_scratch_pools!`. Sort with a pooled buffer as `sort_plot3_primitives!` does: `MergeSort`
+ignores `scratch` and allocates half the list per sort, `DEFAULT_STABLE` takes it. A two-point line
+is `add_line!(batch, a, b, …)`, not a vector of two. Text is laid out in the one glyph batch
+(`get_global_text_batch`), a `TextView`'s lines are `SubString`s of its text (`wrap_text_lines!`), and
+parsed Markdown is kept by text and style (`MARKDOWN_PARSE_CACHE`; never a text with an image line,
+whose block changes as the file loads) — the blocks are shared, so nothing may change them.
 
 ### File access off the render thread (`src/gcsafe_io.jl`)
 

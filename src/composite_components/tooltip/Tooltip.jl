@@ -21,8 +21,8 @@ function Tooltip(
     show_delay::Float64=0.5,         # 500 ms delay before showing
     hide_delay::Float64=0.1,         # 100 ms delay before hiding
     state::TooltipState=TooltipState(),
-    on_state_change=(new_state) -> nothing
-)::TooltipView
+    on_state_change::F=(new_state) -> nothing
+)::TooltipView where {F}  # `F`: an argument only passed on is compiled for `Function` otherwise
     return TooltipView(wrapped_component, tooltip_text, position, style, show_delay, hide_delay, state, wrap_callback(StateCallback{TooltipState}, on_state_change))
 end
 
