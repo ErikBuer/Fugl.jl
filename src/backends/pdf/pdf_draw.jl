@@ -44,8 +44,7 @@ function emit_filled_polygon(doc::PDFDocument, points, fill_color::Vec4{<:Real})
     return nothing
 end
 
-function draw_rectangle(backend::PDFBackend, vertices::Vector{Point2f}, color_rgba::Vec4{<:Float32}, ::Mat4{Float32})
-    isempty(vertices) && return nothing
+function draw_rectangle(backend::PDFBackend, vertices::RectangleCorners, color_rgba::Vec4{<:Float32}, ::Mat4{Float32})
     doc = backend.document
     emit_path!(doc, vertices) || return nothing
     paint_path!(doc, color_rgba, nothing, 0.0f0)
@@ -62,10 +61,9 @@ way a reader would notice. A quad whose corners all agree degrades to a flat fil
 Alpha cannot ride along: a PDF shading carries colour only, and varying transparency needs a soft
 mask. The average of the four corner alphas is used for the whole quad instead.
 """
-function draw_gradient_rectangle(backend::PDFBackend, vertices::Vector{Point2f},
+function draw_gradient_rectangle(backend::PDFBackend, vertices::RectangleCorners,
     corner_colors::NTuple{4,Vec4{Float32}}, ::Mat4{Float32})
 
-    isempty(vertices) && return nothing
     doc = backend.document
     top_left, bottom_left, bottom_right, top_right = corner_colors
 
@@ -80,10 +78,8 @@ function draw_gradient_rectangle(backend::PDFBackend, vertices::Vector{Point2f},
     horizontal = horizontal_delta >= vertical_delta
     start_color, stop_color = horizontal ? (top_left, top_right) : (top_left, bottom_left)
 
-    x_values = Float32[Float32(vertex[1]) for vertex in vertices]
-    y_values = Float32[Float32(vertex[2]) for vertex in vertices]
-    x_min, x_max = extrema(x_values)
-    y_min, y_max = extrema(y_values)
+    x_min, x_max = extrema(vertex[1] for vertex in vertices)
+    y_min, y_max = extrema(vertex[2] for vertex in vertices)
 
     axis = horizontal ? (x_min, y_min, x_max, y_min) : (x_min, y_min, x_min, y_max)
 
@@ -114,22 +110,20 @@ function draw_gradient_rectangle(backend::PDFBackend, vertices::Vector{Point2f},
     return nothing
 end
 
-function draw_rounded_rectangle(backend::PDFBackend, vertices::Vector{Point2f},
+function draw_rounded_rectangle(backend::PDFBackend, vertices::RectangleCorners,
     width::Float32, height::Float32, fill_color_rgba::Vec4{<:Float32},
     border_color_rgba::Vec4{<:Float32}, border_width::Float32, radius::Float32,
     ::Mat4{Float32}, ::Float32)
 
-    length(vertices) < 4 && return nothing
     return emit_placed_rounded_rect(backend, vertices, width, height, fill_color_rgba,
         border_color_rgba, border_width, Vec4{Float32}(radius, radius, radius, radius))
 end
 
-function draw_configurable_rectangle(backend::PDFBackend, vertices::Vector{Point2f},
+function draw_configurable_rectangle(backend::PDFBackend, vertices::RectangleCorners,
     width::Float32, height::Float32, fill_color_rgba::Vec4{<:Float32},
     border_color_rgba::Vec4{<:Float32}, border_width::Float32, corner_radii::Vec4{<:Float32},
     ::Mat4{Float32}, ::Float32)
 
-    length(vertices) < 4 && return nothing
     return emit_placed_rounded_rect(backend, vertices, width, height, fill_color_rgba,
         border_color_rgba, border_width, corner_radii)
 end
@@ -138,7 +132,7 @@ end
 Shared body of the two rounded-rectangle primitives, matching the SVG backend's through
 [`rounded_rect_spec`](@ref).
 """
-function emit_rounded_rect(backend::PDFBackend, vertices::Vector{Point2f},
+function emit_rounded_rect(backend::PDFBackend, vertices::RectangleCorners,
     width::Float32, height::Float32, fill_color_rgba::Vec4{<:Float32},
     border_color_rgba::Vec4{<:Float32}, border_width::Float32, corner_radii::Vec4{<:Float32})
 

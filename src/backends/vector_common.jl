@@ -32,16 +32,15 @@ stroke_inset(border_width::Float32)::Float32 = border_width > 0.0f0 ? border_wid
 The rectangle a rounded-rectangle primitive actually draws, after its border inset: an
 `(x, y, width, height, radii)` tuple in drawing coordinates.
 
-`vertices` is the shared vertex order `generate_rectangle_vertices` produces, whose first entry is
-the top-left corner. `radii` is `(top_left, top_right, bottom_right, bottom_left)`, each clamped so
+`vertices` are the quad's corners; the box starts at the top-left one. `radii` is `(top_left, top_right, bottom_right, bottom_left)`, each clamped so
 a corner can never exceed half the shorter side — the same clamp the shader applies.
 """
-function rounded_rect_spec(vertices::Vector{Point2f}, width::Float32, height::Float32,
+function rounded_rect_spec(vertices::RectangleCorners, width::Float32, height::Float32,
     border_width::Float32, corner_radii::Vec4{<:Float32})
 
     inset = stroke_inset(border_width)
-    x = Float32(vertices[1][1]) + inset
-    y = Float32(vertices[1][2]) + inset
+    x = vertices.top_left[1] + inset
+    y = vertices.top_left[2] + inset
     inner_width = max(0.0f0, width - border_width)
     inner_height = max(0.0f0, height - border_width)
 
@@ -54,17 +53,16 @@ end
 """
     rounded_rect_frame(vertices, width, height)::Union{Nothing,NTuple{6,Float32}}
 
-The affine carrying a `width × height` box at the origin onto the quad `vertices` (in
-`generate_rectangle_vertices`' order), or `nothing` when the quad is an upright box that its first
-corner places. A rectangle drawn turned or mirrored — the box of a symbol block at a quarter turn —
+The affine carrying a `width × height` box at the origin onto the quad `vertices`, or `nothing`
+when the quad is an upright box that its top-left corner places. A rectangle drawn turned or mirrored — the box of a symbol block at a quarter turn —
 arrives as four turned corners, and a vector format's rectangle is upright, so it is drawn upright
 inside a group carrying the turn rather than at its first corner unturned.
 """
-function rounded_rect_frame(vertices::Vector{Point2f}, width::Float32, height::Float32)
-    (length(vertices) < 4 || width <= 0.0f0 || height <= 0.0f0) && return nothing
-    top_left = vertices[1]
-    across = (vertices[4] - top_left) / width   # top-left → top-right
-    down = (vertices[2] - top_left) / height    # top-left → bottom-left
+function rounded_rect_frame(vertices::RectangleCorners, width::Float32, height::Float32)
+    (width <= 0.0f0 || height <= 0.0f0) && return nothing
+    top_left = vertices.top_left
+    across = (vertices.top_right - top_left) / width
+    down = (vertices.bottom_left - top_left) / height
     tolerance = 1.0f-4
     upright = abs(across[1] - 1.0f0) < tolerance && abs(across[2]) < tolerance &&
               abs(down[1]) < tolerance && abs(down[2] - 1.0f0) < tolerance
@@ -80,7 +78,7 @@ Emit a rounded rectangle wherever its quad lies: directly when it is upright, ot
 the origin inside a group carrying [`rounded_rect_frame`](@ref). Each backend's `emit_rounded_rect`
 spells the upright one.
 """
-function emit_placed_rounded_rect(backend, vertices::Vector{Point2f}, width::Float32,
+function emit_placed_rounded_rect(backend, vertices::RectangleCorners, width::Float32,
     height::Float32, fill_color_rgba::Vec4{<:Float32}, border_color_rgba::Vec4{<:Float32},
     border_width::Float32, corner_radii::Vec4{<:Float32})
 
@@ -90,7 +88,7 @@ function emit_placed_rounded_rect(backend, vertices::Vector{Point2f}, width::Flo
 
     begin_group(backend, frame)
     try
-        emit_rounded_rect(backend, [Point2f(0, 0)], width, height, fill_color_rgba,
+        emit_rounded_rect(backend, generate_rectangle_vertices(0.0f0, 0.0f0, width, height), width, height, fill_color_rgba,
             border_color_rgba, border_width, corner_radii)
     finally
         end_group(backend)

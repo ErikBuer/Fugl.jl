@@ -443,27 +443,19 @@ function draw_cached_texture(::GLBackend, texture_id::UInt32, x::Float32, y::Flo
     right = left + max(1.0f0, Float32(round(width * scale))) / scale
     bottom = top + max(1.0f0, Float32(round(height * scale))) / scale
 
-    positions = Point2f[
-        Point2f(left, bottom),
-        Point2f(left, top),
-        Point2f(right, top),
-        Point2f(right, bottom)
-    ]
+    positions = RectangleCorners(Point2f(left, top), Point2f(left, bottom), Point2f(right, bottom),
+        Point2f(right, top))
 
     # The framebuffer's first row is the bottom of what was drawn into it.
-    texturecoordinates = Vec2{Float32}[
-        Vec2{Float32}(0.0f0, 0.0f0),
-        Vec2{Float32}(0.0f0, 1.0f0),
-        Vec2{Float32}(1.0f0, 1.0f0),
-        Vec2{Float32}(1.0f0, 0.0f0)
-    ]
+    texturecoordinates = (Vec2{Float32}(0.0f0, 1.0f0), Vec2{Float32}(0.0f0, 0.0f0),
+        Vec2{Float32}(1.0f0, 0.0f0), Vec2{Float32}(1.0f0, 1.0f0))
 
     white = Vec4{Float32}(1.0f0, 1.0f0, 1.0f0, 1.0f0)
 
     # Recorded with the blend rule switched, and so drawn before it is switched back: a blit is a
     # batch of its own, ending the ones on either side.
     with_premultiplied_blending() do
-        record_flat_quad!(positions, (white, white, white, white), Tuple(texturecoordinates), QUAD_MODE_TEXTURE,
+        record_flat_quad!(positions, (white, white, white, white), texturecoordinates, QUAD_MODE_TEXTURE,
             projection_matrix, texture_id)
     end
     return nothing

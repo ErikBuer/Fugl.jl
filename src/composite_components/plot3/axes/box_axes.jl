@@ -223,12 +223,12 @@ function draw_surface_panes(projection::SurfaceProjection, axes_style::BoxAxesSt
         extent_a = surface_half_extent(projection, axis_a)
         extent_b = surface_half_extent(projection, axis_b)
 
-        corners = Point2f[
+        corners = RectangleCorners(
             surface_project_cube(projection, surface_face_point(fixed_axis, fixed_value, axis_a, -extent_a, axis_b, -extent_b)),
             surface_project_cube(projection, surface_face_point(fixed_axis, fixed_value, axis_a, extent_a, axis_b, -extent_b)),
             surface_project_cube(projection, surface_face_point(fixed_axis, fixed_value, axis_a, extent_a, axis_b, extent_b)),
-            surface_project_cube(projection, surface_face_point(fixed_axis, fixed_value, axis_a, -extent_a, axis_b, extent_b)),
-        ]
+            surface_project_cube(projection, surface_face_point(fixed_axis, fixed_value, axis_a, -extent_a, axis_b, extent_b))
+        )
 
         axes_style.show_panes && draw_rectangle(current_backend(), corners, axes_style.pane_color, projection_matrix)
 

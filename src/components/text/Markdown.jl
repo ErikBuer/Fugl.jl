@@ -106,19 +106,31 @@ MarkdownSpan(text::AbstractString, code::Bool, offset::Int, link::AbstractString
     MarkdownSpan(String(text), code, offset, String(link), false)
 
 """A formula span's LaTeX: its text without the `\$` either side."""
-markdown_span_latex(span::MarkdownSpan)::String = chop(span.text; head=1, tail=1)
+markdown_span_latex(span::MarkdownSpan)::SubString{String} = chop(span.text; head=1, tail=1)
 
 is_markdown_link(span::MarkdownSpan)::Bool = !isempty(span.link)
+
+"""
+A word of a line holding code: the spans between two spaces of prose, drawn touching. A code span
+is never broken, so `` call `f(x)`, then `` keeps `` `f(x)`, `` together, as GitHub does.
+"""
+const MarkdownWord = Vector{MarkdownSpan}
+
+"""A row of a wrapped line: the words it holds, in place in the line's own."""
+const MarkdownWordRun = SubArray{MarkdownWord,1,Vector{MarkdownWord},Tuple{UnitRange{Int}},true}
 
 struct MarkdownLine
     text::String                # The spans' text, joined
     style::TextStyle
     indent_level::Int           # 0 = no indent
     spans::Vector{MarkdownSpan}
+    # The spans split at spaces (`markdown_words`), once, as the line is parsed: a line is laid out
+    # at every frame, and the parsed blocks are kept (`MARKDOWN_PARSE_CACHE`).
+    words::Vector{MarkdownWord}
 end
 
 MarkdownLine(spans::Vector{MarkdownSpan}, style::TextStyle, indent_level::Int) =
-    MarkdownLine(join(span.text for span in spans), style, indent_level, spans)
+    MarkdownLine(join(span.text for span in spans), style, indent_level, spans, markdown_words(spans))
 
 """Whether `line` is laid out span by span: it holds a `code` span, a link or a formula."""
 has_inline_code(line::MarkdownLine)::Bool = any(span -> span.code || span.math || is_markdown_link(span), line.spans)
@@ -730,12 +742,6 @@ markdown_block_natural_height(view::MarkdownView, line::MarkdownLine)::Float32 =
 # (`MARKDOWN_INLINE_CODE_PITCH`), so the pills can stand clear of the text without touching the
 # pills of the row above.
 
-"""
-A word of a line holding code: the spans between two spaces of prose, drawn touching. A code span
-is never broken, so `` call `f(x)`, then `` keeps `` `f(x)`, `` together, as GitHub does.
-"""
-const MarkdownWord = Vector{MarkdownSpan}
-
 """The inline-code style for `line`: `inline_code` scaled as `line`'s style is to `normal`."""
 markdown_inline_code_style(view::MarkdownView, line::MarkdownLine)::TextStyle =
     TextStyle(view.style.inline_code;
@@ -782,11 +788,11 @@ markdown_inline_code_baseline(line::MarkdownLine, y::Float32, k::Int)::Float32 =
 markdown_lines_height(line::MarkdownLine, line_count::Int)::Float32 =
     Float32(line_count * markdown_inline_code_pitch(line) + line.style.size_points * 0.3f0 + 2.0f0)
 
-function markdown_words(line::MarkdownLine)::Vector{MarkdownWord}
+function markdown_words(spans::Vector{MarkdownSpan})::Vector{MarkdownWord}
     words = MarkdownWord[]
     word = MarkdownSpan[]
-    offset = 0  # Characters of `line.text` before the piece in hand
-    for span in line.spans
+    offset = 0  # Characters of the line's text before the piece in hand
+    for span in spans
         if span.code || span.math
             push!(word, MarkdownSpan(span.text, span.code, offset, "", span.math))
             offset += length(span.text)
@@ -820,24 +826,25 @@ markdown_word_width(line::MarkdownLine, code_style::TextStyle, word::MarkdownWor
 `line`'s words broken into lines no wider than `width` (a word wider than that has a line of its
 own and is cut at the edge), each with its width. Not wrapping, it is one line.
 """
-function markdown_wrapped_lines(view::MarkdownView, line::MarkdownLine, width::Float32)::Vector{Tuple{Vector{MarkdownWord},Float32}}
+function markdown_wrapped_lines(view::MarkdownView, line::MarkdownLine, width::Float32)::Vector{Tuple{MarkdownWordRun,Float32}}
     code_style = markdown_inline_code_style(view, line)
     space_width = measure_word_width_cached(get_font(line.style), " ", line.style.size_points)
-    lines = Tuple{Vector{MarkdownWord},Float32}[]
-    current = MarkdownWord[]
+    lines = Tuple{MarkdownWordRun,Float32}[]
+    first = 1  # The current row's first word
     current_width = 0.0f0
-    for word in markdown_words(line)
+    for (k, word) in enumerate(line.words)
         word_width = markdown_word_width(line, code_style, word)
-        if !isempty(current) && view.wrap_text && current_width + space_width + word_width > width
-            push!(lines, (current, current_width))
-            current, current_width = MarkdownWord[], 0.0f0
+        if k > first && view.wrap_text && current_width + space_width + word_width > width
+            push!(lines, (markdown_word_run(line, first:k-1), current_width))
+            first, current_width = k, 0.0f0
         end
-        current_width += (isempty(current) ? 0.0f0 : space_width) + word_width
-        push!(current, word)
+        current_width += (k == first ? 0.0f0 : space_width) + word_width
     end
-    push!(lines, (current, current_width))
+    push!(lines, (markdown_word_run(line, first:length(line.words)), current_width))
     return lines
 end
+
+markdown_word_run(line::MarkdownLine, range::UnitRange{Int})::MarkdownWordRun = view(line.words, range)
 
 """
 Draw a line holding `code` spans: its spans' pills, its text, or both. The two are separate passes so

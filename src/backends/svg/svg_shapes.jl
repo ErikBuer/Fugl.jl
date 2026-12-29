@@ -28,8 +28,7 @@ function emit_filled_polygon(doc::SVGDocument, points, fill_color::Vec4{<:Real})
     return nothing
 end
 
-function draw_rectangle(backend::SVGBackend, vertices::Vector{Point2f}, color_rgba::Vec4{<:Float32}, ::Mat4{Float32})
-    isempty(vertices) && return nothing
+function draw_rectangle(backend::SVGBackend, vertices::RectangleCorners, color_rgba::Vec4{<:Float32}, ::Mat4{Float32})
     emit!(backend.document, string(
         "<polygon points=\"", points_attribute(vertices), "\" ",
         paint_attributes("fill", color_rgba), "/>\n"))
@@ -44,11 +43,10 @@ whichever axis actually varies. That covers what the primitive is used for — t
 saturation/value field of a color picker, and "transparent to opaque" overlays — and degrades to
 a flat fill when all four corners agree.
 """
-function draw_gradient_rectangle(backend::SVGBackend, vertices::Vector{Point2f},
+function draw_gradient_rectangle(backend::SVGBackend, vertices::RectangleCorners,
     corner_colors::NTuple{4,Vec4{Float32}}, ::Mat4{Float32})
 
-    isempty(vertices) && return nothing
-    doc = backend.document
+        doc = backend.document
 
     top_left, bottom_left, bottom_right, top_right = corner_colors
 
@@ -87,23 +85,21 @@ Emit a rounded rectangle from the vertex order `generate_rectangle_vertices` pro
 The shader insets its border by half a width so the stroke sits inside the box; SVG centres its
 stroke on the path, so the rectangle is inset by the same half width here to match.
 """
-function draw_rounded_rectangle(backend::SVGBackend, vertices::Vector{Point2f},
+function draw_rounded_rectangle(backend::SVGBackend, vertices::RectangleCorners,
     width::Float32, height::Float32, fill_color_rgba::Vec4{<:Float32},
     border_color_rgba::Vec4{<:Float32}, border_width::Float32, radius::Float32,
     ::Mat4{Float32}, ::Float32)
 
-    length(vertices) < 4 && return nothing
     corner_radii = Vec4{Float32}(radius, radius, radius, radius)
     return emit_placed_rounded_rect(backend, vertices, width, height, fill_color_rgba,
         border_color_rgba, border_width, corner_radii)
 end
 
-function draw_configurable_rectangle(backend::SVGBackend, vertices::Vector{Point2f},
+function draw_configurable_rectangle(backend::SVGBackend, vertices::RectangleCorners,
     width::Float32, height::Float32, fill_color_rgba::Vec4{<:Float32},
     border_color_rgba::Vec4{<:Float32}, border_width::Float32, corner_radii::Vec4{<:Float32},
     ::Mat4{Float32}, ::Float32)
 
-    length(vertices) < 4 && return nothing
     return emit_placed_rounded_rect(backend, vertices, width, height, fill_color_rgba,
         border_color_rgba, border_width, corner_radii)
 end
@@ -115,7 +111,7 @@ The rectangle it draws — inset for the border, radii clamped — comes from [`
 so SVG and PDF cannot disagree about where a rounded corner is. When all four radii agree the output
 is a plain `<rect rx ry>`; otherwise it is an explicit path, since SVG's rect has only one radius pair.
 """
-function emit_rounded_rect(backend::SVGBackend, vertices::Vector{Point2f},
+function emit_rounded_rect(backend::SVGBackend, vertices::RectangleCorners,
     width::Float32, height::Float32, fill_color_rgba::Vec4{<:Float32},
     border_color_rgba::Vec4{<:Float32}, border_width::Float32, corner_radii::Vec4{<:Float32})
 

@@ -41,12 +41,12 @@ function interpret_view(view::HorizontalLineView, x::Float32, y::Float32, width:
     actual_x, y, actual_width, height = apply_layout(view, x, y, width, height)
 
     # Create positions for a rectangle representing the line
-    positions = Point2f[
-        Point2f(actual_x, y),                                         # Bottom-left
-        Point2f(actual_x + actual_width, y),                          # Bottom-right
-        Point2f(actual_x + actual_width, y + view.style.line_width),  # Top-right
-        Point2f(actual_x, y + view.style.line_width)                  # Top-left
-    ]
+    positions = RectangleCorners(
+        Point2f(actual_x, y),
+        Point2f(actual_x, y + view.style.line_width),
+        Point2f(actual_x + actual_width, y + view.style.line_width),
+        Point2f(actual_x + actual_width, y),
+    )
 
     draw_rectangle(
         current_backend(),

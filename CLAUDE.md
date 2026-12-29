@@ -473,10 +473,13 @@ which was most of what a frame allocated while a plot moved. Only give back what
 (uploads, the flat batch and the vector backends all copy before the draw returns); a new pool joins
 `clear_scratch_pools!`. Sort with a pooled buffer as `sort_plot3_primitives!` does: `MergeSort`
 ignores `scratch` and allocates half the list per sort, `DEFAULT_STABLE` takes it. A two-point line
-is `add_line!(batch, a, b, …)`, not a vector of two. Text is laid out in the one glyph batch
+is `add_line!(batch, a, b, …)`, not a vector of two. A rectangle's corners are a `RectangleCorners`, four named corners in a struct
+(`generate_rectangle_vertices`), which is what every rectangle primitive takes. Layout containers allocate one vector of child rectangles per layout and none per measure
+(`intrinsic_layout`, `weighted_share`). Text is laid out in the one glyph batch
 (`get_global_text_batch`), a `TextView`'s lines are `SubString`s of its text (`wrap_text_lines!`), and
 parsed Markdown is kept by text and style (`MARKDOWN_PARSE_CACHE`; never a text with an image line,
-whose block changes as the file loads) — the blocks are shared, so nothing may change them.
+whose block changes as the file loads) — the blocks are shared, so nothing may change them. What a
+block's layout needs that depends only on its text is worked out as it is parsed (a line's `words`).
 
 ### File access off the render thread (`src/gcsafe_io.jl`)
 

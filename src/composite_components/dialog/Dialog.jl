@@ -306,10 +306,10 @@ function draw_dialog_title_bar(view::DialogView, frame, projection_matrix::Mat4{
     separator_y = dialog_separator_y(style, frame_y)
     line_left = frame_x + frame_style.border_width
     line_right = frame_x + frame_width - frame_style.border_width
-    draw_rectangle(current_backend(), Point2f[
-            Point2f(line_left, separator_y), Point2f(line_right, separator_y),
-            Point2f(line_right, separator_y + style.separator_width), Point2f(line_left, separator_y + style.separator_width)
-        ], style.separator_color, projection_matrix)
+    draw_rectangle(current_backend(), RectangleCorners(
+            Point2f(line_left, separator_y), Point2f(line_left, separator_y + style.separator_width),
+            Point2f(line_right, separator_y + style.separator_width), Point2f(line_right, separator_y)
+        ), style.separator_color, projection_matrix)
 
     draw_dialog_close_button(view, frame, cursor_position, projection_matrix)
 end

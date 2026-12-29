@@ -172,10 +172,7 @@ function interpret_view(view::MultiSelectListView, x::Float32, y::Float32, width
     # Draw container background
     draw_rounded_rectangle(
         current_backend(),
-        [Point2f(x, y + height),
-            Point2f(x, y),
-            Point2f(x + width, y),
-            Point2f(x + width, y + height)],
+        generate_rectangle_vertices(x, y, width, height),
         width, height,
         view.style.item_background,
         view.style.border_color,

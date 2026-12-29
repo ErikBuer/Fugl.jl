@@ -55,7 +55,7 @@ function draw_plot_element_culled(element::RectanglesPlotElement, data_to_screen
         sx0, sy1 = data_to_screen(x0, y1)
         sx1, sy0 = data_to_screen(x1, y0)
         draw_rectangle(current_backend(),
-            [Point2f(sx0, sy1), Point2f(sx0, sy0), Point2f(sx1, sy0), Point2f(sx1, sy1)], color, projection_matrix)
+            RectangleCorners(Point2f(sx0, sy1), Point2f(sx0, sy0), Point2f(sx1, sy0), Point2f(sx1, sy1)), color, projection_matrix)
     end
 end
 
@@ -63,7 +63,7 @@ function render_legend_sample(element::RectanglesPlotElement, center_x::Float32,
     sample_width::Float32, sample_height::Float32, projection_matrix::Mat4{Float32})
     isempty(element.colors) && return
     hx, hy = sample_width * 0.30f0, sample_height * 0.25f0
-    draw_rectangle(current_backend(), [Point2f(center_x - hx, center_y - hy), Point2f(center_x - hx, center_y + hy),
-            Point2f(center_x + hx, center_y + hy), Point2f(center_x + hx, center_y - hy)], first(element.colors),
+    draw_rectangle(current_backend(), RectangleCorners(Point2f(center_x - hx, center_y - hy), Point2f(center_x - hx, center_y + hy),
+            Point2f(center_x + hx, center_y + hy), Point2f(center_x + hx, center_y - hy)), first(element.colors),
         projection_matrix)
 end

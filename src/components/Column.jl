@@ -13,33 +13,26 @@ end
 end
 
 """
-The height each child of `view` is given out of the column's `height`: the space left after spacing, by `layout_weight`. Shared by the layout and the width measure,
-so a child whose width follows its height is measured at the height it is drawn at.
+The height `child` of `view` is given out of the column's `height`: its share by `layout_weight`
+(`total_weight` is the children's summed) of the space left after spacing. Shared by the layout and
+the width measure, so a child whose width follows its height is measured at the height it is drawn at.
 """
-function measure_child_heights(view::ColumnView, height::Float32)::Vector{Float32}
+function column_child_height(view::ColumnView, height::Float32, total_weight::Float32, child::AnyView)::Float32
     available_height = height - (length(view.children) - 1) * view.spacing
-    weights = Float32[layout_weight(child) for child in view.children]
-    total_weight = sum(weights)
-    return Float32[total_weight > 0f0 ? available_height * weight / total_weight : 0f0 for weight in weights]
+    return weighted_share(available_height, layout_weight(child), total_weight)
 end
 
 function apply_layout(view::ColumnView, x::Float32, y::Float32, width::Float32, height::Float32)
-    # Handle the case where there are no children
-    if isempty(view.children)
-        return NTuple{4,Float32}[]
-    end
-
-    # Calculate the height available for each child — divided by `layout_weight`, an equal split
-    # unless a caller weighted a child with `FlexibleHeight(child; weight=…)`. See `Row`.
+    # The height available for each child — divided by `layout_weight`, an equal split unless a
+    # caller weighted a child with `FlexibleHeight(child; weight=…)`. See `Row`.
+    child_layouts = Vector{NTuple{4,Float32}}(undef, length(view.children))
+    total_weight = sum(layout_weight, view.children; init=0f0)
     child_y = y
-    child_layouts = NTuple{4,Float32}[]
-
-    # Calculate layout for each child
-    for child_height in measure_child_heights(view, height)
-        push!(child_layouts, (x, child_y, width, child_height))
+    for (i, child) in enumerate(view.children)
+        child_height = column_child_height(view, height, total_weight, child)
+        child_layouts[i] = (x, child_y, width, child_height)
         child_y += child_height + view.spacing
     end
-
     return child_layouts
 end
 
@@ -101,10 +94,14 @@ function measure(view::ColumnView)::Tuple{Float32,Float32}
     if isempty(view.children)
         return (0f0, 0f0)
     end
-    child_sizes = [measure(child) for child in view.children]
-    max_width = maximum(s[1] for s in child_sizes)
-    total_height = sum(s[2] for s in child_sizes) + (length(view.children) - 1) * view.spacing
-    return (max_width, total_height)
+    max_width = -Inf32
+    total_height = 0f0
+    for child in view.children
+        (child_width, child_height) = measure(child)
+        max_width = max(max_width, child_width)
+        total_height += child_height
+    end
+    return (max_width, total_height + (length(view.children) - 1) * view.spacing)
 end
 
 """
@@ -115,9 +112,8 @@ function measure_width(view::ColumnView, available_height::Float32)::Float32
         return 0f0
     end
 
-    child_widths = [measure_width(child, child_height)
-                    for (child, child_height) in zip(view.children, measure_child_heights(view, available_height))]
-    return maximum(child_widths)
+    total_weight = sum(layout_weight, view.children; init=0f0)
+    return maximum(child -> measure_width(child, column_child_height(view, available_height, total_weight, child)), view.children)
 end
 
 """
@@ -128,6 +124,6 @@ function measure_height(view::ColumnView, available_width::Float32)::Float32
         return 0f0
     end
 
-    child_heights = [measure_height(child, available_width) for child in view.children]
-    return sum(child_heights) + (length(view.children) - 1) * view.spacing
+    return sum(child -> measure_height(child, available_width), view.children; init=0f0) +
+           (length(view.children) - 1) * view.spacing
 end

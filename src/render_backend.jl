@@ -18,6 +18,37 @@ argument-less `draw_*` wrapper, which forwards to `current_backend()`.
 construction, layout, text shaping, geometry generation) can run during precompilation and
 JuliaC image generation, where there is no OpenGL context at all.
 """
+
+"""
+    RectangleCorners(top_left, bottom_left, bottom_right, top_right)
+
+The four corners of a quad, as the rectangle primitives (`draw_rectangle`,
+`draw_rounded_rectangle`, ...) take them. Usually an upright rectangle, made by
+`generate_rectangle_vertices`; a turned or projected one (a 3D box's pane) is four corners too.
+Iterating gives the corners in field order — the order the flat batch's corner colours and texture
+coordinates follow.
+"""
+struct RectangleCorners
+    top_left::Point2f
+    bottom_left::Point2f
+    bottom_right::Point2f
+    top_right::Point2f
+end
+
+"""
+    RectangleCorners(points::AbstractVector{Point2f})
+
+The corners from a vector of four points, taken in field order.
+"""
+function RectangleCorners(points::AbstractVector{Point2f})
+    length(points) == 4 || throw(ArgumentError("A rectangle has four corners, not $(length(points))."))
+    return RectangleCorners(points[1], points[2], points[3], points[4])
+end
+
+Base.length(::RectangleCorners) = 4
+Base.eltype(::Type{RectangleCorners}) = Point2f
+Base.getindex(corners::RectangleCorners, i::Int)::Point2f = getfield(corners, i)
+Base.iterate(corners::RectangleCorners, i::Int=1) = i > 4 ? nothing : (getfield(corners, i), i + 1)
 abstract type RenderBackend end
 
 """

@@ -121,12 +121,12 @@ function draw_plot_element_culled(element::XAreaElement, data_to_screen::D, tran
     sx_lo, sy_top = data_to_screen(x_lo, effective_bounds.y + effective_bounds.height)
     sx_hi, sy_bottom = data_to_screen(x_hi, effective_bounds.y)
 
-    vertices = [
+    vertices = RectangleCorners(
         Point2f(sx_lo, sy_top),
         Point2f(sx_lo, sy_bottom),
         Point2f(sx_hi, sy_bottom),
-        Point2f(sx_hi, sy_top),
-    ]
+        Point2f(sx_hi, sy_top)
+    )
     draw_rectangle(current_backend(), vertices, color, projection_matrix)
 end
 
@@ -142,12 +142,12 @@ function draw_plot_element_culled(element::YAreaElement, data_to_screen::D, tran
     sx_left, sy_top = data_to_screen(effective_bounds.x, y_hi)
     sx_right, sy_bottom = data_to_screen(effective_bounds.x + effective_bounds.width, y_lo)
 
-    vertices = [
+    vertices = RectangleCorners(
         Point2f(sx_left, sy_top),
         Point2f(sx_left, sy_bottom),
         Point2f(sx_right, sy_bottom),
-        Point2f(sx_right, sy_top),
-    ]
+        Point2f(sx_right, sy_top)
+    )
     draw_rectangle(current_backend(), vertices, color, projection_matrix)
 end
 
@@ -157,12 +157,12 @@ function render_legend_sample(element::XAreaElement, center_x::Float32, center_y
     color = element.muted ? Vec4f(element.color[1], element.color[2], element.color[3], element.color[4] * 0.4f0) : element.color
     hw = sample_height * 0.35f0
     hx = sample_width * 0.30f0
-    vertices = [
+    vertices = RectangleCorners(
         Point2f(center_x - hx, center_y - hw),
         Point2f(center_x - hx, center_y + hw),
         Point2f(center_x + hx, center_y + hw),
-        Point2f(center_x + hx, center_y - hw),
-    ]
+        Point2f(center_x + hx, center_y - hw)
+    )
     draw_rectangle(current_backend(), vertices, color, projection_matrix)
 end
 
@@ -170,11 +170,11 @@ function render_legend_sample(element::YAreaElement, center_x::Float32, center_y
     color = element.muted ? Vec4f(element.color[1], element.color[2], element.color[3], element.color[4] * 0.4f0) : element.color
     hw = sample_height * 0.20f0
     hx = sample_width * 0.40f0
-    vertices = [
+    vertices = RectangleCorners(
         Point2f(center_x - hx, center_y - hw),
         Point2f(center_x - hx, center_y + hw),
         Point2f(center_x + hx, center_y + hw),
-        Point2f(center_x + hx, center_y - hw),
-    ]
+        Point2f(center_x + hx, center_y - hw)
+    )
     draw_rectangle(current_backend(), vertices, color, projection_matrix)
 end

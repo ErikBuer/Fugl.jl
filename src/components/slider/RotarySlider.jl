@@ -64,11 +64,15 @@ rotary_point(cx::Float32, cy::Float32, radius::Float32, angle::Float32) =
     Point2f(cx + radius * sin(angle), cy - radius * cos(angle))
 
 """
-The polyline of the arc from `from` to `to` (angles as `rotary_angle`'s), about one point per 4°.
+The polyline of the arc from `from` to `to` (angles as `rotary_angle`'s), about one point per 4°,
+appended to `points`.
 """
-function rotary_arc_points(cx::Float32, cy::Float32, radius::Float32, from::Float32, to::Float32)::Vector{Point2f}
+function rotary_arc_points!(points::Vector{Point2f}, cx::Float32, cy::Float32, radius::Float32, from::Float32, to::Float32)::Vector{Point2f}
     segments = max(2, ceil(Int, abs(to - from) / deg2rad(4.0f0)))
-    return Point2f[rotary_point(cx, cy, radius, from + (to - from) * Float32(i) / segments) for i in 0:segments]
+    for i in 0:segments
+        push!(points, rotary_point(cx, cy, radius, from + (to - from) * Float32(i) / segments))
+    end
+    return points
 end
 
 function interpret_view(view::RotarySliderView, x::Float32, y::Float32, width::Float32, height::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)
@@ -82,13 +86,16 @@ function interpret_view(view::RotarySliderView, x::Float32, y::Float32, width::F
     value_angle = rotary_angle(style, fraction)
     origin_angle = view.bipolar ? rotary_angle(style, 0.5f0) : start_angle
 
-    lines = SimpleLine[SimpleLine(rotary_arc_points(cx, cy, arc_radius, start_angle, end_angle),
-        style.track_color, style.arc_width, SOLID)]
+    # The arcs and the pointer are drawn from pooled buffers: every backend copies a line's points
+    # before `draw_line` returns.
+    points = take_scratch!(POINT2F_SCRATCH)
+    draw_line(rotary_arc_points!(points, cx, cy, arc_radius, start_angle, end_angle),
+        style.track_color, style.arc_width, SOLID, projection_matrix)
     if abs(value_angle - origin_angle) > 1.0f-4
-        push!(lines, SimpleLine(rotary_arc_points(cx, cy, arc_radius, origin_angle, value_angle),
-            style.fill_color, style.arc_width, SOLID))
+        empty!(points)
+        draw_line(rotary_arc_points!(points, cx, cy, arc_radius, origin_angle, value_angle),
+            style.fill_color, style.arc_width, SOLID, projection_matrix)
     end
-    draw_lines(current_backend(), lines, projection_matrix)
 
     # The knob inside the ring
     body_radius = arc_radius - style.arc_width / 2 - style.gap
@@ -104,9 +111,10 @@ function interpret_view(view::RotarySliderView, x::Float32, y::Float32, width::F
 
     # The pointer: from near the centre out to the knob's edge (or to the ring, with no knob)
     pointer_outer = body_radius > 0 ? body_radius - style.border_width : arc_radius
-    pointer = SimpleLine([rotary_point(cx, cy, 0.3f0 * pointer_outer, value_angle),
-            rotary_point(cx, cy, pointer_outer, value_angle)], style.pointer_color, style.pointer_width, SOLID)
-    draw_lines(current_backend(), [pointer], projection_matrix)
+    empty!(points)
+    push!(points, rotary_point(cx, cy, 0.3f0 * pointer_outer, value_angle), rotary_point(cx, cy, pointer_outer, value_angle))
+    draw_line(points, style.pointer_color, style.pointer_width, SOLID, projection_matrix)
+    give_back_scratch!(POINT2F_SCRATCH, points)
 end
 
 """

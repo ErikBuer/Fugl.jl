@@ -51,14 +51,21 @@ const FORMULA_LAYOUT_CACHE_LIMIT = 256
 
 """`latex` parsed and laid out in `font`, in em; from the cache when it was laid out before."""
 function formula_layout(latex::AbstractString, font::FontHandle, display::Bool)::Math.MathBox
-    key = (String(latex), get_font_hash(font), display)
-    cached = get(FORMULA_LAYOUT_CACHE, key, nothing)
+    # Looked up as given — a `SubString` hashes and compares as the `String` it equals — and copied
+    # only to be kept: a Markdown formula's source is a piece of its span's text, asked for every frame.
+    cached = get(FORMULA_LAYOUT_CACHE, (latex, get_font_hash(font), display), nothing)
     cached === nothing || return cached
     length(FORMULA_LAYOUT_CACHE) >= FORMULA_LAYOUT_CACHE_LIMIT && empty!(FORMULA_LAYOUT_CACHE)
     box = Math.layout_math(Math.parse_latex(latex), FuglMathFont(font); display)
-    FORMULA_LAYOUT_CACHE[key] = box
+    FORMULA_LAYOUT_CACHE[(String(latex), get_font_hash(font), display)] = box
     return box
 end
+
+# One `String` per character drawn in a formula, kept: `draw_text` takes a string, and a formula's
+# glyphs are characters, drawn every frame.
+const FORMULA_CHAR_STRINGS = Dict{Char,String}()
+
+formula_char_string(char::Char)::String = get!(() -> string(char), FORMULA_CHAR_STRINGS, char)
 
 """
 Draw a laid-out formula with its baseline's left end at `(x, baseline)`, one em being
@@ -70,7 +77,7 @@ function draw_formula(box::Math.MathBox, font::FontHandle, x::Float32, baseline:
     size = Float32(size_points)
     paint(item_color) = item_color === nothing ? color : Vec4{Float32}(item_color...)
     for glyph in box.glyphs
-        draw_text(font, string(glyph.char), x + glyph.x * size, baseline + glyph.y * size, size * glyph.scale,
+        draw_text(font, formula_char_string(glyph.char), x + glyph.x * size, baseline + glyph.y * size, size * glyph.scale,
             projection_matrix, glyph.error ? error_color : paint(glyph.color); clip_bounds_points)
     end
     # Rules are rectangles on whole device pixels, at least one tall: a bar that straddled two rows

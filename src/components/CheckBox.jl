@@ -182,12 +182,7 @@ function interpret_view(view::CheckBoxView, x::Float32, y::Float32, width::Float
     # Draw checkbox background
     bg_color = view.checked ? style.background_color_checked : style.background_color
 
-    checkbox_vertices = [
-        Point2f(checkbox_x, checkbox_y),
-        Point2f(checkbox_x, checkbox_y + checkbox_size),
-        Point2f(checkbox_x + checkbox_size, checkbox_y + checkbox_size),
-        Point2f(checkbox_x + checkbox_size, checkbox_y)
-    ]
+    checkbox_vertices = generate_rectangle_vertices(checkbox_x, checkbox_y, checkbox_size, checkbox_size)
 
     # Draw rounded checkbox background and border
     draw_rounded_rectangle(
