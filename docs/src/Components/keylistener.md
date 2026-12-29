@@ -103,7 +103,7 @@ nothing #hide
 
 ## Multiple Key Bindings Example
 
-You can also define multiple key bindings in a single KeyListener using a vector of tuples:
+You can also define multiple key bindings in a single KeyListener using a vector of `KeyBinding`s. Each binding wraps its action at the action's own type, so a list of them trims (`juliac --trim`); a vector of `(key, modifiers, ::Function)` tuples still works but does not:
 
 ``` @example KeyListenerMultiple
 using Fugl
@@ -112,13 +112,12 @@ using Main.DocsPalette
 status = Ref("Ready - try various key combinations")
 
 function MyApp()
-    # Define key bindings with explicit type annotation
-    key_bindings = Tuple{Fugl.GLFW.Key, Union{Nothing, Int32}, Function}[
-        (Fugl.GLFW.KEY_A, nothing, () -> status[] = "A key pressed"),
-        (Fugl.GLFW.KEY_S, Fugl.GLFW.MOD_CONTROL, () -> status[] = "Ctrl+S: Save action"),
-        (Fugl.GLFW.KEY_O, Fugl.GLFW.MOD_CONTROL, () -> status[] = "Ctrl+O: Open action"),
-        (Fugl.GLFW.KEY_N, Fugl.GLFW.MOD_CONTROL | Fugl.GLFW.MOD_SHIFT, () -> status[] = "Ctrl+Shift+N: New window"),
-        (Fugl.GLFW.KEY_ESCAPE, nothing, () -> status[] = "Escape pressed"),
+    key_bindings = KeyBinding[
+        KeyBinding(Fugl.GLFW.KEY_A, () -> status[] = "A key pressed"),
+        KeyBinding(Fugl.GLFW.KEY_S, Fugl.GLFW.MOD_CONTROL, () -> status[] = "Ctrl+S: Save action"),
+        KeyBinding(Fugl.GLFW.KEY_O, Fugl.GLFW.MOD_CONTROL, () -> status[] = "Ctrl+O: Open action"),
+        KeyBinding(Fugl.GLFW.KEY_N, Fugl.GLFW.MOD_CONTROL | Fugl.GLFW.MOD_SHIFT, () -> status[] = "Ctrl+Shift+N: New window"),
+        KeyBinding(Fugl.GLFW.KEY_ESCAPE, () -> status[] = "Escape pressed"),
     ]
 
     return Container(

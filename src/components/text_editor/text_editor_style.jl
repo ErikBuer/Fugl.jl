@@ -100,3 +100,18 @@ text size and padding are the same height and line up in a row.
 """
 control_height(text_style::TextStyle, padding::Real)::Float32 = Float32(text_style.size_points + 2 * padding + 1)
 control_height(style::TextEditorStyle)::Float32 = control_height(style.text_style, style.padding)
+
+"""
+    judged_style(style, invalid_style, is_valid, text) -> TextEditorStyle
+
+The style a one-line field is drawn in: `invalid_style` while `is_valid(text)` is false, `style`
+otherwise or when either is `nothing`. `TextField` and `FormattedTextField` judge through it.
+
+The answer is asserted to be a `Bool`, so a check whose return type is not inferred costs a type
+check here and no run-time dispatch — the `!` of a value of no known type is one, which
+`juliac --trim` rejects in the field's constructor.
+"""
+judged_style(style::TextEditorStyle, ::Nothing, is_valid, text::String) = style
+judged_style(style::TextEditorStyle, ::TextEditorStyle, ::Nothing, text::String) = style
+judged_style(style::TextEditorStyle, invalid_style::TextEditorStyle, is_valid::F, text::String) where {F} =  # `F`: called, so compiled for its type
+    (is_valid(text)::Bool) ? style : invalid_style

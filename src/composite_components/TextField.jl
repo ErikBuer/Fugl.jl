@@ -21,7 +21,7 @@ Single-line form field for entering text. Supports optional length limiting.
 - `max_length::Union{Int, Nothing}`: Maximum number of characters allowed (default is `nothing` for unlimited).
 - `style::TextEditorStyle`: Style for the text field.
 - `invalid_style::Union{TextEditorStyle, Nothing}`: Style drawn instead of `style` while `is_valid` rejects the text.
-- `is_valid::Union{Function, Nothing}`: Takes the text as it stands, typed or committed, and returns whether it is a legal value.
+- `is_valid::Union{Function, Nothing}`: Takes the text as it stands, typed or committed, and returns whether it is a legal value: a `Bool`, asserted.
 - `on_state_change::Function`: Callback for when the state changes. Must update a state ref or similar.
 - `on_change::Function`: Optional callback for when the text changes. Passes the new text string.
 - `on_focus::Function`: Optional callback for when the component gains focus.
@@ -35,7 +35,7 @@ function TextField(
     max_length::Union{Int,Nothing}=nothing,
     style::TextEditorStyle=TextBoxStyle(border_width=1.0f0),
     invalid_style::Union{TextEditorStyle,Nothing}=nothing,
-    is_valid::Union{Function,Nothing}=nothing,
+    is_valid::IV=nothing,
     on_state_change::F1=(new_state::EditorState) -> nothing,
     on_change::F2=(new_text) -> nothing,
     on_focus::F3=() -> nothing,
@@ -43,13 +43,10 @@ function TextField(
     completion::Union{Nothing,CompletionSource}=nothing,
     completion_style::CompletionMenuStyle=CompletionMenuStyle(),
     spelling::Union{Nothing,SpellChecker}=nothing
-) where {F1,F2,F3,F4}  # `F1`, `F2`, `F3`, `F4`: an argument only passed on is compiled for `Function` otherwise
+) where {IV,F1,F2,F3,F4}  # `IsValid`, `F1`, `F2`, `F3`, `F4`: an argument only passed on is compiled for `Function` otherwise
     # The text as it stands, typed or committed, judged every frame: an illegal value is drawn in
-    # `invalid_style` (a red border, say) until it is corrected or committed. Judged here, where
-    # `is_valid` is called, so this method is compiled for its type.
-    if invalid_style !== nothing && is_valid !== nothing && !is_valid(state.text)
-        style = invalid_style
-    end
+    # `invalid_style` (a red border, say) until it is corrected or committed.
+    style = judged_style(style, invalid_style, is_valid, state.text)
     # Wrapped here, so the body below is compiled once rather than once per closure type.
     return text_field(state, max_length, style,
         wrap_callback(StateCallback{EditorState}, on_state_change),

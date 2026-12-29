@@ -26,10 +26,10 @@ function MyApp()
     )
 
     # Add keyboard shortcuts to the focused content
-    key_bindings = Tuple{Fugl.GLFW.Key,Union{Nothing,Int32},Function}[
-        (Fugl.GLFW.KEY_A, nothing, () -> (message[] = "You pressed 'A'!"; counter[] += 1)),
-        (Fugl.GLFW.KEY_S, Fugl.GLFW.MOD_CONTROL, () -> (message[] = "You pressed 'Ctrl+S' (Save shortcut)!"; counter[] += 5)),
-        (Fugl.GLFW.KEY_ENTER, nothing, () -> (message[] = "You pressed 'Enter'!"; counter[] = 0))
+    key_bindings = KeyBinding[
+        KeyBinding(Fugl.GLFW.KEY_A, () -> (message[] = "You pressed 'A'!"; counter[] += 1)),
+        KeyBinding(Fugl.GLFW.KEY_S, Fugl.GLFW.MOD_CONTROL, () -> (message[] = "You pressed 'Ctrl+S' (Save shortcut)!"; counter[] += 5)),
+        KeyBinding(Fugl.GLFW.KEY_ENTER, () -> (message[] = "You pressed 'Enter'!"; counter[] = 0))
     ]
 
     key_listener = KeyListener(focused_content, key_bindings)

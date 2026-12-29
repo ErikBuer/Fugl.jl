@@ -1,6 +1,38 @@
+"""
+    KeyBinding(key, action)
+    KeyBinding(key, modifiers, action)
+
+One shortcut of a [`KeyListener`](@ref): `action()` runs when `key` is pressed with exactly
+`modifiers` held (`GLFW.MOD_CONTROL`, `GLFW.MOD_CONTROL | GLFW.MOD_SHIFT`, …; none if left out).
+
+The action is wrapped as the binding is built, at its own type, which is what lets a list of
+bindings of different closures trim: `KeyBinding[KeyBinding(GLFW.KEY_A, a), KeyBinding(GLFW.KEY_S,
+GLFW.MOD_CONTROL, save)]`. A vector of `(key, modifiers, ::Function)` tuples cannot — each
+callback in it is a `Function`, and wrapping one is a dispatch at run time.
+"""
+struct KeyBinding
+    key::Int32
+    modifiers::Int32  # 0: no modifier held
+    action::VoidCallback
+end
+
+KeyBinding(key::Union{GLFW.Key,Integer}, action::F) where {F} = KeyBinding(key, 0, action)  # `F`: an argument only passed on is compiled for `Function` otherwise
+KeyBinding(key::Union{GLFW.Key,Integer}, modifiers::Union{Nothing,Integer}, action::F) where {F} =
+    KeyBinding(Int32(key), modifiers === nothing ? Int32(0) : Int32(modifiers), wrap_callback(VoidCallback, action))
+
 struct KeyListenerView <: AbstractView
     child::AnyView  # Wrapped component
-    key_map::Dict{Tuple{Int32,Union{Nothing,Int32}},VoidCallback}  # Fast lookup: (key, modifiers) => callback
+    # (key, modifiers) => action, modifiers 0 for none. Not `nothing` for none: a tuple holding a
+    # `Union` is hashed by a dispatch at run time, which `juliac --trim` rejects.
+    key_map::Dict{Tuple{Int32,Int32},VoidCallback}
+end
+
+function KeyListenerView(child::AbstractView, bindings::AbstractVector{KeyBinding})
+    key_map = Dict{Tuple{Int32,Int32},VoidCallback}()
+    for binding in bindings
+        key_map[(binding.key, binding.modifiers)] = binding.action
+    end
+    return KeyListenerView(child, key_map)
 end
 
 """
@@ -10,39 +42,28 @@ This allows adding keyboard shortcuts to any component.
 Usage:
 - `KeyListener(my_component, GLFW.KEY_A, () -> println("A pressed"))` Single key
 - `KeyListener(my_component, GLFW.KEY_S, GLFW.MOD_CONTROL, () -> save_file())` Single key with modifier
-- `KeyListener(my_component, [(GLFW.KEY_A, nothing, callback1), (GLFW.KEY_S, GLFW.MOD_CONTROL, callback2)])` Multiple keys
-- `KeyListener(my_component, [(GLFW.KEY_A, callback1), (GLFW.KEY_B, callback2)])` Multiple simple keys
+- `KeyListener(my_component, [KeyBinding(GLFW.KEY_A, callback1), KeyBinding(GLFW.KEY_S, GLFW.MOD_CONTROL, callback2)])` Multiple keys
+- `KeyListener(my_component, KeyBinding(GLFW.KEY_A, callback1), KeyBinding(GLFW.KEY_B, callback2))` The same, as arguments
+
+The older forms, a vector of `(key, modifiers, callback)` or `(key, callback)` tuples typed
+`Function`, still work but do not trim (see [`KeyBinding`](@ref)).
 """
-function KeyListener(child::AbstractView, target_key::GLFW.Key, on_key_press::F) where {F<:Function}  # `F`: an argument only passed on is compiled for `Function` otherwise
-    key_map = Dict{Tuple{Int32,Union{Nothing,Int32}},VoidCallback}()
-    key_map[(Int32(target_key), nothing)] = wrap_callback(VoidCallback, on_key_press)
-    return KeyListenerView(child, key_map)
-end
+KeyListener(child::AbstractView, target_key::GLFW.Key, on_key_press::F) where {F<:Function} =  # `F`: an argument only passed on is compiled for `Function` otherwise
+    KeyListenerView(child, [KeyBinding(target_key, on_key_press)])
 
-# Single key with modifiers  
-function KeyListener(child::AbstractView, target_key::GLFW.Key, modifiers::Union{Int32,UInt16}, on_key_press::F) where {F<:Function}  # `F`: an argument only passed on is compiled for `Function` otherwise
-    key_map = Dict{Tuple{Int32,Union{Nothing,Int32}},VoidCallback}()
-    key_map[(Int32(target_key), Int32(modifiers))] = wrap_callback(VoidCallback, on_key_press)
-    return KeyListenerView(child, key_map)
-end
+# Single key with modifiers
+KeyListener(child::AbstractView, target_key::GLFW.Key, modifiers::Union{Int32,UInt16}, on_key_press::F) where {F<:Function} =  # `F`: as above
+    KeyListenerView(child, [KeyBinding(target_key, modifiers, on_key_press)])
 
-# Multiple keys with optional modifiers
-function KeyListener(child::AbstractView, key_bindings::Vector{Tuple{GLFW.Key,Union{Nothing,Int32},Function}})
-    key_map = Dict{Tuple{Int32,Union{Nothing,Int32}},VoidCallback}()
-    for (key, mods, callback) in key_bindings
-        key_map[(Int32(key), mods)] = wrap_callback(VoidCallback, callback)
-    end
-    return KeyListenerView(child, key_map)
-end
+# Several keys, each with its modifiers
+KeyListener(child::AbstractView, bindings::AbstractVector{KeyBinding}) = KeyListenerView(child, bindings)
+KeyListener(child::AbstractView, bindings::KeyBinding...) = KeyListenerView(child, collect(KeyBinding, bindings))
 
-# Multiple keys without modifiers (simple format)
-function KeyListener(child::AbstractView, key_bindings::Vector{Tuple{GLFW.Key,Function}})
-    key_map = Dict{Tuple{Int32,Union{Nothing,Int32}},VoidCallback}()
-    for (key, callback) in key_bindings
-        key_map[(Int32(key), nothing)] = wrap_callback(VoidCallback, callback)
-    end
-    return KeyListenerView(child, key_map)
-end
+# Several keys as tuples of `Function`s: each callback is wrapped by a run-time dispatch, so these do not trim.
+KeyListener(child::AbstractView, key_bindings::Vector{Tuple{GLFW.Key,Union{Nothing,Int32},Function}}) =
+    KeyListenerView(child, KeyBinding[KeyBinding(key, mods, callback) for (key, mods, callback) in key_bindings])
+KeyListener(child::AbstractView, key_bindings::Vector{Tuple{GLFW.Key,Function}}) =
+    KeyListenerView(child, KeyBinding[KeyBinding(key, callback) for (key, callback) in key_bindings])
 
 # Measurement functions - just pass through to child
 function measure(view::KeyListenerView)::Tuple{Float32,Float32}
@@ -75,9 +96,7 @@ function detect_click(view::KeyListenerView, input_state::InputState, x::Float32
     for key_event in input_state.key_events
         # Check if this is a key press (GLFW.PRESS = 1) 
         if key_event.action == 1  # GLFW.PRESS
-            # O(1) hash lookup instead of O(n) linear search
-            key_signature = (key_event.key, key_event.mods == 0 ? nothing : key_event.mods)
-            callback = get(view.key_map, key_signature, nothing)
+            callback = get(view.key_map, (key_event.key, key_event.mods), nothing)
             if callback !== nothing
                 callback()
                 break  # Found and executed callback, stop processing this key event

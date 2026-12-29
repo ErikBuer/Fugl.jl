@@ -37,7 +37,10 @@ function component_zoo()::AbstractView
         Spinner(),
         CursorSpinner(TextLabel("busy"); active=true),
         TextButton("Press me"),
-        TextField(EditorState("editable text")),
+        # A field judged as it is typed, under shortcuts: what checks that both trim.
+        KeyListener(TextField(EditorState("editable text"); invalid_style=TextBoxStyle(border_width=2.0f0),
+                is_valid=text -> !isempty(text)),
+            [KeyBinding(GLFW.KEY_A, () -> nothing), KeyBinding(GLFW.KEY_S, GLFW.MOD_CONTROL, () -> nothing)]),
         NumberField(EditorState("1.25")),
         Dropdown(DropdownState(["alpha", "beta", "gamma"]; selected_index=1)),
         FixedHeight(TextBox(EditorState("A text box\nof two lines")), 60.0f0),
