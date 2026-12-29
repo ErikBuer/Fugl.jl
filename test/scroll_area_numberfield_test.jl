@@ -153,8 +153,7 @@ function create_parameter_form()
                                         ),
                                         FixedWidth(
                                             NumberField(
-                                                value_ref[];
-                                                type=Float32,
+                                                value_ref[], Float32;
                                                 style=number_field_style,
                                                 on_state_change=(new_state) -> begin
                                                     value_ref[] = new_state

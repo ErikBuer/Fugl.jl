@@ -22,8 +22,7 @@ function test_delete_key()
             # NumberField
             Card("NumberField",
                 NumberField(
-                    numberstate[];
-                    type=Float32,
+                    numberstate[], Float32;
                     on_state_change=(new_state) -> begin
                         numberstate[] = new_state
                         #println("NumberField: '$(new_state.text)' focused: $(new_state.is_focused)")

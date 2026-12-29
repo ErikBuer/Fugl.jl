@@ -35,8 +35,8 @@ end
 
 """
     NumberField(
-        state::EditorState=EditorState();
-        type::Type=Float64,
+        state::EditorState=EditorState(),
+        type::Type=Float64;
         style::TextEditorStyle=TextBoxStyle(border_width=1.0f0),
         on_state_change=(new_state::EditorState) -> nothing,
         on_change=(parsed_value) -> nothing,
@@ -48,7 +48,7 @@ Form field for entering numbers. New values are parsed on focus loss.
 
 ## Arguments
 - `state::EditorState`: Initial state of the text box.
-- `type::Type`: The numeric type to parse the input as (default is `Float64`).
+- `type::Type`: The numeric type to parse the input as (default is `Float64`). Positional, not a keyword: a keyword call packs its values into a named tuple, where a type is only a `DataType`, so the call is left to run time and `juliac --trim` refuses it.
 - `style::TextEditorStyle`: Style for the text field.
 - `on_state_change::Function`: Callback for when the state changes. Must update a state ref or similar.
 - `on_change::Function`: Optional callback for when parsing succeeds. Passes the parsed value in specified type.
@@ -56,8 +56,8 @@ Form field for entering numbers. New values are parsed on focus loss.
 - `on_blur::Function`: Optional callback for when the component loses focus.
 """
 function NumberField(
-    state::EditorState=EditorState();
-    type::Type{T}=Float64,
+    state::EditorState=EditorState(),
+    type::Type{T}=Float64;
     style::TextEditorStyle=TextBoxStyle(border_width=1.0f0),
     on_state_change::F1=(new_state::EditorState) -> nothing,
     on_change::F2=(parsed_value) -> nothing,
