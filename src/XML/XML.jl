@@ -431,21 +431,28 @@ function write(io::IO, x, ctx::Vector{Bool}=[false]; indentsize::Int=2, depth::I
         print(io, value)
 
     elseif nodetype === Element
+        # For `juliac --trim`: the tag narrowed to the `String` an element always has, and only strings
+        # and characters printed. `XML.tag` is `Union{Nothing,String}`, and a `print` with a `Nothing`
+        # among its arguments is left to run time. What is written is 0.3.8's.
+        element_tag = tag::String
         push!(ctx, ctx[end])
         update_ctx!(ctx, x)
-        print(io, '<', tag)
+        print(io, '<')
+        print(io, element_tag)
         _print_attrs(io, x)
-        print(io, isempty(children) ? '/' : "", '>')
+        isempty(children) && print(io, '/')
+        print(io, '>')
         if !isempty(children)
             if length(children) == 1 && XML.nodetype(only(children)) === Text
                 write(io, only(children), ctx; indentsize=0)
-                print(io, "</", tag, '>')
             else
                 !ctx[end] && println(io)
                 write_children(io, children, ctx, indentsize, depth + 1)  # For `juliac --trim`
                 !ctx[end] && print_padding(io, padding)
-                print(io, "</", tag, '>')
             end
+            print(io, "</")
+            print(io, element_tag)
+            print(io, '>')
         end
         pop!(ctx)
 
@@ -458,7 +465,9 @@ function write(io::IO, x, ctx::Vector{Bool}=[false]; indentsize::Int=2, depth::I
         print(io, "?>")
 
     elseif nodetype === ProcessingInstruction
-        print(io, "<?", tag)
+        # For `juliac --trim`: the target narrowed to its `String`, as an element's tag is above.
+        print(io, "<?")
+        print(io, tag::String)
         _print_attrs(io, x)
         print(io, "?>")
 
