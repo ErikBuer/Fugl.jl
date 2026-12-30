@@ -39,7 +39,18 @@ toggle_hover(elem::RectanglesPlotElement) = RectanglesPlotElement(elem; hovered=
 
 function get_element_bounds(element::RectanglesPlotElement)::Tuple{Float32,Float32,Float32,Float32}
     isempty(element.x_min) && return (NaN32, NaN32, NaN32, NaN32)
-    return (minimum(element.x_min), maximum(element.x_max), minimum(element.y_min), maximum(element.y_max))
+    # One loop, not `minimum`/`maximum`: those reach `reduce_empty` with the operator as a `Function`,
+    # which `juliac --trim` refuses, though the vectors are known not to be empty here. `min`/`max`
+    # carry a NaN through as they do.
+    x_min, x_max = element.x_min[1], element.x_max[1]
+    y_min, y_max = element.y_min[1], element.y_max[1]
+    for i in 2:length(element.x_min)
+        x_min = min(x_min, element.x_min[i])
+        x_max = max(x_max, element.x_max[i])
+        y_min = min(y_min, element.y_min[i])
+        y_max = max(y_max, element.y_max[i])
+    end
+    return (x_min, x_max, y_min, y_max)
 end
 
 function draw_plot_element_culled(element::RectanglesPlotElement, data_to_screen::D, transform::PlotTransform,

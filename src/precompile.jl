@@ -60,6 +60,9 @@ function component_zoo()::AbstractView
         Legend(lines; on_element_hover=index -> nothing),
         # A bus, whose text is placed per frame by what fits between its crossings.
         FixedHeight(Plot(AbstractPlotElement[BusPlotElement([0, 8, 16], [8, 16, 24], ["7E", "A5", "0F"])]), 60.0f0),
+        # Boxes, each its own colour.
+        FixedHeight(Plot(AbstractPlotElement[RectanglesPlotElement([0, 2], [1, 3], [0, 1], [1, 2],
+            [Vec4f(0.3, 0.6, 0.9, 1), Vec4f(0.9, 0.5, 0.2, 1)])]), 60.0f0),
         # A triangle mesh, coloured by value and with its edges.
         FixedHeight(Plot(AbstractPlotElement[MeshPlotElement(Point2f[(0, 0), (1, 0), (1, 1), (0, 1)],
             [(1, 2, 3), (1, 3, 4)]; vertex_values=Float32[0, 1, 2, 1], show_edges=true)]), 60.0f0),
