@@ -177,7 +177,7 @@ those that ignore an embedded one, as librsvg and macOS previews do. The text is
 selectable or searchable. A face without outlines (a bitmap font) is still written as text.
 """
 function render_svg(
-    ui_function::Function;
+    ui_function::F;
     width::Float32=1280.0f0,
     height::Float32=800.0f0,
     freetype::Bool=true,
@@ -187,7 +187,7 @@ function render_svg(
     stylesheet::AbstractString="",
     embed_fonts::Bool=false,
     text_as_outlines::Bool=false
-)::String
+)::String where {F<:Function}  # `F`: an argument only passed on (here to a closure) is compiled for `Function` otherwise
     saved_dpi_scaling = CURRENT_DPI_SCALING[]
     saved_freetype = FREETYPE_ENABLED[]
     saved_gl_state = snapshot_gl_state()

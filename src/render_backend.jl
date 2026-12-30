@@ -279,11 +279,11 @@ that `run` normally supplies — DPI scaling, GL state tracking, projection matr
 restores everything afterwards.
 """
 function render_headless(
-    ui_function::Function;
+    ui_function::F;
     width::Float32=1280.0f0,
     height::Float32=800.0f0,
     freetype::Bool=true
-)
+) where {F<:Function}  # `F`: an argument only passed on (here to a closure) is compiled for `Function` otherwise
     saved_dpi_scaling = CURRENT_DPI_SCALING[]
     saved_freetype = FREETYPE_ENABLED[]
     saved_gl_state = snapshot_gl_state()

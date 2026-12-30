@@ -107,6 +107,9 @@ function (@main)(args::Vector{String})::Cint
         screenshot(Fugl.component_zoo, joinpath(output, "zoo.$extension"), 1200, 1600)
         screenshot(() -> files_zoo(assets), joinpath(output, "files.$extension"), 900, 400)
     end
+    # The file view through `render_pdf` itself, on a page of a size of its own.
+    write(joinpath(output, "files_a4.pdf"), render_pdf(() -> files_zoo(assets); width=900.0f0, height=400.0f0,
+        page_width_mm=297.0f0, page_height_mm=132.0f0))
     # A system font by name: the platform's font directories searched (none need exist).
     found = Fugl.FreeType.Abstraction.findfont("sans")
     println(Core.stdout, "rendered the zoo into ", output, "; a sans font: ",

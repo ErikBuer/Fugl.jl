@@ -272,14 +272,14 @@ Text is emitted as real text with the font embedded, so it is selectable, search
 in the face it was laid out in.
 """
 function render_pdf(
-    ui_function::Function;
+    ui_function::F;
     width::Float32=1280.0f0,
     height::Float32=800.0f0,
     freetype::Bool=true,
     page_width_mm::Union{Float32,Nothing}=nothing,
     page_height_mm::Union{Float32,Nothing}=nothing,
     compress::Bool=true
-)::Vector{UInt8}
+)::Vector{UInt8} where {F<:Function}  # `F`: an argument only passed on is compiled for `Function` otherwise
     return render_pdf(
         [PDFPage(ui_function; width=width, height=height,
             page_width_mm=page_width_mm, page_height_mm=page_height_mm)];

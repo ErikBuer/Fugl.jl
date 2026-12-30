@@ -23,7 +23,7 @@ pass(message) = println("ok    ", message)
 trimmed, julia = ARGS[1], ARGS[2]
 both(name) = (joinpath(trimmed, name), joinpath(julia, name))
 
-for name in ("files.svg", "files.pdf", "problems_logged.txt")
+for name in ("files.svg", "files.pdf", "files_a4.pdf", "problems_logged.txt")
     a, b = both(name)
     read(a) == read(b) ? pass("$name identical") : fail("$name differs")
 end
