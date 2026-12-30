@@ -1,6 +1,8 @@
 module GLFW
 
 using GLFW_jll
+# Warnings go to Fugl's log (`Fugl.AppLog`): a logging macro's record is dropped by a trimmed program.
+using ..AppLog: log_warning
 
 struct ThreadAssertionError
 	target_thread::Int

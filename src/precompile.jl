@@ -95,8 +95,9 @@ end
             # JuliaC image generation is allowed to do, since it never runs FreeType's __init__).
             render_headless(component_zoo)
             render_headless(component_zoo; freetype=false)
-        catch exception
-            @debug "Fugl precompile workload skipped" exception = exception
+        catch
+            # A workload that cannot run leaves its methods to be compiled on first use, which is
+            # nothing to report: it was a debug record, and the log has no debug level.
         finally
             # Font faces hold FreeType pointers and the glyph atlas holds a 64 MB matrix. Neither
             # may end up serialized in the package image. `render_headless`'s `with_backend`

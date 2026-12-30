@@ -122,9 +122,9 @@ function screenshot(::Type{GLBackend}, ui_function::Function, output_file::Strin
     # GL reads rows from the bottom; the picture's first row is its top.
     img = [RGBA{N0f8}(reinterpret(N0f8, buffer[1, column, height-row+1]), reinterpret(N0f8, buffer[2, column, height-row+1]),
         reinterpret(N0f8, buffer[3, column, height-row+1]), reinterpret(N0f8, 0xff)) for row in 1:height, column in 1:width]
-    endswith(lowercase(output_file), ".png") || @warn "A screenshot is written as PNG whatever its name says" output_file
+    endswith(lowercase(output_file), ".png") || log_warning("A screenshot is written as PNG whatever its name says: " * output_file)
     png = encode_png(img)
-    png === nothing ? (@warn "Could not encode the screenshot" output_file) : write(output_file, png)
+    png === nothing ? log_warning("Could not encode the screenshot " * output_file) : write(output_file, png)
 
     # Restore GL state and cleanup
     pop_viewport!()

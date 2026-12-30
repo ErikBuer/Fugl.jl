@@ -46,6 +46,18 @@ that holds a hash — content hashes, text hashes, buffer and font keys — is t
 platform's native width; a `UInt64` slot there is a `MethodError` on x86. Cache *ids*
 (`generate_cache_id`, `rand(UInt64)`) are not hashes and stay `UInt64`.
 
+### The log (`src/AppLog/`, `Fugl.AppLog`)
+
+**Fugl never uses a logging macro** (`@warn`, `@error`, `@info`, `@debug`). A macro hands its record to
+the global logger through `invokelatest`, which a trimmed program cannot do: it runs past every one and
+writes nothing. Fugl writes to its log instead: `log_info(message)`, `log_warning(message[, exception[,
+backtrace]])`, `log_error(…)` — the message a `String`, values written into it as strings, an exception
+said by `exception_text` (a branch per type, not `showerror`). An entry goes to the in-memory log,
+the session's file once the application calls `install_app_log!(path)` (where it goes is the
+application's), and `Core.stderr`. `AppLogger` puts the macros' records (Base's, a library's) in the
+log too, in a session that is not trimmed. A test asks what was logged with `problems_logged_while(f)`,
+not `@test_logs`. The module came from Buer, which imports it from Fugl: keep its API.
+
 ### Trimming (`juliac --trim`, TODO.md)
 
 `component_zoo()` builds with `--trim=safe` and no verifier errors, headless and through `screenshot`

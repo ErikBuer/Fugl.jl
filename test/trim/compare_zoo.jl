@@ -23,10 +23,19 @@ pass(message) = println("ok    ", message)
 trimmed, julia = ARGS[1], ARGS[2]
 both(name) = (joinpath(trimmed, name), joinpath(julia, name))
 
-for name in ("files.svg", "files.pdf")
+for name in ("files.svg", "files.pdf", "problems_logged.txt")
     a, b = both(name)
     read(a) == read(b) ? pass("$name identical") : fail("$name differs")
 end
+
+"""
+A log file's entries, each its first line without the time it starts with (`hh:mm:ss `): an
+entry's further lines may list a backtrace, whose frames are not the same trimmed and under Julia.
+"""
+entries(path::String) = [line[10:end] for line in eachline(path) if length(line) > 9 && line[3] == ':']
+a, b = entries.(both("session.log"))
+!isempty(a) && a == b ? pass("session.log: $(length(a)) entries, identical but for the times") :
+fail("session.log is empty or its entries differ")
 
 a, b = both("zoo.svg")
 unspun(read(a, String)) == unspun(read(b, String)) ?

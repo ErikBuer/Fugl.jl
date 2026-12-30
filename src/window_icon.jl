@@ -27,13 +27,13 @@ function set_window_icon!(window::GLFW.Window, icon_paths::AbstractVector{<:Abst
     images = Matrix{NTuple{4,UInt8}}[]
     for path in icon_paths
         if !isfile(path)
-            @warn "Window icon file not found" path
+            log_warning("Window icon file not found: " * path)
             continue
         end
         try
             push!(images, load_window_icon(path))
         catch exception
-            @warn "Could not read window icon" path exception = exception
+            log_warning("Could not read window icon " * path, exception)
         end
     end
 

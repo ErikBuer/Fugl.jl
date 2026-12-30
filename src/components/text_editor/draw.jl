@@ -92,7 +92,7 @@ function draw_cursor(
             cursor_x = x + measure_word_width_cached(font, text_before_cursor, size_points)
         catch e
             # Fallback: if character indexing fails, position cursor at start
-            @warn "Error calculating cursor position, using fallback" exception = (e, catch_backtrace())
+            log_warning("Error calculating cursor position, using fallback", e, catch_backtrace())
             cursor_x = x
         end
     end

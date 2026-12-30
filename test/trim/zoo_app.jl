@@ -13,8 +13,14 @@
 # itself, so the zoo Fugl precompiles never touches the disk. That view also has a `TextField` whose
 # callbacks capture a local, as an application's do: the path through `TextField` to `wrap_callback`
 # that is compiled for `Function` if a constructor's callback argument is left untyped.
+#
+# Fugl's warnings go to its log (`Fugl.AppLog`), not through the logging macros, whose records a
+# trimmed program drops. The program logs a warning of Fugl's own and two of its own, one with an
+# exception and its backtrace, reads them back (`problems_logged.txt`) and keeps the session's log
+# file (`session.log`), which `compare_zoo.jl` compares with the times taken out.
 using Fugl
 using Fugl: RGBA, N0f8, rgba_n0f8, encode_png, GlobeTileSet
+using Fugl.AppLog: install_app_log!, log_warning, log_error, problems_logged_while
 
 const SVG_DRAWING = """
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="48" viewBox="0 0 64 48">
@@ -64,8 +70,36 @@ function files_zoo(directory::String)::AbstractView
     ]))
 end
 
+"""
+Warnings logged and read back: one of Fugl's (a stack popped empty) and two of this program's, the
+last with an exception and the backtrace it was caught with. Each message's first two lines, one per
+line: a backtrace's frames are not the same trimmed and under Julia.
+"""
+function logged_problems()::String
+    _, problems = problems_logged_while() do
+        Fugl.pop_content_scale!()
+        log_warning("A warning of the zoo's", ArgumentError("with an exception"))
+        try
+            error("thrown on purpose")
+        catch exception
+            log_error("An error of the zoo's", exception, catch_backtrace())
+        end
+    end
+    text = IOBuffer()
+    for message in problems
+        for (index, line) in enumerate(eachsplit(message, '\n'))
+            index > 2 && break
+            println(text, line)
+        end
+    end
+    return String(take!(text))
+end
+
 function (@main)(args::Vector{String})::Cint
     output = isempty(args) ? "zoo_out" : args[1]
+    mkpath(output)
+    install_app_log!(joinpath(output, "session.log"))
+    write(joinpath(output, "problems_logged.txt"), logged_problems())
     assets = write_assets(joinpath(output, "assets"))
     render_headless(Fugl.component_zoo)
     render_headless(() -> files_zoo(assets))

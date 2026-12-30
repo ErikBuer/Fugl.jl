@@ -59,7 +59,7 @@ function svg_picture(path::String)::Union{Nothing,SvgPicture}
         try
             SvgPicture(read_svg_drawing(read(path, String)))
         catch e
-            @warn "Failed to read SVG image at path '$path': $e"
+            log_warning("Failed to read SVG image at path '" * path * "'", e)
             nothing
         end
     end

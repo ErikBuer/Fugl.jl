@@ -148,6 +148,6 @@ function encode_rgba_png(pixels::Vector{UInt8}, width::Int, height::Int)::Union{
     end
 
     png = encode_png(image)
-    png === nothing && @warn "Could not encode the rendered image as PNG"
+    png === nothing && log_warning("Could not encode the rendered image as PNG")
     return png
 end

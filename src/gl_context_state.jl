@@ -185,7 +185,7 @@ function pop_framebuffer!()
         GL_STATE.current_framebuffer = previous_framebuffer
         gl_active() && (GL.count_framebuffer_bind!(); ModernGL.glBindFramebuffer(ModernGL.GL_FRAMEBUFFER, previous_framebuffer))
     else
-        @warn "Attempting to pop from empty framebuffer stack"
+        log_warning("Attempting to pop from empty framebuffer stack")
     end
 end
 
@@ -209,7 +209,7 @@ function pop_viewport!()
         GL_STATE.current_viewport = previous_viewport
         gl_active() && ModernGL.glViewport(previous_viewport[1], previous_viewport[2], previous_viewport[3], previous_viewport[4])
     else
-        @warn "Attempting to pop from empty viewport stack"
+        log_warning("Attempting to pop from empty viewport stack")
     end
 end
 
@@ -274,7 +274,7 @@ function pop_scissor!()
             end
         end
     else
-        @warn "Attempting to pop from empty scissor stack"
+        log_warning("Attempting to pop from empty scissor stack")
     end
 end
 

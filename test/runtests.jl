@@ -17,6 +17,7 @@ if FULL_TESTS
     include("svg/runtests.jl")
     include("xml/runtests.jl")
 
+    include("test_app_log.jl")
     include("test_geometry.jl")
     include("test_tick_label_formatting.jl")
     include("test_plot_data.jl")

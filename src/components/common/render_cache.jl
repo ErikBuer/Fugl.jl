@@ -271,7 +271,7 @@ function cleanup_stale_render_caches!(max_age_seconds::Float64=300.0)
     end
 
     if !isempty(stale_ids)
-        @info "Cleaned up $(length(stale_ids)) stale render caches"
+        log_info("Cleaned up " * string(length(stale_ids)) * " stale render caches")
     end
 end
 
@@ -498,7 +498,7 @@ function refresh_render_cache!(cache::RenderCache, content_hash::UInt, width::Fl
         new_framebuffer, color_texture, depth_texture = try
             create_render_framebuffer(width_pixels, height_pixels; with_depth=with_depth)
         catch e
-            @warn "Failed to create a render cache's framebuffer: $e"
+            log_warning("Failed to create a render cache's framebuffer", e)
             return CACHE_UNAVAILABLE
         end
         # The framebuffer and textures it had. Without OpenGL there were none.

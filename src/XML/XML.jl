@@ -5,6 +5,8 @@ module XML
 
 using Mmap
 using OrderedCollections: OrderedDict
+# For `juliac --trim`: warnings go to Fugl's log; a logging macro's record is dropped by a trimmed program.
+using ..AppLog: log_warning
 
 export
     # Core Types:
@@ -199,7 +201,8 @@ Base.getproperty(::typeof(h), tag::Symbol) = h(tag)
 # NOT in-place for Text Nodes
 function escape!(o::Node, warn::Bool=true)
     if o.nodetype == Text
-        warn && @warn "escape!() called on a Text Node creates a new node."
+        # For `juliac --trim`: through Fugl's log, not `@warn`.
+        warn && log_warning("escape!() called on a Text Node creates a new node.")
         return Text(escape(o.value))
     end
     isnothing(o.children) && return o
@@ -208,7 +211,8 @@ function escape!(o::Node, warn::Bool=true)
 end
 function unescape!(o::Node, warn::Bool=true)
     if o.nodetype == Text
-        warn && @warn "unescape!() called on a Text Node creates a new node."
+        # For `juliac --trim`: through Fugl's log, not `@warn`.
+        warn && log_warning("unescape!() called on a Text Node creates a new node.")
         return Text(unescape(o.value))
     end
     isnothing(o.children) && return o
