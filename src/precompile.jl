@@ -42,6 +42,7 @@ function component_zoo()::AbstractView
                 is_valid=text -> !isempty(text)),
             [KeyBinding(GLFW.KEY_A, () -> nothing), KeyBinding(GLFW.KEY_S, GLFW.MOD_CONTROL, () -> nothing)]),
         NumberField(EditorState("1.25")),
+        NumberField(EditorState("2.5"), Float32),
         Dropdown(DropdownState(["alpha", "beta", "gamma"]; selected_index=1)),
         FixedHeight(TextBox(EditorState("A text box\nof two lines")), 60.0f0),
         # Highlighted code.

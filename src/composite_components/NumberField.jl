@@ -1,24 +1,27 @@
-function smart_parse(type::Type, text::String)
-    if type <: Integer
+# `::Type{T}`, not `::Type`: compiled for `Type`, `parse(type, text)` is a call left to run time.
+function smart_parse(::Type{T}, text::String) where {T}
+    if T <: Integer
         # For integers, truncate at decimal point
         decimal_pos = findfirst('.', text)
         if decimal_pos !== nothing
             text = text[1:decimal_pos-1]  # Remove everything from decimal point onwards
         end
-        return parse(type, text)
+        return parse(T, text)
     else
         # For floats, parse normally
-        return parse(type, text)
+        return parse(T, text)
     end
 end
 
-function create_number_parser(type::Type{T}) where {T}  # `T`: an argument only passed on is compiled for `Type` otherwise
+function create_number_parser(::Type{T}) where {T}
+    # `T`, not the argument: a closure keeps a type it captures as a `DataType`, and the calls on it
+    # are then left to run time.
     return function (text::String)
         try
-            parsed_value = smart_parse(type, text)
+            parsed_value = smart_parse(T, text)
             return (string(parsed_value), parsed_value)
         catch
-            default_value = zero(type)
+            default_value = zero(T)
             return (string(default_value), default_value)
         end
     end
