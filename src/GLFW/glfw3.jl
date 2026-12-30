@@ -393,7 +393,7 @@ function Window(
 
 	@static if Sys.isapple()
 		if debugging
-			@warn "OpenGL debug message callback is not available in macOS"
+			log_warning("OpenGL debug message callback is not available in macOS")
 			debugging = false
 		end
 	end
@@ -497,6 +497,16 @@ struct GLFWError <: Exception
 end
 Base.showerror(io::IO, e::GLFWError) = print(io, "GLFWError ($(e.code)): ", e.description)
 
+"""
+What a `GLFWError` says, as `showerror` writes it, for the log: a code GLFW names by its name, any
+other by its number.
+"""
+function error_text(e::GLFWError)::String
+	code = e.code
+	name = code isa ErrorCode ? String(Symbol(code)) : string(code)
+	return "GLFWError (" * name * "): " * e.description
+end
+
 #************************************************************************
 # GLFW API functions
 #************************************************************************
@@ -532,8 +542,8 @@ function RequestedPlatform()::Union{Nothing, Platform}
 	isnothing(name) && return nothing
 	platform = get(PLATFORM_BY_NAME, name, nothing)
 	if isnothing(platform)
-		@warn "Ignoring unrecognized JULIA_GLFW_PLATFORM=$(repr(name)), letting GLFW choose a " *
-		      "platform. Valid values are $(join(map(repr, sort!(collect(keys(PLATFORM_BY_NAME)))), ", "))."
+		log_warning("Ignoring unrecognized JULIA_GLFW_PLATFORM=" * repr(name) * ", letting GLFW choose a " *
+		            "platform. Valid values are " * join(map(repr, sort!(collect(keys(PLATFORM_BY_NAME)))), ", ") * ".")
 		return ANY_PLATFORM
 	end
 	return platform
@@ -576,21 +586,21 @@ function Init(; platform::Union{Nothing, Platform} = nothing)
 	end
 	for (i, err) in enumerate(errors)
 		if previous.callback === throw
-			if is_initialized() && i <= failed_error_count
-				@debug "GLFW platform probe failed" exception = err
-			else
-				@warn err
+			# A platform probed and found missing on the way to one that works was a debug record,
+			# which the log has no level for; only an error that stands is reported.
+			if !(is_initialized() && i <= failed_error_count)
+				log_warning(error_text(err))
 			end
 		else
 			call_error_callback(previous, err)
 		end
 	end
 	if is_initialized() && current_platform() === PLATFORM_NULL && candidates != [PLATFORM_NULL]
-		@warn "GLFW found no usable windowing platform and fell back to its NULL platform. " *
-		      "Visible windows are unavailable; offscreen OpenGL and Vulkan remain usable " *
-		      "when supported by the installed drivers. Detect this with " *
-		      "`GLFW.GetPlatform() == GLFW.PLATFORM_NULL`. Set JULIA_GLFW_PLATFORM to a named " *
-		      "platform to require it, or to \"null\" for intentional headless use."
+		log_warning("GLFW found no usable windowing platform and fell back to its NULL platform. " *
+		            "Visible windows are unavailable; offscreen OpenGL and Vulkan remain usable " *
+		            "when supported by the installed drivers. Detect this with " *
+		            "`GLFW.GetPlatform() == GLFW.PLATFORM_NULL`. Set JULIA_GLFW_PLATFORM to a named " *
+		            "platform to require it, or to \"null\" for intentional headless use.")
 	end
 	return INITIALIZED[]
 end

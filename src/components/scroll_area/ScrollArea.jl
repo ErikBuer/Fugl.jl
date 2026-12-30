@@ -355,12 +355,7 @@ function render_vertical_scrollbar(view::VerticalScrollAreaView, x::Float32, y::
     vscroll_height = viewport_height
 
     # Create vertices for scrollbar background
-    bg_vertices = [
-        Point2f(vscroll_x, vscroll_y + vscroll_height),  # Top-left
-        Point2f(vscroll_x, vscroll_y),                   # Bottom-left  
-        Point2f(vscroll_x + vscroll_width, vscroll_y),   # Bottom-right
-        Point2f(vscroll_x + vscroll_width, vscroll_y + vscroll_height)  # Top-right
-    ]
+    bg_vertices = generate_rectangle_vertices(vscroll_x, vscroll_y, vscroll_width, vscroll_height)
 
     # Draw scrollbar background
     draw_rounded_rectangle(
@@ -377,12 +372,7 @@ function render_vertical_scrollbar(view::VerticalScrollAreaView, x::Float32, y::
                 hit_test(vscroll_x, thumb_y, vscroll_width, thumb_height, cursor_position[1], cursor_position[2])
 
     # Create vertices for scrollbar thumb
-    thumb_vertices = [
-        Point2f(vscroll_x, thumb_y + thumb_height),  # Top-left
-        Point2f(vscroll_x, thumb_y),                 # Bottom-left
-        Point2f(vscroll_x + vscroll_width, thumb_y), # Bottom-right
-        Point2f(vscroll_x + vscroll_width, thumb_y + thumb_height)  # Top-right
-    ]
+    thumb_vertices = generate_rectangle_vertices(vscroll_x, thumb_y, vscroll_width, thumb_height)
 
     draw_rounded_rectangle(
         current_backend(),
@@ -402,12 +392,7 @@ function render_horizontal_scrollbar(view::HorizontalScrollAreaView, x::Float32,
     hscroll_height = view.style.scrollbar_width
 
     # Create vertices for horizontal scrollbar background
-    bg_vertices = [
-        Point2f(hscroll_x, hscroll_y + hscroll_height),  # Top-left
-        Point2f(hscroll_x, hscroll_y),                   # Bottom-left
-        Point2f(hscroll_x + hscroll_width, hscroll_y),   # Bottom-right
-        Point2f(hscroll_x + hscroll_width, hscroll_y + hscroll_height)  # Top-right
-    ]
+    bg_vertices = generate_rectangle_vertices(hscroll_x, hscroll_y, hscroll_width, hscroll_height)
 
     # Draw scrollbar background
     draw_rounded_rectangle(
@@ -424,12 +409,7 @@ function render_horizontal_scrollbar(view::HorizontalScrollAreaView, x::Float32,
                 hit_test(thumb_x, hscroll_y, thumb_width, hscroll_height, cursor_position[1], cursor_position[2])
 
     # Create vertices for horizontal scrollbar thumb
-    thumb_vertices = [
-        Point2f(thumb_x, hscroll_y + hscroll_height),  # Top-left
-        Point2f(thumb_x, hscroll_y),                   # Bottom-left
-        Point2f(thumb_x + thumb_width, hscroll_y),     # Bottom-right
-        Point2f(thumb_x + thumb_width, hscroll_y + hscroll_height)  # Top-right
-    ]
+    thumb_vertices = generate_rectangle_vertices(thumb_x, hscroll_y, thumb_width, hscroll_height)
 
     draw_rounded_rectangle(
         current_backend(),

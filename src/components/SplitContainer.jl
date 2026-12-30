@@ -339,12 +339,12 @@ function interpret_view(container::HorizontalSplitContainerView, x_offset::Float
 
     # Render the vertical handle
     color = container.state.is_hovering ? container.style.handle_hover_color : container.style.handle_color
-    handle_vertices = [
+    handle_vertices = RectangleCorners(
         Point2f(x_offset + split_pixel, y_offset),
         Point2f(x_offset + split_pixel, y_offset + height),
         Point2f(x_offset + split_pixel + container.style.handle_thickness, y_offset + height),
-        Point2f(x_offset + split_pixel + container.style.handle_thickness, y_offset),
-    ]
+        Point2f(x_offset + split_pixel + container.style.handle_thickness, y_offset)
+    )
     draw_rectangle(current_backend(), handle_vertices, color, projection_matrix)
 end
 
@@ -370,11 +370,11 @@ function interpret_view(container::VerticalSplitContainerView, x_offset::Float32
 
     # Render the horizontal handle
     color = container.state.is_hovering ? container.style.handle_hover_color : container.style.handle_color
-    handle_vertices = [
+    handle_vertices = RectangleCorners(
         Point2f(x_offset, y_offset + split_pixel),
         Point2f(x_offset, y_offset + split_pixel + container.style.handle_thickness),
         Point2f(x_offset + width, y_offset + split_pixel + container.style.handle_thickness),
-        Point2f(x_offset + width, y_offset + split_pixel),
-    ]
+        Point2f(x_offset + width, y_offset + split_pixel)
+    )
     draw_rectangle(current_backend(), handle_vertices, color, projection_matrix)
 end

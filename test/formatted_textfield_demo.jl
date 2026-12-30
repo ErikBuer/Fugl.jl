@@ -50,8 +50,7 @@ function main()
                 ), Card(
                     "Number Field (using FormattedTextField):",
                     NumberField(
-                        number_state[];
-                        type=Float64,
+                        number_state[], Float64;
                         on_state_change=(new_state) -> number_state[] = new_state,
                         on_change=(value) -> println("📊 Number parsed: ", value),
                         on_focus=() -> println("🔢 Number field gained focus"),

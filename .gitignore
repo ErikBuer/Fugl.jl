@@ -30,3 +30,5 @@ test/test_output/
 .github/instructions/
 # Local notes
 TODO.md
+TODO_simplification.md
+TODO_trim_callbacks.md

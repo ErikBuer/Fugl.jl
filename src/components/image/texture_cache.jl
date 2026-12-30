@@ -29,11 +29,11 @@ function image_picture(file_path::String)::RasterPicture
         pixels = try
             decode_image_file(file_path)
         catch e
-            @warn "Failed to read image at path '$file_path'" exception = e
+            log_warning("Failed to read image at path '" * file_path * "'", e)
             nothing
         end
         if pixels === nothing
-            @warn "No PNG or JPEG picture at '$file_path'; using a placeholder texture instead."
+            log_warning("No PNG or JPEG picture at '" * file_path * "'; using a placeholder texture instead.")
             pixels = fill(rgba_n0f8(0.5f0, 0.5f0, 0.5f0, 1.0f0), 64, 64)
         end
         RasterPicture(pixels)

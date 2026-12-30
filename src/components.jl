@@ -83,7 +83,7 @@ include("components/container/Container.jl")
 export BaseContainer, Container, ContainerStyle, CornerRadii
 
 include("components/KeyListener.jl")
-export KeyListener
+export KeyListener, KeyBinding
 
 include("components/DropArea.jl")
 export DropArea

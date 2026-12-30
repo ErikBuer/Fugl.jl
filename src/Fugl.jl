@@ -1,6 +1,11 @@
 module Fugl
 
 using ModernGL # OpenGL dependencies
+# The log (`src/AppLog/`, `Fugl.AppLog`): Fugl's warnings and errors are written by its calls
+# (`log_warning`, …), never by the logging macros, whose records a trimmed program drops. First,
+# because every submodule below logs through it.
+include("AppLog/AppLog.jl")
+using .AppLog: log_info, log_warning, log_error
 # Fixed-size vectors, points, matrices, faces and `Rectangle` (`src/Geometry/`), in place of
 # GeometryBasics (TODO.md, "Binary size"). First, because FreeType, SVG and GL use them.
 include("Geometry/Geometry.jl")
@@ -294,7 +299,7 @@ function run(ui_function::Function;
             # not a slow frame.
             frame_duration = time() - frame_start_time
             if frame_duration > 5.0  # More than 5 seconds for a frame
-                @warn "Slow frame detected: $(round(frame_duration, digits=2))s - possible freeze recovery"
+                log_warning("Slow frame detected: " * string(round(frame_duration, digits=2)) * "s - possible freeze recovery")
                 # Force garbage collection to free any leaked resources
                 GC.gc(true)
                 # Clear any accumulated input to prevent further overflow
@@ -415,7 +420,7 @@ function draw_frame!(ui_function::F, gl_window::GLFW.Window, input::InputState, 
             debug_overlay(frame_count, fps, effective_width, effective_height, projection_matrix)
 
         catch e
-            @error "Error generating UI" exception = (e, catch_backtrace())
+            log_error("Error generating UI", e, catch_backtrace())
         end
 
         # Draw what the frame recorded and has not drawn yet (`flat_batch.jl`).

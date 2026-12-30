@@ -13,8 +13,7 @@ function main()
                 IntrinsicHeight(Container(TextLabel("Integer Field:"))),
                 Container(
                     NumberField(
-                        int_state[];
-                        type=Int,
+                        int_state[], Int;
                         on_state_change=(new_state) -> int_state[] = new_state,
                         on_change=(new_value) -> println("Integer changed to: ", new_value, " (type: ", typeof(new_value), ")")
                     )
@@ -24,8 +23,7 @@ function main()
                 IntrinsicHeight(Container(TextLabel("Float32 Field:"))),
                 Container(
                     NumberField(
-                        float_state[];
-                        type=Float32,
+                        float_state[], Float32;
                         on_state_change=(new_state) -> float_state[] = new_state,
                         on_change=(new_value) -> println("Float32 changed to: ", new_value, " (type: ", typeof(new_value), ")")
                     )

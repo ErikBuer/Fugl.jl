@@ -101,10 +101,10 @@ function globe_tile_pixels(key::GlobeTileKey)::Union{Nothing,Matrix{RGB{N0f8}}}
     path = globe_tile_path(key.tiles, key.level, key.row, key.column)
     try
         pixels = decode_image(gcsafe_read(path))
-        pixels === nothing && (@warn "A globe tile is not a PNG or JPEG picture" path; return nothing)
+        pixels === nothing && (log_warning("A globe tile is not a PNG or JPEG picture: " * path); return nothing)
         return Matrix{RGB{N0f8}}(RGB{N0f8}.(pixels))
     catch exception
-        @warn "A globe tile could not be read" path exception
+        log_warning("A globe tile could not be read: " * path, exception)
         return nothing
     end
 end

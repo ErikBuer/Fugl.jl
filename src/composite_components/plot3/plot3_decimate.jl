@@ -33,8 +33,8 @@ function plot3_vector_cap(elements::Vector{<:AbstractPlotElement}, state::Plot3S
     budget = PLOT3_VECTOR_TRIANGLE_BUDGET[]
     total <= budget && return typemax(Int)
 
-    @warn "A 3D plot of $total triangles is over the export budget of $budget " *
-          "(`PLOT3_VECTOR_TRIANGLE_BUDGET`); its largest elements are reduced for this export."
+    log_warning("A 3D plot of " * string(total) * " triangles is over the export budget of " * string(budget) *
+                " (`PLOT3_VECTOR_TRIANGLE_BUDGET`); its largest elements are reduced for this export.")
     # Water-filling: smallest first, each taking all it has while that is under an even share of
     # what is left; the first that does not sets the level.
     sort!(counts)

@@ -1,20 +1,18 @@
-draw_rectangle(::RenderBackend, ::Vector{Point2f}, ::Vec4{<:Float32}, ::Mat4{Float32}) = nothing
+draw_rectangle(::RenderBackend, ::RectangleCorners, ::Vec4{<:Float32}, ::Mat4{Float32}) = nothing
 
 """
-    draw_rectangle(::GLBackend, vertices::Vector{Point2f}, color_rgba::Vec4{<:Float32}, projection_matrix::Mat4{Float32})
+    draw_rectangle(::GLBackend, vertices::RectangleCorners, color_rgba::Vec4{<:Float32}, projection_matrix::Mat4{Float32})
 
 Draw a rectangle of one colour: `vertices` are its four corners, in the order
 `generate_rectangle_vertices` gives them. Recorded into the flat batch, as one quad.
 """
-function draw_rectangle(::GLBackend, vertices::Vector{Point2f}, color_rgba::Vec4{<:Float32}, projection_matrix::Mat4{Float32})
-    length(vertices) == 4 || throw(ArgumentError(
-        "draw_rectangle takes a rectangle's four corners, not $(length(vertices)) points."))
+function draw_rectangle(::GLBackend, vertices::RectangleCorners, color_rgba::Vec4{<:Float32}, projection_matrix::Mat4{Float32})
     color = Vec4{Float32}(color_rgba)
     record_flat_quad!(vertices, (color, color, color, color), projection_matrix)
     return nothing
 end
 
-draw_gradient_rectangle(::RenderBackend, ::Vector{Point2f}, ::NTuple{4,Vec4{Float32}}, ::Mat4{Float32}) = nothing
+draw_gradient_rectangle(::RenderBackend, ::RectangleCorners, ::NTuple{4,Vec4{Float32}}, ::Mat4{Float32}) = nothing
 
 """
 Draw a rectangle whose four corners each carry their own color, interpolated across the quad by
@@ -28,12 +26,10 @@ interpolated too, which is what makes a "transparent → opaque" overlay possibl
 """
 function draw_gradient_rectangle(
     ::GLBackend,
-    vertices::Vector{Point2f},
+    vertices::RectangleCorners,
     corner_colors::NTuple{4,Vec4{Float32}},
     projection_matrix::Mat4{Float32}
 )
-    length(vertices) == 4 || throw(ArgumentError(
-        "draw_gradient_rectangle takes a rectangle's four corners, not $(length(vertices)) points."))
     record_flat_quad!(vertices, corner_colors, projection_matrix)
     return nothing
 end
@@ -50,7 +46,7 @@ the vertices' order, `(top_left, bottom_left, bottom_right, top_right)`.
 A backend that cannot cut a gradient draws the square one.
 """
 draw_rounded_gradient_rectangle(
-    vertices::Vector{Point2f},
+    vertices::RectangleCorners,
     width::Float32,
     height::Float32,
     corner_colors::NTuple{4,Vec4{Float32}},
@@ -61,13 +57,13 @@ draw_rounded_gradient_rectangle(
     corner_radii, projection_matrix, anti_aliasing_width)
 
 draw_rounded_gradient_rectangle(
-    backend::RenderBackend, vertices::Vector{Point2f}, ::Float32, ::Float32,
+    backend::RenderBackend, vertices::RectangleCorners, ::Float32, ::Float32,
     corner_colors::NTuple{4,Vec4{Float32}}, ::Vec4{Float32}, projection_matrix::Mat4{Float32}, ::Float32
 ) = draw_gradient_rectangle(backend, vertices, corner_colors, projection_matrix)
 
 function draw_rounded_gradient_rectangle(
     ::GLBackend,
-    vertices::Vector{Point2f},
+    vertices::RectangleCorners,
     width::Float32,
     height::Float32,
     corner_colors::NTuple{4,Vec4{Float32}},
@@ -75,7 +71,6 @@ function draw_rounded_gradient_rectangle(
     projection_matrix::Mat4{Float32},
     anti_aliasing_width::Float32
 )
-    length(vertices) == 4 || throw(ArgumentError("A rectangle has four corners, not $(length(vertices))."))
     # No border: the fill reaches the edge, rounded by the radii.
     shape = Vec4{Float32}(width, height, 0.0f0, resolve_anti_aliasing_width(anti_aliasing_width))
     record_rounded_rect!(vertices, corner_colors, Vec4{Float32}(0.0f0, 0.0f0, 0.0f0, 0.0f0), shape,
@@ -85,7 +80,7 @@ end
 
 """
     draw_rounded_rectangle(
-        vertices::Vector{Point2f},
+        vertices::RectangleCorners,
         width::Float32, height::Float32,
         fill_color_rgba::Vec4{<:Float32}, border_color_rgba::Vec4{<:Float32},
         border_width::Float32, radius::Float32,
@@ -96,7 +91,7 @@ end
 Draw a rounded rectangle with border, through the base program (`QUAD_MODE_ROUNDED_RECT`).
 """
 draw_rounded_rectangle(
-    vertices::Vector{Point2f},
+    vertices::RectangleCorners,
     width::Float32,
     height::Float32,
     fill_color_rgba::Vec4{<:Float32},
@@ -111,14 +106,14 @@ draw_rounded_rectangle(
 )
 
 draw_rounded_rectangle(
-    ::RenderBackend, ::Vector{Point2f}, ::Float32, ::Float32, ::Vec4{<:Float32},
+    ::RenderBackend, ::RectangleCorners, ::Float32, ::Float32, ::Vec4{<:Float32},
     ::Vec4{<:Float32}, ::Float32, ::Float32, ::Mat4{Float32}, ::Float32
 ) = nothing
 
 # Four equal radii: one path draws both kinds of rounded rectangle.
 draw_rounded_rectangle(
     backend::GLBackend,
-    vertices::Vector{Point2f},
+    vertices::RectangleCorners,
     width::Float32,
     height::Float32,
     fill_color_rgba::Vec4{<:Float32},
@@ -139,7 +134,7 @@ draw_rounded_rectangle(
 Draw a rectangle with configurable per-corner radii.
 
 # Arguments
-- `vertices`: Vector of corner positions
+- `vertices`: the corners, a `RectangleCorners`
 - `width`, `height`: Rectangle dimensions
 - `fill_color`: Fill color as Vec4
 - `border_color`: Border color as Vec4
@@ -149,7 +144,7 @@ Draw a rectangle with configurable per-corner radii.
 - `anti_aliasing_width`: Anti-aliasing width in pixels
 """
 draw_configurable_rectangle(
-    vertices::Vector{Point2f},
+    vertices::RectangleCorners,
     width::Float32,
     height::Float32,
     fill_color_rgba::Vec4{<:Float32},
@@ -164,13 +159,13 @@ draw_configurable_rectangle(
 )
 
 draw_configurable_rectangle(
-    ::RenderBackend, ::Vector{Point2f}, ::Float32, ::Float32, ::Vec4{<:Float32},
+    ::RenderBackend, ::RectangleCorners, ::Float32, ::Float32, ::Vec4{<:Float32},
     ::Vec4{<:Float32}, ::Float32, ::Vec4{<:Float32}, ::Mat4{Float32}, ::Float32
 ) = nothing
 
 function draw_configurable_rectangle(
     ::GLBackend,
-    vertices::Vector{Point2f},
+    vertices::RectangleCorners,
     width::Float32,
     height::Float32,
     fill_color_rgba::Vec4{<:Float32},
@@ -181,7 +176,6 @@ function draw_configurable_rectangle(
     anti_aliasing_width::Float32
 )
 
-    length(vertices) == 4 || throw(ArgumentError("A rectangle has four corners, not $(length(vertices))."))
     shape = Vec4{Float32}(width, height, border_width, resolve_anti_aliasing_width(anti_aliasing_width))
     record_rounded_rect!(vertices, Vec4{Float32}(fill_color_rgba), Vec4{Float32}(border_color_rgba), shape,
         Vec4{Float32}(corner_radii), projection_matrix)

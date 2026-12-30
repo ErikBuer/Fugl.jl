@@ -119,7 +119,7 @@ function copy_to_clipboard(text::String)
     try
         GLFW.SetClipboardString(GLFW.Window(C_NULL), text)
     catch e
-        @warn "Failed to copy to clipboard" exception = e
+        log_warning("Failed to copy to clipboard", e)
     end
     return
 end
@@ -132,7 +132,7 @@ function get_from_clipboard()::String
     try
         return GLFW.GetClipboardString(GLFW.Window(C_NULL))
     catch e
-        @warn "Failed to get from clipboard" exception = e
+        log_warning("Failed to get from clipboard", e)
         return ""
     end
 end
@@ -249,7 +249,7 @@ function safe_substring(text::AbstractString, start_char::Int, end_char::Int)
             return join(chars[start_idx:end_idx])
         end
     catch e
-        @warn "Error in safe_substring, returning empty string" exception = (e, catch_backtrace())
+        log_warning("Error in safe_substring, returning empty string", e, catch_backtrace())
         return ""
     end
 end
@@ -269,7 +269,7 @@ function safe_substring_to_end(text::AbstractString, start_char::Int)
             return join(chars[start_idx:end])
         end
     catch e
-        @warn "Error in safe_substring_to_end, returning empty string" exception = (e, catch_backtrace())
+        log_warning("Error in safe_substring_to_end, returning empty string", e, catch_backtrace())
         return ""
     end
 end

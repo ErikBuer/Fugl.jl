@@ -4,14 +4,13 @@ struct TreeState
     selected_item::Union{String,Nothing}  # Path (relative) of selected item
     hovered_item::Union{String,Nothing}   # Path of row currently hovered
     pressed_item::Union{String,Nothing}   # Path of row where mouse down happened
-    cache_id::UInt64                      # Cache ID for render caching
 end
 
 """
 Create a new TreeState with the given tree.
 """
 function TreeState(tree::Union{TreeNode,Nothing}; open_folders=Set{String}(), selected_item=nothing, hovered_item=nothing, pressed_item=nothing)
-    return TreeState(tree, open_folders, selected_item, hovered_item, pressed_item, generate_cache_id())
+    return TreeState(tree, open_folders, selected_item, hovered_item, pressed_item)
 end
 
 """
@@ -22,8 +21,7 @@ function TreeState(state::TreeState;
     open_folders=state.open_folders,
     selected_item=state.selected_item,
     hovered_item=state.hovered_item,
-    pressed_item=state.pressed_item,
-    cache_id=state.cache_id
+    pressed_item=state.pressed_item
 )
-    return TreeState(tree, open_folders, selected_item, hovered_item, pressed_item, cache_id)
+    return TreeState(tree, open_folders, selected_item, hovered_item, pressed_item)
 end

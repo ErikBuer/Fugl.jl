@@ -334,12 +334,12 @@ function interpret_view(view::TableView, x::Float32, y::Float32, width::Float32,
 
     # Draw horizontal grid line after header if enabled
     if view.style.show_header && view.style.show_grid
-        line_vertices = [
+        line_vertices = RectangleCorners(
             Point2f(x + border_width, current_y),
             Point2f(x + border_width, current_y + grid_width),
             Point2f(x + width - border_width, current_y + grid_width),
             Point2f(x + width - border_width, current_y)
-        ]
+        )
         draw_rectangle(current_backend(), line_vertices, view.style.grid_color, projection_matrix)
         current_y += grid_width
     end
@@ -441,12 +441,12 @@ function interpret_view(view::TableView, x::Float32, y::Float32, width::Float32,
 
         # Draw horizontal grid line after row if enabled
         if view.style.show_grid && row_idx < num_rows  # Don't draw after last row
-            line_vertices = [
+            line_vertices = RectangleCorners(
                 Point2f(x + border_width, current_y),
                 Point2f(x + border_width, current_y + grid_width),
                 Point2f(x + width - border_width, current_y + grid_width),
                 Point2f(x + width - border_width, current_y)
-            ]
+            )
             draw_rectangle(current_backend(), line_vertices, view.style.grid_color, projection_matrix)
             current_y += grid_width
         end
@@ -460,12 +460,12 @@ function interpret_view(view::TableView, x::Float32, y::Float32, width::Float32,
             current_x += col_widths[col_idx]
 
             # Draw grid line
-            line_vertices = [
+            line_vertices = RectangleCorners(
                 Point2f(current_x, y + border_width),
-                Point2f(current_x + grid_width, y + border_width),
+                Point2f(current_x, y + height - border_width),
                 Point2f(current_x + grid_width, y + height - border_width),
-                Point2f(current_x, y + height - border_width)
-            ]
+                Point2f(current_x + grid_width, y + border_width)
+            )
             draw_rectangle(current_backend(), line_vertices, view.style.grid_color, projection_matrix)
 
             # Move past the grid line for next iteration

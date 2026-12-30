@@ -105,3 +105,12 @@ legend) swallow a shrinking container. `FlexibleWidth(child; weight=…)`/`Flexi
 caller sets it; everything else weighs 1.
 """
 layout_weight(::AbstractView)::Float32 = 1.0f0
+
+"""
+    weighted_share(available, weight, total_weight) -> Float32
+
+A child's part of `available` space: its `weight` out of `total_weight`, the children's
+[`layout_weight`](@ref)s summed. Nothing when nothing weighs anything.
+"""
+weighted_share(available::Float32, weight::Float32, total_weight::Float32)::Float32 =
+    total_weight > 0f0 ? available * weight / total_weight : 0f0

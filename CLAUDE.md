@@ -37,7 +37,7 @@ The core rule: **all view structs must be immutable**. `test/test_view_immutabil
 
 ### Callbacks are `Callback`s (src/callbacks.jl)
 
-View structs must NOT store callbacks in `::Function` fields (a test enforces this, `test/test_callback_wrappers.jl`). Type them with `VoidCallback`, `StateCallback{S}`, or an explicit `Callback{Nothing,Tuple{...}}`, and coerce constructor input with `wrap_callback` so users keep passing plain closures. **A constructor argument that is only passed on (to `wrap_callback` or another constructor) is typed with a parameter** (`on_change::F=… ) where {F}`): Julia compiles an untyped one for `Function`, and the wrap becomes a run-time dispatch. Where the body is large (`TextField`), wrap at the top of the thin typed method and hand the `Callback`s to an inner function, compiled once; the same test checks every constructor's call. A `Callback` is the callable plus a `@cfunction` pointer compiled for its type when it is built (`callback_pointer`), so the call is static — which is what `juliac --trim` needs; FunctionWrappers.jl, used before, does not trim. Note `cfunction` limits: argument type positions must be `Any` or a concrete type — small unions like `Union{Int,Nothing}` are not allowed (use `Tuple{Any}`). **Never keep a `Callback` in a global built at load time**: package and JuliaC images zero `Ptr` fields, and calling it then throws (`null_callback_pointer`). That is why `GL` reaches Fugl's batch flush through a function Fugl extends (`GL.draw_pending`), not a stored callback. Higher-order function *arguments* (e.g. `run`'s `ui_function`, plot `data_to_screen`) legitimately stay `::Function`.
+View structs must NOT store callbacks in `::Function` fields (a test enforces this, `test/test_callback_wrappers.jl`). Type them with `VoidCallback`, `StateCallback{S}`, or an explicit `Callback{Nothing,Tuple{...}}`, and coerce constructor input with `wrap_callback` so users keep passing plain closures. **A constructor argument that is only passed on (to `wrap_callback` or another constructor) is typed with a parameter** (`on_change::F=… ) where {F}`): Julia compiles an untyped one for `Function`, and the wrap becomes a run-time dispatch. Where the body is large (`TextField`), wrap at the top of the thin typed method and hand the `Callback`s to an inner function, compiled once; the same test checks every constructor's call. A `Callback` is the callable plus a `@cfunction` pointer compiled for its type when it is built (`callback_pointer`), so the call is static — which is what `juliac --trim` needs; FunctionWrappers.jl, used before, does not trim. Note `cfunction` limits: an argument type must be concrete or a small `Union` of concrete types (`Callback{Nothing,Tuple{Union{Int,Nothing}}}`), which crosses boxed in a `UnionArgument`. Not `Any`: the compiler makes no specialization ahead of time for an abstract argument, so a trimmed build calls the pointer an "unresolved cfunction". **Never keep a `Callback` in a global built at load time**: package and JuliaC images zero `Ptr` fields, and calling it then throws (`null_callback_pointer`). That is why `GL` reaches Fugl's batch flush through a function Fugl extends (`GL.draw_pending`), not a stored callback. Higher-order function *arguments* (e.g. `run`'s `ui_function`, plot `data_to_screen`) legitimately stay `::Function`.
 
 ### Hashes are `UInt`, not `UInt64`
 
@@ -45,6 +45,18 @@ Fugl runs on 32-bit systems, where `hash` returns a `UInt32`. Every field, argum
 that holds a hash — content hashes, text hashes, buffer and font keys — is typed `UInt`, the
 platform's native width; a `UInt64` slot there is a `MethodError` on x86. Cache *ids*
 (`generate_cache_id`, `rand(UInt64)`) are not hashes and stay `UInt64`.
+
+### The log (`src/AppLog/`, `Fugl.AppLog`)
+
+**Fugl never uses a logging macro** (`@warn`, `@error`, `@info`, `@debug`). A macro hands its record to
+the global logger through `invokelatest`, which a trimmed program cannot do: it runs past every one and
+writes nothing. Fugl writes to its log instead: `log_info(message)`, `log_warning(message[, exception[,
+backtrace]])`, `log_error(…)` — the message a `String`, values written into it as strings, an exception
+said by `exception_text` (a branch per type, not `showerror`). An entry goes to the in-memory log,
+the session's file once the application calls `install_app_log!(path)` (where it goes is the
+application's), and `Core.stderr`. `AppLogger` puts the macros' records (Base's, a library's) in the
+log too, in a session that is not trimmed. A test asks what was logged with `problems_logged_while(f)`,
+not `@test_logs`. The module came from Buer, which imports it from Fugl: keep its API.
 
 ### Trimming (`juliac --trim`, TODO.md)
 
@@ -473,10 +485,13 @@ which was most of what a frame allocated while a plot moved. Only give back what
 (uploads, the flat batch and the vector backends all copy before the draw returns); a new pool joins
 `clear_scratch_pools!`. Sort with a pooled buffer as `sort_plot3_primitives!` does: `MergeSort`
 ignores `scratch` and allocates half the list per sort, `DEFAULT_STABLE` takes it. A two-point line
-is `add_line!(batch, a, b, …)`, not a vector of two. Text is laid out in the one glyph batch
+is `add_line!(batch, a, b, …)`, not a vector of two. A rectangle's corners are a `RectangleCorners`, four named corners in a struct
+(`generate_rectangle_vertices`), which is what every rectangle primitive takes. Layout containers allocate one vector of child rectangles per layout and none per measure
+(`intrinsic_layout`, `weighted_share`). Text is laid out in the one glyph batch
 (`get_global_text_batch`), a `TextView`'s lines are `SubString`s of its text (`wrap_text_lines!`), and
 parsed Markdown is kept by text and style (`MARKDOWN_PARSE_CACHE`; never a text with an image line,
-whose block changes as the file loads) — the blocks are shared, so nothing may change them.
+whose block changes as the file loads) — the blocks are shared, so nothing may change them. What a
+block's layout needs that depends only on its text is worked out as it is parsed (a line's `words`).
 
 ### File access off the render thread (`src/gcsafe_io.jl`)
 
@@ -597,12 +612,18 @@ Two things make that work beyond the primitive methods:
   left, y down — which is exactly SVG user space, so no projection matrix is applied on the way out.
   Keep that equivalence in mind before changing the root projection.
 - **`vector_output(backend)`.** Components that rasterize into an offscreen framebuffer and blit the
-  texture (`Plot`, `PolarPlot`, `SmithPlot`, `TextBox`, `CodeEditor`, `Tree`) cannot do
+  texture (`Plot`, `PolarPlot`, `SmithPlot`, `Plot3`, `TextBox`, `CodeEditor`) cannot do
   that here: there is no texture, and the content would be emitted at the framebuffer's origin
-  instead of where the component sits. Each has an early branch that renders its content directly at
-  its real position when `vector_output` is true. **A new framebuffer-caching component needs that
-  branch**, or it exports at the top-left corner. Its background must be drawn explicitly too — a
-  vector backend's `clear_color_buffer` means the whole page (`draw_plot_background` does this).
+  instead of where the component sits. They all draw through **`cached_draw`**
+  (`components/common/render_cache.jl`), which draws the content straight to its real position when
+  `vector_output` is true, over its background as an explicit rectangle — a vector backend's
+  `clear_color_buffer` means the whole page. **A new framebuffer-caching component calls
+  `cached_draw`** with its cache id, a content hash and a `draw(x, y, width, height, projection)`;
+  it does not handle the framebuffer, the hash comparison or this branch itself. The hash covers
+  everything the picture depends on; where the view is drawn is not part of the key, so a view that
+  only moves (a scrolling page) is blitted, not drawn again. A `draw` that needs
+  a depth buffer asks for one (`with_depth=true`) and checks `drawing_into_depth_cache`, false where
+  it is drawing straight to the page.
 
 Clipping rides on the scissor stack: `push_scissor!`/`pop_scissor!` call `begin_clip`/`end_clip`,
 which the SVG backend turns into nested `<g clip-path>` groups. The pairs are always balanced,

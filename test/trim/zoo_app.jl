@@ -13,8 +13,16 @@
 # itself, so the zoo Fugl precompiles never touches the disk. That view also has a `TextField` whose
 # callbacks capture a local, as an application's do: the path through `TextField` to `wrap_callback`
 # that is compiled for `Function` if a constructor's callback argument is left untyped.
+#
+# Fugl's warnings go to its log (`Fugl.AppLog`), not through the logging macros, whose records a
+# trimmed program drops. The program logs a warning of Fugl's own and two of its own, one with an
+# exception and its backtrace, reads them back (`problems_logged.txt`) and keeps the session's log
+# file (`session.log`), which `compare_zoo.jl` compares with the times taken out. It also writes an
+# XML document, as Buer writes a sheet, through `Fugl.XML`.
 using Fugl
 using Fugl: RGBA, N0f8, rgba_n0f8, encode_png, GlobeTileSet
+using Fugl.AppLog: install_app_log!, log_warning, log_error, problems_logged_while
+using Fugl: XML
 
 const SVG_DRAWING = """
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="48" viewBox="0 0 64 48">
@@ -64,8 +72,52 @@ function files_zoo(directory::String)::AbstractView
     ]))
 end
 
+"""
+Warnings logged and read back: one of Fugl's (a stack popped empty) and two of this program's, the
+last with an exception and the backtrace it was caught with. Each message's first two lines, one per
+line: a backtrace's frames are not the same trimmed and under Julia.
+"""
+function logged_problems()::String
+    _, problems = problems_logged_while() do
+        Fugl.pop_content_scale!()
+        log_warning("A warning of the zoo's", ArgumentError("with an exception"))
+        try
+            error("thrown on purpose")
+        catch exception
+            log_error("An error of the zoo's", exception, catch_backtrace())
+        end
+    end
+    text = IOBuffer()
+    for message in problems
+        for (index, line) in enumerate(eachsplit(message, '\n'))
+            index > 2 && break
+            println(text, line)
+        end
+    end
+    return String(take!(text))
+end
+
+"""
+An XML document written as Buer writes a sheet, to a file and to a string — a declaration, elements
+with attributes, text, a comment and CDATA — into `document.xml` and `document_string.xml`.
+"""
+function write_xml_documents(directory::String)::Nothing
+    sheet = XML.Element("sheet", XML.Comment(" written by the zoo "),
+        XML.Element("block", XML.Element("name", "gain"), XML.Element("value", "2.5"); id="1", kind="scalar"),
+        XML.Element("block", XML.CData("x < y && y > z"); id="2"),
+        XML.Element("empty"); version="3")
+    document = XML.Document(XML.Declaration(; version="1.0", encoding="UTF-8"), sheet)
+    XML.write(joinpath(directory, "document.xml"), document)
+    write(joinpath(directory, "document_string.xml"), XML.write(document))
+    return nothing
+end
+
 function (@main)(args::Vector{String})::Cint
     output = isempty(args) ? "zoo_out" : args[1]
+    mkpath(output)
+    install_app_log!(joinpath(output, "session.log"))
+    write(joinpath(output, "problems_logged.txt"), logged_problems())
+    write_xml_documents(output)
     assets = write_assets(joinpath(output, "assets"))
     render_headless(Fugl.component_zoo)
     render_headless(() -> files_zoo(assets))
@@ -73,6 +125,9 @@ function (@main)(args::Vector{String})::Cint
         screenshot(Fugl.component_zoo, joinpath(output, "zoo.$extension"), 1200, 1600)
         screenshot(() -> files_zoo(assets), joinpath(output, "files.$extension"), 900, 400)
     end
+    # The file view through `render_pdf` itself, on a page of a size of its own.
+    write(joinpath(output, "files_a4.pdf"), render_pdf(() -> files_zoo(assets); width=900.0f0, height=400.0f0,
+        page_width_mm=297.0f0, page_height_mm=132.0f0))
     # A system font by name: the platform's font directories searched (none need exist).
     found = Fugl.FreeType.Abstraction.findfont("sans")
     println(Core.stdout, "rendered the zoo into ", output, "; a sans font: ",

@@ -43,7 +43,7 @@ Restore the ambient content scale saved by the matching [`push_content_scale!`](
 """
 function pop_content_scale!()
     if isempty(CONTENT_SCALE_STACK)
-        @warn "Attempting to pop from empty content scale stack"
+        log_warning("Attempting to pop from empty content scale stack")
         CURRENT_CONTENT_SCALE[] = 1.0f0
         return nothing
     end

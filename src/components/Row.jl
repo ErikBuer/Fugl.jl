@@ -13,35 +13,27 @@ end
 end
 
 """
-The width each child of `view` is given out of the row's `width`: the space left after spacing, by `layout_weight`. Shared by the layout and the height measure, so a
-child that wraps is measured at the width it is drawn at.
+The width `child` of `view` is given out of the row's `width`: its share by `layout_weight`
+(`total_weight` is the children's summed) of the space left after spacing. Shared by the layout and
+the height measure, so a child that wraps is measured at the width it is drawn at.
 """
-function measure_child_widths(view::RowView, width::Float32)::Vector{Float32}
+function row_child_width(view::RowView, width::Float32, total_weight::Float32, child::AnyView)::Float32
     available_width = width - (length(view.children) - 1) * view.spacing
-    weights = Float32[layout_weight(child) for child in view.children]
-    total_weight = sum(weights)
-    return Float32[total_weight > 0f0 ? available_width * weight / total_weight : 0f0 for weight in weights]
+    return weighted_share(available_width, layout_weight(child), total_weight)
 end
 
 function apply_layout(view::RowView, x::Float32, y::Float32, width::Float32, height::Float32)
-    # Handle the case where there are no children
-    if isempty(view.children)
-        return NTuple{4,Float32}[]
-    end
-
-    # Calculate the width available for each child. `Row` divides its width between children
-    # itself — it never consults their intrinsic widths (`IntrinsicRow` is the container that
-    # does) — so the division is by `layout_weight`, an equal split unless a caller weighted a
-    # child with `FlexibleWidth(child; weight=…)`.
+    # `Row` divides its width between children itself — it never consults their intrinsic widths
+    # (`IntrinsicRow` is the container that does) — so the division is by `layout_weight`, an
+    # equal split unless a caller weighted a child with `FlexibleWidth(child; weight=…)`.
+    child_layouts = Vector{NTuple{4,Float32}}(undef, length(view.children))
+    total_weight = sum(layout_weight, view.children; init=0f0)
     child_x = x
-    child_layouts = NTuple{4,Float32}[]
-
-    # Calculate layout for each child
-    for child_width in measure_child_widths(view, width)
-        push!(child_layouts, (child_x, y, child_width, height))
+    for (i, child) in enumerate(view.children)
+        child_width = row_child_width(view, width, total_weight, child)
+        child_layouts[i] = (child_x, y, child_width, height)
         child_x += child_width + view.spacing
     end
-
     return child_layouts
 end
 
@@ -103,10 +95,14 @@ function measure(view::RowView)::Tuple{Float32,Float32}
     if isempty(view.children)
         return (0f0, 0f0)
     end
-    child_sizes = [measure(child) for child in view.children]
-    total_width = sum(s[1] for s in child_sizes) + (length(view.children) - 1) * view.spacing
-    max_height = maximum(s[2] for s in child_sizes)
-    return (total_width, max_height)
+    total_width = 0f0
+    max_height = -Inf32
+    for child in view.children
+        (child_width, child_height) = measure(child)
+        total_width += child_width
+        max_height = max(max_height, child_height)
+    end
+    return (total_width + (length(view.children) - 1) * view.spacing, max_height)
 end
 
 """
@@ -117,9 +113,8 @@ function measure_width(view::RowView, available_height::Float32)::Float32
         return 0f0
     end
 
-    child_widths = [measure_width(child, available_height) for child in view.children]
-    return sum(child_widths) + (length(view.children) - 1) * view.spacing
-
+    return sum(child -> measure_width(child, available_height), view.children; init=0f0) +
+           (length(view.children) - 1) * view.spacing
 end
 
 """
@@ -130,7 +125,6 @@ function measure_height(view::RowView, available_width::Float32)::Float32
         return 0f0
     end
 
-    child_heights = [measure_height(child, child_width)
-                     for (child, child_width) in zip(view.children, measure_child_widths(view, available_width))]
-    return maximum(child_heights)
+    total_weight = sum(layout_weight, view.children; init=0f0)
+    return maximum(child -> measure_height(child, row_child_width(view, available_width, total_weight, child)), view.children)
 end

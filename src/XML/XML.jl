@@ -5,6 +5,8 @@ module XML
 
 using Mmap
 using OrderedCollections: OrderedDict
+# For `juliac --trim`: warnings go to Fugl's log; a logging macro's record is dropped by a trimmed program.
+using ..AppLog: log_warning
 
 export
     # Core Types:
@@ -199,7 +201,8 @@ Base.getproperty(::typeof(h), tag::Symbol) = h(tag)
 # NOT in-place for Text Nodes
 function escape!(o::Node, warn::Bool=true)
     if o.nodetype == Text
-        warn && @warn "escape!() called on a Text Node creates a new node."
+        # For `juliac --trim`: through Fugl's log, not `@warn`.
+        warn && log_warning("escape!() called on a Text Node creates a new node.")
         return Text(escape(o.value))
     end
     isnothing(o.children) && return o
@@ -208,7 +211,8 @@ function escape!(o::Node, warn::Bool=true)
 end
 function unescape!(o::Node, warn::Bool=true)
     if o.nodetype == Text
-        warn && @warn "unescape!() called on a Text Node creates a new node."
+        # For `juliac --trim`: through Fugl's log, not `@warn`.
+        warn && log_warning("unescape!() called on a Text Node creates a new node.")
         return Text(unescape(o.value))
     end
     isnothing(o.children) && return o
@@ -402,6 +406,18 @@ function print_padding(io::IO, count::Int)
     return nothing
 end
 
+# For `juliac --trim`: a node's children written in a plain loop, a method per kind of children (a
+# `Node`'s are a `Vector{Node}`, or `()` for none). 0.3.8 wrote them in a `foreach` closure calling
+# `write` back, which the trim verifier could not resolve. What is written is the same.
+function write_children(io::IO, children::AbstractVector, ctx::Vector{Bool}, indentsize::Int, depth::Int)
+    for child in children
+        write(io, child, ctx; indentsize, depth)
+        !ctx[end] && println(io)
+    end
+    return nothing
+end
+write_children(::IO, ::Tuple{}, ::Vector{Bool}, ::Int, ::Int) = nothing
+
 function write(io::IO, x, ctx::Vector{Bool}=[false]; indentsize::Int=2, depth::Int=1)
     nodetype = XML.nodetype(x)
     tag = XML.tag(x)
@@ -426,10 +442,7 @@ function write(io::IO, x, ctx::Vector{Bool}=[false]; indentsize::Int=2, depth::I
                 print(io, "</", tag, '>')
             else
                 !ctx[end] && println(io)
-                foreach(children) do child
-                    write(io, child, ctx; indentsize, depth=depth + 1)
-                    !ctx[end] && println(io)
-                end
+                write_children(io, children, ctx, indentsize, depth + 1)  # For `juliac --trim`
                 !ctx[end] && print_padding(io, padding)
                 print(io, "</", tag, '>')
             end
@@ -456,10 +469,7 @@ function write(io::IO, x, ctx::Vector{Bool}=[false]; indentsize::Int=2, depth::I
         print(io, "<![CData[", value, "]]>")
 
     elseif nodetype === Document
-        foreach(children) do child
-            write(io, child, ctx; indentsize)
-            !ctx[end] && println(io)
-        end
+        write_children(io, children, ctx, indentsize, 1)  # For `juliac --trim`
 
     else
         error("Unreachable case reached during XML.write")

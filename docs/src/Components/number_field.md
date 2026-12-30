@@ -16,16 +16,14 @@ function MyApp()
         IntrinsicColumn([
             IntrinsicHeight(Fugl.TextLabel("Integer Field:", style=demo_text(), horizontal_align=:left)),
             NumberField(
-                int_state[];
-                type=Int,
+                int_state[], Int;
                 on_state_change=(new_state) -> int_state[] = new_state,
                 on_change=(new_value) -> println("Integer changed to: ", new_value, " (type: ", typeof(new_value), ")"),
                 style=demo_text_field()
             ),
             IntrinsicHeight(Fugl.TextLabel("Float32 Field:", style=demo_text(), horizontal_align=:left)),
             NumberField(
-                float_state[];
-                type=Float32,
+                float_state[], Float32;
                 on_state_change=(new_state) -> float_state[] = new_state,
                 on_change=(new_value) -> println("Float32 changed to: ", new_value, " (type: ", typeof(new_value), ")"),
                 style=demo_text_field()
@@ -65,8 +63,7 @@ function MyApp()
         IntrinsicColumn([
             Fugl.TextLabel("Status: $(status[])", style=TextStyle(size_points=14, color=status_color)),
             NumberField(
-                number_state[];
-                type=Float64,
+                number_state[], Float64;
                 style=demo_text_field(),
                 on_state_change=(new_state) -> number_state[] = new_state,
                 on_focus=() -> status[] = "Field is focused!",

@@ -37,8 +37,12 @@ function component_zoo()::AbstractView
         Spinner(),
         CursorSpinner(TextLabel("busy"); active=true),
         TextButton("Press me"),
-        TextField(EditorState("editable text")),
+        # A field judged as it is typed, under shortcuts: what checks that both trim.
+        KeyListener(TextField(EditorState("editable text"); invalid_style=TextBoxStyle(border_width=2.0f0),
+                is_valid=text -> !isempty(text)),
+            [KeyBinding(GLFW.KEY_A, () -> nothing), KeyBinding(GLFW.KEY_S, GLFW.MOD_CONTROL, () -> nothing)]),
         NumberField(EditorState("1.25")),
+        NumberField(EditorState("2.5"), Float32),
         Dropdown(DropdownState(["alpha", "beta", "gamma"]; selected_index=1)),
         FixedHeight(TextBox(EditorState("A text box\nof two lines")), 60.0f0),
         # Highlighted code.
@@ -51,10 +55,14 @@ function component_zoo()::AbstractView
         Table(["first", "second"], [["r1c1", "r1c2"], ["r2c1", "r2c2"]]),
         Tabs([("one", TextLabel("tab one")), ("two", TextLabel("tab two"))]),
         Rotate(TextLabel("rotated"); rotation_degrees=90.0f0),
-        FixedHeight(Plot(lines), 120.0f0),
-        Legend(lines),
+        # Hover callbacks, handed an element's index or `nothing`: a union argument (`UnionArgument`).
+        FixedHeight(Plot(lines; on_element_hover=index -> nothing), 120.0f0),
+        Legend(lines; on_element_hover=index -> nothing),
         # A bus, whose text is placed per frame by what fits between its crossings.
         FixedHeight(Plot(AbstractPlotElement[BusPlotElement([0, 8, 16], [8, 16, 24], ["7E", "A5", "0F"])]), 60.0f0),
+        # Boxes, each its own colour.
+        FixedHeight(Plot(AbstractPlotElement[RectanglesPlotElement([0, 2], [1, 3], [0, 1], [1, 2],
+            [Vec4f(0.3, 0.6, 0.9, 1), Vec4f(0.9, 0.5, 0.2, 1)])]), 60.0f0),
         # A triangle mesh, coloured by value and with its edges.
         FixedHeight(Plot(AbstractPlotElement[MeshPlotElement(Point2f[(0, 0), (1, 0), (1, 1), (0, 1)],
             [(1, 2, 3), (1, 3, 4)]; vertex_values=Float32[0, 1, 2, 1], show_edges=true)]), 60.0f0),
@@ -69,7 +77,8 @@ function component_zoo()::AbstractView
         FixedHeight(SphericalPlot(AbstractPlotElement[PatternElement(pattern_values; theta_range=(0, π / 2))],
                 spherical_style(; label="dBi")), 120.0f0),
         FixedHeight(Row(AnyView[
-                PolarPlot(AbstractPlotElement[PolarLine(Float32[1, 2, 1.5, 2.5], Float32[0, π / 2, π, 3π / 2])]),
+                PolarPlot(AbstractPlotElement[PolarLine(Float32[1, 2, 1.5, 2.5], Float32[0, π / 2, π, 3π / 2])];
+                    on_element_hover=index -> nothing),
                 SmithPlot([SmithTrace([0.2, 0.4, 0.1], [0.1, -0.3, 0.5]; label="S11")]),
             ]), 160.0f0),
     ])
@@ -92,8 +101,9 @@ end
             # JuliaC image generation is allowed to do, since it never runs FreeType's __init__).
             render_headless(component_zoo)
             render_headless(component_zoo; freetype=false)
-        catch exception
-            @debug "Fugl precompile workload skipped" exception = exception
+        catch
+            # A workload that cannot run leaves its methods to be compiled on first use, which is
+            # nothing to report: it was a debug record, and the log has no debug level.
         finally
             # Font faces hold FreeType pointers and the glyph atlas holds a 64 MB matrix. Neither
             # may end up serialized in the package image. `render_headless`'s `with_backend`

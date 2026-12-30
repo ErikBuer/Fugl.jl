@@ -196,12 +196,12 @@ function render_tab_bar(
         # Draw separator between tabs when borders are not used
         if i < num_tabs && tab_style.border_width == 0.0f0
             border_x = current_x + actual_tab_width
-            border_vertices = [
-                Point2f(border_x, y + height),
+            border_vertices = RectangleCorners(
                 Point2f(border_x, y),
-                Point2f(border_x + 1.0f0, y),
+                Point2f(border_x, y + height),
                 Point2f(border_x + 1.0f0, y + height),
-            ]
+                Point2f(border_x + 1.0f0, y),
+            )
             draw_rectangle(current_backend(), border_vertices, view.style.separator_color, projection_matrix)
         end
 

@@ -1,19 +1,16 @@
 """
     generate_rectangle_vertices(x, y, width, height)
 
-Function to generate a rectangle with specified position and size in pixel coordinates.
-
-This function creates a rectangle defined by its top-left corner (x, y), width, and height.
+The four corners of the rectangle whose top-left corner is (`x`, `y`): top-left, bottom-left,
+bottom-right, top-right — as the `RectangleCorners` the rectangle primitives take.
 """
-function generate_rectangle_vertices(x::Float32, y::Float32, width::Float32, height::Float32)::Vector{Point2{Float32}}
-    vertices = Point2{Float32}[
-        Point2{Float32}(x, y),                    # Top-left
-        Point2{Float32}(x, y + height),           # Bottom-left
-        Point2{Float32}(x + width, y + height),   # Bottom-right
-        Point2{Float32}(x + width, y),            # Top-right   
-    ]
-    return vertices
-end
+generate_rectangle_vertices(x::Float32, y::Float32, width::Float32, height::Float32)::RectangleCorners =
+    RectangleCorners(
+        Point2f(x, y),
+        Point2f(x, y + height),
+        Point2f(x + width, y + height),
+        Point2f(x + width, y),
+    )
 
 """
     inside_component(view, x, y, width, height, mouse_x, mouse_y) -> Bool

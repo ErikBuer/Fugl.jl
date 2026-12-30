@@ -13,55 +13,56 @@ end
     return IntrinsicColumnView(any_views(children), spacing, reduce_spacing_on_overflow, wrap_callback(VoidCallback, on_click))
 end
 
-function apply_layout(view::IntrinsicColumnView, x::Float32, y::Float32, width::Float32, height::Float32)
-    n = length(view.children)
+"""
+    intrinsic_layout(children, start, extent, spacing, reduce_spacing_on_overflow, measure_along, place)
 
-    # First pass: gather intrinsic heights
-    intrinsic_heights = Float32[]
-    is_intrinsic = Bool[]
-    for child in view.children
-        if preferred_height(child)
-            push!(intrinsic_heights, measure_height(child, width))
-            push!(is_intrinsic, true)
+How an `IntrinsicColumn` or `IntrinsicRow` divides `extent`, from `start`, along its axis: a child
+for which `measure_along(child)` is a number keeps that much, the others (`nothing`) share what is
+left by `layout_weight` — an equal split unless a caller asked otherwise — and if the intrinsic
+children do not fit with the spacing, the spacing shrinks first (`reduce_spacing_on_overflow`).
+`place(position, child_extent)` makes each child's rectangle; the vector of them is the one thing
+allocated.
+"""
+function intrinsic_layout(children::Vector{AnyView}, start::Float32, extent::Float32, spacing::Float32,
+    reduce_spacing_on_overflow::Bool, measure_along::M, place::P)::Vector{NTuple{4,Float32}} where {M,P}
+    n = length(children)
+    layouts = Vector{NTuple{4,Float32}}(undef, n)
+
+    # First pass: each intrinsic child's extent, NaN for a flexible one, kept where its rectangle goes.
+    total_intrinsic = 0f0
+    total_weight = 0f0
+    for (i, child) in enumerate(children)
+        intrinsic = measure_along(child)
+        if intrinsic === nothing
+            total_weight += layout_weight(child)
+            layouts[i] = (NaN32, 0f0, 0f0, 0f0)
         else
-            push!(intrinsic_heights, 0f0)
-            push!(is_intrinsic, false)
-        end
-    end
-    total_intrinsic_height = sum(intrinsic_heights)
-    # Flexible children share the leftover in proportion to their weights (see `layout_weight`),
-    # which is an equal split unless a caller asked otherwise.
-    weights = Float32[is_intrinsic[i] ? 0f0 : layout_weight(child) for (i, child) in enumerate(view.children)]
-    total_weight = sum(weights)
-
-    # Calculate spacing - reduce if needed when reduce_spacing_on_overflow is true
-    effective_spacing = view.spacing
-    if view.reduce_spacing_on_overflow && n > 1
-        available_height = height
-        total_spacing_needed = (n - 1) * view.spacing
-        total_content_height = total_intrinsic_height + total_spacing_needed
-
-        # If content doesn't fit with full spacing, reduce spacing
-        if total_content_height > available_height
-            max_possible_spacing = max(0f0, (available_height - total_intrinsic_height) / (n - 1))
-            effective_spacing = min(view.spacing, max_possible_spacing)
+            total_intrinsic += intrinsic
+            layouts[i] = (Float32(intrinsic), 0f0, 0f0, 0f0)
         end
     end
 
-    total_spacing = (n - 1) * effective_spacing
-    remaining_height = max(0f0, height - total_spacing - total_intrinsic_height)
-
-    # Second pass: assign layouts
-    child_y = y
-    child_layouts = NTuple{4,Float32}[]
-    for (i, child) in enumerate(view.children)
-        child_height = is_intrinsic[i] ? intrinsic_heights[i] :
-                       (total_weight > 0f0 ? remaining_height * weights[i] / total_weight : 0f0)
-        push!(child_layouts, (x, child_y, width, child_height))
-        child_y += child_height + effective_spacing
+    effective_spacing = spacing
+    if reduce_spacing_on_overflow && n > 1 && total_intrinsic + (n - 1) * spacing > extent
+        effective_spacing = min(spacing, max(0f0, (extent - total_intrinsic) / (n - 1)))
     end
+    remaining = max(0f0, extent - (n - 1) * effective_spacing - total_intrinsic)
 
-    return child_layouts
+    # Second pass: the rectangles.
+    position = start
+    for (i, child) in enumerate(children)
+        intrinsic = layouts[i][1]
+        child_extent = isnan(intrinsic) ? weighted_share(remaining, layout_weight(child), total_weight) : intrinsic
+        layouts[i] = place(position, child_extent)
+        position += child_extent + effective_spacing
+    end
+    return layouts
+end
+
+function apply_layout(view::IntrinsicColumnView, x::Float32, y::Float32, width::Float32, height::Float32)
+    return intrinsic_layout(view.children, y, height, view.spacing, view.reduce_spacing_on_overflow,
+        child -> preferred_height(child) ? measure_height(child, width) : nothing,
+        (child_y, child_height) -> (x, child_y, width, child_height))
 end
 
 function interpret_view(view::IntrinsicColumnView, x::Float32, y::Float32, width::Float32, height::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)
@@ -119,11 +120,14 @@ function measure(view::IntrinsicColumnView)::Tuple{Float32,Float32}
     if isempty(view.children)
         return (0f0, 0f0)
     end
-    child_sizes = [measure(child) for child in view.children]
-    max_width = maximum(s[1] for s in child_sizes)
-    total_height = sum(s[2] for s in child_sizes) + (length(view.children) - 1) * view.spacing
-
-    return (max_width, total_height)
+    max_width = -Inf32
+    total_height = 0f0
+    for child in view.children
+        (child_width, child_height) = measure(child)
+        max_width = max(max_width, child_width)
+        total_height += child_height
+    end
+    return (max_width, total_height + (length(view.children) - 1) * view.spacing)
 end
 
 """
@@ -135,12 +139,8 @@ function measure_width(view::IntrinsicColumnView, available_height::Float32)::Fl
     end
 
     # Measure each child's width given the available height
-    child_widths = [measure_width(child, available_height) for child in view.children]
-
     # For a column, width is the maximum width of any child
-    max_width = maximum(child_widths)
-
-    return max_width
+    return maximum(child -> measure_width(child, available_height), view.children)
 end
 
 """
@@ -152,12 +152,9 @@ function measure_height(view::IntrinsicColumnView, available_width::Float32)::Fl
     end
 
     # Measure each child's height given the available width
-    child_heights = [measure_height(child, available_width) for child in view.children]
-
     # Total height is sum of child heights plus spacing
-    total_height = sum(child_heights) + (length(view.children) - 1) * view.spacing
-
-    return total_height
+    return sum(child -> measure_height(child, available_width), view.children; init=0f0) +
+           (length(view.children) - 1) * view.spacing
 end
 
 """

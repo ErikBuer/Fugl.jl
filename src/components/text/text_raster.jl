@@ -54,7 +54,7 @@ Restore the mode saved by the matching [`push_text_raster_mode!`](@ref).
 """
 function pop_text_raster_mode!()
     if isempty(TEXT_RASTER_MODE_STACK)
-        @warn "Attempting to pop from empty text raster mode stack"
+        log_warning("Attempting to pop from empty text raster mode stack")
         CURRENT_TEXT_RASTER_MODE[] = PIXEL_SNAPPED_TEXT
         return nothing
     end

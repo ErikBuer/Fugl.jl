@@ -6,6 +6,7 @@ using Fugl: Frame3, IDENTITY_FRAME, frame_point, frame_direction, Mesh3Element, 
     project_plot3_geometry!, fit_surface_projection, surface_light_direction, plot3_value_range,
     get_element_bounds, Vec4, Scatter3Element, Line3Element, Vector3Element
 using Fugl: Point3f
+using Fugl.AppLog: problems_logged_while
 
 approx(a, b) = all(isapprox.(Tuple(a), Tuple(b); atol=1e-5))
 
@@ -147,7 +148,8 @@ end
     budget = Fugl.PLOT3_VECTOR_TRIANGLE_BUDGET[]
     Fugl.PLOT3_VECTOR_TRIANGLE_BUDGET[] = 1_000
     try
-        reduced = @test_logs (:warn, r"export budget") match_mode = :any render_svg(ui; width=400.0f0, height=300.0f0)
+        reduced, problems = problems_logged_while(() -> render_svg(ui; width=400.0f0, height=300.0f0))
+        @test any(message -> occursin("export budget", message), problems)
         @test length(reduced) < length(full) / 3
     finally
         Fugl.PLOT3_VECTOR_TRIANGLE_BUDGET[] = budget
@@ -162,13 +164,16 @@ end
     budget = Fugl.PLOT3_VECTOR_TRIANGLE_BUDGET[]
     Fugl.PLOT3_VECTOR_TRIANGLE_BUDGET[] = 1_004
     try
-        cap = @test_logs (:warn,) Fugl.plot3_vector_cap([small, large], state, style)
+        cap, problems = problems_logged_while(() -> Fugl.plot3_vector_cap([small, large], state, style))
+        @test length(problems) == 1
         # The 4-facet model keeps all of them; the sphere gets the rest.
         @test cap == 1_000
     finally
         Fugl.PLOT3_VECTOR_TRIANGLE_BUDGET[] = budget
     end
-    @test Fugl.plot3_vector_cap([small, large], state, style) == typemax(Int)
+    cap, problems = problems_logged_while(() -> Fugl.plot3_vector_cap([small, large], state, style))
+    @test cap == typemax(Int)
+    @test isempty(problems)
 end
 
 @testset "A surface's geometry" begin

@@ -68,10 +68,10 @@ is_focused = Ref(false)
 
 function MyApp()
     # Define multiple key bindings
-    key_bindings = Tuple{Fugl.GLFW.Key,Union{Nothing,Int32},Function}[
-        (Fugl.GLFW.KEY_A, nothing, () -> status[] = "A key pressed"),
-        (Fugl.GLFW.KEY_S, Fugl.GLFW.MOD_CONTROL, () -> status[] = "Ctrl+S: Save"),
-        (Fugl.GLFW.KEY_ESCAPE, nothing, () -> status[] = "Escape pressed")
+    key_bindings = KeyBinding[
+        KeyBinding(Fugl.GLFW.KEY_A, () -> status[] = "A key pressed"),
+        KeyBinding(Fugl.GLFW.KEY_S, Fugl.GLFW.MOD_CONTROL, () -> status[] = "Ctrl+S: Save"),
+        KeyBinding(Fugl.GLFW.KEY_ESCAPE, () -> status[] = "Escape pressed")
     ]
 
     # Create content area

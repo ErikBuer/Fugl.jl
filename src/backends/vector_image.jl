@@ -70,7 +70,7 @@ export that loses one heatmap is a better outcome than one that throws.
 function encode_png_base64(image::Matrix{RGBA{N0f8}})::Union{String,Nothing}
     png = encode_png(image)
     if png === nothing
-        @warn "SVG export could not encode a raster image; omitting it"
+        log_warning("SVG export could not encode a raster image; omitting it")
         return nothing
     end
     return base64_text(png)

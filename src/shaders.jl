@@ -239,7 +239,7 @@ function initialize_shaders()
         try
             init_function()
         catch e
-            @warn "Failed to initialize external shader" exception = (e, catch_backtrace())
+            log_warning("Failed to initialize external shader", e, catch_backtrace())
         end
     end
 end

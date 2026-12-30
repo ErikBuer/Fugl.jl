@@ -129,6 +129,28 @@ Fugl.layout_weight(::Retuned) = 1.0f0
         @test listened[] == 1
     end
 
+    @testset "KeyListener matches the modifiers exactly" begin
+        fired = String[]
+        press(key, mods) = (input = InputState();
+            push!(input.key_events, Fugl.KeyEvent(Int32(key), Int32(0), Int32(1), Int32(mods))); input)
+        G = Fugl.GLFW
+        listener = KeyListener(Swatch(10, 10), [KeyBinding(G.KEY_S, () -> push!(fired, "s")),
+            KeyBinding(G.KEY_S, G.MOD_CONTROL, () -> push!(fired, "ctrl-s")),
+            KeyBinding(G.KEY_S, G.MOD_CONTROL | G.MOD_SHIFT, () -> push!(fired, "ctrl-shift-s"))])
+        for mods in (0, G.MOD_CONTROL, G.MOD_CONTROL | G.MOD_SHIFT, G.MOD_SHIFT)
+            detect_click(listener, press(G.KEY_S, mods), 0.0f0, 0.0f0, 10.0f0, 10.0f0, Int32(0))
+        end
+        @test fired == ["s", "ctrl-s", "ctrl-shift-s"]  # Shift alone is bound to nothing
+        # The same through the argument form and the tuple vectors it replaces.
+        @test KeyListener(Swatch(1, 1), KeyBinding(G.KEY_A, () -> nothing), KeyBinding(G.KEY_B, () -> nothing)).key_map |>
+              keys |> Set == Set([(Int32(G.KEY_A), Int32(0)), (Int32(G.KEY_B), Int32(0))])
+        @test KeyListener(Swatch(1, 1), Tuple{G.Key,Union{Nothing,Int32},Function}[(G.KEY_A, nothing, () -> 1),
+            (G.KEY_A, G.MOD_CONTROL, () -> 2)]).key_map |> keys |> Set ==
+              Set([(Int32(G.KEY_A), Int32(0)), (Int32(G.KEY_A), Int32(G.MOD_CONTROL))])
+        @test only(keys(KeyListener(Swatch(1, 1), Tuple{G.Key,Function}[(G.KEY_A, () -> 1)]).key_map)) == (Int32(G.KEY_A), Int32(0))
+        @test runtime_dispatches(detect_click, (Fugl.KeyListenerView, InputState, Float32, Float32, Float32, Float32, Int32)) == String[]
+    end
+
     # What trimming needs: no call in a container's layout or drawing whose target is only known at
     # run time. Drawing reaches the render backend, a closed `Union` (`SupportedBackend`), so the
     # call on it is split into one static call per backend.

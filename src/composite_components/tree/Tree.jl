@@ -3,7 +3,6 @@ include("tree_node.jl")
 include("tree_state.jl")
 include("utilities.jl")
 export tree_from_walkdir
-include("tree_cache.jl")
 
 struct TreeView <: AbstractView
     state::TreeState
@@ -108,88 +107,15 @@ function apply_layout(view::TreeView, x::Float32, y::Float32, width::Float32, he
     return (x, y, width, height)
 end
 
-function interpret_view(view::TreeView, x_points::Float32, y_points::Float32, width_points::Float32, height_points::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)
-
-    #TODO this is a place we should use multiple dispatch on two methods, using backend as arg.
-    # A vector backend has no texture to cache or blit, and content rendered into the cache's
-    # framebuffer would land at that framebuffer's origin. Draw straight to the destination
-    # instead (see `vector_output`).
-    if vector_output(current_backend())
-        render_tree_content(view, x_points, y_points, width_points, height_points, projection_matrix,
-            cursor_position, window_size)
-        return
-    end
-
-    # Get DPI scaling to convert logical points to pixel coordinates
-    scale_factor = render_scale()
-
-    # The framebuffer is rendered in pixel coordinates to get the highest quality
-    cache_width_pixels, cache_height_pixels = render_cache_pixel_size(width_points, height_points, scale_factor)
-
-    # Ensure minimum cache size to avoid zero-sized framebuffers
-    if cache_width_pixels <= 0 || cache_height_pixels <= 0
-        return  # Skip rendering if size is invalid
-    end
-
-    bounds_points = (x_points, y_points, width_points, height_points)
-    bounds_pixels = (Float32(x_points) * scale_factor, Float32(y_points) * scale_factor, Float32(cache_width_pixels), Float32(cache_height_pixels))
-
-    cache = get_render_cache(view.state.cache_id)
-
-    # Tree render cache logic
-    content_hash = hash((hash_tree_content(view.state.tree, view.state, view.style), view.drop_target, view.menu_item))
-
-    # Check if we need to invalidate cache
-    needs_redraw = should_invalidate_cache(cache, content_hash, bounds_pixels)
-
-    if needs_redraw || !cache.is_valid
-        try
-            if cache.framebuffer === nothing || cache.cache_width != cache_width_pixels || cache.cache_height != cache_height_pixels
-                framebuffer, color_texture, depth_texture = create_render_framebuffer(cache_width_pixels, cache_height_pixels; with_depth=false)
-                update_cache!(cache, framebuffer, color_texture, depth_texture, cache.last_content_hash, bounds_pixels)
-            end
-        catch e
-            @warn "Failed to create plot framebuffer: $e"
-            return  # Skip rendering if framebuffer creation fails
-        end
-        render_tree_to_framebuffer(view, cache, width_points, height_points, projection_matrix, cursor_position[1], cursor_position[2], window_size)
-        cache.is_valid = true
-    end
-
-    # If cache is valid and has a color texture, draw it
-    if cache.is_valid && cache.color_texture !== nothing
-        draw_cached_texture(current_backend(), cache.color_texture, x_points, y_points, width_points, height_points, projection_matrix)
-        return
-    end
-end
-
-function render_tree_to_framebuffer(view::TreeView, cache::RenderCache, width_points::Float32, height_points::Float32, projection_matrix::Mat4{Float32}, mouse_x::Float32, mouse_y::Float32, window_size::Size)
-    # The enclosing scissor rect (a scroll area's viewport) is in window pixels and means nothing
-    # in this framebuffer, whose origin is the tree's corner: left on, it cut away the tree's
-    # left edge and bottom rows by however far the tree sat from the window's corner, and the
-    # clipped texture was then cached. The scroll area clips the blit instead.
-    without_scissor_clip() do
-        push_framebuffer!(cache.framebuffer)
-        push_viewport!(Int32(0), Int32(0), cache.cache_width, cache.cache_height)
-
-        try
-            # Clear framebuffer
-            clear_color_buffer(0.0f0, 0.0f0, 0.0f0, 0.0f0; depth=true) # Transparent: the panel behind shows through
-
-            # Create framebuffer-specific projection matrix in points
-            fb_projection = get_orthographic_matrix(0.0f0, width_points, height_points, 0.0f0, -1.0f0, 1.0f0)
-
-            # Draw the tree into the framebuffer using shared function
-            render_tree_content(view, 0.0f0, 0.0f0, width_points, height_points, fb_projection, Point2f(mouse_x, mouse_y), window_size)
-        finally
-            pop_viewport!()
-            pop_framebuffer!()
-        end
-    end
+# Drawn straight to its place, every frame that is drawn: a row is a rectangle and a label, and a
+# frame is only drawn when something asks for one. A cache of its own would cost a framebuffer and a
+# walk of the whole tree for its hash.
+function interpret_view(view::TreeView, x::Float32, y::Float32, width::Float32, height::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)
+    render_tree_content(view, x, y, width, height, projection_matrix, cursor_position, window_size)
 end
 
 """
-Render the tree content (shared between direct and framebuffer drawing)
+The tree's rows, 22 points each.
 """
 function render_tree_content(view::TreeView, x::Float32, y::Float32, width::Float32, height::Float32, projection_matrix::Mat4{Float32}, cursor_position::Point2f, window_size::Size)
     for (index, (path, node, depth)) in enumerate(tree_rows(view.state))

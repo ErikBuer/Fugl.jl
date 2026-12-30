@@ -14,7 +14,8 @@ Must be called with the context current — from the render thread of a running 
 `screenshot` would work. The framebuffer and viewport are pushed and popped around the render, and
 the ambient DPI scaling is restored afterwards, so a frame in progress is left as it was found.
 """
-function render_png(ui_function::Function; width::Int, height::Int)::Union{Vector{UInt8},Nothing}
+function render_png(ui_function::F; width::Int, height::Int)::Union{Vector{UInt8},Nothing} where {F<:Function}
+    # `F`: an argument only passed on (here to a closure) is compiled for `Function` otherwise.
     gl_active() || return nothing
     # The GL backend is the default even in a process with no window, so ask for a context too: a
     # GL call without one does nothing on Mesa and segfaults on macOS.
@@ -148,6 +149,6 @@ function encode_rgba_png(pixels::Vector{UInt8}, width::Int, height::Int)::Union{
     end
 
     png = encode_png(image)
-    png === nothing && @warn "Could not encode the rendered image as PNG"
+    png === nothing && log_warning("Could not encode the rendered image as PNG")
     return png
 end

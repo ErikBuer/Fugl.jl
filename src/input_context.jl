@@ -57,7 +57,7 @@ function pop_input_clip!()
     if !isempty(INPUT_CONTEXT.clip_stack)
         INPUT_CONTEXT.current_clip = pop!(INPUT_CONTEXT.clip_stack)
     else
-        @warn "Attempting to pop from empty input clip stack"
+        log_warning("Attempting to pop from empty input clip stack")
     end
     return nothing
 end

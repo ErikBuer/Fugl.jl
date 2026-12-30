@@ -127,18 +127,13 @@ function draw_glyph_atlas_debug(
     atlas_width = Float32(atlas.width) * scale
     atlas_height = Float32(atlas.height) * scale
 
-    positions = Point2f[
-        Point2f(x, y + atlas_height),                 # Top-left
-        Point2f(x + atlas_width, y + atlas_height),   # Top-right
-        Point2f(x + atlas_width, y),                  # Bottom-right
-        Point2f(x, y),                                # Bottom-left
-    ]
-    # The whole atlas, its coverage in white.
+    positions = generate_rectangle_vertices(x, y, atlas_width, atlas_height)
+    # The whole atlas, its coverage in white; the atlas's first row at `y`.
     texture_coordinates = (
+        Vec2{Float32}(0.0f0, 0.0f0),
         Vec2{Float32}(0.0f0, 1.0f0),
         Vec2{Float32}(1.0f0, 1.0f0),
         Vec2{Float32}(1.0f0, 0.0f0),
-        Vec2{Float32}(0.0f0, 0.0f0),
     )
     white = Vec4{Float32}(1.0f0, 1.0f0, 1.0f0, 1.0f0)
 
