@@ -54,8 +54,9 @@ function component_zoo()::AbstractView
         Table(["first", "second"], [["r1c1", "r1c2"], ["r2c1", "r2c2"]]),
         Tabs([("one", TextLabel("tab one")), ("two", TextLabel("tab two"))]),
         Rotate(TextLabel("rotated"); rotation_degrees=90.0f0),
-        FixedHeight(Plot(lines), 120.0f0),
-        Legend(lines),
+        # Hover callbacks, handed an element's index or `nothing`: a union argument (`UnionArgument`).
+        FixedHeight(Plot(lines; on_element_hover=index -> nothing), 120.0f0),
+        Legend(lines; on_element_hover=index -> nothing),
         # A bus, whose text is placed per frame by what fits between its crossings.
         FixedHeight(Plot(AbstractPlotElement[BusPlotElement([0, 8, 16], [8, 16, 24], ["7E", "A5", "0F"])]), 60.0f0),
         # A triangle mesh, coloured by value and with its edges.
@@ -72,7 +73,8 @@ function component_zoo()::AbstractView
         FixedHeight(SphericalPlot(AbstractPlotElement[PatternElement(pattern_values; theta_range=(0, π / 2))],
                 spherical_style(; label="dBi")), 120.0f0),
         FixedHeight(Row(AnyView[
-                PolarPlot(AbstractPlotElement[PolarLine(Float32[1, 2, 1.5, 2.5], Float32[0, π / 2, π, 3π / 2])]),
+                PolarPlot(AbstractPlotElement[PolarLine(Float32[1, 2, 1.5, 2.5], Float32[0, π / 2, π, 3π / 2])];
+                    on_element_hover=index -> nothing),
                 SmithPlot([SmithTrace([0.2, 0.4, 0.1], [0.1, -0.3, 0.5]; label="S11")]),
             ]), 160.0f0),
     ])

@@ -60,7 +60,7 @@ struct PlotView <: AbstractView
     state::PlotState
     style::PlotStyle
     on_state_change::StateCallback{PlotState}
-    on_element_hover::Union{Callback{Nothing,Tuple{Any}},Nothing}  # Callback(idx::Union{Int,Nothing}) when hovered element changes
+    on_element_hover::Union{Callback{Nothing,Tuple{Union{Int,Nothing}}},Nothing}  # Callback(idx::Union{Int,Nothing}) when hovered element changes
 end
 
 """
@@ -80,7 +80,7 @@ function Plot(
     end
     return PlotView(Vector{AbstractPlotElement}(elements), state, style,
         wrap_callback(StateCallback{PlotState}, on_state_change),
-        on_element_hover === nothing ? nothing : wrap_callback(Callback{Nothing,Tuple{Any}}, on_element_hover))
+        on_element_hover === nothing ? nothing : wrap_callback(Callback{Nothing,Tuple{Union{Int,Nothing}}}, on_element_hover))
 end
 
 function measure(view::PlotView)::Tuple{Float32,Float32}

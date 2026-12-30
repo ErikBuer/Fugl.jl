@@ -79,6 +79,16 @@ end
     record(3)
     @test seen == Any[nothing, 3]
 
+    # A union argument (boxed across the pointer, `UnionArgument`) arrives as its member, and is
+    # converted to the union first — what a plot's hover callback is handed. `Any` does not trim.
+    hovered = Union{Int,Nothing}[]
+    hover = Fugl.Callback{Nothing,Tuple{Union{Int,Nothing}}}(index -> push!(hovered, index))
+    hover(nothing)
+    hover(Int32(3))
+    @test isequal(hovered, Union{Int,Nothing}[nothing, 3]) && hovered[2] isa Int
+    named = Fugl.Callback{Int,Tuple{Union{String,Nothing},Int}}((s, n) -> s === nothing ? n : length(s) + n)
+    @test named(nothing, 1) == 1 && named("abc", 1) == 4
+
     # A mutable argument arrives as the caller's object, not a copy.
     box = CallbackTestBox(0)
     Fugl.Callback{Nothing,Tuple{CallbackTestBox}}(b -> b.value = 42)(box)
@@ -101,6 +111,11 @@ end
     @test runtime_dispatches(c -> c(), (VoidCallback,)) == String[]
     @test runtime_dispatches((c, s) -> c(s), (StateCallback{Fugl.EditorState}, Fugl.EditorState)) == String[]
     @test runtime_dispatches((c, t) -> c(t), (Fugl.Callback{Union{Nothing,AbstractView},Tuple{String}}, String)) == String[]
+    @test runtime_dispatches((c, i) -> c(i), (Fugl.Callback{Nothing,Tuple{Union{Int,Nothing}}}, Union{Int,Nothing})) == String[]
+    # And the pointer's target, called with a union argument, calls the closure statically.
+    hover = (index::Union{Int,Nothing}) -> nothing
+    @test runtime_dispatches((callable, argument) -> Fugl.CallAs{Nothing}()(callable, argument),
+        (typeof(hover), Fugl.UnionArgument{Union{Int,Nothing}})) == String[]
 end
 
 """

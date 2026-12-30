@@ -14,8 +14,10 @@ How it works: `f` is kept, with a pointer to a `@cfunction` compiled for `f`'s o
 An `R` of `Nothing` discards what `f` returns, so a closure that ends in an assignment
 (`v -> state[] = v`) is a valid `Callback{Nothing,…}`; any other `R` is converted to.
 
-Argument types are concrete types or `Any`. A small union like `Union{Int,Nothing}` is passed as
-`Any` (`Callback{Nothing,Tuple{Any}}`).
+Argument types are concrete types or small unions of them (`Callback{Nothing,Tuple{Union{Int,Nothing}}}`):
+a union crosses boxed (`UnionArgument`), and `f` is called with a value of the union, a static call per
+member. `Any` works under Julia but does not trim: no `@cfunction` taking `Any` can be compiled ahead
+of time, and a call of `f` with an `Any` is a run-time dispatch.
 
 A `Callback` built while a package image or a JuliaC image is generated, and kept in a global,
 comes back with a null pointer (images zero `Ptr` fields), and calling it throws. Build callbacks
@@ -69,18 +71,38 @@ signature, and the call inside it then has a tuple of unknown length to splat.
 """
 struct CallAs{R} end
 
+"""
+    UnionArgument{U}(value)
+
+An argument of a `Union` type `U`, as it crosses the `@cfunction` boundary: a concrete type, where
+the union itself cannot be written in a `@cfunction` and `Any` has no specialization compiled ahead
+of time — the compiler makes none for an abstract argument, so `juliac --trim` finds the pointer's
+target missing ("unresolved cfunction"). The target unboxes it (`unboxed`) and calls the callable
+with a `U`, which is split into a static call per member.
+"""
+struct UnionArgument{U}
+    value::U
+end
+
+unboxed(argument) = argument
+unboxed(argument::UnionArgument) = argument.value
+
 for arity in 0:12
     arguments = [Symbol(:argument, i) for i in 1:arity]
-    @eval (::CallAs{R})(callable, $(arguments...)) where {R} = convert(R, callable($(arguments...)))::R
-    @eval (::CallAs{Nothing})(callable, $(arguments...)) = (callable($(arguments...)); nothing)
+    unboxed_arguments = [:(unboxed($argument)) for argument in arguments]
+    @eval (::CallAs{R})(callable, $(arguments...)) where {R} = convert(R, callable($(unboxed_arguments...)))::R
+    @eval (::CallAs{Nothing})(callable, $(arguments...)) = (callable($(unboxed_arguments...)); nothing)
 end
 
 # How a type crosses the `@cfunction` boundary. A bits type (that is not a singleton) is passed by
-# value. Anything else is passed as the Julia object: `Any` on the calling side, `Ref{T}` on the
-# receiving one — a reference to the object, so a mutable argument is the caller's, not a copy.
+# value. A union is boxed (`UnionArgument`). Anything else is passed as the Julia object: `Any` on the
+# calling side, `Ref{T}` on the receiving one — a reference to the object, so a mutable argument is
+# the caller's, not a copy.
 passed_by_value(T) = isbitstype(T) && !Base.issingletontype(T)
-receiving_type(T) = T === Any ? Any : passed_by_value(T) ? T : Ref{T}
+crossing_type(T) = T isa Union ? UnionArgument{T} : T
+receiving_type(T) = T === Any ? Any : passed_by_value(T) ? T : Ref{crossing_type(T)}
 calling_type(T) = passed_by_value(T) ? T : Any
+crossing_argument(T, argument) = T isa Union ? :(UnionArgument{$T}(convert($T, $argument))) : :(convert($T, $argument))
 returned_type(R) = R === Nothing ? Cvoid : passed_by_value(R) ? R : Any
 
 """
@@ -106,7 +128,7 @@ end
 @generated function (callback::Callback{R,Args})(arguments::Vararg{Any,N}) where {R,Args,N}
     types = Args.parameters
     N == length(types) || return :(throw(MethodError(callback, arguments)))
-    converted = [:(convert($(types[i]), arguments[$i])) for i in 1:N]
+    converted = [crossing_argument(types[i], :(arguments[$i])) for i in 1:N]
     call = :(ccall(pointer, $(returned_type(R)), (Any, $(map(calling_type, types)...)),
         callback.callable, $(converted...)))
     return quote
