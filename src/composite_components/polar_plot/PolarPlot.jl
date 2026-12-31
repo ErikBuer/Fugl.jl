@@ -44,11 +44,11 @@ function PolarPlot(
         max_r = 0.0f0
         for element in elements
             if isa(element, LinePlotElement)
-                max_r = max(max_r, maximum(element.y_data))  # y_data = r
+                max_r = polar_max_r(max_r, element.y_data)  # y_data = r
             elseif isa(element, ScatterPlotElement)
-                max_r = max(max_r, maximum(element.y_data))  # y_data = r
+                max_r = polar_max_r(max_r, element.y_data)  # y_data = r
             elseif isa(element, StemPlotElement)
-                max_r = max(max_r, maximum(element.y_data))  # y_data = r
+                max_r = polar_max_r(max_r, element.y_data)  # y_data = r
             end
         end
 
@@ -60,6 +60,20 @@ function PolarPlot(
     return PolarPlotView(elements, state, style,
         wrap_callback(StateCallback{PolarState}, on_state_change),
         on_element_hover === nothing ? nothing : wrap_callback(Callback{Nothing,Tuple{Union{Int,Nothing}}}, on_element_hover))
+end
+
+"""
+    polar_max_r(max_r, r_data) -> Float32
+
+The larger of `max_r` and the largest of `r_data`, as `max(max_r, maximum(r_data))` is, NaN carried
+through as `max` does. One loop, not `maximum`: it reaches `reduce_empty` with the operator as a
+`Function`, which `juliac --trim` refuses. An empty `r_data` leaves `max_r` (where `maximum` threw).
+"""
+function polar_max_r(max_r::Float32, r_data::Vector{Float32})::Float32
+    for r in r_data
+        max_r = max(max_r, r)
+    end
+    return max_r
 end
 
 function measure(view::PolarPlotView)::Tuple{Float32,Float32}
@@ -101,8 +115,11 @@ function polar_plot_circle(view::PolarPlotView, x::Float32, y::Float32, width::F
     if style.show_angular_labels
         font = get_font(TextStyle(size_points=style.label_size_points))
         labels = [polar_angle_label_text(angle, view.state.angular_label_format) for angle in polar_spoke_angles(view.state)]
-        widest = isempty(labels) ? 0.0f0 :
-                 maximum(measure_word_width_cached(font, label, style.label_size_points) for label in labels)
+        # One loop, not `maximum` of a generator, which `juliac --trim` refuses (see `polar_max_r`).
+        widest = 0.0f0
+        for label in labels
+            widest = max(widest, measure_word_width_cached(font, label, style.label_size_points))
+        end
         room_x = max(room_x, POLAR_ANGLE_LABEL_OFFSET + widest / 2.0f0)
         # A line of text is 1.3 of its size tall, as the Cartesian plot measures its tick rows.
         room_y = max(room_y, POLAR_ANGLE_LABEL_OFFSET + 1.3f0 * Float32(style.label_size_points) / 2.0f0)

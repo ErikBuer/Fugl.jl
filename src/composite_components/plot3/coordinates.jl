@@ -29,9 +29,19 @@ const PLOT3_COORDINATES = (:cartesian, :spherical, :cylindrical)
 fails where it was written rather than drawing Cartesian points silently.
 """
 function plot3_check_coordinates(coords::Symbol)::Symbol
-    coords in PLOT3_COORDINATES ||
-        throw(ArgumentError("coords must be one of $(PLOT3_COORDINATES), not :$coords"))
+    coords in PLOT3_COORDINATES || throw(ArgumentError(string(
+        "coords must be one of ", plot3_coordinate_names(), ", not :", String(coords))))
     return coords
+end
+
+# The names written out symbol by symbol: interpolating the tuple shows it, a run-time dispatch
+# that `juliac --trim` rejects.
+function plot3_coordinate_names()::String
+    names = "("
+    for (index, coords) in enumerate(PLOT3_COORDINATES)
+        names = string(names, index == 1 ? ":" : ", :", String(coords))
+    end
+    return string(names, ")")
 end
 
 """
