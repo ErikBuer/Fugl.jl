@@ -371,8 +371,16 @@ Every element's text content, joined.
 function svg_text_content(node::XML.Node)::String
     type = XML.nodetype(node)
     (type === XML.Text || type === XML.CData) && return svg_unescape(something(XML.value(node), ""))
-    XML.children(node) === nothing && return ""
-    return join(svg_text_content(child) for child in XML.children(node))
+    children = XML.children(node)
+    children === nothing && return ""
+    # For `juliac --trim`: a generator over this recursion is inferred `Any`, so `join` on it is
+    # dispatched at run time. A loop with each piece typed is not.
+    out = IOBuffer()
+    for child in children
+        text::String = svg_text_content(child)
+        write(out, text)
+    end
+    return String(take!(out))
 end
 
 function svg_index!(reader::SvgReader, node::XML.Node)
