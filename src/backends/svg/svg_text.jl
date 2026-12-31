@@ -110,7 +110,7 @@ function emit_outlined_text(doc::SVGDocument, font::FontHandle, text::AbstractSt
 
     # Not `svg_number`: three decimals of a scale around 0.01 would be off by several percent.
     group = string("<g transform=\"translate(", svg_number(positions[1]), " ", svg_number(y),
-        ") scale(", round(scale; sigdigits=7), ")\" ", paint_attributes("fill", color), ">",
+        ") scale(", string(round(Float64(scale); sigdigits=7)), ")\" ", paint_attributes("fill", color), ">",
         String(take!(uses)), "</g>")
     emit!(doc, isempty(clip_attribute) ? string(group, "\n") : string("<g", clip_attribute, ">", group, "</g>\n"))
     return true

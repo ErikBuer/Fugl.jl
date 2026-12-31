@@ -90,11 +90,7 @@ function draw_gradient_rectangle(backend::PDFBackend, vertices::RectangleCorners
         pdf_number(stop_color[1]), " ", pdf_number(stop_color[2]), " ", pdf_number(stop_color[3]),
         "] /N 1 >>"))
 
-    shading = add_object!(doc, string(
-        "<< /ShadingType 2 /ColorSpace /DeviceRGB /Coords [",
-        pdf_number(axis[1]), " ", pdf_number(axis[2]), " ",
-        pdf_number(axis[3]), " ", pdf_number(axis[4]),
-        "] /Function ", exponential, " 0 R /Extend [true true] >>"))
+    shading = add_object!(doc,)
 
     name = string("Sh", length(doc.shadings) + 1)
     push!(doc.shadings, (name, shading))
@@ -357,7 +353,7 @@ function draw_polyline_segments(backend::PDFBackend, points::Vector{Point2f}, ::
         start_point = points[first_index]
         end_point = points[first_index+1]
         (isnan(start_point[1]) || isnan(start_point[2]) ||
-         isnan(end_point[1]) || isnan(end_point[2])) && continue
+            isnan(end_point[1]) || isnan(end_point[2])) && continue
         emit_polyline(doc,
             (data_to_screen(transform, start_point), data_to_screen(transform, end_point)),
             color, width, SOLID, line_cap)
