@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="160" viewBox="0 0 400 160">
+<defs>
+<clipPath id="clip1"><rect x="46" y="46" width="308" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="30" y="91.2" width="340" height="22.8"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="399" height="159" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="359" height="119" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<rect x="36.5" y="36.5" width="327" height="41.8" rx="0" ry="0" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="110" y="63" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="180" lengthAdjust="spacing" clip-path="url(#clip1)">Inside the padding</text>
+<rect x="20.5" y="81.7" width="359" height="41.8" rx="0" ry="0" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="70" y="108" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="260" lengthAdjust="spacing" clip-path="url(#clip2)">Outset through the padding</text>
+</svg>

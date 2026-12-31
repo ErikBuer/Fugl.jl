@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="500" height="240" viewBox="0 0 500 240">
+<defs>
+<clipPath id="clip1"><rect x="35" y="35" width="430" height="20.2"/></clipPath>
+<clipPath id="clip2"><rect x="35" y="63.2" width="430" height="17.6"/></clipPath>
+<clipPath id="clip3"><rect x="35" y="88.8" width="430" height="17.6"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="499" height="239" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="459" height="199" rx="5.5" ry="5.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="82" y="50" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="336" lengthAdjust="spacing" clip-path="url(#clip1)">Click the area to see focus/blur callbacks</text>
+<text x="194" y="76" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="112" lengthAdjust="spacing" clip-path="url(#clip2)">Focused: 0 times</text>
+<text x="194" y="102" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="112" lengthAdjust="spacing" clip-path="url(#clip3)">Blurred: 0 times</text>
+</svg>

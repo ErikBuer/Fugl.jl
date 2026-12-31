@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="300" viewBox="0 0 640 300">
+<defs>
+<clipPath id="clip1"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip2"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip3"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip4"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip5"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip6"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip7"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip8"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip9"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip10"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip11"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip12"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip13"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip14"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip15"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip16"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip17"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip18"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip19"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip20"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip21"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip22"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip23"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip24"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip25"><rect x="20" y="20" width="600" height="40.525"/></clipPath>
+<clipPath id="clip26"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip27"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip28"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip29"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip30"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip31"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip32"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip33"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip34"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip35"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip36"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip37"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip38"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip39"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip40"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip41"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip42"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip43"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip44"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip45"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip46"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip47"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip48"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip49"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip50"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip51"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip52"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip53"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip54"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip55"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip56"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip57"><rect x="20" y="91.325" width="600" height="51.57"/></clipPath>
+<clipPath id="clip58"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip59"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip60"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip61"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip62"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip63"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip64"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip65"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip66"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip67"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip68"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip69"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip70"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip71"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip72"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip73"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip74"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip75"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip76"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip77"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip78"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip79"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip80"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip81"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip82"><rect x="20" y="173.695" width="600" height="58.397"/></clipPath>
+<clipPath id="clip83"><rect x="20" y="262.892" width="600" height="22.8"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="639" height="299" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<text x="20" y="44.862" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip1)">A</text>
+<text x="40" y="44.862" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip2)">load</text>
+<text x="90" y="44.862" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip3)">𝑍</text>
+<text x="99.625" y="47.263" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip4)">𝐿</text>
+<text x="117.162" y="44.862" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="20" lengthAdjust="spacing" clip-path="url(#clip5)">on</text>
+<text x="147.163" y="44.862" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip6)">a</text>
+<text x="167.163" y="44.862" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip7)">line</text>
+<text x="217.163" y="44.862" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="20" lengthAdjust="spacing" clip-path="url(#clip8)">of</text>
+<text x="247.163" y="44.862" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="90" lengthAdjust="spacing" clip-path="url(#clip9)">impedance</text>
+<text x="347.163" y="44.862" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip10)">𝑍</text>
+<text x="356.788" y="47.263" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip11)">0</text>
+<text x="374.325" y="44.862" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip12)">reflects</text>
+<text x="464.325" y="44.862" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip13)">Γ</text>
+<text x="478.394" y="44.862" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip14)">=</text>
+<text x="494.384" y="37.243" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip15)">𝑍</text>
+<text x="501.121" y="38.923" font-family="JuliaMono, monospace" font-size="8" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip16)">𝐿</text>
+<text x="506.494" y="37.243" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip17)">−</text>
+<text x="513.231" y="37.243" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip18)">𝑍</text>
+<text x="519.969" y="38.923" font-family="JuliaMono, monospace" font-size="8" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip19)">0</text>
+<text x="494.384" y="50.382" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip20)">𝑍</text>
+<text x="501.121" y="52.062" font-family="JuliaMono, monospace" font-size="8" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip21)">𝐿</text>
+<text x="506.494" y="50.382" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip22)">+</text>
+<text x="513.231" y="50.382" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip23)">𝑍</text>
+<text x="519.969" y="52.062" font-family="JuliaMono, monospace" font-size="8" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip24)">0</text>
+<polygon points="493.424,40 493.424,41 526.301,41 526.301,40" fill="rgb(230,230,230)"/>
+<text x="527.261" y="44.862" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip25)">.</text>
+<text x="221.595" y="121.548" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip26)">𝑍</text>
+<text x="231.22" y="123.948" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip27)">𝑖</text>
+<text x="237.957" y="123.948" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip28)">𝑛</text>
+<text x="249.939" y="121.548" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip29)">=</text>
+<text x="264.008" y="121.548" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip30)">𝑍</text>
+<text x="273.633" y="123.948" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip31)">0</text>
+<text x="285.758" y="109.625" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip32)">𝑍</text>
+<text x="295.383" y="112.025" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip33)">𝐿</text>
+<text x="306.476" y="109.625" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip34)">+</text>
+<text x="319.656" y="109.625" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip35)">𝑗</text>
+<text x="329.281" y="109.625" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip36)">𝑍</text>
+<text x="338.906" y="112.025" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip37)">0</text>
+<text x="349.11" y="109.625" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip38)">t</text>
+<text x="358.735" y="109.625" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip39)">a</text>
+<text x="368.36" y="109.625" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip40)">n</text>
+<text x="377.985" y="109.625" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip41)">(</text>
+<text x="387.61" y="109.625" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip42)">𝛽</text>
+<text x="397.235" y="109.625" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip43)">ℓ</text>
+<text x="406.86" y="109.625" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip44)">)</text>
+<text x="285.758" y="133.97" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip45)">𝑍</text>
+<text x="295.383" y="136.37" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip46)">0</text>
+<text x="306.476" y="133.97" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip47)">+</text>
+<text x="319.656" y="133.97" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip48)">𝑗</text>
+<text x="329.281" y="133.97" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip49)">𝑍</text>
+<text x="338.906" y="136.37" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip50)">𝐿</text>
+<text x="349.11" y="133.97" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip51)">t</text>
+<text x="358.735" y="133.97" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip52)">a</text>
+<text x="368.36" y="133.97" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip53)">n</text>
+<text x="377.985" y="133.97" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip54)">(</text>
+<text x="387.61" y="133.97" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip55)">𝛽</text>
+<text x="397.235" y="133.97" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip56)">ℓ</text>
+<text x="406.86" y="133.97" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip57)">)</text>
+<polygon points="284.798,117 284.798,118 417.445,118 417.445,117" fill="rgb(230,230,230)"/>
+<text x="230.196" y="213.658" font-family="JuliaMono, monospace" font-size="22.4" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip58)">∑</text>
+<text x="226.828" y="188.232" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip59)">𝑁</text>
+<text x="233.565" y="188.232" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip60)">−</text>
+<text x="240.303" y="188.232" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip61)">1</text>
+<text x="226.828" y="225.604" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip62)">𝑘</text>
+<text x="233.565" y="225.604" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip63)">=</text>
+<text x="240.303" y="225.604" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip64)">0</text>
+<text x="249.707" y="206.982" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip65)">𝑥</text>
+<text x="259.332" y="206.982" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip66)">[</text>
+<text x="268.957" y="206.982" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip67)">𝑘</text>
+<text x="278.582" y="206.982" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip68)">]</text>
+<text x="290.873" y="206.982" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip69)">𝑒</text>
+<text x="301.458" y="200.374" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip70)">−</text>
+<text x="308.196" y="200.374" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip71)">𝑗</text>
+<text x="314.933" y="200.374" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip72)">2</text>
+<text x="321.671" y="200.374" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip73)">𝜋</text>
+<text x="328.408" y="200.374" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip74)">𝑘</text>
+<text x="335.146" y="200.374" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip75)">𝑛</text>
+<text x="341.883" y="200.374" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip76)">/</text>
+<text x="348.621" y="200.374" font-family="JuliaMono, monospace" font-size="11.2" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip77)">𝑁</text>
+<text x="360.603" y="206.982" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip78)">=</text>
+<text x="374.672" y="206.982" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip79)">𝑋</text>
+<text x="384.297" y="206.982" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip80)">[</text>
+<text x="393.922" y="206.982" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip81)">𝑛</text>
+<text x="403.547" y="206.982" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip82)">]</text>
+<text x="20" y="279" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="290" lengthAdjust="spacing" clip-path="url(#clip83)">Money stays prose: $5 and $6.</text>
+</svg>

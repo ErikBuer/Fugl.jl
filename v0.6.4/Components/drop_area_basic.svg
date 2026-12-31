@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="180" viewBox="0 0 400 180">
+<defs>
+<clipPath id="clip1"><rect x="44" y="44" width="312" height="92"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="399" height="179" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="21" y="21" width="358" height="138" rx="9" ry="9" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="2"/>
+<text x="140" y="95" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="120" lengthAdjust="spacing" clip-path="url(#clip1)">Drop files here</text>
+</svg>
