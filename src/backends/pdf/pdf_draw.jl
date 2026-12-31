@@ -90,7 +90,13 @@ function draw_gradient_rectangle(backend::PDFBackend, vertices::RectangleCorners
         pdf_number(stop_color[1]), " ", pdf_number(stop_color[2]), " ", pdf_number(stop_color[3]),
         "] /N 1 >>"))
 
-    shading = add_object!(doc,)
+    # In pieces of a few, each a `String`: one `string` of eleven with the object number in it
+    # takes them as `Any`, which `juliac --trim` cannot compile.
+    coordinates = string(pdf_number(axis[1]), " ", pdf_number(axis[2]), " ",
+        pdf_number(axis[3]), " ", pdf_number(axis[4]))
+    shading = add_object!(doc, string(
+        "<< /ShadingType 2 /ColorSpace /DeviceRGB /Coords [", coordinates,
+        "] /Function ", string(exponential), " 0 R /Extend [true true] >>"))
 
     name = string("Sh", length(doc.shadings) + 1)
     push!(doc.shadings, (name, shading))

@@ -146,6 +146,21 @@ end
         @test occursin(" re", plain)          # a rectangle
     end
 
+    @testset "a gradient rectangle becomes an axial shading" begin
+        # Drawn straight through the backend: nothing in the zoo draws a gradient (the colour
+        # picker does), so the zoo renders above never reach this path.
+        document = Fugl.PDFDocument(100.0f0, 50.0f0; compress=false)
+        corners = Fugl.RectangleCorners(Fugl.Point2f(10, 10), Fugl.Point2f(10, 40),
+            Fugl.Point2f(90, 40), Fugl.Point2f(90, 10))
+        red, blue = Fugl.Vec4f(1, 0, 0, 1), Fugl.Vec4f(0, 0, 1, 1)
+        Fugl.draw_gradient_rectangle(Fugl.PDFBackend(document), corners, (red, red, blue, blue),
+            Fugl.get_identity_matrix())
+        text = String(Fugl.pdf_bytes(document))
+
+        @test occursin("/ShadingType 2", text)
+        @test occursin(r"/Coords \[10 10 90 10\] /Function \d+ 0 R", text)
+    end
+
     @testset "the graphics state stack is balanced" begin
         # An unbalanced `q`/`Q` is the failure that makes a content stream invalid, and it cannot be
         # seen by reading the file. The depth is walked rather than counted so a stream that closes
