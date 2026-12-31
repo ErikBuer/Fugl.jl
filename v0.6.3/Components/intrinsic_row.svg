@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="300" viewBox="0 0 812 300">
+<defs>
+<clipPath id="clip1"><rect x="35" y="35" width="120" height="230"/></clipPath>
+<clipPath id="clip2"><rect x="35" y="35" width="120" height="230"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="299" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="149" height="259" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="55" y="148" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip1)">Clipping</text>
+<text x="65" y="164" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="60" lengthAdjust="spacing" clip-path="url(#clip2)">Height</text>
+<rect x="180.5" y="20.5" width="149" height="259" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<rect x="340.5" y="20.5" width="149" height="199" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+</svg>

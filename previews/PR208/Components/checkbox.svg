@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="120" viewBox="0 0 400 120">
+<defs>
+<clipPath id="clip1"><rect x="15" y="15" width="370" height="22.8"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="399" height="119" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="15" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="130" lengthAdjust="spacing" clip-path="url(#clip1)">CheckBox Demo</text>
+<polygon points="1,42.8 399,42.8 399,43.8 1,43.8" fill="rgb(102,102,102)"/>
+<rect x="17.5" y="51.85" width="17" height="17" rx="2.5" ry="2.5" fill="rgb(51,51,51)" stroke="rgb(153,179,204)" stroke-width="1"/>
+<text x="43" y="67.35" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="112" lengthAdjust="spacing">Enable feature</text>
+<rect x="17.5" y="84.95" width="17" height="17" rx="2.5" ry="2.5" fill="rgb(102,153,204)" stroke="rgb(153,179,204)" stroke-width="1"/>
+<polyline points="22.76,93.45 25.46,96.15" fill="none" stroke="rgb(230,230,230)" stroke-width="2.7" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="25.46,96.15 29.24,90.21" fill="none" stroke="rgb(230,230,230)" stroke-width="2.7" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="43" y="100.45" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="168" lengthAdjust="spacing">Use advanced settings</text>
+</svg>

@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="500" viewBox="0 0 812 500">
+<defs>
+<clipPath id="clip1"><rect x="15" y="15" width="782" height="25.4"/></clipPath>
+<clipPath id="clip2"><rect x="15" y="51.4" width="774" height="433.6"/></clipPath>
+<clipPath id="clip3"><rect x="22" y="52.4" width="119.463" height="30"/></clipPath>
+<clipPath id="clip4"><rect x="154.463" y="52.4" width="274.402" height="30"/></clipPath>
+<clipPath id="clip5"><rect x="441.866" y="52.4" width="340.134" height="30"/></clipPath>
+<clipPath id="clip6"><rect x="22" y="83.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip7"><rect x="154.463" y="83.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip8"><rect x="441.866" y="83.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip9"><rect x="22" y="109.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip10"><rect x="154.463" y="109.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip11"><rect x="441.866" y="109.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip12"><rect x="22" y="135.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip13"><rect x="154.463" y="135.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip14"><rect x="441.866" y="135.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip15"><rect x="22" y="161.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip16"><rect x="154.463" y="161.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip17"><rect x="441.866" y="161.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip18"><rect x="22" y="187.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip19"><rect x="154.463" y="187.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip20"><rect x="441.866" y="187.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip21"><rect x="22" y="213.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip22"><rect x="154.463" y="213.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip23"><rect x="441.866" y="213.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip24"><rect x="22" y="239.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip25"><rect x="154.463" y="239.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip26"><rect x="441.866" y="239.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip27"><rect x="22" y="265.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip28"><rect x="154.463" y="265.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip29"><rect x="441.866" y="265.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip30"><rect x="22" y="291.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip31"><rect x="154.463" y="291.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip32"><rect x="441.866" y="291.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip33"><rect x="22" y="317.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip34"><rect x="154.463" y="317.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip35"><rect x="441.866" y="317.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip36"><rect x="22" y="343.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip37"><rect x="154.463" y="343.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip38"><rect x="441.866" y="343.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip39"><rect x="22" y="369.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip40"><rect x="154.463" y="369.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip41"><rect x="441.866" y="369.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip42"><rect x="22" y="395.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip43"><rect x="154.463" y="395.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip44"><rect x="441.866" y="395.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip45"><rect x="22" y="421.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip46"><rect x="154.463" y="421.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip47"><rect x="441.866" y="421.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip48"><rect x="22" y="447.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip49"><rect x="154.463" y="447.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip50"><rect x="441.866" y="447.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip51"><rect x="22" y="473.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip52"><rect x="154.463" y="473.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip53"><rect x="441.866" y="473.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip54"><rect x="22" y="499.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip55"><rect x="154.463" y="499.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip56"><rect x="441.866" y="499.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip57"><rect x="22" y="525.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip58"><rect x="154.463" y="525.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip59"><rect x="441.866" y="525.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip60"><rect x="22" y="551.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip61"><rect x="154.463" y="551.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip62"><rect x="441.866" y="551.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip63"><rect x="22" y="577.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip64"><rect x="154.463" y="577.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip65"><rect x="441.866" y="577.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip66"><rect x="22" y="603.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip67"><rect x="154.463" y="603.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip68"><rect x="441.866" y="603.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip69"><rect x="22" y="629.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip70"><rect x="154.463" y="629.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip71"><rect x="441.866" y="629.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip72"><rect x="22" y="655.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip73"><rect x="154.463" y="655.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip74"><rect x="441.866" y="655.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip75"><rect x="22" y="681.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip76"><rect x="154.463" y="681.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip77"><rect x="441.866" y="681.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip78"><rect x="22" y="707.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip79"><rect x="154.463" y="707.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip80"><rect x="441.866" y="707.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip81"><rect x="22" y="733.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip82"><rect x="154.463" y="733.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip83"><rect x="441.866" y="733.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip84"><rect x="22" y="759.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip85"><rect x="154.463" y="759.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip86"><rect x="441.866" y="759.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip87"><rect x="22" y="785.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip88"><rect x="154.463" y="785.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip89"><rect x="441.866" y="785.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip90"><rect x="22" y="811.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip91"><rect x="154.463" y="811.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip92"><rect x="441.866" y="811.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip93"><rect x="22" y="837.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip94"><rect x="154.463" y="837.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip95"><rect x="441.866" y="837.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip96"><rect x="22" y="863.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip97"><rect x="154.463" y="863.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip98"><rect x="441.866" y="863.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip99"><rect x="22" y="889.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip100"><rect x="154.463" y="889.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip101"><rect x="441.866" y="889.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip102"><rect x="22" y="915.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip103"><rect x="154.463" y="915.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip104"><rect x="441.866" y="915.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip105"><rect x="22" y="941.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip106"><rect x="154.463" y="941.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip107"><rect x="441.866" y="941.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip108"><rect x="22" y="967.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip109"><rect x="154.463" y="967.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip110"><rect x="441.866" y="967.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip111"><rect x="22" y="993.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip112"><rect x="154.463" y="993.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip113"><rect x="441.866" y="993.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip114"><rect x="22" y="1019.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip115"><rect x="154.463" y="1019.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip116"><rect x="441.866" y="1019.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip117"><rect x="22" y="1045.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip118"><rect x="154.463" y="1045.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip119"><rect x="441.866" y="1045.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip120"><rect x="22" y="1071.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip121"><rect x="154.463" y="1071.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip122"><rect x="441.866" y="1071.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip123"><rect x="22" y="1097.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip124"><rect x="154.463" y="1097.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip125"><rect x="441.866" y="1097.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip126"><rect x="22" y="1123.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip127"><rect x="154.463" y="1123.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip128"><rect x="441.866" y="1123.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip129"><rect x="22" y="1149.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip130"><rect x="154.463" y="1149.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip131"><rect x="441.866" y="1149.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip132"><rect x="22" y="1175.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip133"><rect x="154.463" y="1175.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip134"><rect x="441.866" y="1175.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip135"><rect x="22" y="1201.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip136"><rect x="154.463" y="1201.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip137"><rect x="441.866" y="1201.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip138"><rect x="22" y="1227.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip139"><rect x="154.463" y="1227.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip140"><rect x="441.866" y="1227.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip141"><rect x="22" y="1253.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip142"><rect x="154.463" y="1253.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip143"><rect x="441.866" y="1253.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip144"><rect x="22" y="1279.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip145"><rect x="154.463" y="1279.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip146"><rect x="441.866" y="1279.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip147"><rect x="22" y="1305.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip148"><rect x="154.463" y="1305.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip149"><rect x="441.866" y="1305.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip150"><rect x="22" y="1331.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip151"><rect x="154.463" y="1331.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip152"><rect x="441.866" y="1331.4" width="340.134" height="25"/></clipPath>
+<clipPath id="clip153"><rect x="22" y="1357.4" width="119.463" height="25"/></clipPath>
+<clipPath id="clip154"><rect x="154.463" y="1357.4" width="274.402" height="25"/></clipPath>
+<clipPath id="clip155"><rect x="441.866" y="1357.4" width="340.134" height="25"/></clipPath>
+</defs>
+<rect x="0.75" y="0.75" width="810.5" height="498.5" rx="7.25" ry="7.25" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<text x="15" y="34" font-family="JuliaMono, monospace" font-size="18" fill="rgb(230,230,230)" xml:space="preserve" textLength="693" lengthAdjust="spacing" clip-path="url(#clip1)">Interactive ScrollArea - Use mouse wheel to scroll, click cells</text>
+<polygon points="1.5,45.4 810.5,45.4 810.5,46.4 1.5,46.4" fill="rgb(102,102,102)"/>
+<g clip-path="url(#clip2)">
+<rect x="15.5" y="51.9" width="773" height="1331" rx="4.5" ry="4.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<path d="M20,52.4 L784,52.4 A4,4 0 0 1 788,56.4 L788,82.4 L788,82.4 L16,82.4 L16,82.4 L16,56.4 A4,4 0 0 1 20,52.4 Z" fill="rgb(51,51,51)" stroke="none"/>
+<text x="74" y="72" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="16" lengthAdjust="spacing" clip-path="url(#clip3)">ID</text>
+<text x="276" y="72" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="32" lengthAdjust="spacing" clip-path="url(#clip4)">Name</text>
+<text x="592" y="72" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip5)">Value</text>
+<polygon points="16,82.4 16,83.4 788,83.4 788,82.4" fill="rgb(102,102,102)"/>
+<polygon points="16,83.4 16,108.4 788,108.4 788,83.4" fill="rgb(38,38,38)"/>
+<text x="22" y="100" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip6)">1</text>
+<text x="154" y="100" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="42" lengthAdjust="spacing" clip-path="url(#clip7)">Item 1</text>
+<text x="442" y="100" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="56" lengthAdjust="spacing" clip-path="url(#clip8)">Value 10</text>
+<polygon points="16,108.4 16,109.4 788,109.4 788,108.4" fill="rgb(102,102,102)"/>
+<polygon points="16,109.4 16,134.4 788,134.4 788,109.4" fill="rgb(38,38,38)"/>
+<text x="22" y="126" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip9)">2</text>
+<text x="154" y="126" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="42" lengthAdjust="spacing" clip-path="url(#clip10)">Item 2</text>
+<text x="442" y="126" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="56" lengthAdjust="spacing" clip-path="url(#clip11)">Value 20</text>
+<polygon points="16,134.4 16,135.4 788,135.4 788,134.4" fill="rgb(102,102,102)"/>
+<polygon points="16,135.4 16,160.4 788,160.4 788,135.4" fill="rgb(38,38,38)"/>
+<text x="22" y="152" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip12)">3</text>
+<text x="154" y="152" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="42" lengthAdjust="spacing" clip-path="url(#clip13)">Item 3</text>
+<text x="442" y="152" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="56" lengthAdjust="spacing" clip-path="url(#clip14)">Value 30</text>
+<polygon points="16,160.4 16,161.4 788,161.4 788,160.4" fill="rgb(102,102,102)"/>
+<polygon points="16,161.4 16,186.4 788,186.4 788,161.4" fill="rgb(38,38,38)"/>
+<text x="22" y="178" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip15)">4</text>
+<text x="154" y="178" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="42" lengthAdjust="spacing" clip-path="url(#clip16)">Item 4</text>
+<text x="442" y="178" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="56" lengthAdjust="spacing" clip-path="url(#clip17)">Value 40</text>
+<polygon points="16,186.4 16,187.4 788,187.4 788,186.4" fill="rgb(102,102,102)"/>
+<polygon points="16,187.4 16,212.4 788,212.4 788,187.4" fill="rgb(38,38,38)"/>
+<text x="22" y="204" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip18)">5</text>
+<text x="154" y="204" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="42" lengthAdjust="spacing" clip-path="url(#clip19)">Item 5</text>
+<text x="442" y="204" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="56" lengthAdjust="spacing" clip-path="url(#clip20)">Value 50</text>
+<polygon points="16,212.4 16,213.4 788,213.4 788,212.4" fill="rgb(102,102,102)"/>
+<polygon points="16,213.4 16,238.4 788,238.4 788,213.4" fill="rgb(38,38,38)"/>
+<text x="22" y="230" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip21)">6</text>
+<text x="154" y="230" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="42" lengthAdjust="spacing" clip-path="url(#clip22)">Item 6</text>
+<text x="442" y="230" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="56" lengthAdjust="spacing" clip-path="url(#clip23)">Value 60</text>
+<polygon points="16,238.4 16,239.4 788,239.4 788,238.4" fill="rgb(102,102,102)"/>
+<polygon points="16,239.4 16,264.4 788,264.4 788,239.4" fill="rgb(38,38,38)"/>
+<text x="22" y="256" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip24)">7</text>
+<text x="154" y="256" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="42" lengthAdjust="spacing" clip-path="url(#clip25)">Item 7</text>
+<text x="442" y="256" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="56" lengthAdjust="spacing" clip-path="url(#clip26)">Value 70</text>
+<polygon points="16,264.4 16,265.4 788,265.4 788,264.4" fill="rgb(102,102,102)"/>
+<polygon points="16,265.4 16,290.4 788,290.4 788,265.4" fill="rgb(38,38,38)"/>
+<text x="22" y="282" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip27)">8</text>
+<text x="154" y="282" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="42" lengthAdjust="spacing" clip-path="url(#clip28)">Item 8</text>
+<text x="442" y="282" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="56" lengthAdjust="spacing" clip-path="url(#clip29)">Value 80</text>
+<polygon points="16,290.4 16,291.4 788,291.4 788,290.4" fill="rgb(102,102,102)"/>
+<polygon points="16,291.4 16,316.4 788,316.4 788,291.4" fill="rgb(38,38,38)"/>
+<text x="22" y="308" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip30)">9</text>
+<text x="154" y="308" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="42" lengthAdjust="spacing" clip-path="url(#clip31)">Item 9</text>
+<text x="442" y="308" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="56" lengthAdjust="spacing" clip-path="url(#clip32)">Value 90</text>
+<polygon points="16,316.4 16,317.4 788,317.4 788,316.4" fill="rgb(102,102,102)"/>
+<polygon points="16,317.4 16,342.4 788,342.4 788,317.4" fill="rgb(38,38,38)"/>
+<text x="22" y="334" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip33)">10</text>
+<text x="154" y="334" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip34)">Item 10</text>
+<text x="442" y="334" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip35)">Value 100</text>
+<polygon points="16,342.4 16,343.4 788,343.4 788,342.4" fill="rgb(102,102,102)"/>
+<polygon points="16,343.4 16,368.4 788,368.4 788,343.4" fill="rgb(38,38,38)"/>
+<text x="22" y="360" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip36)">11</text>
+<text x="154" y="360" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip37)">Item 11</text>
+<text x="442" y="360" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip38)">Value 110</text>
+<polygon points="16,368.4 16,369.4 788,369.4 788,368.4" fill="rgb(102,102,102)"/>
+<polygon points="16,369.4 16,394.4 788,394.4 788,369.4" fill="rgb(38,38,38)"/>
+<text x="22" y="386" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip39)">12</text>
+<text x="154" y="386" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip40)">Item 12</text>
+<text x="442" y="386" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip41)">Value 120</text>
+<polygon points="16,394.4 16,395.4 788,395.4 788,394.4" fill="rgb(102,102,102)"/>
+<polygon points="16,395.4 16,420.4 788,420.4 788,395.4" fill="rgb(38,38,38)"/>
+<text x="22" y="412" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip42)">13</text>
+<text x="154" y="412" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip43)">Item 13</text>
+<text x="442" y="412" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip44)">Value 130</text>
+<polygon points="16,420.4 16,421.4 788,421.4 788,420.4" fill="rgb(102,102,102)"/>
+<polygon points="16,421.4 16,446.4 788,446.4 788,421.4" fill="rgb(38,38,38)"/>
+<text x="22" y="438" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip45)">14</text>
+<text x="154" y="438" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip46)">Item 14</text>
+<text x="442" y="438" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip47)">Value 140</text>
+<polygon points="16,446.4 16,447.4 788,447.4 788,446.4" fill="rgb(102,102,102)"/>
+<polygon points="16,447.4 16,472.4 788,472.4 788,447.4" fill="rgb(38,38,38)"/>
+<text x="22" y="464" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip48)">15</text>
+<text x="154" y="464" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip49)">Item 15</text>
+<text x="442" y="464" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip50)">Value 150</text>
+<polygon points="16,472.4 16,473.4 788,473.4 788,472.4" fill="rgb(102,102,102)"/>
+<polygon points="16,473.4 16,498.4 788,498.4 788,473.4" fill="rgb(38,38,38)"/>
+<text x="22" y="490" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip51)">16</text>
+<text x="154" y="490" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip52)">Item 16</text>
+<text x="442" y="490" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip53)">Value 160</text>
+<polygon points="16,498.4 16,499.4 788,499.4 788,498.4" fill="rgb(102,102,102)"/>
+<polygon points="16,499.4 16,524.4 788,524.4 788,499.4" fill="rgb(38,38,38)"/>
+<text x="22" y="516" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip54)">17</text>
+<text x="154" y="516" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip55)">Item 17</text>
+<text x="442" y="516" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip56)">Value 170</text>
+<polygon points="16,524.4 16,525.4 788,525.4 788,524.4" fill="rgb(102,102,102)"/>
+<polygon points="16,525.4 16,550.4 788,550.4 788,525.4" fill="rgb(38,38,38)"/>
+<text x="22" y="542" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip57)">18</text>
+<text x="154" y="542" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip58)">Item 18</text>
+<text x="442" y="542" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip59)">Value 180</text>
+<polygon points="16,550.4 16,551.4 788,551.4 788,550.4" fill="rgb(102,102,102)"/>
+<polygon points="16,551.4 16,576.4 788,576.4 788,551.4" fill="rgb(38,38,38)"/>
+<text x="22" y="568" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip60)">19</text>
+<text x="154" y="568" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip61)">Item 19</text>
+<text x="442" y="568" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip62)">Value 190</text>
+<polygon points="16,576.4 16,577.4 788,577.4 788,576.4" fill="rgb(102,102,102)"/>
+<polygon points="16,577.4 16,602.4 788,602.4 788,577.4" fill="rgb(38,38,38)"/>
+<text x="22" y="594" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip63)">20</text>
+<text x="154" y="594" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip64)">Item 20</text>
+<text x="442" y="594" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip65)">Value 200</text>
+<polygon points="16,602.4 16,603.4 788,603.4 788,602.4" fill="rgb(102,102,102)"/>
+<polygon points="16,603.4 16,628.4 788,628.4 788,603.4" fill="rgb(38,38,38)"/>
+<text x="22" y="620" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip66)">21</text>
+<text x="154" y="620" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip67)">Item 21</text>
+<text x="442" y="620" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip68)">Value 210</text>
+<polygon points="16,628.4 16,629.4 788,629.4 788,628.4" fill="rgb(102,102,102)"/>
+<polygon points="16,629.4 16,654.4 788,654.4 788,629.4" fill="rgb(38,38,38)"/>
+<text x="22" y="646" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip69)">22</text>
+<text x="154" y="646" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip70)">Item 22</text>
+<text x="442" y="646" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip71)">Value 220</text>
+<polygon points="16,654.4 16,655.4 788,655.4 788,654.4" fill="rgb(102,102,102)"/>
+<polygon points="16,655.4 16,680.4 788,680.4 788,655.4" fill="rgb(38,38,38)"/>
+<text x="22" y="672" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip72)">23</text>
+<text x="154" y="672" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip73)">Item 23</text>
+<text x="442" y="672" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip74)">Value 230</text>
+<polygon points="16,680.4 16,681.4 788,681.4 788,680.4" fill="rgb(102,102,102)"/>
+<polygon points="16,681.4 16,706.4 788,706.4 788,681.4" fill="rgb(38,38,38)"/>
+<text x="22" y="698" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip75)">24</text>
+<text x="154" y="698" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip76)">Item 24</text>
+<text x="442" y="698" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip77)">Value 240</text>
+<polygon points="16,706.4 16,707.4 788,707.4 788,706.4" fill="rgb(102,102,102)"/>
+<polygon points="16,707.4 16,732.4 788,732.4 788,707.4" fill="rgb(38,38,38)"/>
+<text x="22" y="724" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip78)">25</text>
+<text x="154" y="724" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip79)">Item 25</text>
+<text x="442" y="724" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip80)">Value 250</text>
+<polygon points="16,732.4 16,733.4 788,733.4 788,732.4" fill="rgb(102,102,102)"/>
+<polygon points="16,733.4 16,758.4 788,758.4 788,733.4" fill="rgb(38,38,38)"/>
+<text x="22" y="750" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip81)">26</text>
+<text x="154" y="750" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip82)">Item 26</text>
+<text x="442" y="750" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip83)">Value 260</text>
+<polygon points="16,758.4 16,759.4 788,759.4 788,758.4" fill="rgb(102,102,102)"/>
+<polygon points="16,759.4 16,784.4 788,784.4 788,759.4" fill="rgb(38,38,38)"/>
+<text x="22" y="776" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip84)">27</text>
+<text x="154" y="776" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip85)">Item 27</text>
+<text x="442" y="776" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip86)">Value 270</text>
+<polygon points="16,784.4 16,785.4 788,785.4 788,784.4" fill="rgb(102,102,102)"/>
+<polygon points="16,785.4 16,810.4 788,810.4 788,785.4" fill="rgb(38,38,38)"/>
+<text x="22" y="802" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip87)">28</text>
+<text x="154" y="802" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip88)">Item 28</text>
+<text x="442" y="802" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip89)">Value 280</text>
+<polygon points="16,810.4 16,811.4 788,811.4 788,810.4" fill="rgb(102,102,102)"/>
+<polygon points="16,811.4 16,836.4 788,836.4 788,811.4" fill="rgb(38,38,38)"/>
+<text x="22" y="828" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip90)">29</text>
+<text x="154" y="828" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip91)">Item 29</text>
+<text x="442" y="828" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip92)">Value 290</text>
+<polygon points="16,836.4 16,837.4 788,837.4 788,836.4" fill="rgb(102,102,102)"/>
+<polygon points="16,837.4 16,862.4 788,862.4 788,837.4" fill="rgb(38,38,38)"/>
+<text x="22" y="854" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip93)">30</text>
+<text x="154" y="854" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip94)">Item 30</text>
+<text x="442" y="854" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip95)">Value 300</text>
+<polygon points="16,862.4 16,863.4 788,863.4 788,862.4" fill="rgb(102,102,102)"/>
+<polygon points="16,863.4 16,888.4 788,888.4 788,863.4" fill="rgb(38,38,38)"/>
+<text x="22" y="880" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip96)">31</text>
+<text x="154" y="880" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip97)">Item 31</text>
+<text x="442" y="880" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip98)">Value 310</text>
+<polygon points="16,888.4 16,889.4 788,889.4 788,888.4" fill="rgb(102,102,102)"/>
+<polygon points="16,889.4 16,914.4 788,914.4 788,889.4" fill="rgb(38,38,38)"/>
+<text x="22" y="906" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip99)">32</text>
+<text x="154" y="906" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip100)">Item 32</text>
+<text x="442" y="906" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip101)">Value 320</text>
+<polygon points="16,914.4 16,915.4 788,915.4 788,914.4" fill="rgb(102,102,102)"/>
+<polygon points="16,915.4 16,940.4 788,940.4 788,915.4" fill="rgb(38,38,38)"/>
+<text x="22" y="932" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip102)">33</text>
+<text x="154" y="932" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip103)">Item 33</text>
+<text x="442" y="932" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip104)">Value 330</text>
+<polygon points="16,940.4 16,941.4 788,941.4 788,940.4" fill="rgb(102,102,102)"/>
+<polygon points="16,941.4 16,966.4 788,966.4 788,941.4" fill="rgb(38,38,38)"/>
+<text x="22" y="958" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip105)">34</text>
+<text x="154" y="958" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip106)">Item 34</text>
+<text x="442" y="958" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip107)">Value 340</text>
+<polygon points="16,966.4 16,967.4 788,967.4 788,966.4" fill="rgb(102,102,102)"/>
+<polygon points="16,967.4 16,992.4 788,992.4 788,967.4" fill="rgb(38,38,38)"/>
+<text x="22" y="984" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip108)">35</text>
+<text x="154" y="984" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip109)">Item 35</text>
+<text x="442" y="984" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip110)">Value 350</text>
+<polygon points="16,992.4 16,993.4 788,993.4 788,992.4" fill="rgb(102,102,102)"/>
+<polygon points="16,993.4 16,1018.4 788,1018.4 788,993.4" fill="rgb(38,38,38)"/>
+<text x="22" y="1010" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip111)">36</text>
+<text x="154" y="1010" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip112)">Item 36</text>
+<text x="442" y="1010" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip113)">Value 360</text>
+<polygon points="16,1018.4 16,1019.4 788,1019.4 788,1018.4" fill="rgb(102,102,102)"/>
+<polygon points="16,1019.4 16,1044.4 788,1044.4 788,1019.4" fill="rgb(38,38,38)"/>
+<text x="22" y="1036" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip114)">37</text>
+<text x="154" y="1036" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip115)">Item 37</text>
+<text x="442" y="1036" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip116)">Value 370</text>
+<polygon points="16,1044.4 16,1045.4 788,1045.4 788,1044.4" fill="rgb(102,102,102)"/>
+<polygon points="16,1045.4 16,1070.4 788,1070.4 788,1045.4" fill="rgb(38,38,38)"/>
+<text x="22" y="1062" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip117)">38</text>
+<text x="154" y="1062" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip118)">Item 38</text>
+<text x="442" y="1062" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip119)">Value 380</text>
+<polygon points="16,1070.4 16,1071.4 788,1071.4 788,1070.4" fill="rgb(102,102,102)"/>
+<polygon points="16,1071.4 16,1096.4 788,1096.4 788,1071.4" fill="rgb(38,38,38)"/>
+<text x="22" y="1088" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip120)">39</text>
+<text x="154" y="1088" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip121)">Item 39</text>
+<text x="442" y="1088" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip122)">Value 390</text>
+<polygon points="16,1096.4 16,1097.4 788,1097.4 788,1096.4" fill="rgb(102,102,102)"/>
+<polygon points="16,1097.4 16,1122.4 788,1122.4 788,1097.4" fill="rgb(38,38,38)"/>
+<text x="22" y="1114" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip123)">40</text>
+<text x="154" y="1114" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip124)">Item 40</text>
+<text x="442" y="1114" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip125)">Value 400</text>
+<polygon points="16,1122.4 16,1123.4 788,1123.4 788,1122.4" fill="rgb(102,102,102)"/>
+<polygon points="16,1123.4 16,1148.4 788,1148.4 788,1123.4" fill="rgb(38,38,38)"/>
+<text x="22" y="1140" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip126)">41</text>
+<text x="154" y="1140" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip127)">Item 41</text>
+<text x="442" y="1140" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip128)">Value 410</text>
+<polygon points="16,1148.4 16,1149.4 788,1149.4 788,1148.4" fill="rgb(102,102,102)"/>
+<polygon points="16,1149.4 16,1174.4 788,1174.4 788,1149.4" fill="rgb(38,38,38)"/>
+<text x="22" y="1166" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip129)">42</text>
+<text x="154" y="1166" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip130)">Item 42</text>
+<text x="442" y="1166" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip131)">Value 420</text>
+<polygon points="16,1174.4 16,1175.4 788,1175.4 788,1174.4" fill="rgb(102,102,102)"/>
+<polygon points="16,1175.4 16,1200.4 788,1200.4 788,1175.4" fill="rgb(38,38,38)"/>
+<text x="22" y="1192" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip132)">43</text>
+<text x="154" y="1192" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip133)">Item 43</text>
+<text x="442" y="1192" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip134)">Value 430</text>
+<polygon points="16,1200.4 16,1201.4 788,1201.4 788,1200.4" fill="rgb(102,102,102)"/>
+<polygon points="16,1201.4 16,1226.4 788,1226.4 788,1201.4" fill="rgb(38,38,38)"/>
+<text x="22" y="1218" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip135)">44</text>
+<text x="154" y="1218" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip136)">Item 44</text>
+<text x="442" y="1218" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip137)">Value 440</text>
+<polygon points="16,1226.4 16,1227.4 788,1227.4 788,1226.4" fill="rgb(102,102,102)"/>
+<polygon points="16,1227.4 16,1252.4 788,1252.4 788,1227.4" fill="rgb(38,38,38)"/>
+<text x="22" y="1244" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip138)">45</text>
+<text x="154" y="1244" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip139)">Item 45</text>
+<text x="442" y="1244" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip140)">Value 450</text>
+<polygon points="16,1252.4 16,1253.4 788,1253.4 788,1252.4" fill="rgb(102,102,102)"/>
+<polygon points="16,1253.4 16,1278.4 788,1278.4 788,1253.4" fill="rgb(38,38,38)"/>
+<text x="22" y="1270" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip141)">46</text>
+<text x="154" y="1270" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip142)">Item 46</text>
+<text x="442" y="1270" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip143)">Value 460</text>
+<polygon points="16,1278.4 16,1279.4 788,1279.4 788,1278.4" fill="rgb(102,102,102)"/>
+<polygon points="16,1279.4 16,1304.4 788,1304.4 788,1279.4" fill="rgb(38,38,38)"/>
+<text x="22" y="1296" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip144)">47</text>
+<text x="154" y="1296" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip145)">Item 47</text>
+<text x="442" y="1296" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip146)">Value 470</text>
+<polygon points="16,1304.4 16,1305.4 788,1305.4 788,1304.4" fill="rgb(102,102,102)"/>
+<polygon points="16,1305.4 16,1330.4 788,1330.4 788,1305.4" fill="rgb(38,38,38)"/>
+<text x="22" y="1322" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip147)">48</text>
+<text x="154" y="1322" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip148)">Item 48</text>
+<text x="442" y="1322" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip149)">Value 480</text>
+<polygon points="16,1330.4 16,1331.4 788,1331.4 788,1330.4" fill="rgb(102,102,102)"/>
+<polygon points="16,1331.4 16,1356.4 788,1356.4 788,1331.4" fill="rgb(38,38,38)"/>
+<text x="22" y="1348" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip150)">49</text>
+<text x="154" y="1348" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip151)">Item 49</text>
+<text x="442" y="1348" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip152)">Value 490</text>
+<polygon points="16,1356.4 16,1357.4 788,1357.4 788,1356.4" fill="rgb(102,102,102)"/>
+<path d="M16,1357.4 L788,1357.4 L788,1357.4 L788,1378.4 A4,4 0 0 1 784,1382.4 L20,1382.4 A4,4 0 0 1 16,1378.4 L16,1357.4 L16,1357.4 Z" fill="rgb(38,38,38)" stroke="none"/>
+<text x="22" y="1374" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="14" lengthAdjust="spacing" clip-path="url(#clip153)">50</text>
+<text x="154" y="1374" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="49" lengthAdjust="spacing" clip-path="url(#clip154)">Item 50</text>
+<text x="442" y="1374" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="63" lengthAdjust="spacing" clip-path="url(#clip155)">Value 500</text>
+<polygon points="147.463,52.4 148.463,52.4 148.463,1382.4 147.463,1382.4" fill="rgb(102,102,102)"/>
+<polygon points="434.866,52.4 435.866,52.4 435.866,1382.4 434.866,1382.4" fill="rgb(102,102,102)"/>
+</g>
+<g transform="matrix(1,0,0,-1,793,485)">
+<rect x="0" y="0" width="4" height="433.6" rx="2" ry="2" fill="rgb(38,38,38)" fill-opacity="0.3" stroke="none"/>
+</g>
+<g transform="matrix(1,0,0,-1,793,192.548)">
+<rect x="0" y="0" width="4" height="141.148" rx="2" ry="2" fill="rgb(102,102,102)" fill-opacity="0.8" stroke="none"/>
+</g>
+</svg>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="540" viewBox="0 0 812 540">
+<defs>
+<clipPath id="clip1"><rect x="31" y="31" width="750" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="31" y="64.8" width="750" height="35"/></clipPath>
+<clipPath id="clip3"><rect x="31" y="116.8" width="750" height="22.8"/></clipPath>
+<clipPath id="clip4"><rect x="31" y="150.6" width="750" height="35"/></clipPath>
+<clipPath id="clip5"><rect x="31" y="202.6" width="750" height="22.8"/></clipPath>
+<clipPath id="clip6"><rect x="31" y="236.4" width="750" height="35"/></clipPath>
+<clipPath id="clip7"><rect x="31" y="288.4" width="750" height="22.8"/></clipPath>
+<clipPath id="clip8"><rect x="31" y="316.2" width="750" height="20.2"/></clipPath>
+<clipPath id="clip9"><rect x="31" y="341.4" width="750" height="20.2"/></clipPath>
+<clipPath id="clip10"><rect x="31" y="366.6" width="750" height="20.2"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="539" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="771" height="499" rx="4.5" ry="4.5" fill="rgb(20,20,20)" stroke="rgb(128,128,128)" stroke-width="1"/>
+<rect x="25.5" y="25.5" width="761" height="79.8" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="31" y="48" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="90" lengthAdjust="spacing" clip-path="url(#clip1)">Full Name</text>
+<polygon points="26,58.8 786,58.8 786,59.8 26,59.8" fill="rgb(102,102,102)"/>
+<rect x="31.75" y="65.55" width="748.5" height="33.5" rx="5.25" ry="5.25" fill="rgb(51,51,51)" stroke="rgb(153,179,204)" stroke-width="1.5"/>
+<text x="41" y="88.8" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="64" lengthAdjust="spacing" clip-path="url(#clip2)">John Doe</text>
+<rect x="25.5" y="111.3" width="761" height="79.8" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="31" y="134" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="200" lengthAdjust="spacing" clip-path="url(#clip3)">Email (max 30 chars)</text>
+<polygon points="26,144.6 786,144.6 786,145.6 26,145.6" fill="rgb(102,102,102)"/>
+<rect x="31.75" y="151.35" width="748.5" height="33.5" rx="5.25" ry="5.25" fill="rgb(51,51,51)" stroke="rgb(153,179,204)" stroke-width="1.5"/>
+<text x="41" y="174.6" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="128" lengthAdjust="spacing" clip-path="url(#clip4)">user@example.com</text>
+<rect x="25.5" y="197.1" width="761" height="79.8" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="31" y="220" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="200" lengthAdjust="spacing" clip-path="url(#clip5)">Phone (max 15 chars)</text>
+<polygon points="26,230.4 786,230.4 786,231.4 26,231.4" fill="rgb(102,102,102)"/>
+<rect x="31.75" y="237.15" width="748.5" height="33.5" rx="5.25" ry="5.25" fill="rgb(51,51,51)" stroke="rgb(153,179,204)" stroke-width="1.5"/>
+<text x="41" y="260.4" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="64" lengthAdjust="spacing" clip-path="url(#clip6)">555-1234</text>
+<rect x="25.5" y="282.9" width="761" height="109.4" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="331" y="305" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="150" lengthAdjust="spacing" clip-path="url(#clip7)">Current Values:</text>
+<text x="342" y="331" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="128" lengthAdjust="spacing" clip-path="url(#clip8)">Name: &quot;John Doe&quot;</text>
+<text x="262" y="356" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="288" lengthAdjust="spacing" clip-path="url(#clip9)">Email: &quot;user@example.com&quot; (16 chars)</text>
+<text x="298" y="382" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="216" lengthAdjust="spacing" clip-path="url(#clip10)">Phone: &quot;555-1234&quot; (8 chars)</text>
+</svg>

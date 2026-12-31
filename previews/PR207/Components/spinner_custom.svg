@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="130" viewBox="0 0 200 130">
+<defs>
+<clipPath id="clip1"><rect x="40" y="40" width="120" height="50"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="199" height="129" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="159" height="89" rx="4.5" ry="4.5" fill="rgb(38,38,38)" stroke="rgb(128,128,128)" stroke-width="1"/>
+<text x="92" y="75" font-family="JuliaMono, monospace" font-size="28" fill="rgb(153,179,204)" xml:space="preserve" clip-path="url(#clip1)">𜱭</text>
+</svg>

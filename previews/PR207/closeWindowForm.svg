@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="420" height="300" viewBox="0 0 420 300">
+<defs>
+<clipPath id="clip1"><rect x="35" y="35" width="350" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="35" y="68.8" width="350" height="37"/></clipPath>
+<clipPath id="clip3"><rect x="35" y="144.9" width="350" height="22.8"/></clipPath>
+<clipPath id="clip4"><rect x="35" y="178.7" width="350" height="37"/></clipPath>
+<clipPath id="clip5"><rect x="30" y="249.8" width="360" height="20.2"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="419" height="299" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="379" height="99.8" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="35" y="52" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip1)">Name</text>
+<polygon points="21,62.8 399,62.8 399,63.8 21,63.8" fill="rgb(102,102,102)"/>
+<rect x="35.5" y="69.3" width="349" height="36" rx="7.5" ry="7.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="45" y="94.8" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="120" lengthAdjust="spacing" clip-path="url(#clip2)">Ada Lovelace</text>
+<rect x="20.5" y="130.4" width="379" height="99.8" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="35" y="162" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="50" lengthAdjust="spacing" clip-path="url(#clip3)">Email</text>
+<polygon points="21,172.7 399,172.7 399,173.7 21,173.7" fill="rgb(102,102,102)"/>
+<rect x="35.5" y="179.2" width="349" height="36" rx="7.5" ry="7.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="45" y="204.7" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="150" lengthAdjust="spacing" clip-path="url(#clip4)">ada@example.com</text>
+<rect x="20.5" y="240.3" width="379" height="39.2" rx="5.5" ry="5.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="194" y="265" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="32" lengthAdjust="spacing" clip-path="url(#clip5)">Done</text>
+</svg>

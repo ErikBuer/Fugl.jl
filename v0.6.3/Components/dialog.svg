@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="350" viewBox="0 0 600 350">
+<defs>
+<clipPath id="clip1"><rect x="20" y="20" width="560" height="310"/></clipPath>
+<clipPath id="clip2"><rect x="160" y="110" width="253" height="22.8"/></clipPath>
+<clipPath id="clip3"><rect x="175" y="158.8" width="250" height="66.2"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="599" height="349" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<text x="225" y="181" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="150" lengthAdjust="spacing" clip-path="url(#clip1)">The application</text>
+<polygon points="0,0 0,350 600,350 600,0" fill="rgb(20,20,20)" fill-opacity="0.6"/>
+<rect x="150.5" y="100.5" width="299" height="149" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="160" y="127" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip2)">Settings</text>
+<polygon points="151,137.8 449,137.8 449,138.8 151,138.8" fill="rgb(102,102,102)"/>
+<polyline points="424.6,117 433.4,125.8" fill="none" stroke="rgb(153,179,204)" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="433.4,117 424.6,125.8" fill="none" stroke="rgb(153,179,204)" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="round"/>
+<rect x="160.5" y="144.3" width="279" height="95.2" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="230" y="198" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip3)">Dialog content</text>
+</svg>

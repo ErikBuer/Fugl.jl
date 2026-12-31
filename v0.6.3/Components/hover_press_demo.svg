@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="650" height="500" viewBox="0 0 650 500">
+<defs>
+<clipPath id="clip1"><rect x="15" y="15" width="620" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="25" y="58.8" width="600" height="20.2"/></clipPath>
+<clipPath id="clip3"><rect x="25" y="111" width="600" height="20.2"/></clipPath>
+<clipPath id="clip4"><rect x="25" y="163.2" width="600" height="20.2"/></clipPath>
+<clipPath id="clip5"><rect x="25" y="215.4" width="600" height="20.2"/></clipPath>
+<clipPath id="clip6"><rect x="29" y="271.6" width="592" height="20.2"/></clipPath>
+<clipPath id="clip7"><rect x="25" y="327.8" width="600" height="20.2"/></clipPath>
+<clipPath id="clip8"><rect x="15" y="370" width="620" height="17.6"/></clipPath>
+<clipPath id="clip9"><rect x="23" y="407.6" width="604" height="15"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="649" height="499" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="15" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="180" lengthAdjust="spacing" clip-path="url(#clip1)">Hover &amp; Press Demo</text>
+<polygon points="1,42.8 649,42.8 649,43.8 1,43.8" fill="rgb(102,102,102)"/>
+<rect x="15.5" y="49.3" width="619" height="39.2" rx="5.5" ry="5.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="273" y="74" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="104" lengthAdjust="spacing" clip-path="url(#clip2)">Hover + Press</text>
+<rect x="15.5" y="101.5" width="619" height="39.2" rx="5.5" ry="5.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="285" y="126" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip3)">Hover Only</text>
+<rect x="15.5" y="153.7" width="619" height="39.2" rx="5.5" ry="5.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="285" y="178" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip4)">Press Only</text>
+<rect x="15.5" y="205.9" width="619" height="39.2" rx="5.5" ry="5.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="285" y="230" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip5)">No Effects</text>
+<rect x="16" y="258.6" width="618" height="46.2" rx="7" ry="7" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="2"/>
+<text x="265" y="287" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="120" lengthAdjust="spacing" clip-path="url(#clip6)">Custom Blue/Red</text>
+<rect x="15.5" y="318.3" width="619" height="39.2" rx="5.5" ry="5.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="213" y="343" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="224" lengthAdjust="spacing" clip-path="url(#clip7)">Click &amp; Mouse-Down Callbacks</text>
+<text x="196" y="383" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="259" lengthAdjust="spacing" clip-path="url(#clip8)">Check the console for callback output</text>
+<rect x="15.5" y="400.1" width="619" height="30" rx="3.5" ry="3.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="127" y="419" font-family="JuliaMono, monospace" font-size="10" fill="rgb(179,179,179)" xml:space="preserve" textLength="396" lengthAdjust="spacing" clip-path="url(#clip9)">Pressed style activates immediately; hover activates on mouse-over</text>
+</svg>

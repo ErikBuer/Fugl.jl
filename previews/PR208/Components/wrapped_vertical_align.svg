@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="200" viewBox="0 0 600 200">
+<defs>
+<clipPath id="clip1"><rect x="26" y="26" width="168" height="148"/></clipPath>
+<clipPath id="clip2"><rect x="26" y="26" width="168" height="148"/></clipPath>
+<clipPath id="clip3"><rect x="26" y="26" width="168" height="148"/></clipPath>
+<clipPath id="clip4"><rect x="26" y="26" width="168" height="148"/></clipPath>
+<clipPath id="clip5"><rect x="26" y="26" width="168" height="148"/></clipPath>
+<clipPath id="clip6"><rect x="26" y="26" width="168" height="148"/></clipPath>
+<clipPath id="clip7"><rect x="216" y="26" width="168" height="148"/></clipPath>
+<clipPath id="clip8"><rect x="216" y="26" width="168" height="148"/></clipPath>
+<clipPath id="clip9"><rect x="216" y="26" width="168" height="148"/></clipPath>
+<clipPath id="clip10"><rect x="216" y="26" width="168" height="148"/></clipPath>
+<clipPath id="clip11"><rect x="216" y="26" width="168" height="148"/></clipPath>
+<clipPath id="clip12"><rect x="216" y="26" width="168" height="148"/></clipPath>
+<clipPath id="clip13"><rect x="216" y="26" width="168" height="148"/></clipPath>
+<clipPath id="clip14"><rect x="406" y="26" width="168" height="148"/></clipPath>
+<clipPath id="clip15"><rect x="406" y="26" width="168" height="148"/></clipPath>
+<clipPath id="clip16"><rect x="406" y="26" width="168" height="148"/></clipPath>
+<clipPath id="clip17"><rect x="406" y="26" width="168" height="148"/></clipPath>
+<clipPath id="clip18"><rect x="406" y="26" width="168" height="148"/></clipPath>
+<clipPath id="clip19"><rect x="406" y="26" width="168" height="148"/></clipPath>
+<clipPath id="clip20"><rect x="406" y="26" width="168" height="148"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="599" height="199" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="179" height="159" rx="4.5" ry="4.5" fill="rgb(102,102,102)" stroke="rgb(128,128,128)" stroke-width="1"/>
+<text x="40" y="42" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip1)">This long text</text>
+<text x="50" y="58" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="120" lengthAdjust="spacing" clip-path="url(#clip2)">will wrap to</text>
+<text x="40" y="74" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip3)">multiple lines</text>
+<text x="40" y="90" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip4)">and be aligned</text>
+<text x="45" y="106" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="130" lengthAdjust="spacing" clip-path="url(#clip5)">as a block at</text>
+<text x="75" y="122" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="70" lengthAdjust="spacing" clip-path="url(#clip6)">the top</text>
+<rect x="210.5" y="20.5" width="179" height="159" rx="4.5" ry="4.5" fill="rgb(102,153,204)" stroke="rgb(128,128,128)" stroke-width="1"/>
+<text x="230" y="58" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip7)">This long text</text>
+<text x="240" y="74" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="120" lengthAdjust="spacing" clip-path="url(#clip8)">will wrap to</text>
+<text x="230" y="90" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip9)">multiple lines</text>
+<text x="225" y="106" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="150" lengthAdjust="spacing" clip-path="url(#clip10)">and be centered</text>
+<text x="235" y="122" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="130" lengthAdjust="spacing" clip-path="url(#clip11)">as a complete</text>
+<text x="240" y="138" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="120" lengthAdjust="spacing" clip-path="url(#clip12)">block in the</text>
+<text x="270" y="154" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="60" lengthAdjust="spacing" clip-path="url(#clip13)">middle</text>
+<rect x="400.5" y="20.5" width="179" height="159" rx="4.5" ry="4.5" fill="rgb(38,38,38)" stroke="rgb(128,128,128)" stroke-width="1"/>
+<text x="420" y="73" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip14)">This long text</text>
+<text x="430" y="89" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="120" lengthAdjust="spacing" clip-path="url(#clip15)">will wrap to</text>
+<text x="420" y="105" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip16)">multiple lines</text>
+<text x="460" y="121" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="60" lengthAdjust="spacing" clip-path="url(#clip17)">and be</text>
+<text x="415" y="137" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="150" lengthAdjust="spacing" clip-path="url(#clip18)">positioned as a</text>
+<text x="430" y="153" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="120" lengthAdjust="spacing" clip-path="url(#clip19)">block at the</text>
+<text x="460" y="169" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="60" lengthAdjust="spacing" clip-path="url(#clip20)">bottom</text>
+</svg>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="400" viewBox="0 0 812 400">
+<defs>
+<clipPath id="clip1"><rect x="35" y="61.25" width="70" height="0"/></clipPath>
+<clipPath id="clip2"><rect x="371" y="153.75" width="70" height="0"/></clipPath>
+<clipPath id="clip3"><rect x="707" y="246.25" width="70" height="0"/></clipPath>
+<clipPath id="clip4"><rect x="129.333" y="312.5" width="32" height="22.8"/></clipPath>
+<clipPath id="clip5"><rect x="375" y="327.35" width="62" height="22.8"/></clipPath>
+<clipPath id="clip6"><rect x="635.667" y="342.2" width="62" height="22.8"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="399" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="20.5" y="46.75" width="99" height="29" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="50" y="67" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip1)">Left</text>
+<rect x="356.5" y="139.25" width="99" height="29" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="376" y="159" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="60" lengthAdjust="spacing" clip-path="url(#clip2)">Center</text>
+<rect x="692.5" y="231.75" width="99" height="29" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="717" y="252" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="50" lengthAdjust="spacing" clip-path="url(#clip3)">Right</text>
+<rect x="114.833" y="298" width="61" height="51.8" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="130" y="330" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="30" lengthAdjust="spacing" clip-path="url(#clip4)">Top</text>
+<rect x="360.5" y="312.85" width="91" height="51.8" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="376" y="344" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="60" lengthAdjust="spacing" clip-path="url(#clip5)">Middle</text>
+<rect x="621.167" y="327.7" width="91" height="51.8" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="637" y="359" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="60" lengthAdjust="spacing" clip-path="url(#clip6)">Bottom</text>
+</svg>

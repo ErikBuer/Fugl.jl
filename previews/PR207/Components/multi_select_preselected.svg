@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="250" viewBox="0 0 400 250">
+<defs>
+<clipPath id="clip1"><rect x="15" y="15" width="370" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="15" y="48.8" width="370" height="186.2"/></clipPath>
+<clipPath id="clip3"><rect x="15" y="48.8" width="370" height="186.2"/></clipPath>
+<clipPath id="clip4"><rect x="15" y="48.8" width="370" height="186.2"/></clipPath>
+<clipPath id="clip5"><rect x="15" y="48.8" width="370" height="186.2"/></clipPath>
+<clipPath id="clip6"><rect x="15" y="48.8" width="370" height="186.2"/></clipPath>
+<clipPath id="clip7"><rect x="15" y="48.8" width="370" height="186.2"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="399" height="249" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="15" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="150" lengthAdjust="spacing" clip-path="url(#clip1)">Pizza toppings:</text>
+<polygon points="1,42.8 399,42.8 399,43.8 1,43.8" fill="rgb(102,102,102)"/>
+<g transform="matrix(1,0,0,-1,15,235)">
+<rect x="0.5" y="0.5" width="369" height="185.2" rx="4.5" ry="4.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+</g>
+<rect x="19" y="52.8" width="362" height="29" rx="4" ry="4" fill="rgb(102,153,204)" stroke="none"/>
+<text x="27" y="72.133" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="60" lengthAdjust="spacing" clip-path="url(#clip2)">Cheese</text>
+<polygon points="19,80.8 19,108.8 381,108.8 381,80.8" fill="rgb(51,51,51)"/>
+<text x="27" y="100.133" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="60" lengthAdjust="spacing" clip-path="url(#clip3)">Tomato</text>
+<rect x="19" y="108.8" width="362" height="29" rx="4" ry="4" fill="rgb(102,153,204)" stroke="none"/>
+<text x="27" y="128.133" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="90" lengthAdjust="spacing" clip-path="url(#clip4)">Pepperoni</text>
+<polygon points="19,136.8 19,164.8 381,164.8 381,136.8" fill="rgb(51,51,51)"/>
+<text x="27" y="156.133" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="90" lengthAdjust="spacing" clip-path="url(#clip5)">Mushrooms</text>
+<polygon points="19,164.8 19,192.8 381,192.8 381,164.8" fill="rgb(51,51,51)"/>
+<text x="27" y="184.133" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="60" lengthAdjust="spacing" clip-path="url(#clip6)">Olives</text>
+<polygon points="19,192.8 19,220.8 381,220.8 381,192.8" fill="rgb(51,51,51)"/>
+<text x="27" y="212.133" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="90" lengthAdjust="spacing" clip-path="url(#clip7)">Jalapeños</text>
+</svg>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="230" viewBox="0 0 400 230">
+<defs>
+<clipPath id="clip1"><rect x="15" y="15" width="370" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="15" y="48.8" width="354" height="150"/></clipPath>
+<clipPath id="clip3"><rect x="15" y="48.8" width="354" height="288"/></clipPath>
+<clipPath id="clip4"><rect x="15" y="48.8" width="354" height="288"/></clipPath>
+<clipPath id="clip5"><rect x="15" y="48.8" width="354" height="288"/></clipPath>
+<clipPath id="clip6"><rect x="15" y="48.8" width="354" height="288"/></clipPath>
+<clipPath id="clip7"><rect x="15" y="48.8" width="354" height="288"/></clipPath>
+<clipPath id="clip8"><rect x="15" y="48.8" width="354" height="288"/></clipPath>
+<clipPath id="clip9"><rect x="15" y="48.8" width="354" height="288"/></clipPath>
+<clipPath id="clip10"><rect x="15" y="48.8" width="354" height="288"/></clipPath>
+<clipPath id="clip11"><rect x="15" y="48.8" width="354" height="288"/></clipPath>
+<clipPath id="clip12"><rect x="15" y="48.8" width="354" height="288"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="399" height="229" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="15" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="270" lengthAdjust="spacing" clip-path="url(#clip1)">Long list in a scroll area:</text>
+<polygon points="1,42.8 399,42.8 399,43.8 1,43.8" fill="rgb(102,102,102)"/>
+<g clip-path="url(#clip2)">
+<g transform="matrix(1,0,0,-1,15,336.8)">
+<rect x="0.5" y="0.5" width="353" height="287" rx="4.5" ry="4.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+</g>
+<polygon points="19,52.8 19,80.8 365,80.8 365,52.8" fill="rgb(51,51,51)"/>
+<text x="27" y="72.133" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip3)">Option 1</text>
+<polygon points="19,80.8 19,108.8 365,108.8 365,80.8" fill="rgb(51,51,51)"/>
+<text x="27" y="100.133" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip4)">Option 2</text>
+<polygon points="19,108.8 19,136.8 365,136.8 365,108.8" fill="rgb(51,51,51)"/>
+<text x="27" y="128.133" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip5)">Option 3</text>
+<polygon points="19,136.8 19,164.8 365,164.8 365,136.8" fill="rgb(51,51,51)"/>
+<text x="27" y="156.133" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip6)">Option 4</text>
+<polygon points="19,164.8 19,192.8 365,192.8 365,164.8" fill="rgb(51,51,51)"/>
+<text x="27" y="184.133" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip7)">Option 5</text>
+<polygon points="19,192.8 19,220.8 365,220.8 365,192.8" fill="rgb(51,51,51)"/>
+<text x="27" y="212.133" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip8)">Option 6</text>
+<polygon points="19,220.8 19,248.8 365,248.8 365,220.8" fill="rgb(51,51,51)"/>
+<text x="27" y="240.133" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip9)">Option 7</text>
+<polygon points="19,248.8 19,276.8 365,276.8 365,248.8" fill="rgb(51,51,51)"/>
+<text x="27" y="268.133" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip10)">Option 8</text>
+<polygon points="19,276.8 19,304.8 365,304.8 365,276.8" fill="rgb(51,51,51)"/>
+<text x="27" y="296.133" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip11)">Option 9</text>
+<polygon points="19,304.8 19,332.8 365,332.8 365,304.8" fill="rgb(51,51,51)"/>
+<text x="27" y="324.133" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="90" lengthAdjust="spacing" clip-path="url(#clip12)">Option 10</text>
+</g>
+<g transform="matrix(1,0,0,-1,373,198.8)">
+<rect x="0" y="0" width="12" height="150" rx="4" ry="4" fill="rgb(51,51,51)" stroke="none"/>
+</g>
+<g transform="matrix(1,0,0,-1,373,126.925)">
+<rect x="0" y="0" width="12" height="78.125" rx="4" ry="4" fill="rgb(102,102,102)" stroke="none"/>
+</g>
+</svg>

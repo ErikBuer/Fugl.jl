@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="600" viewBox="0 0 400 600">
+<defs>
+<clipPath id="clip1"><rect x="30" y="30" width="340" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="30" y="63.8" width="340" height="22"/></clipPath>
+<clipPath id="clip3"><rect x="48" y="85.8" width="322" height="22"/></clipPath>
+<clipPath id="clip4"><rect x="48" y="107.8" width="322" height="22"/></clipPath>
+<clipPath id="clip5"><rect x="48" y="129.8" width="322" height="22"/></clipPath>
+<clipPath id="clip6"><rect x="48" y="151.8" width="322" height="22"/></clipPath>
+<clipPath id="clip7"><rect x="48" y="173.8" width="322" height="22"/></clipPath>
+<clipPath id="clip8"><rect x="48" y="195.8" width="322" height="22"/></clipPath>
+<clipPath id="clip9"><rect x="48" y="217.8" width="322" height="22"/></clipPath>
+<clipPath id="clip10"><rect x="48" y="239.8" width="322" height="22"/></clipPath>
+<clipPath id="clip11"><rect x="48" y="261.8" width="322" height="22"/></clipPath>
+<clipPath id="clip12"><rect x="48" y="283.8" width="322" height="22"/></clipPath>
+<clipPath id="clip13"><rect x="48" y="305.8" width="322" height="22"/></clipPath>
+<clipPath id="clip14"><rect x="48" y="327.8" width="322" height="22"/></clipPath>
+<clipPath id="clip15"><rect x="48" y="349.8" width="322" height="22"/></clipPath>
+<clipPath id="clip16"><rect x="48" y="371.8" width="322" height="22"/></clipPath>
+<clipPath id="clip17"><rect x="48" y="393.8" width="322" height="22"/></clipPath>
+<clipPath id="clip18"><rect x="48" y="415.8" width="322" height="22"/></clipPath>
+<clipPath id="clip19"><rect x="48" y="437.8" width="322" height="22"/></clipPath>
+<clipPath id="clip20"><rect x="48" y="459.8" width="322" height="22"/></clipPath>
+<clipPath id="clip21"><rect x="48" y="481.8" width="322" height="22"/></clipPath>
+<clipPath id="clip22"><rect x="48" y="503.8" width="322" height="22"/></clipPath>
+<clipPath id="clip23"><rect x="48" y="525.8" width="322" height="22"/></clipPath>
+<clipPath id="clip24"><rect x="48" y="547.8" width="322" height="22"/></clipPath>
+<clipPath id="clip25"><rect x="48" y="569.8" width="322" height="22"/></clipPath>
+<clipPath id="clip26"><rect x="48" y="591.8" width="322" height="22"/></clipPath>
+<clipPath id="clip27"><rect x="48" y="613.8" width="322" height="22"/></clipPath>
+<clipPath id="clip28"><rect x="48" y="635.8" width="322" height="22"/></clipPath>
+<clipPath id="clip29"><rect x="48" y="657.8" width="322" height="22"/></clipPath>
+<clipPath id="clip30"><rect x="48" y="679.8" width="322" height="22"/></clipPath>
+<clipPath id="clip31"><rect x="48" y="701.8" width="322" height="22"/></clipPath>
+<clipPath id="clip32"><rect x="48" y="723.8" width="322" height="22"/></clipPath>
+<clipPath id="clip33"><rect x="48" y="745.8" width="322" height="22"/></clipPath>
+<clipPath id="clip34"><rect x="48" y="767.8" width="322" height="22"/></clipPath>
+<clipPath id="clip35"><rect x="48" y="789.8" width="322" height="22"/></clipPath>
+<clipPath id="clip36"><rect x="48" y="811.8" width="322" height="22"/></clipPath>
+<clipPath id="clip37"><rect x="48" y="833.8" width="322" height="22"/></clipPath>
+<clipPath id="clip38"><rect x="48" y="855.8" width="322" height="22"/></clipPath>
+<clipPath id="clip39"><rect x="48" y="877.8" width="322" height="22"/></clipPath>
+<clipPath id="clip40"><rect x="48" y="899.8" width="322" height="22"/></clipPath>
+<clipPath id="clip41"><rect x="48" y="921.8" width="322" height="22"/></clipPath>
+<clipPath id="clip42"><rect x="48" y="943.8" width="322" height="22"/></clipPath>
+<clipPath id="clip43"><rect x="48" y="965.8" width="322" height="22"/></clipPath>
+<clipPath id="clip44"><rect x="48" y="987.8" width="322" height="22"/></clipPath>
+<clipPath id="clip45"><rect x="48" y="1009.8" width="322" height="22"/></clipPath>
+<clipPath id="clip46"><rect x="48" y="1031.8" width="322" height="22"/></clipPath>
+<clipPath id="clip47"><rect x="48" y="1053.8" width="322" height="22"/></clipPath>
+<clipPath id="clip48"><rect x="48" y="1075.8" width="322" height="22"/></clipPath>
+<clipPath id="clip49"><rect x="48" y="1097.8" width="322" height="22"/></clipPath>
+<clipPath id="clip50"><rect x="48" y="1119.8" width="322" height="22"/></clipPath>
+<clipPath id="clip51"><rect x="48" y="1141.8" width="322" height="22"/></clipPath>
+<clipPath id="clip52"><rect x="48" y="1163.8" width="322" height="22"/></clipPath>
+<clipPath id="clip53"><rect x="48" y="1185.8" width="322" height="22"/></clipPath>
+<clipPath id="clip54"><rect x="48" y="1207.8" width="322" height="22"/></clipPath>
+<clipPath id="clip55"><rect x="48" y="1229.8" width="322" height="22"/></clipPath>
+<clipPath id="clip56"><rect x="48" y="1251.8" width="322" height="22"/></clipPath>
+<clipPath id="clip57"><rect x="48" y="1273.8" width="322" height="22"/></clipPath>
+<clipPath id="clip58"><rect x="48" y="1295.8" width="322" height="22"/></clipPath>
+<clipPath id="clip59"><rect x="48" y="1317.8" width="322" height="22"/></clipPath>
+<clipPath id="clip60"><rect x="48" y="1339.8" width="322" height="22"/></clipPath>
+<clipPath id="clip61"><rect x="48" y="1361.8" width="322" height="22"/></clipPath>
+<clipPath id="clip62"><rect x="48" y="1383.8" width="322" height="22"/></clipPath>
+<clipPath id="clip63"><rect x="48" y="1405.8" width="322" height="22"/></clipPath>
+<clipPath id="clip64"><rect x="48" y="1427.8" width="322" height="22"/></clipPath>
+<clipPath id="clip65"><rect x="48" y="1449.8" width="322" height="22"/></clipPath>
+<clipPath id="clip66"><rect x="48" y="1471.8" width="322" height="22"/></clipPath>
+<clipPath id="clip67"><rect x="48" y="1493.8" width="322" height="22"/></clipPath>
+<clipPath id="clip68"><rect x="48" y="1515.8" width="322" height="22"/></clipPath>
+<clipPath id="clip69"><rect x="48" y="1537.8" width="322" height="22"/></clipPath>
+<clipPath id="clip70"><rect x="48" y="1559.8" width="322" height="22"/></clipPath>
+<clipPath id="clip71"><rect x="48" y="1581.8" width="322" height="22"/></clipPath>
+<clipPath id="clip72"><rect x="48" y="1603.8" width="322" height="22"/></clipPath>
+<clipPath id="clip73"><rect x="48" y="1625.8" width="322" height="22"/></clipPath>
+<clipPath id="clip74"><rect x="48" y="1647.8" width="322" height="22"/></clipPath>
+<clipPath id="clip75"><rect x="48" y="1669.8" width="322" height="22"/></clipPath>
+<clipPath id="clip76"><rect x="48" y="1691.8" width="322" height="22"/></clipPath>
+<clipPath id="clip77"><rect x="48" y="1713.8" width="322" height="22"/></clipPath>
+<clipPath id="clip78"><rect x="48" y="1735.8" width="322" height="22"/></clipPath>
+<clipPath id="clip79"><rect x="48" y="1757.8" width="322" height="22"/></clipPath>
+<clipPath id="clip80"><rect x="48" y="1779.8" width="322" height="22"/></clipPath>
+<clipPath id="clip81"><rect x="48" y="1801.8" width="322" height="22"/></clipPath>
+<clipPath id="clip82"><rect x="48" y="1823.8" width="322" height="22"/></clipPath>
+<clipPath id="clip83"><rect x="48" y="1845.8" width="322" height="22"/></clipPath>
+<clipPath id="clip84"><rect x="48" y="1867.8" width="322" height="22"/></clipPath>
+<clipPath id="clip85"><rect x="48" y="1889.8" width="322" height="22"/></clipPath>
+<clipPath id="clip86"><rect x="48" y="1911.8" width="322" height="22"/></clipPath>
+<clipPath id="clip87"><rect x="48" y="1933.8" width="322" height="22"/></clipPath>
+<clipPath id="clip88"><rect x="48" y="1955.8" width="322" height="22"/></clipPath>
+<clipPath id="clip89"><rect x="48" y="1977.8" width="322" height="22"/></clipPath>
+<clipPath id="clip90"><rect x="48" y="1999.8" width="322" height="22"/></clipPath>
+<clipPath id="clip91"><rect x="48" y="2021.8" width="322" height="22"/></clipPath>
+<clipPath id="clip92"><rect x="48" y="2043.8" width="322" height="22"/></clipPath>
+<clipPath id="clip93"><rect x="48" y="2065.8" width="322" height="22"/></clipPath>
+<clipPath id="clip94"><rect x="48" y="2087.8" width="322" height="22"/></clipPath>
+<clipPath id="clip95"><rect x="48" y="2109.8" width="322" height="22"/></clipPath>
+<clipPath id="clip96"><rect x="48" y="2131.8" width="322" height="22"/></clipPath>
+<clipPath id="clip97"><rect x="48" y="2153.8" width="322" height="22"/></clipPath>
+<clipPath id="clip98"><rect x="48" y="2175.8" width="322" height="22"/></clipPath>
+<clipPath id="clip99"><rect x="48" y="2197.8" width="322" height="22"/></clipPath>
+<clipPath id="clip100"><rect x="48" y="2219.8" width="322" height="22"/></clipPath>
+<clipPath id="clip101"><rect x="48" y="2241.8" width="322" height="22"/></clipPath>
+<clipPath id="clip102"><rect x="48" y="2263.8" width="322" height="22"/></clipPath>
+<clipPath id="clip103"><rect x="48" y="2285.8" width="322" height="22"/></clipPath>
+<clipPath id="clip104"><rect x="48" y="2307.8" width="322" height="22"/></clipPath>
+<clipPath id="clip105"><rect x="48" y="2329.8" width="322" height="22"/></clipPath>
+<clipPath id="clip106"><rect x="48" y="2351.8" width="322" height="22"/></clipPath>
+<clipPath id="clip107"><rect x="48" y="2373.8" width="322" height="22"/></clipPath>
+<clipPath id="clip108"><rect x="48" y="2395.8" width="322" height="22"/></clipPath>
+<clipPath id="clip109"><rect x="48" y="2417.8" width="322" height="22"/></clipPath>
+<clipPath id="clip110"><rect x="48" y="2439.8" width="322" height="22"/></clipPath>
+<clipPath id="clip111"><rect x="48" y="2461.8" width="322" height="22"/></clipPath>
+<clipPath id="clip112"><rect x="48" y="2483.8" width="322" height="22"/></clipPath>
+<clipPath id="clip113"><rect x="48" y="2505.8" width="322" height="22"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="399" height="599" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="15.5" y="15.5" width="369" height="569" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="30" y="47" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip1)">Explorer</text>
+<polygon points="16,57.8 384,57.8 384,58.8 16,58.8" fill="rgb(102,102,102)"/>
+<text x="30" y="80" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="100" lengthAdjust="spacing" clip-path="url(#clip2)">Components</text>
+<text x="48" y="102" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="60" lengthAdjust="spacing" clip-path="url(#clip3)">▶ plot</text>
+<text x="48" y="124" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip4)">CodeEditor.svg</text>
+<text x="48" y="146" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="180" lengthAdjust="spacing" clip-path="url(#clip5)">aligned_images.svg</text>
+<text x="48" y="168" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="250" lengthAdjust="spacing" clip-path="url(#clip6)">alignment_convenience.svg</text>
+<text x="48" y="190" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="180" lengthAdjust="spacing" clip-path="url(#clip7)">basic_rotation.svg</text>
+<text x="48" y="212" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="160" lengthAdjust="spacing" clip-path="url(#clip8)">card_example.svg</text>
+<text x="48" y="234" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="190" lengthAdjust="spacing" clip-path="url(#clip9)">card_view_title.svg</text>
+<text x="48" y="256" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="120" lengthAdjust="spacing" clip-path="url(#clip10)">checkbox.svg</text>
+<text x="48" y="278" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="230" lengthAdjust="spacing" clip-path="url(#clip11)">codeEditorFocusBlur.svg</text>
+<text x="48" y="300" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="150" lengthAdjust="spacing" clip-path="url(#clip12)">color_field.svg</text>
+<text x="48" y="322" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="160" lengthAdjust="spacing" clip-path="url(#clip13)">color_picker.svg</text>
+<text x="48" y="344" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="100" lengthAdjust="spacing" clip-path="url(#clip14)">column.svg</text>
+<text x="48" y="366" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="130" lengthAdjust="spacing" clip-path="url(#clip15)">container.svg</text>
+<text x="48" y="388" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="260" lengthAdjust="spacing" clip-path="url(#clip16)">container_border_width.svg</text>
+<text x="48" y="410" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="190" lengthAdjust="spacing" clip-path="url(#clip17)">container_child.svg</text>
+<text x="48" y="432" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="270" lengthAdjust="spacing" clip-path="url(#clip18)">container_corner_radius.svg</text>
+<text x="48" y="454" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="250" lengthAdjust="spacing" clip-path="url(#clip19)">container_interaction.svg</text>
+<text x="48" y="476" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="190" lengthAdjust="spacing" clip-path="url(#clip20)">container_style.svg</text>
+<text x="48" y="498" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="160" lengthAdjust="spacing" clip-path="url(#clip21)">context_menu.svg</text>
+<text x="48" y="520" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="240" lengthAdjust="spacing" clip-path="url(#clip22)">dark_dropdown_column.svg</text>
+<text x="48" y="542" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="330" lengthAdjust="spacing" clip-path="url(#clip23)">dark_interactive_text_buttons.svg</text>
+<text x="48" y="564" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="100" lengthAdjust="spacing" clip-path="url(#clip24)">dialog.svg</text>
+<text x="48" y="586" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="190" lengthAdjust="spacing" clip-path="url(#clip25)">disabled_button.svg</text>
+<text x="48" y="608" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="190" lengthAdjust="spacing" clip-path="url(#clip26)">drop_area_basic.svg</text>
+<text x="48" y="630" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="120" lengthAdjust="spacing" clip-path="url(#clip27)">dropdown.svg</text>
+<text x="48" y="652" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="230" lengthAdjust="spacing" clip-path="url(#clip28)">file_explorer_basic.svg</text>
+<text x="48" y="674" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="230" lengthAdjust="spacing" clip-path="url(#clip29)">file_explorer_icons.svg</text>
+<text x="48" y="696" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="240" lengthAdjust="spacing" clip-path="url(#clip30)">file_explorer_scroll.svg</text>
+<text x="48" y="718" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="230" lengthAdjust="spacing" clip-path="url(#clip31)">file_explorer_style.svg</text>
+<text x="48" y="740" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="210" lengthAdjust="spacing" clip-path="url(#clip32)">fixed_size_images.svg</text>
+<text x="48" y="762" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="160" lengthAdjust="spacing" clip-path="url(#clip33)">fixed_sizing.svg</text>
+<text x="48" y="784" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="300" lengthAdjust="spacing" clip-path="url(#clip34)">flexible_height_comparison.svg</text>
+<text x="48" y="806" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="170" lengthAdjust="spacing" clip-path="url(#clip35)">flexible_size.svg</text>
+<text x="48" y="828" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="190" lengthAdjust="spacing" clip-path="url(#clip36)">flexible_weight.svg</text>
+<text x="48" y="850" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="290" lengthAdjust="spacing" clip-path="url(#clip37)">flexible_width_comparison.svg</text>
+<text x="48" y="872" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="150" lengthAdjust="spacing" clip-path="url(#clip38)">focus_basic.svg</text>
+<text x="48" y="894" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="190" lengthAdjust="spacing" clip-path="url(#clip39)">focus_callbacks.svg</text>
+<text x="48" y="916" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="180" lengthAdjust="spacing" clip-path="url(#clip40)">focus_multiple.svg</text>
+<text x="48" y="938" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="260" lengthAdjust="spacing" clip-path="url(#clip41)">formattedTextField_hex.svg</text>
+<text x="48" y="960" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="110" lengthAdjust="spacing" clip-path="url(#clip42)">formula.svg</text>
+<text x="48" y="982" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="160" lengthAdjust="spacing" clip-path="url(#clip43)">formula_axes.svg</text>
+<text x="48" y="1004" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="200" lengthAdjust="spacing" clip-path="url(#clip44)">formula_markdown.svg</text>
+<text x="48" y="1026" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="240" lengthAdjust="spacing" clip-path="url(#clip45)">horizontal_alignment.svg</text>
+<text x="48" y="1048" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="200" lengthAdjust="spacing" clip-path="url(#clip46)">hover_press_demo.svg</text>
+<text x="48" y="1070" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip47)">iconButton.svg</text>
+<text x="48" y="1092" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="270" lengthAdjust="spacing" clip-path="url(#clip48)">interactive_text_button.svg</text>
+<text x="48" y="1114" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="200" lengthAdjust="spacing" clip-path="url(#clip49)">intrinsic_column.svg</text>
+<text x="48" y="1136" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="190" lengthAdjust="spacing" clip-path="url(#clip50)">intrinsic_image.svg</text>
+<text x="48" y="1158" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="170" lengthAdjust="spacing" clip-path="url(#clip51)">intrinsic_row.svg</text>
+<text x="48" y="1180" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="200" lengthAdjust="spacing" clip-path="url(#clip52)">intrinsic_sizing.svg</text>
+<text x="48" y="1202" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="210" lengthAdjust="spacing" clip-path="url(#clip53)">keylistener_basic.svg</text>
+<text x="48" y="1224" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="240" lengthAdjust="spacing" clip-path="url(#clip54)">keylistener_modifier.svg</text>
+<text x="48" y="1246" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="250" lengthAdjust="spacing" clip-path="url(#clip55)">keylistener_multibind.svg</text>
+<text x="48" y="1268" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="240" lengthAdjust="spacing" clip-path="url(#clip56)">keylistener_multiple.svg</text>
+<text x="48" y="1290" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip57)">logo_image.svg</text>
+<text x="48" y="1312" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="120" lengthAdjust="spacing" clip-path="url(#clip58)">markdown.svg</text>
+<text x="48" y="1334" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="160" lengthAdjust="spacing" clip-path="url(#clip59)">matrix_image.svg</text>
+<text x="48" y="1356" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="170" lengthAdjust="spacing" clip-path="url(#clip60)">missing_image.svg</text>
+<text x="48" y="1378" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="90" lengthAdjust="spacing" clip-path="url(#clip61)">modal.svg</text>
+<text x="48" y="1400" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="220" lengthAdjust="spacing" clip-path="url(#clip62)">multi_select_basic.svg</text>
+<text x="48" y="1422" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="280" lengthAdjust="spacing" clip-path="url(#clip63)">multi_select_preselected.svg</text>
+<text x="48" y="1444" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="230" lengthAdjust="spacing" clip-path="url(#clip64)">multi_select_scroll.svg</text>
+<text x="48" y="1466" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="150" lengthAdjust="spacing" clip-path="url(#clip65)">numberField.svg</text>
+<text x="48" y="1488" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="260" lengthAdjust="spacing" clip-path="url(#clip66)">numberfield_focus_blur.svg</text>
+<text x="48" y="1510" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="100" lengthAdjust="spacing" clip-path="url(#clip67)">outset.svg</text>
+<text x="48" y="1532" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="110" lengthAdjust="spacing" clip-path="url(#clip68)">padding.svg</text>
+<text x="48" y="1554" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="90" lengthAdjust="spacing" clip-path="url(#clip69)">pills.svg</text>
+<text x="48" y="1576" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="110" lengthAdjust="spacing" clip-path="url(#clip70)">popover.svg</text>
+<text x="48" y="1598" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip71)">popup_menu.svg</text>
+<text x="48" y="1620" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="70" lengthAdjust="spacing" clip-path="url(#clip72)">row.svg</text>
+<text x="48" y="1642" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="160" lengthAdjust="spacing" clip-path="url(#clip73)">scroll_basic.svg</text>
+<text x="48" y="1664" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="210" lengthAdjust="spacing" clip-path="url(#clip74)">scroll_horizontal.svg</text>
+<text x="48" y="1686" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="220" lengthAdjust="spacing" clip-path="url(#clip75)">scroll_interactive.svg</text>
+<text x="48" y="1708" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="100" lengthAdjust="spacing" clip-path="url(#clip76)">slider.svg</text>
+<text x="48" y="1730" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip77)">slider_rgb.svg</text>
+<text x="48" y="1752" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="160" lengthAdjust="spacing" clip-path="url(#clip78)">slider_sizes.svg</text>
+<text x="48" y="1774" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="190" lengthAdjust="spacing" clip-path="url(#clip79)">spinner_control.svg</text>
+<text x="48" y="1796" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="180" lengthAdjust="spacing" clip-path="url(#clip80)">spinner_custom.svg</text>
+<text x="48" y="1818" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="170" lengthAdjust="spacing" clip-path="url(#clip81)">spinner_types.svg</text>
+<text x="48" y="1840" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="200" lengthAdjust="spacing" clip-path="url(#clip82)">split_containers.svg</text>
+<text x="48" y="1862" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="180" lengthAdjust="spacing" clip-path="url(#clip83)">svgIconButtons.svg</text>
+<text x="48" y="1884" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="130" lengthAdjust="spacing" clip-path="url(#clip84)">svg_image.svg</text>
+<text x="48" y="1906" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="150" lengthAdjust="spacing" clip-path="url(#clip85)">table_basic.svg</text>
+<text x="48" y="1928" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="180" lengthAdjust="spacing" clip-path="url(#clip86)">table_clipping.svg</text>
+<text x="48" y="1950" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="210" lengthAdjust="spacing" clip-path="url(#clip87)">table_interactive.svg</text>
+<text x="48" y="1972" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="150" lengthAdjust="spacing" clip-path="url(#clip88)">table_state.svg</text>
+<text x="48" y="1994" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="160" lengthAdjust="spacing" clip-path="url(#clip89)">table_styled.svg</text>
+<text x="48" y="2016" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip90)">tabs_basic.svg</text>
+<text x="48" y="2038" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="160" lengthAdjust="spacing" clip-path="url(#clip91)">tabs_corners.svg</text>
+<text x="48" y="2060" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="200" lengthAdjust="spacing" clip-path="url(#clip92)">tabs_fixed_width.svg</text>
+<text x="48" y="2082" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip93)">tabs_hover.svg</text>
+<text x="48" y="2104" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="130" lengthAdjust="spacing" clip-path="url(#clip94)">tabs_text.svg</text>
+<text x="48" y="2126" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip95)">text.svg</text>
+<text x="48" y="2148" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="110" lengthAdjust="spacing" clip-path="url(#clip96)">textBox.svg</text>
+<text x="48" y="2170" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="200" lengthAdjust="spacing" clip-path="url(#clip97)">textBoxFocusBlur.svg</text>
+<text x="48" y="2192" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip98)">textButton.svg</text>
+<text x="48" y="2214" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="130" lengthAdjust="spacing" clip-path="url(#clip99)">textField.svg</text>
+<text x="48" y="2236" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip100)">text_align.svg</text>
+<text x="48" y="2258" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="130" lengthAdjust="spacing" clip-path="url(#clip101)">text_clip.svg</text>
+<text x="48" y="2280" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="220" lengthAdjust="spacing" clip-path="url(#clip102)">text_glyph_culling.svg</text>
+<text x="48" y="2302" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="170" lengthAdjust="spacing" clip-path="url(#clip103)">text_rotation.svg</text>
+<text x="48" y="2324" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip104)">text_style.svg</text>
+<text x="48" y="2346" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="230" lengthAdjust="spacing" clip-path="url(#clip105)">text_vertical_align.svg</text>
+<text x="48" y="2368" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="130" lengthAdjust="spacing" clip-path="url(#clip106)">text_wrap.svg</text>
+<text x="48" y="2390" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="240" lengthAdjust="spacing" clip-path="url(#clip107)">textfield_focus_blur.svg</text>
+<text x="48" y="2412" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="170" lengthAdjust="spacing" clip-path="url(#clip108)">tooltip_basic.svg</text>
+<text x="48" y="2434" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="230" lengthAdjust="spacing" clip-path="url(#clip109)">tooltip_positioning.svg</text>
+<text x="48" y="2456" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="180" lengthAdjust="spacing" clip-path="url(#clip110)">tooltip_timing.svg</text>
+<text x="48" y="2478" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="160" lengthAdjust="spacing" clip-path="url(#clip111)">tree_example.svg</text>
+<text x="48" y="2500" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="220" lengthAdjust="spacing" clip-path="url(#clip112)">vertical_alignment.svg</text>
+<text x="48" y="2522" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="260" lengthAdjust="spacing" clip-path="url(#clip113)">wrapped_vertical_align.svg</text>
+</svg>

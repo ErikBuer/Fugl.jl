@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="200" viewBox="0 0 400 200">
+<defs>
+<clipPath id="clip1"><rect x="40" y="40" width="320" height="120"/></clipPath>
+<clipPath id="clip2"><rect x="40" y="40" width="320" height="120"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="399" height="199" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="359" height="159" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(128,128,128)" stroke-width="1"/>
+<text x="60" y="98" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="280" lengthAdjust="spacing" clip-path="url(#clip1)">Press &apos;Ctrl+Shift+N&apos; for new</text>
+<text x="170" y="114" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="60" lengthAdjust="spacing" clip-path="url(#clip2)">window</text>
+</svg>

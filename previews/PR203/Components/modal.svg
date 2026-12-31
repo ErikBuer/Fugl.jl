@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="640" viewBox="0 0 800 640">
+<defs>
+<clipPath id="clip1"><rect x="35" y="35" width="730" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="35" y="68.8" width="730" height="22.8"/></clipPath>
+<clipPath id="clip3"><rect x="241" y="236" width="318" height="22.8"/></clipPath>
+<clipPath id="clip4"><rect x="241" y="259.8" width="318" height="38.8"/></clipPath>
+<clipPath id="clip5"><rect x="241" y="259.8" width="318" height="38.8"/></clipPath>
+<clipPath id="clip6"><rect x="241" y="310.6" width="318" height="38.8"/></clipPath>
+<clipPath id="clip7"><rect x="241" y="310.6" width="318" height="38.8"/></clipPath>
+<clipPath id="clip8"><rect x="251" y="371.4" width="298" height="22.8"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="799" height="639" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="759" height="599" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="35" y="52" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="180" lengthAdjust="spacing" clip-path="url(#clip1)">Background Content</text>
+<polygon points="21,62.8 779,62.8 779,63.8 21,63.8" fill="rgb(102,102,102)"/>
+<text x="195" y="86" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="410" lengthAdjust="spacing" clip-path="url(#clip2)">This content is behind the modal overlay.</text>
+<polygon points="20,20 20,620 780,620 780,20" fill="rgb(20,20,20)" fill-opacity="0.7"/>
+<rect x="226" y="221" width="348" height="198" rx="7" ry="7" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="2"/>
+<text x="241" y="253" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="150" lengthAdjust="spacing" clip-path="url(#clip3)">Draggable Modal</text>
+<polygon points="227,258.8 573,258.8 573,259.8 227,259.8" fill="rgb(102,102,102)"/>
+<text x="275" y="277" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="250" lengthAdjust="spacing" clip-path="url(#clip4)">This is a draggable modal</text>
+<text x="360" y="293" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip5)">overlay.</text>
+<text x="265" y="328" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="270" lengthAdjust="spacing" clip-path="url(#clip6)">Click and drag the modal to</text>
+<text x="325" y="344" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="150" lengthAdjust="spacing" clip-path="url(#clip7)">move it around.</text>
+<rect x="241.5" y="361.9" width="317" height="41.8" rx="5.5" ry="5.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="330" y="388" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip8)">Reset Position</text>
+</svg>

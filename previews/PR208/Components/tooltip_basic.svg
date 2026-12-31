@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="200" viewBox="0 0 400 200">
+<defs>
+<clipPath id="clip1"><rect x="15" y="15" width="370" height="25.4"/></clipPath>
+<clipPath id="clip2"><rect x="35" y="61.4" width="330" height="38.8"/></clipPath>
+<clipPath id="clip3"><rect x="35" y="61.4" width="330" height="38.8"/></clipPath>
+<clipPath id="clip4"><rect x="50" y="130.2" width="300" height="22.8"/></clipPath>
+<clipPath id="clip5"><rect x="43" y="81.6" width="184" height="17.6"/></clipPath>
+</defs>
+<rect x="0.75" y="0.75" width="398.5" height="198.5" rx="0" ry="0" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<text x="15" y="34" font-family="JuliaMono, monospace" font-size="18" fill="rgb(230,230,230)" xml:space="preserve" textLength="198" lengthAdjust="spacing" clip-path="url(#clip1)">Basic Tooltip Demo</text>
+<polygon points="1.5,40.4 398.5,40.4 398.5,41.4 1.5,41.4" fill="rgb(102,102,102)"/>
+<rect x="15.5" y="41.9" width="369" height="145.6" rx="4.5" ry="4.5" fill="rgb(38,38,38)" stroke="rgb(128,128,128)" stroke-width="1"/>
+<text x="50" y="78" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="300" lengthAdjust="spacing" clip-path="url(#clip2)">Hover over the button below to</text>
+<text x="100" y="94" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="200" lengthAdjust="spacing" clip-path="url(#clip3)">see a basic tooltip:</text>
+<rect x="35.5" y="115.7" width="329" height="51.8" rx="7.5" ry="7.5" fill="rgb(153,179,204)" stroke="rgb(128,128,128)" stroke-width="1"/>
+<text x="160" y="147" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip4)">Hover Me</text>
+<rect x="37" y="75.6" width="200" height="33.6" rx="6" ry="6" fill="rgb(0,0,0)" fill-opacity="0.2" stroke="none"/>
+<rect x="35.5" y="74.1" width="199" height="32.6" rx="5.5" ry="5.5" fill="rgb(242,242,204)" fill-opacity="0.95" stroke="rgb(153,153,153)" stroke-width="1"/>
+<text x="43" y="94" font-family="JuliaMono, monospace" font-size="12" fill="rgb(26,26,26)" xml:space="preserve" textLength="182" lengthAdjust="spacing" clip-path="url(#clip5)">This is a helpful tooltip!</text>
+</svg>

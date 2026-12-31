@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="400" viewBox="0 0 600 400">
+<defs>
+<clipPath id="clip1"><rect x="15" y="15" width="570" height="25.4"/></clipPath>
+<clipPath id="clip2"><rect x="45" y="81.4" width="510" height="22.8"/></clipPath>
+<clipPath id="clip3"><rect x="60" y="124.2" width="480" height="22.8"/></clipPath>
+<clipPath id="clip4"><rect x="60" y="182" width="480" height="22.8"/></clipPath>
+<clipPath id="clip5"><rect x="53" y="70.4" width="184" height="22.8"/></clipPath>
+<clipPath id="clip6"><rect x="53" y="235.8" width="184" height="22.8"/></clipPath>
+</defs>
+<rect x="0.75" y="0.75" width="598.5" height="398.5" rx="0" ry="0" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<text x="15" y="34" font-family="JuliaMono, monospace" font-size="18" fill="rgb(230,230,230)" xml:space="preserve" textLength="209" lengthAdjust="spacing" clip-path="url(#clip1)">Tooltip Positioning</text>
+<polygon points="1.5,45.4 598.5,45.4 598.5,46.4 1.5,46.4" fill="rgb(102,102,102)"/>
+<rect x="15.5" y="51.9" width="569" height="197.4" rx="4.5" ry="4.5" fill="rgb(38,38,38)" stroke="rgb(128,128,128)" stroke-width="1"/>
+<text x="70" y="98" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="460" lengthAdjust="spacing" clip-path="url(#clip2)">Tooltips can be positioned on different sides:</text>
+<rect x="45.5" y="109.7" width="509" height="51.8" rx="7.5" ry="7.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="285" y="141" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="30" lengthAdjust="spacing" clip-path="url(#clip3)">Top</text>
+<rect x="45.5" y="167.5" width="509" height="51.8" rx="7.5" ry="7.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="270" y="199" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="60" lengthAdjust="spacing" clip-path="url(#clip4)">Bottom</text>
+<rect x="47" y="64.4" width="200" height="38.8" rx="6" ry="6" fill="rgb(0,0,0)" fill-opacity="0.2" stroke="none"/>
+<rect x="45.5" y="62.9" width="199" height="37.8" rx="5.5" ry="5.5" fill="rgb(204,102,102)" fill-opacity="0.95" stroke="rgb(153,153,153)" stroke-width="1"/>
+<text x="53" y="86" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="150" lengthAdjust="spacing" clip-path="url(#clip5)">I appear above!</text>
+<rect x="47" y="229.8" width="200" height="38.8" rx="6" ry="6" fill="rgb(0,0,0)" fill-opacity="0.2" stroke="none"/>
+<rect x="45.5" y="228.3" width="199" height="37.8" rx="5.5" ry="5.5" fill="rgb(153,179,204)" fill-opacity="0.95" stroke="rgb(153,153,153)" stroke-width="1"/>
+<text x="53" y="252" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="150" lengthAdjust="spacing" clip-path="url(#clip6)">I appear below!</text>
+</svg>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="300" viewBox="0 0 400 300">
+<defs>
+<clipPath id="clip1"><rect x="15" y="15" width="370" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="30" y="63.8" width="340" height="22.8"/></clipPath>
+<clipPath id="clip3"><rect x="31.5" y="71.5" width="197" height="12.5"/></clipPath>
+<clipPath id="clip4"><rect x="31.5" y="104" width="197" height="14"/></clipPath>
+<clipPath id="clip5"><rect x="31.5" y="138" width="197" height="14"/></clipPath>
+<clipPath id="clip6"><rect x="31.5" y="172" width="197" height="14"/></clipPath>
+<clipPath id="clip7"><rect x="31.5" y="206" width="197" height="12.5"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="399" height="299" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="15" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="200" lengthAdjust="spacing" clip-path="url(#clip1)">ContextMenu example:</text>
+<polygon points="1,42.8 399,42.8 399,43.8 1,43.8" fill="rgb(102,102,102)"/>
+<rect x="15.5" y="49.3" width="369" height="51.8" rx="5.5" ry="5.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="130" y="81" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip2)">Right-click me</text>
+<rect x="20.75" y="60.75" width="218.5" height="168.5" rx="9.25" ry="9.25" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<rect x="21.5" y="61.5" width="217" height="32.5" rx="6" ry="6" fill="rgb(0,0,0)" fill-opacity="0" stroke="none"/>
+<text x="32" y="83" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip3)">Reset zoom</text>
+<rect x="21.5" y="94" width="217" height="34" rx="6" ry="6" fill="rgb(0,0,0)" fill-opacity="0" stroke="none"/>
+<text x="32" y="116" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip4)">Export PNG</text>
+<rect x="21.5" y="128" width="217" height="34" rx="6" ry="6" fill="rgb(0,0,0)" fill-opacity="0" stroke="none"/>
+<text x="32" y="150" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="72" lengthAdjust="spacing" clip-path="url(#clip5)">Copy data</text>
+<rect x="21.5" y="162" width="217" height="34" rx="6" ry="6" fill="rgb(0,0,0)" fill-opacity="0" stroke="none"/>
+<text x="32" y="184" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="88" lengthAdjust="spacing" clip-path="url(#clip6)">Toggle grid</text>
+<rect x="21.5" y="196" width="217" height="32.5" rx="6" ry="6" fill="rgb(0,0,0)" fill-opacity="0" stroke="none"/>
+<text x="32" y="217" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="48" lengthAdjust="spacing" clip-path="url(#clip7)">Delete</text>
+</svg>

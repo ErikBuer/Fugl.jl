@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="340" viewBox="0 0 400 340">
+<defs>
+<clipPath id="clip1"><rect x="15" y="15" width="370" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="15" y="48.8" width="354" height="276.2"/></clipPath>
+<clipPath id="clip3"><rect x="15" y="55.3" width="354" height="26"/></clipPath>
+<clipPath id="clip4"><rect x="15" y="81.3" width="354" height="26"/></clipPath>
+<clipPath id="clip5"><rect x="15" y="107.3" width="354" height="26"/></clipPath>
+<clipPath id="clip6"><rect x="15" y="133.3" width="354" height="26"/></clipPath>
+<clipPath id="clip7"><rect x="15" y="159.3" width="354" height="26"/></clipPath>
+<clipPath id="clip8"><rect x="15" y="185.3" width="354" height="26"/></clipPath>
+<clipPath id="clip9"><rect x="15" y="211.3" width="354" height="26"/></clipPath>
+<clipPath id="clip10"><rect x="15" y="237.3" width="354" height="26"/></clipPath>
+<clipPath id="clip11"><rect x="15" y="263.3" width="354" height="26"/></clipPath>
+<clipPath id="clip12"><rect x="15" y="289.3" width="354" height="26"/></clipPath>
+<clipPath id="clip13"><rect x="15" y="315.3" width="354" height="26"/></clipPath>
+<clipPath id="clip14"><rect x="15" y="341.3" width="354" height="26"/></clipPath>
+<clipPath id="clip15"><rect x="15" y="367.3" width="354" height="26"/></clipPath>
+<clipPath id="clip16"><rect x="15" y="393.3" width="354" height="26"/></clipPath>
+<clipPath id="clip17"><rect x="15" y="419.3" width="354" height="26"/></clipPath>
+<clipPath id="clip18"><rect x="15" y="445.3" width="354" height="26"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="399" height="339" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="15" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="130" lengthAdjust="spacing" clip-path="url(#clip1)">File Explorer</text>
+<polygon points="1,42.8 399,42.8 399,43.8 1,43.8" fill="rgb(102,102,102)"/>
+<g clip-path="url(#clip2)">
+<polygon points="15,48.8 15,464.8 369,464.8 369,48.8" fill="rgb(38,38,38)"/>
+<text x="15" y="73" font-family="JuliaMono, monospace" font-size="13" fill="rgb(153,179,204)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip3)">▶  .cargo</text>
+<text x="15" y="99" font-family="JuliaMono, monospace" font-size="13" fill="rgb(153,179,204)" xml:space="preserve" textLength="104" lengthAdjust="spacing" clip-path="url(#clip4)">▶  .composer</text>
+<text x="15" y="125" font-family="JuliaMono, monospace" font-size="13" fill="rgb(153,179,204)" xml:space="preserve" textLength="88" lengthAdjust="spacing" clip-path="url(#clip5)">▶  .config</text>
+<text x="15" y="151" font-family="JuliaMono, monospace" font-size="13" fill="rgb(153,179,204)" xml:space="preserve" textLength="88" lengthAdjust="spacing" clip-path="url(#clip6)">▶  .docker</text>
+<text x="15" y="177" font-family="JuliaMono, monospace" font-size="13" fill="rgb(153,179,204)" xml:space="preserve" textLength="88" lengthAdjust="spacing" clip-path="url(#clip7)">▶  .dotnet</text>
+<text x="15" y="203" font-family="JuliaMono, monospace" font-size="13" fill="rgb(153,179,204)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip8)">▶  .ghcup</text>
+<text x="15" y="229" font-family="JuliaMono, monospace" font-size="13" fill="rgb(153,179,204)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip9)">▶  .julia</text>
+<text x="15" y="255" font-family="JuliaMono, monospace" font-size="13" fill="rgb(153,179,204)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip10)">▶  .local</text>
+<text x="15" y="281" font-family="JuliaMono, monospace" font-size="13" fill="rgb(153,179,204)" xml:space="preserve" textLength="64" lengthAdjust="spacing" clip-path="url(#clip11)">▶  .nvm</text>
+<text x="15" y="307" font-family="JuliaMono, monospace" font-size="13" fill="rgb(153,179,204)" xml:space="preserve" textLength="88" lengthAdjust="spacing" clip-path="url(#clip12)">▶  .rustup</text>
+<text x="15" y="333" font-family="JuliaMono, monospace" font-size="13" fill="rgb(153,179,204)" xml:space="preserve" textLength="144" lengthAdjust="spacing" clip-path="url(#clip13)">▶  actions-runner</text>
+<text x="15" y="359" font-family="JuliaMono, monospace" font-size="13" fill="rgb(153,179,204)" xml:space="preserve" textLength="64" lengthAdjust="spacing" clip-path="url(#clip14)">▶  work</text>
+<text x="15" y="385" font-family="JuliaMono, monospace" font-size="13" fill="rgb(230,230,230)" xml:space="preserve" textLength="128" lengthAdjust="spacing" clip-path="url(#clip15)">   .bash_logout</text>
+<text x="15" y="411" font-family="JuliaMono, monospace" font-size="13" fill="rgb(230,230,230)" xml:space="preserve" textLength="136" lengthAdjust="spacing" clip-path="url(#clip16)">   .bash_profile</text>
+<text x="15" y="437" font-family="JuliaMono, monospace" font-size="13" fill="rgb(230,230,230)" xml:space="preserve" textLength="88" lengthAdjust="spacing" clip-path="url(#clip17)">   .bashrc</text>
+<text x="15" y="463" font-family="JuliaMono, monospace" font-size="13" fill="rgb(230,230,230)" xml:space="preserve" textLength="96" lengthAdjust="spacing" clip-path="url(#clip18)">   .profile</text>
+</g>
+<g transform="matrix(1,0,0,-1,373,325)">
+<rect x="0" y="0" width="12" height="276.2" rx="4" ry="4" fill="rgb(51,51,51)" stroke="none"/>
+</g>
+<g transform="matrix(1,0,0,-1,373,232.181)">
+<rect x="0" y="0" width="12" height="183.381" rx="4" ry="4" fill="rgb(102,102,102)" stroke="none"/>
+</g>
+</svg>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="400" viewBox="0 0 812 400">
+<defs>
+<clipPath id="clip1"><rect x="15" y="15" width="782" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="27" y="48.8" width="770" height="336.2"/></clipPath>
+<clipPath id="clip3"><rect x="27" y="48.8" width="770" height="336.2"/></clipPath>
+<clipPath id="clip4"><rect x="27" y="48.8" width="770" height="336.2"/></clipPath>
+<clipPath id="clip5"><rect x="27" y="48.8" width="770" height="336.2"/></clipPath>
+<clipPath id="clip6"><rect x="27" y="48.8" width="770" height="336.2"/></clipPath>
+<clipPath id="clip7"><rect x="27" y="48.8" width="770" height="336.2"/></clipPath>
+<clipPath id="clip8"><rect x="27" y="48.8" width="770" height="336.2"/></clipPath>
+<clipPath id="clip9"><rect x="27" y="48.8" width="770" height="336.2"/></clipPath>
+<clipPath id="clip10"><rect x="27" y="48.8" width="770" height="336.2"/></clipPath>
+<clipPath id="clip11"><rect x="27" y="48.8" width="770" height="336.2"/></clipPath>
+<clipPath id="clip12"><rect x="27" y="48.8" width="770" height="336.2"/></clipPath>
+<clipPath id="clip13"><rect x="27" y="48.8" width="770" height="336.2"/></clipPath>
+<clipPath id="clip14"><rect x="27" y="48.8" width="770" height="336.2"/></clipPath>
+<clipPath id="clip15"><rect x="27" y="48.8" width="770" height="336.2"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="399" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="15" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="370" lengthAdjust="spacing" clip-path="url(#clip1)">Code Editor with Syntax Highlighting:</text>
+<polygon points="1,42.8 811,42.8 811,43.8 1,43.8" fill="rgb(102,102,102)"/>
+<rect x="15.75" y="49.55" width="780.5" height="334.7" rx="5.25" ry="5.25" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<text x="27" y="76.8" font-family="JuliaMono, monospace" font-size="16" fill="rgb(204,102,204)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip2)">function</text>
+<text x="107" y="76.8" font-family="JuliaMono, monospace" font-size="16" fill="rgb(229,229,229)" xml:space="preserve" clip-path="url(#clip3)"> </text>
+<text x="117" y="76.8" font-family="JuliaMono, monospace" font-size="16" fill="rgb(219,219,110)" xml:space="preserve" textLength="110" lengthAdjust="spacing" clip-path="url(#clip4)">hello_world</text>
+<text x="227" y="76.8" font-family="JuliaMono, monospace" font-size="16" fill="rgb(229,229,229)" xml:space="preserve" textLength="20" lengthAdjust="spacing" clip-path="url(#clip5)">()</text>
+<text x="27" y="96" font-family="JuliaMono, monospace" font-size="16" fill="rgb(229,229,229)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip6)">    </text>
+<text x="67" y="96" font-family="JuliaMono, monospace" font-size="16" fill="rgb(219,219,110)" xml:space="preserve" textLength="70" lengthAdjust="spacing" clip-path="url(#clip7)">println</text>
+<text x="137" y="96" font-family="JuliaMono, monospace" font-size="16" fill="rgb(229,229,229)" xml:space="preserve" clip-path="url(#clip8)">(</text>
+<text x="147" y="96" font-family="JuliaMono, monospace" font-size="16" fill="rgb(102,204,102)" xml:space="preserve" textLength="150" lengthAdjust="spacing" clip-path="url(#clip9)">&quot;Hello, World!&quot;</text>
+<text x="297" y="96" font-family="JuliaMono, monospace" font-size="16" fill="rgb(229,229,229)" xml:space="preserve" clip-path="url(#clip10)">)</text>
+<text x="27" y="115.2" font-family="JuliaMono, monospace" font-size="16" fill="rgb(229,229,229)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip11)">    </text>
+<text x="67" y="115.2" font-family="JuliaMono, monospace" font-size="16" fill="rgb(204,102,204)" xml:space="preserve" textLength="60" lengthAdjust="spacing" clip-path="url(#clip12)">return</text>
+<text x="127" y="115.2" font-family="JuliaMono, monospace" font-size="16" fill="rgb(229,229,229)" xml:space="preserve" clip-path="url(#clip13)"> </text>
+<text x="137" y="115.2" font-family="JuliaMono, monospace" font-size="16" fill="rgb(102,153,255)" xml:space="preserve" textLength="20" lengthAdjust="spacing" clip-path="url(#clip14)">42</text>
+<text x="27" y="134.4" font-family="JuliaMono, monospace" font-size="16" fill="rgb(204,102,204)" xml:space="preserve" textLength="30" lengthAdjust="spacing" clip-path="url(#clip15)">end</text>
+</svg>

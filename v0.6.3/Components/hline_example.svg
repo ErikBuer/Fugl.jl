@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="300" viewBox="0 0 812 300">
+<defs>
+<clipPath id="clip1"><rect x="20" y="20" width="772" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="20" y="63.8" width="772" height="22.8"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="299" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<text x="346" y="37" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="120" lengthAdjust="spacing" clip-path="url(#clip1)">Default Line</text>
+<polygon points="20,52.8 792,52.8 792,53.8 20,53.8" fill="rgb(102,102,102)"/>
+<text x="341" y="81" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="130" lengthAdjust="spacing" clip-path="url(#clip2)">Oversize Line</text>
+<polygon points="14,96.6 798,96.6 798,99.6 14,99.6" fill="rgb(204,102,102)"/>
+</svg>

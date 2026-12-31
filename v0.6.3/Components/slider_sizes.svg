@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="480" viewBox="0 0 812 480">
+<defs>
+<clipPath id="clip1"><rect x="26" y="26" width="760" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="26" y="89.4" width="760" height="19.6"/></clipPath>
+<clipPath id="clip3"><rect x="26" y="141" width="760" height="22.8"/></clipPath>
+<clipPath id="clip4"><rect x="26" y="204.4" width="760" height="19.6"/></clipPath>
+<clipPath id="clip5"><rect x="26" y="256" width="760" height="22.8"/></clipPath>
+<clipPath id="clip6"><rect x="26" y="319.4" width="760" height="19.6"/></clipPath>
+<clipPath id="clip7"><rect x="26" y="371" width="760" height="22.8"/></clipPath>
+<clipPath id="clip8"><rect x="26" y="434.4" width="760" height="19.6"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="479" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="771" height="94" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="26" y="43" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="260" lengthAdjust="spacing" clip-path="url(#clip1)">Small Slider (12px height)</text>
+<polygon points="21,53.8 791,53.8 791,54.8 21,54.8" fill="rgb(102,102,102)"/>
+<rect x="26.5" y="64.1" width="759" height="11" rx="1.5" ry="1.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<rect x="26" y="63.6" width="228" height="12" rx="2" ry="2" fill="rgb(153,179,204)" fill-opacity="0.6" stroke="none"/>
+<polyline points="218,64.8 218,74.4" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="406,64.8 406,74.4" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="594,64.8 594,74.4" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<rect x="252.35" y="63.35" width="6.5" height="12.5" rx="2.25" ry="2.25" fill="rgb(153,179,204)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<text x="366" y="104" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip2)">Value: 0.3</text>
+<rect x="20.5" y="135.5" width="771" height="94" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="26" y="158" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="280" lengthAdjust="spacing" clip-path="url(#clip3)">Default Slider (20px height)</text>
+<polygon points="21,168.8 791,168.8 791,169.8 21,169.8" fill="rgb(102,102,102)"/>
+<rect x="26.5" y="175.1" width="759" height="19" rx="3.5" ry="3.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<rect x="26" y="174.6" width="380" height="20" rx="4" ry="4" fill="rgb(153,179,204)" fill-opacity="0.6" stroke="none"/>
+<polyline points="115.111,176.6 115.111,192.6" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="198.222,176.6 198.222,192.6" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="281.333,176.6 281.333,192.6" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="364.444,176.6 364.444,192.6" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="447.556,176.6 447.556,192.6" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="530.667,176.6 530.667,192.6" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="613.778,176.6 613.778,192.6" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="696.889,176.6 696.889,192.6" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<rect x="400.75" y="173.35" width="10.5" height="22.5" rx="4.25" ry="4.25" fill="rgb(153,179,204)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<text x="366" y="219" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip4)">Value: 0.5</text>
+<rect x="20.5" y="250.5" width="771" height="94" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="26" y="273" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="260" lengthAdjust="spacing" clip-path="url(#clip5)">Large Slider (32px height)</text>
+<polygon points="21,283.8 791,283.8 791,284.8 21,284.8" fill="rgb(102,102,102)"/>
+<rect x="27" y="284.6" width="758" height="30" rx="5" ry="5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="2"/>
+<rect x="26" y="283.6" width="532" height="32" rx="6" ry="6" fill="rgb(153,179,204)" fill-opacity="0.6" stroke="none"/>
+<polyline points="141,286.8 141,312.4" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="247,286.8 247,312.4" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="353,286.8 353,312.4" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="459,286.8 459,312.4" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="565,286.8 565,312.4" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="671,286.8 671,312.4" fill="none" stroke="rgb(230,230,230)" stroke-opacity="0.8" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<rect x="546.9" y="282.1" width="15" height="35" rx="5.5" ry="5.5" fill="rgb(153,179,204)" stroke="rgb(102,102,102)" stroke-width="3"/>
+<text x="366" y="334" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip6)">Value: 0.7</text>
+<rect x="20.5" y="365.5" width="771" height="94" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="26" y="388" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="330" lengthAdjust="spacing" clip-path="url(#clip7)">Custom Green Slider (24px height)</text>
+<polygon points="21,398.8 791,398.8 791,399.8 21,399.8" fill="rgb(102,102,102)"/>
+<rect x="26.75" y="403.35" width="758.5" height="22.5" rx="7.25" ry="7.25" fill="rgb(51,51,51)" stroke="rgb(102,153,204)" stroke-width="1.5"/>
+<rect x="26" y="402.6" width="304" height="24" rx="8" ry="8" fill="rgb(102,153,204)" fill-opacity="0.7" stroke="none"/>
+<polyline points="182.2,405 182.2,424.2" fill="none" stroke="rgb(102,153,204)" stroke-opacity="0.9" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="331.4,405 331.4,424.2" fill="none" stroke="rgb(102,153,204)" stroke-opacity="0.9" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="480.6,405 480.6,424.2" fill="none" stroke="rgb(102,153,204)" stroke-opacity="0.9" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<polyline points="629.8,405 629.8,424.2" fill="none" stroke="rgb(102,153,204)" stroke-opacity="0.9" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/>
+<rect x="325.525" y="399.725" width="11.75" height="29.75" rx="5.875" ry="5.875" fill="rgb(102,153,204)" stroke="rgb(102,153,204)" stroke-width="2.25"/>
+<text x="366" y="449" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip8)">Value: 0.4</text>
+</svg>

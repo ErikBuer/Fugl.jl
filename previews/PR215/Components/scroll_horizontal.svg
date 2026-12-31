@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="200" viewBox="0 0 812 200">
+<defs>
+<clipPath id="clip1"><rect x="15" y="15" width="782" height="25.4"/></clipPath>
+<clipPath id="clip2"><rect x="15" y="51.4" width="782" height="123.6"/></clipPath>
+<clipPath id="clip3"><rect x="30" y="66.4" width="493.2" height="93.6"/></clipPath>
+<clipPath id="clip4"><rect x="553.2" y="66.4" width="493.2" height="93.6"/></clipPath>
+<clipPath id="clip5"><rect x="1076.4" y="66.4" width="493.2" height="93.6"/></clipPath>
+<clipPath id="clip6"><rect x="1599.6" y="66.4" width="493.2" height="93.6"/></clipPath>
+<clipPath id="clip7"><rect x="2122.8" y="66.4" width="493.2" height="93.6"/></clipPath>
+<clipPath id="clip8"><rect x="2646" y="66.4" width="493.2" height="93.6"/></clipPath>
+<clipPath id="clip9"><rect x="3169.2" y="66.4" width="493.2" height="93.6"/></clipPath>
+<clipPath id="clip10"><rect x="3692.4" y="66.4" width="493.2" height="93.6"/></clipPath>
+<clipPath id="clip11"><rect x="4215.6" y="66.4" width="493.2" height="93.6"/></clipPath>
+<clipPath id="clip12"><rect x="4738.8" y="66.4" width="493.2" height="93.6"/></clipPath>
+<clipPath id="clip13"><rect x="4738.8" y="66.4" width="493.2" height="93.6"/></clipPath>
+<clipPath id="clip14"><rect x="5262" y="66.4" width="493.2" height="93.6"/></clipPath>
+<clipPath id="clip15"><rect x="5262" y="66.4" width="493.2" height="93.6"/></clipPath>
+<clipPath id="clip16"><rect x="5785.201" y="66.4" width="493.2" height="93.6"/></clipPath>
+<clipPath id="clip17"><rect x="5785.201" y="66.4" width="493.2" height="93.6"/></clipPath>
+<clipPath id="clip18"><rect x="6308.401" y="66.4" width="493.2" height="93.6"/></clipPath>
+<clipPath id="clip19"><rect x="6308.401" y="66.4" width="493.2" height="93.6"/></clipPath>
+<clipPath id="clip20"><rect x="6831.601" y="66.4" width="493.2" height="93.6"/></clipPath>
+<clipPath id="clip21"><rect x="6831.601" y="66.4" width="493.2" height="93.6"/></clipPath>
+<clipPath id="clip22"><rect x="7354.801" y="66.4" width="493.2" height="93.6"/></clipPath>
+<clipPath id="clip23"><rect x="7354.801" y="66.4" width="493.2" height="93.6"/></clipPath>
+</defs>
+<rect x="0.75" y="0.75" width="810.5" height="198.5" rx="7.25" ry="7.25" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1.5"/>
+<text x="15" y="34" font-family="JuliaMono, monospace" font-size="18" fill="rgb(230,230,230)" xml:space="preserve" textLength="682" lengthAdjust="spacing" clip-path="url(#clip1)">Horizontal ScrollArea - Use mouse wheel to scroll horizontally</text>
+<polygon points="1.5,45.4 810.5,45.4 810.5,46.4 1.5,46.4" fill="rgb(102,102,102)"/>
+<g clip-path="url(#clip2)">
+<rect x="20.5" y="56.9" width="512.2" height="112.6" rx="3.5" ry="3.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="33" y="118" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="488" lengthAdjust="spacing" clip-path="url(#clip3)">Item 1 - This is a very long text that makes the content wide</text>
+<rect x="543.7" y="56.9" width="512.2" height="112.6" rx="3.5" ry="3.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="556" y="118" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="488" lengthAdjust="spacing" clip-path="url(#clip4)">Item 2 - This is a very long text that makes the content wide</text>
+<rect x="1066.9" y="56.9" width="512.2" height="112.6" rx="3.5" ry="3.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="1079" y="118" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="488" lengthAdjust="spacing" clip-path="url(#clip5)">Item 3 - This is a very long text that makes the content wide</text>
+<rect x="1590.1" y="56.9" width="512.2" height="112.6" rx="3.5" ry="3.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="1602" y="118" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="488" lengthAdjust="spacing" clip-path="url(#clip6)">Item 4 - This is a very long text that makes the content wide</text>
+<rect x="2113.3" y="56.9" width="512.2" height="112.6" rx="3.5" ry="3.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="2125" y="118" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="488" lengthAdjust="spacing" clip-path="url(#clip7)">Item 5 - This is a very long text that makes the content wide</text>
+<rect x="2636.5" y="56.9" width="512.2" height="112.6" rx="3.5" ry="3.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="2649" y="118" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="488" lengthAdjust="spacing" clip-path="url(#clip8)">Item 6 - This is a very long text that makes the content wide</text>
+<rect x="3159.7" y="56.9" width="512.2" height="112.6" rx="3.5" ry="3.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="3172" y="118" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="488" lengthAdjust="spacing" clip-path="url(#clip9)">Item 7 - This is a very long text that makes the content wide</text>
+<rect x="3682.9" y="56.9" width="512.2" height="112.6" rx="3.5" ry="3.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="3695" y="118" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="488" lengthAdjust="spacing" clip-path="url(#clip10)">Item 8 - This is a very long text that makes the content wide</text>
+<rect x="4206.1" y="56.9" width="512.2" height="112.6" rx="3.5" ry="3.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="4218" y="118" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="488" lengthAdjust="spacing" clip-path="url(#clip11)">Item 9 - This is a very long text that makes the content wide</text>
+<rect x="4729.3" y="56.9" width="512.2" height="112.6" rx="3.5" ry="3.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="4757" y="111" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="456" lengthAdjust="spacing" clip-path="url(#clip12)">Item 10 - This is a very long text that makes the content</text>
+<text x="4969" y="125" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="32" lengthAdjust="spacing" clip-path="url(#clip13)">wide</text>
+<rect x="5252.5" y="56.9" width="512.2" height="112.6" rx="3.5" ry="3.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="5281" y="111" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="456" lengthAdjust="spacing" clip-path="url(#clip14)">Item 11 - This is a very long text that makes the content</text>
+<text x="5493" y="125" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="32" lengthAdjust="spacing" clip-path="url(#clip15)">wide</text>
+<rect x="5775.701" y="56.9" width="512.2" height="112.6" rx="3.5" ry="3.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="5804" y="111" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="456" lengthAdjust="spacing" clip-path="url(#clip16)">Item 12 - This is a very long text that makes the content</text>
+<text x="6016" y="125" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="32" lengthAdjust="spacing" clip-path="url(#clip17)">wide</text>
+<rect x="6298.901" y="56.9" width="512.2" height="112.6" rx="3.5" ry="3.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="6327" y="111" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="456" lengthAdjust="spacing" clip-path="url(#clip18)">Item 13 - This is a very long text that makes the content</text>
+<text x="6539" y="125" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="32" lengthAdjust="spacing" clip-path="url(#clip19)">wide</text>
+<rect x="6822.101" y="56.9" width="512.2" height="112.6" rx="3.5" ry="3.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="6850" y="111" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="456" lengthAdjust="spacing" clip-path="url(#clip20)">Item 14 - This is a very long text that makes the content</text>
+<text x="7062" y="125" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="32" lengthAdjust="spacing" clip-path="url(#clip21)">wide</text>
+<rect x="7345.301" y="56.9" width="512.2" height="112.6" rx="3.5" ry="3.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="7373" y="111" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="456" lengthAdjust="spacing" clip-path="url(#clip22)">Item 15 - This is a very long text that makes the content</text>
+<text x="7585" y="125" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="32" lengthAdjust="spacing" clip-path="url(#clip23)">wide</text>
+</g>
+<g transform="matrix(1,0,0,-1,15,185)">
+<rect x="0" y="0" width="782" height="6" rx="3" ry="3" fill="rgb(38,38,38)" fill-opacity="0.5" stroke="none"/>
+</g>
+<g transform="matrix(1,0,0,-1,15,185)">
+<rect x="0" y="0" width="77.921" height="6" rx="3" ry="3" fill="rgb(102,102,102)" fill-opacity="0.8" stroke="none"/>
+</g>
+</svg>

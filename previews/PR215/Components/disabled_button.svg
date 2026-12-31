@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="250" viewBox="0 0 812 250">
+<defs>
+<clipPath id="clip1"><rect x="15" y="15" width="782" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="25" y="58.8" width="762" height="67.1"/></clipPath>
+<clipPath id="clip3"><rect x="25" y="157.9" width="762" height="67.1"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="249" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="15" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="230" lengthAdjust="spacing" clip-path="url(#clip1)">Dark Mode Button States</text>
+<polygon points="1,42.8 811,42.8 811,43.8 1,43.8" fill="rgb(102,102,102)"/>
+<rect x="15.5" y="49.3" width="781" height="86.1" rx="5.5" ry="5.5" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="316" y="98" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="180" lengthAdjust="spacing" clip-path="url(#clip2)">Interactive Button</text>
+<rect x="15.5" y="148.4" width="781" height="86.1" rx="5.5" ry="5.5" fill="rgb(45,45,45)" stroke="rgb(51,51,51)" stroke-width="1"/>
+<text x="331" y="197" font-family="JuliaMono, monospace" font-size="16" fill="rgb(179,179,179)" xml:space="preserve" textLength="150" lengthAdjust="spacing" clip-path="url(#clip3)">Disabled Button</text>
+</svg>

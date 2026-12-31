@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="840" viewBox="0 0 812 840">
+<defs>
+<clipPath id="clip1"><rect x="35" y="35" width="742" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="44" y="69.8" width="17.217" height="30"/></clipPath>
+<clipPath id="clip3"><rect x="78.217" y="69.8" width="104.411" height="30"/></clipPath>
+<clipPath id="clip4"><rect x="199.628" y="69.8" width="498.862" height="30"/></clipPath>
+<clipPath id="clip5"><rect x="715.49" y="69.8" width="52.51" height="30"/></clipPath>
+<clipPath id="clip6"><rect x="44" y="100.8" width="17.217" height="25"/></clipPath>
+<clipPath id="clip7"><rect x="78.217" y="100.8" width="104.411" height="25"/></clipPath>
+<clipPath id="clip8"><rect x="199.628" y="100.8" width="498.862" height="25"/></clipPath>
+<clipPath id="clip9"><rect x="715.49" y="100.8" width="52.51" height="25"/></clipPath>
+<clipPath id="clip10"><rect x="44" y="126.8" width="17.217" height="25"/></clipPath>
+<clipPath id="clip11"><rect x="78.217" y="126.8" width="104.411" height="25"/></clipPath>
+<clipPath id="clip12"><rect x="199.628" y="126.8" width="498.862" height="25"/></clipPath>
+<clipPath id="clip13"><rect x="715.49" y="126.8" width="52.51" height="25"/></clipPath>
+<clipPath id="clip14"><rect x="44" y="152.8" width="17.217" height="25"/></clipPath>
+<clipPath id="clip15"><rect x="78.217" y="152.8" width="104.411" height="25"/></clipPath>
+<clipPath id="clip16"><rect x="199.628" y="152.8" width="498.862" height="25"/></clipPath>
+<clipPath id="clip17"><rect x="715.49" y="152.8" width="52.51" height="25"/></clipPath>
+<clipPath id="clip18"><rect x="44" y="178.8" width="17.217" height="25"/></clipPath>
+<clipPath id="clip19"><rect x="78.217" y="178.8" width="104.411" height="25"/></clipPath>
+<clipPath id="clip20"><rect x="199.628" y="178.8" width="498.862" height="25"/></clipPath>
+<clipPath id="clip21"><rect x="715.49" y="178.8" width="52.51" height="25"/></clipPath>
+<clipPath id="clip22"><rect x="44" y="204.8" width="17.217" height="25"/></clipPath>
+<clipPath id="clip23"><rect x="78.217" y="204.8" width="104.411" height="25"/></clipPath>
+<clipPath id="clip24"><rect x="199.628" y="204.8" width="498.862" height="25"/></clipPath>
+<clipPath id="clip25"><rect x="715.49" y="204.8" width="52.51" height="25"/></clipPath>
+<clipPath id="clip26"><rect x="35" y="435" width="742" height="22.8"/></clipPath>
+<clipPath id="clip27"><rect x="44" y="469.8" width="34" height="30"/></clipPath>
+<clipPath id="clip28"><rect x="95" y="469.8" width="104" height="30"/></clipPath>
+<clipPath id="clip29"><rect x="216" y="469.8" width="284" height="30"/></clipPath>
+<clipPath id="clip30"><rect x="517" y="469.8" width="64" height="30"/></clipPath>
+<clipPath id="clip31"><rect x="44" y="500.8" width="34" height="16"/></clipPath>
+<clipPath id="clip32"><rect x="95" y="500.8" width="104" height="16"/></clipPath>
+<clipPath id="clip33"><rect x="216" y="500.8" width="284" height="16"/></clipPath>
+<clipPath id="clip34"><rect x="517" y="500.8" width="64" height="16"/></clipPath>
+<clipPath id="clip35"><rect x="44" y="526.8" width="34" height="16"/></clipPath>
+<clipPath id="clip36"><rect x="95" y="526.8" width="104" height="16"/></clipPath>
+<clipPath id="clip37"><rect x="216" y="526.8" width="284" height="16"/></clipPath>
+<clipPath id="clip38"><rect x="517" y="526.8" width="64" height="16"/></clipPath>
+<clipPath id="clip39"><rect x="44" y="552.8" width="34" height="16"/></clipPath>
+<clipPath id="clip40"><rect x="95" y="552.8" width="104" height="16"/></clipPath>
+<clipPath id="clip41"><rect x="216" y="552.8" width="284" height="16"/></clipPath>
+<clipPath id="clip42"><rect x="517" y="552.8" width="64" height="16"/></clipPath>
+<clipPath id="clip43"><rect x="44" y="578.8" width="34" height="16"/></clipPath>
+<clipPath id="clip44"><rect x="95" y="578.8" width="104" height="16"/></clipPath>
+<clipPath id="clip45"><rect x="216" y="578.8" width="284" height="16"/></clipPath>
+<clipPath id="clip46"><rect x="517" y="578.8" width="64" height="16"/></clipPath>
+<clipPath id="clip47"><rect x="44" y="604.8" width="34" height="16"/></clipPath>
+<clipPath id="clip48"><rect x="95" y="604.8" width="104" height="16"/></clipPath>
+<clipPath id="clip49"><rect x="216" y="604.8" width="284" height="16"/></clipPath>
+<clipPath id="clip50"><rect x="517" y="604.8" width="64" height="16"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="839" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="771" height="399" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="35" y="52" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="330" lengthAdjust="spacing" clip-path="url(#clip1)">Auto-sized Columns (TableState())</text>
+<polygon points="21,62.8 791,62.8 791,63.8 21,63.8" fill="rgb(102,102,102)"/>
+<rect x="35.5" y="69.3" width="741" height="161" rx="4.5" ry="4.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<path d="M40,69.8 L772,69.8 A4,4 0 0 1 776,73.8 L776,99.8 L776,99.8 L36,99.8 L36,99.8 L36,73.8 A4,4 0 0 1 40,69.8 Z" fill="rgb(153,179,204)" stroke="none"/>
+<text x="45" y="90" font-family="JuliaMono, monospace" font-size="14" fill="rgb(20,20,20)" xml:space="preserve" textLength="16" lengthAdjust="spacing" clip-path="url(#clip2)">ID</text>
+<text x="82" y="90" font-family="JuliaMono, monospace" font-size="14" fill="rgb(20,20,20)" xml:space="preserve" textLength="96" lengthAdjust="spacing" clip-path="url(#clip3)">Product Name</text>
+<text x="405" y="90" font-family="JuliaMono, monospace" font-size="14" fill="rgb(20,20,20)" xml:space="preserve" textLength="88" lengthAdjust="spacing" clip-path="url(#clip4)">Description</text>
+<text x="722" y="90" font-family="JuliaMono, monospace" font-size="14" fill="rgb(20,20,20)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip5)">Price</text>
+<polygon points="36,99.8 36,100.8 776,100.8 776,99.8" fill="rgb(102,102,102)"/>
+<polygon points="36,100.8 36,125.8 776,125.8 776,100.8" fill="rgb(38,38,38)"/>
+<text x="44" y="119" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip6)">1</text>
+<text x="78" y="119" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="60" lengthAdjust="spacing" clip-path="url(#clip7)">Laptop</text>
+<text x="200" y="119" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="480" lengthAdjust="spacing" clip-path="url(#clip8)">High-performance gaming laptop with RGB keyboard</text>
+<text x="715" y="119" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="50" lengthAdjust="spacing" clip-path="url(#clip9)">$1299</text>
+<polygon points="36,125.8 36,126.8 776,126.8 776,125.8" fill="rgb(102,102,102)"/>
+<polygon points="36,126.8 36,151.8 776,151.8 776,126.8" fill="rgb(38,38,38)"/>
+<text x="44" y="145" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip10)">2</text>
+<text x="78" y="145" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="50" lengthAdjust="spacing" clip-path="url(#clip11)">Mouse</text>
+<text x="200" y="145" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="220" lengthAdjust="spacing" clip-path="url(#clip12)">Wireless optical mouse</text>
+<text x="715" y="145" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="30" lengthAdjust="spacing" clip-path="url(#clip13)">$29</text>
+<polygon points="36,151.8 36,152.8 776,152.8 776,151.8" fill="rgb(102,102,102)"/>
+<polygon points="36,152.8 36,177.8 776,177.8 776,152.8" fill="rgb(38,38,38)"/>
+<text x="44" y="171" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip14)">3</text>
+<text x="78" y="171" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="70" lengthAdjust="spacing" clip-path="url(#clip15)">Monitor</text>
+<text x="200" y="171" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="190" lengthAdjust="spacing" clip-path="url(#clip16)">4K Ultra HD display</text>
+<text x="715" y="171" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip17)">$449</text>
+<polygon points="36,177.8 36,178.8 776,178.8 776,177.8" fill="rgb(102,102,102)"/>
+<polygon points="36,178.8 36,203.8 776,203.8 776,178.8" fill="rgb(38,38,38)"/>
+<text x="44" y="197" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip18)">4</text>
+<text x="78" y="197" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip19)">Keyboard</text>
+<text x="200" y="197" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="260" lengthAdjust="spacing" clip-path="url(#clip20)">Mechanical gaming keyboard</text>
+<text x="715" y="197" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip21)">$129</text>
+<polygon points="36,203.8 36,204.8 776,204.8 776,203.8" fill="rgb(102,102,102)"/>
+<path d="M36,204.8 L776,204.8 L776,204.8 L776,225.8 A4,4 0 0 1 772,229.8 L40,229.8 A4,4 0 0 1 36,225.8 L36,204.8 L36,204.8 Z" fill="rgb(38,38,38)" stroke="none"/>
+<text x="44" y="223" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip22)">5</text>
+<text x="78" y="223" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="100" lengthAdjust="spacing" clip-path="url(#clip23)">Headphones</text>
+<text x="200" y="223" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="360" lengthAdjust="spacing" clip-path="url(#clip24)">Noise-cancelling wireless headphones</text>
+<text x="715" y="223" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip25)">$199</text>
+<polygon points="69.217,69.8 70.217,69.8 70.217,229.8 69.217,229.8" fill="rgb(102,102,102)"/>
+<polygon points="190.628,69.8 191.628,69.8 191.628,229.8 190.628,229.8" fill="rgb(102,102,102)"/>
+<polygon points="706.49,69.8 707.49,69.8 707.49,229.8 706.49,229.8" fill="rgb(102,102,102)"/>
+<rect x="20.5" y="420.5" width="771" height="399" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="35" y="452" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="390" lengthAdjust="spacing" clip-path="url(#clip26)">Custom Column Widths [50, 120, 300, 80]</text>
+<polygon points="21,462.8 791,462.8 791,463.8 21,463.8" fill="rgb(102,102,102)"/>
+<rect x="35.5" y="469.3" width="741" height="161" rx="4.5" ry="4.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<path d="M40,469.8 L772,469.8 A4,4 0 0 1 776,473.8 L776,499.8 L776,499.8 L36,499.8 L36,499.8 L36,473.8 A4,4 0 0 1 40,469.8 Z" fill="rgb(204,102,102)" stroke="none"/>
+<text x="53" y="490" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="16" lengthAdjust="spacing" clip-path="url(#clip27)">ID</text>
+<text x="99" y="490" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="96" lengthAdjust="spacing" clip-path="url(#clip28)">Product Name</text>
+<text x="314" y="490" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="88" lengthAdjust="spacing" clip-path="url(#clip29)">Description</text>
+<text x="529" y="490" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip30)">Price</text>
+<polygon points="36,499.8 36,500.8 776,500.8 776,499.8" fill="rgb(102,102,102)"/>
+<polygon points="36,500.8 36,525.8 776,525.8 776,500.8" fill="rgb(38,38,38)"/>
+<text x="44" y="517" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip31)">1</text>
+<text x="95" y="517" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="60" lengthAdjust="spacing" clip-path="url(#clip32)">Laptop</text>
+<text x="216" y="517" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="230" lengthAdjust="spacing" clip-path="url(#clip33)">High-performance gaming</text>
+<text x="517" y="517" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="50" lengthAdjust="spacing" clip-path="url(#clip34)">$1299</text>
+<polygon points="36,525.8 36,526.8 776,526.8 776,525.8" fill="rgb(102,102,102)"/>
+<polygon points="36,526.8 36,551.8 776,551.8 776,526.8" fill="rgb(38,38,38)"/>
+<text x="44" y="543" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip35)">2</text>
+<text x="95" y="543" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="50" lengthAdjust="spacing" clip-path="url(#clip36)">Mouse</text>
+<text x="216" y="543" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="220" lengthAdjust="spacing" clip-path="url(#clip37)">Wireless optical mouse</text>
+<text x="517" y="543" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="30" lengthAdjust="spacing" clip-path="url(#clip38)">$29</text>
+<polygon points="36,551.8 36,552.8 776,552.8 776,551.8" fill="rgb(102,102,102)"/>
+<polygon points="36,552.8 36,577.8 776,577.8 776,552.8" fill="rgb(38,38,38)"/>
+<text x="44" y="569" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip39)">3</text>
+<text x="95" y="569" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="70" lengthAdjust="spacing" clip-path="url(#clip40)">Monitor</text>
+<text x="216" y="569" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="190" lengthAdjust="spacing" clip-path="url(#clip41)">4K Ultra HD display</text>
+<text x="517" y="569" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip42)">$449</text>
+<polygon points="36,577.8 36,578.8 776,578.8 776,577.8" fill="rgb(102,102,102)"/>
+<polygon points="36,578.8 36,603.8 776,603.8 776,578.8" fill="rgb(38,38,38)"/>
+<text x="44" y="595" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip43)">4</text>
+<text x="95" y="595" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="80" lengthAdjust="spacing" clip-path="url(#clip44)">Keyboard</text>
+<text x="216" y="595" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="260" lengthAdjust="spacing" clip-path="url(#clip45)">Mechanical gaming keyboard</text>
+<text x="517" y="595" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip46)">$129</text>
+<polygon points="36,603.8 36,604.8 776,604.8 776,603.8" fill="rgb(102,102,102)"/>
+<path d="M36,604.8 L776,604.8 L776,604.8 L776,625.8 A4,4 0 0 1 772,629.8 L40,629.8 A4,4 0 0 1 36,625.8 L36,604.8 L36,604.8 Z" fill="rgb(38,38,38)" stroke="none"/>
+<text x="44" y="621" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" clip-path="url(#clip47)">5</text>
+<text x="95" y="621" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="100" lengthAdjust="spacing" clip-path="url(#clip48)">Headphones</text>
+<text x="216" y="621" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="250" lengthAdjust="spacing" clip-path="url(#clip49)">Noise-cancelling wireless</text>
+<text x="517" y="621" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip50)">$199</text>
+<polygon points="86,469.8 87,469.8 87,629.8 86,629.8" fill="rgb(102,102,102)"/>
+<polygon points="207,469.8 208,469.8 208,629.8 207,629.8" fill="rgb(102,102,102)"/>
+<polygon points="508,469.8 509,469.8 509,629.8 508,629.8" fill="rgb(102,102,102)"/>
+</svg>

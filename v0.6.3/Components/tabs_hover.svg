@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="200" viewBox="0 0 600 200">
+<defs>
+<clipPath id="clip1"><rect x="22" y="22" width="182.667" height="36"/></clipPath>
+<clipPath id="clip2"><rect x="208.667" y="22" width="182.667" height="36"/></clipPath>
+<clipPath id="clip3"><rect x="395.333" y="22" width="182.667" height="36"/></clipPath>
+<clipPath id="clip4"><rect x="20" y="60" width="560" height="120"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="599" height="199" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<path d="M26,21 L200.667,21 A5,5 0 0 1 205.667,26 L205.667,59 L205.667,59 L21,59 L21,59 L21,26 A5,5 0 0 1 26,21 Z" fill="rgb(51,51,51)" stroke="rgb(153,179,204)" stroke-width="2"/>
+<text x="97.333" y="47" font-family="JuliaMono, monospace" font-size="14" fill="rgb(230,230,230)" xml:space="preserve" textLength="32" lengthAdjust="spacing" clip-path="url(#clip1)">Home</text>
+<path d="M212.667,21 L387.333,21 A5,5 0 0 1 392.333,26 L392.333,59 L392.333,59 L207.667,59 L207.667,59 L207.667,26 A5,5 0 0 1 212.667,21 Z" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="2"/>
+<text x="272" y="47" font-family="JuliaMono, monospace" font-size="14" fill="rgb(179,179,179)" xml:space="preserve" textLength="56" lengthAdjust="spacing" clip-path="url(#clip2)">Profile</text>
+<path d="M399.333,21 L574,21 A5,5 0 0 1 579,26 L579,59 L579,59 L394.333,59 L394.333,59 L394.333,26 A5,5 0 0 1 399.333,21 Z" fill="rgb(51,51,51)" stroke="rgb(102,102,102)" stroke-width="2"/>
+<text x="454.667" y="47" font-family="JuliaMono, monospace" font-size="14" fill="rgb(179,179,179)" xml:space="preserve" textLength="64" lengthAdjust="spacing" clip-path="url(#clip3)">Settings</text>
+<text x="215" y="126" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="170" lengthAdjust="spacing" clip-path="url(#clip4)">Home page content</text>
+</svg>

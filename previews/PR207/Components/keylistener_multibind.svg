@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="240" viewBox="0 0 600 240">
+<defs>
+<clipPath id="clip1"><rect x="46" y="46" width="508" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="46" y="76.8" width="508" height="17.6"/></clipPath>
+<clipPath id="clip3"><rect x="46" y="102.4" width="508" height="20.2"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="599" height="239" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="559" height="199" rx="4.5" ry="4.5" fill="rgb(224,223,224)" stroke="rgb(128,128,128)" stroke-width="1"/>
+<rect x="26.5" y="26.5" width="547" height="187" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="230" y="63" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="140" lengthAdjust="spacing" clip-path="url(#clip1)">Multi-Key Demo</text>
+<text x="146" y="90" font-family="JuliaMono, monospace" font-size="12" fill="rgb(230,230,230)" xml:space="preserve" textLength="308" lengthAdjust="spacing" clip-path="url(#clip2)">Try: A, Ctrl+S, Ctrl+O, Ctrl+Shift+N, Escape</text>
+<text x="156" y="117" font-family="JuliaMono, monospace" font-size="14" fill="rgb(153,179,204)" xml:space="preserve" textLength="288" lengthAdjust="spacing" clip-path="url(#clip3)">Ready - try various key combinations</text>
+</svg>

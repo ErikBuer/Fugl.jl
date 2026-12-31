@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="400" viewBox="0 0 812 400">
+<defs>
+<clipPath id="clip1"><rect x="15" y="15" width="782" height="22.8"/></clipPath>
+<clipPath id="clip2"><rect x="28" y="49.8" width="174.17" height="30"/></clipPath>
+<clipPath id="clip3"><rect x="227.17" y="49.8" width="247.566" height="30"/></clipPath>
+<clipPath id="clip4"><rect x="499.736" y="49.8" width="284.264" height="30"/></clipPath>
+<clipPath id="clip5"><rect x="28" y="80.8" width="174.17" height="25"/></clipPath>
+<clipPath id="clip6"><rect x="227.17" y="80.8" width="247.566" height="25"/></clipPath>
+<clipPath id="clip7"><rect x="499.736" y="80.8" width="284.264" height="25"/></clipPath>
+<clipPath id="clip8"><rect x="28" y="106.8" width="174.17" height="25"/></clipPath>
+<clipPath id="clip9"><rect x="227.17" y="106.8" width="247.566" height="25"/></clipPath>
+<clipPath id="clip10"><rect x="499.736" y="106.8" width="284.264" height="25"/></clipPath>
+<clipPath id="clip11"><rect x="28" y="132.8" width="174.17" height="25"/></clipPath>
+<clipPath id="clip12"><rect x="227.17" y="132.8" width="247.566" height="25"/></clipPath>
+<clipPath id="clip13"><rect x="499.736" y="132.8" width="284.264" height="25"/></clipPath>
+<clipPath id="clip14"><rect x="28" y="158.8" width="174.17" height="25"/></clipPath>
+<clipPath id="clip15"><rect x="227.17" y="158.8" width="247.566" height="25"/></clipPath>
+<clipPath id="clip16"><rect x="499.736" y="158.8" width="284.264" height="25"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="399" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="15" y="32" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="530" lengthAdjust="spacing" clip-path="url(#clip1)">Interactive Table (Click cells to see console output)</text>
+<polygon points="1,42.8 811,42.8 811,43.8 1,43.8" fill="rgb(102,102,102)"/>
+<rect x="15.5" y="49.3" width="781" height="135" rx="4.5" ry="4.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<path d="M20,49.8 L792,49.8 A4,4 0 0 1 796,53.8 L796,79.8 L796,79.8 L16,79.8 L16,79.8 L16,53.8 A4,4 0 0 1 20,49.8 Z" fill="rgb(204,102,102)" stroke="none"/>
+<text x="106" y="70" font-family="JuliaMono, monospace" font-size="15" fill="rgb(230,230,230)" xml:space="preserve" textLength="18" lengthAdjust="spacing" clip-path="url(#clip2)">ID</text>
+<text x="333" y="70" font-family="JuliaMono, monospace" font-size="15" fill="rgb(230,230,230)" xml:space="preserve" textLength="36" lengthAdjust="spacing" clip-path="url(#clip3)">Name</text>
+<text x="615" y="70" font-family="JuliaMono, monospace" font-size="15" fill="rgb(230,230,230)" xml:space="preserve" textLength="54" lengthAdjust="spacing" clip-path="url(#clip4)">Action</text>
+<polygon points="16,79.8 16,80.8 796,80.8 796,79.8" fill="rgb(102,102,102)"/>
+<polygon points="16,80.8 16,105.8 796,105.8 796,80.8" fill="rgb(38,38,38)"/>
+<text x="28" y="99" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="30" lengthAdjust="spacing" clip-path="url(#clip5)">001</text>
+<text x="227" y="99" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="50" lengthAdjust="spacing" clip-path="url(#clip6)">Alice</text>
+<text x="500" y="99" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip7)">Edit</text>
+<polygon points="16,105.8 16,106.8 796,106.8 796,105.8" fill="rgb(102,102,102)"/>
+<polygon points="16,106.8 16,131.8 796,131.8 796,106.8" fill="rgb(38,38,38)"/>
+<text x="28" y="125" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="30" lengthAdjust="spacing" clip-path="url(#clip8)">002</text>
+<text x="227" y="125" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="30" lengthAdjust="spacing" clip-path="url(#clip9)">Bob</text>
+<text x="500" y="125" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip10)">View</text>
+<polygon points="16,131.8 16,132.8 796,132.8 796,131.8" fill="rgb(102,102,102)"/>
+<polygon points="16,132.8 16,157.8 796,157.8 796,132.8" fill="rgb(38,38,38)"/>
+<text x="28" y="151" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="30" lengthAdjust="spacing" clip-path="url(#clip11)">003</text>
+<text x="227" y="151" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="50" lengthAdjust="spacing" clip-path="url(#clip12)">Carol</text>
+<text x="500" y="151" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="60" lengthAdjust="spacing" clip-path="url(#clip13)">Delete</text>
+<polygon points="16,157.8 16,158.8 796,158.8 796,157.8" fill="rgb(102,102,102)"/>
+<path d="M16,158.8 L796,158.8 L796,158.8 L796,179.8 A4,4 0 0 1 792,183.8 L20,183.8 A4,4 0 0 1 16,179.8 L16,158.8 L16,158.8 Z" fill="rgb(38,38,38)" stroke="none"/>
+<text x="28" y="177" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="30" lengthAdjust="spacing" clip-path="url(#clip14)">004</text>
+<text x="227" y="177" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="50" lengthAdjust="spacing" clip-path="url(#clip15)">David</text>
+<text x="500" y="177" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="40" lengthAdjust="spacing" clip-path="url(#clip16)">Edit</text>
+<polygon points="214.17,49.8 215.17,49.8 215.17,183.8 214.17,183.8" fill="rgb(102,102,102)"/>
+<polygon points="486.736,49.8 487.736,49.8 487.736,183.8 486.736,183.8" fill="rgb(102,102,102)"/>
+</svg>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="812" height="200" viewBox="0 0 812 200">
+<defs>
+<clipPath id="clip1"><rect x="35" y="35" width="152" height="130"/></clipPath>
+<clipPath id="clip2"><rect x="238" y="35" width="112" height="130"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="811" height="199" rx="7.5" ry="7.5" fill="rgb(20,20,20)" stroke="rgb(102,102,102)" stroke-opacity="0.6" stroke-width="1"/>
+<rect x="20.5" y="20.5" width="181" height="159" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="36" y="106" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="150" lengthAdjust="spacing" clip-path="url(#clip1)">Undersized Line</text>
+<polygon points="212,30 213,30 213,170 212,170" fill="rgb(102,102,102)"/>
+<rect x="223.5" y="20.5" width="141" height="159" rx="7.5" ry="7.5" fill="rgb(38,38,38)" stroke="rgb(102,102,102)" stroke-width="1"/>
+<text x="239" y="106" font-family="JuliaMono, monospace" font-size="16" fill="rgb(230,230,230)" xml:space="preserve" textLength="110" lengthAdjust="spacing" clip-path="url(#clip2)">Styled Line</text>
+<polygon points="375,20 378,20 378,180 375,180" fill="rgb(204,153,102)"/>
+</svg>
