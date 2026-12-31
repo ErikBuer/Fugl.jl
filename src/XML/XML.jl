@@ -74,9 +74,9 @@ A Lazy representation of an XML node.
 """
 mutable struct LazyNode <: AbstractXMLNode
     raw::Raw
-    tag::Union{Nothing, String}
-    attributes::Union{Nothing, OrderedDict{String, String}}
-    value::Union{Nothing, String}
+    tag::Union{Nothing,String}
+    attributes::Union{Nothing,OrderedDict{String,String}}
+    value::Union{Nothing,String}
 end
 LazyNode(raw::Raw) = LazyNode(raw, nothing, nothing, nothing)
 
@@ -131,10 +131,10 @@ A representation of an XML DOM node.  For simpler construction, use `(::NodeType
 """
 struct Node <: AbstractXMLNode
     nodetype::NodeType
-    tag::Union{Nothing, String}
-    attributes::Union{Nothing, OrderedDict{String, String}}
-    value::Union{Nothing, String}
-    children::Union{Nothing, Vector{Node}}
+    tag::Union{Nothing,String}
+    attributes::Union{Nothing,OrderedDict{String,String}}
+    value::Union{Nothing,String}
+    children::Union{Nothing,Vector{Node}}
 
     function Node(nodetype::NodeType, tag=nothing, attributes=nothing, value=nothing, children=nothing)
         new(nodetype,
@@ -194,7 +194,7 @@ Node(data::Raw) = Node(LazyNode(data))
 # Anything that's not Vector{UInt8} or a (Lazy)Node is converted to a Text Node
 Node(x) = Node(Text, nothing, nothing, string(x), nothing)
 
-h(tag::Union{Symbol, String}, children...; kw...) = Node(Element, tag, kw, nothing, children)
+h(tag::Union{Symbol,String}, children...; kw...) = Node(Element, tag, kw, nothing, children)
 Base.getproperty(::typeof(h), tag::Symbol) = h(tag)
 (o::Node)(children...; kw...) = Node(o, Node.(children)...; kw...)
 
@@ -317,22 +317,22 @@ function nodes_equal(a, b)
     out &= XML.attributes(a) == XML.attributes(b)
     out &= XML.value(a) == XML.value(b)
     out &= length(XML.children(a)) == length(XML.children(b))
-    out &= all(nodes_equal(ai, bi) for (ai,bi) in zip(XML.children(a), XML.children(b)))
+    out &= all(nodes_equal(ai, bi) for (ai, bi) in zip(XML.children(a), XML.children(b)))
     return out
 end
 
 Base.:(==)(a::AbstractXMLNode, b::AbstractXMLNode) = nodes_equal(a, b)
 
 #-----------------------------------------------------------------------------# parse
-Base.parse(::Type{T}, str::AbstractString) where {T <: AbstractXMLNode} = parse(str, T)
+Base.parse(::Type{T}, str::AbstractString) where {T<:AbstractXMLNode} = parse(str, T)
 
 #-----------------------------------------------------------------------------# indexing
-Base.getindex(o::Union{Raw, AbstractXMLNode}) = o
-Base.getindex(o::Union{Raw, AbstractXMLNode}, i::Integer) = children(o)[i]
-Base.getindex(o::Union{Raw, AbstractXMLNode}, ::Colon) = children(o)
-Base.lastindex(o::Union{Raw, AbstractXMLNode}) = lastindex(children(o))
+Base.getindex(o::Union{Raw,AbstractXMLNode}) = o
+Base.getindex(o::Union{Raw,AbstractXMLNode}, i::Integer) = children(o)[i]
+Base.getindex(o::Union{Raw,AbstractXMLNode}, ::Colon) = children(o)
+Base.lastindex(o::Union{Raw,AbstractXMLNode}) = lastindex(children(o))
 
-Base.only(o::Union{Raw, AbstractXMLNode}) = only(children(o))
+Base.only(o::Union{Raw,AbstractXMLNode}) = only(children(o))
 
 Base.length(o::AbstractXMLNode) = length(children(o))
 
@@ -381,9 +381,14 @@ end
 function _print_attrs(io::IO, o; color=:normal)
     attr = attributes(o)
     isnothing(attr) && return nothing
-    for (k,v) in attr
-        # printstyled(io, ' ', k, '=', '"', v, '"'; color)
-        print(io, ' ', k, '=', '"', v, '"')
+    # For `juliac --trim`: a piece per `print`. 0.3.8 printed the seven in one, Base's variadic `print`,
+    # which a build that has compiled it for other arguments leaves to run time. What is written is the same.
+    for (k, v) in attr
+        print(io, ' ')
+        print(io, k)
+        print(io, "=\"")
+        print(io, v)
+        print(io, '"')
     end
 end
 function _print_n_children(io::IO, o::Node)
@@ -394,7 +399,7 @@ end
 _print_n_children(io::IO, o) = nothing
 
 #-----------------------------------------------------------------------------# write_xml
-write(x; kw...) = (io = IOBuffer(); write(io, x; kw...); String(take!(io)))
+write(x; kw...) = (io=IOBuffer(); write(io, x; kw...); String(take!(io)))
 
 write(filename::AbstractString, x; kw...) = open(io -> write(io, x; kw...), filename, "w")
 
@@ -457,7 +462,10 @@ function write(io::IO, x, ctx::Vector{Bool}=[false]; indentsize::Int=2, depth::I
         pop!(ctx)
 
     elseif nodetype === DTD
-        print(io, "<!DOCTYPE ", value, '>')
+        # For `juliac --trim`: a piece per `print`, as the attributes are; `value` is `Union{Nothing,String}`.
+        print(io, "<!DOCTYPE ")
+        print(io, value)
+        print(io, '>')
 
     elseif nodetype === Declaration
         print(io, "<?xml")
@@ -472,10 +480,14 @@ function write(io::IO, x, ctx::Vector{Bool}=[false]; indentsize::Int=2, depth::I
         print(io, "?>")
 
     elseif nodetype === Comment
-        print(io, "<!--", value, "-->")
+        print(io, "<!--")
+        print(io, value)
+        print(io, "-->")
 
     elseif nodetype === CData
-        print(io, "<![CData[", value, "]]>")
+        print(io, "<![CData[")
+        print(io, value)
+        print(io, "]]>")
 
     elseif nodetype === Document
         write_children(io, children, ctx, indentsize, 1)  # For `juliac --trim`
